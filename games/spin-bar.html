@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>くるくるバー</title>
-<meta name="claude:search" content="アリーナの中心から回転するバーをジャンプでよける、最大4人のローカル対戦3Dミニゲーム。バーに当たると吹き飛ばされて場外に落ち、最後に残った人がラウンド勝ち。だんだん速くなり、途中でバーが増える。縄跳び、回転障害物。">
+<meta name="claude:search" content="アリーナの中心から回転するバーをよける、最大4人のローカル対戦3Dミニゲーム。赤い低いバーはジャンプで、青い高いバーはジャンプせずにくぐってよける。バーに当たると吹き飛ばされて場外に落ち、最後に残った人がラウンド勝ち。だんだん速くなり、床のふちが落ちて場がせまくなる。縄跳び、回転障害物。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -13,20 +13,23 @@
 <script>
 {
 /* 調整用の数値 */
-const C={speed0:1.1,speedUp:.045,speedMax:3.3,secondAt:14,barTop:.62,barW:.2,knock:6.5,pillarR:.95,reverseAt:24,rushAt:30,rushUp:.12,rushMax:6};
+const C={speed0:1.1,speedUp:.045,speedMax:3.3,secondAt:12,barTop:.62,barW:.2,knock:6.5,pillarR:.95,reverseAt:22,rushAt:28,rushUp:.2,rushMax:7,
+  hiY:1.92,hiHalf:.17,           // 青い高いバーの中心の高さと半分の厚み（地面にいれば当たらず、ジャンプ中だと当たる）
+  crumble:[[16,4.6],[24,3.3],[31,2.3]],   // [秒, この距離（マス）より外の床が落ちる]
+  crumbleDelay:1.6};
 /* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
 const SOLO={think:.15,skill:.75};
 function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
 function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
-let pivot,bars=[],ang=0,spd=C.speed0,dir=1,L=10,reversed=false,rushed=false;
+let pivot,bars=[],ang=0,spd=C.speed0,dir=1,L=10,reversed=false,rushed=false,crumb=0,floorR=10;
 
 function barOn(n,on){bars[n].visible=on;}
 let gBase=null;   // ゲスト側：最後に届いた角度・角速度と受信時刻
 
 Party.start({
   title:'くるくるバー',
-  lead:'中心から回るバーをジャンプでよけよう。当たると吹き飛ばされる。最後まで残った人がラウンド勝ち。',
-  howto:'バーはだんだん速くなり、14秒をすぎると2本に増えます。途中で回る向きが逆になることも。30秒をすぎるとどんどん速くなります。ダッシュで相手をバーの前に押し出すのもあり。',
+  lead:'中心から回るバーをよけよう。赤い低いバーはジャンプでとびこえ、青い高いバーはジャンプせずにくぐる。当たると吹き飛ばされる。最後まで残った人がラウンド勝ち。',
+  howto:'はじめは赤い低いバーだけ。<b>ジャンプ</b>でとびこえます。12秒で反対側に<b>青い高いバー</b>が出ます。こちらは<b>ジャンプすると当たる</b>ので、地面にいたままくぐってください。16秒・24秒・31秒には<b>床のふちが落ちて</b>場がせまくなります（赤く光った床から逃げる）。22秒で逆回転、28秒をすぎるとどんどん速くなります。ダッシュで相手をバーの前に押し出すのもあり。',
   mode:'survive',
   arena:{shape:'circle',size:6,walls:false,top:[0xe8fbff,0xbfeefa],side:0x3fa7c4,sky:'linear-gradient(#ff8a5c 0%,#ffc27a 45%,#ffe9c2 100%)',fog:0xffd9b0},
   init(c){
@@ -36,21 +39,33 @@ Party.start({
     pillar.position.y=.8;pillar.castShadow=true;c.scene.add(pillar);
     const cap=new T3.Mesh(new T3.SphereGeometry(C.pillarR*.8,20,12),new T3.MeshToonMaterial({color:0xff5a7a}));cap.position.y=1.6;c.scene.add(cap);
     pivot=new T3.Group();pivot.position.y=.4;c.scene.add(pivot);
-    const mBar=new T3.MeshToonMaterial({color:0xff5a7a}),mStripe=new T3.MeshToonMaterial({color:0xffffff});
+    /* 0本目：赤い低いバー（ジャンプでよける）／1本目：青い高いバー（ジャンプせずにくぐる） */
+    const mats=[[new T3.MeshToonMaterial({color:0xff5a7a}),new T3.MeshToonMaterial({color:0xffffff})],
+                [new T3.MeshToonMaterial({color:0x3d6bff}),new T3.MeshToonMaterial({color:0xffe066})]];
     for(let n=0;n<2;n++){
       const g=new T3.Group();g.rotation.y=n*Math.PI;
-      const b=new T3.Mesh(new T3.BoxGeometry(L,.34,.36),mBar);b.position.x=L/2;b.castShadow=true;g.add(b);
-      for(let s=1;s<7;s++){const st=new T3.Mesh(new T3.BoxGeometry(.25,.36,.38),mStripe);st.position.x=s*L/7;g.add(st);}
+      const y=n?C.hiY-pivot.position.y:0,h=n?C.hiHalf*2:.34;
+      const b=new T3.Mesh(new T3.BoxGeometry(L,h,.36),mats[n][0]);b.position.set(L/2,y,0);b.castShadow=true;g.add(b);
+      for(let s=1;s<7;s++){const st=new T3.Mesh(new T3.BoxGeometry(.25,h+.02,.38),mats[n][1]);st.position.set(s*L/7,y,0);g.add(st);}
+      if(n){/* 高いバーの支え：外側の先だけ細い柱で地面と結ぶ（高さが分かりやすいように） */
+        const post=new T3.Mesh(new T3.CylinderGeometry(.08,.08,y+.4,8),mats[n][1]);post.position.set(L-.1,(y-.4)/2,0);g.add(post);}
       pivot.add(g);bars.push(g);
     }
   },
-  round(c){cpuTune(c);ang=0;spd=C.speed0;dir=1;reversed=false;rushed=false;barOn(0,true);barOn(1,false);pivot.rotation.y=0;},
+  round(c){cpuTune(c);ang=0;spd=C.speed0;dir=1;reversed=false;rushed=false;crumb=0;floorR=(c.A.size+.4)*c.T;barOn(0,true);barOn(1,false);pivot.rotation.y=0;},
   lobby(c,dt){spd=C.speed0*.6;},
   update(c,dt){
     spd=Math.min(C.speedMax,C.speed0+c.S.time*C.speedUp);
-    /* 決着がつかないまま長引かないよう、30秒をすぎたらさらに速くする（CPUどうしだと何分も続くことがあった） */
+    /* 決着がつかないまま長引かないよう、28秒をすぎたらさらに速くする（CPUどうしだと何分も続くことがあった） */
     if(c.S.time>C.rushAt){spd=Math.min(C.rushMax,spd+(c.S.time-C.rushAt)*C.rushUp);if(!rushed){rushed=true;c.toast('バーがどんどん速くなる！');c.sfx.go();}}
-    if(c.S.time>C.secondAt&&!bars[1].visible){barOn(1,true);c.toast('バーが2本になった！');c.sfx.go();}
+    if(c.S.time>C.secondAt&&!bars[1].visible){barOn(1,true);c.toast('青い高いバー！ ジャンプせずにくぐろう');c.showBig('青はくぐる！','#7fa4ff',1.2);c.sfx.go();}
+    /* 床のふちが落ちて場がせまくなる */
+    const cr=C.crumble[crumb];
+    if(cr&&c.S.time>cr[0]){
+      crumb++;floorR=(cr[1]+.4)*c.T;
+      for(const t of c.tiles)if(t.d>cr[1])c.dropTile(t,C.crumbleDelay);
+      c.toast('床のふちが落ちる！ 内側へ');c.sfx.boom();c.shake(.2);
+    }
     if(c.S.time>C.reverseAt&&!reversed){reversed=true;dir=-dir;c.toast('逆回転！');c.sfx.boom();}
   },
   frame(c,dt){
@@ -79,9 +94,11 @@ Party.start({
     const d=Math.hypot(p.pos.x,p.pos.z),lim=C.pillarR+p.r;
     if(d<lim&&p.pos.y<1.6+p.r){const nx=d?p.pos.x/d:1,nz=d?p.pos.z/d:0;p.pos.x=nx*lim;p.pos.z=nz*lim;const vn=p.vel.x*nx+p.vel.z*nz;if(vn<0){p.vel.x-=nx*vn*1.5;p.vel.z-=nz*vn*1.5;}}
     if(!(c.playing||c.S.mode==='lobby'))return;
-    if(p.pos.y-p.r>C.barTop||p.data.barCd>c.S.clock)return;
+    if(p.data.barCd>c.S.clock)return;
     for(let n=0;n<2;n++){
       if(!bars[n].visible)continue;
+      /* 低いバーは足元、高いバーはジャンプ中の高さだけで当たる */
+      if(n===0?p.pos.y-p.r>C.barTop:(p.pos.y+p.r<C.hiY-C.hiHalf||p.pos.y-p.r>C.hiY+C.hiHalf))continue;
       const a=ang+n*Math.PI,bx=Math.cos(a),bz=-Math.sin(a);
       const along=p.pos.x*bx+p.pos.z*bz;
       if(along<0||along>L+p.r)continue;
@@ -99,10 +116,12 @@ Party.start({
   },
   ai(p,c){
     if(soloCpu(c))p.ai.think+=SOLO.think;
+    /* 赤（低い）が来る直前ならジャンプ。ただし青（高い）がジャンプ中に来そうならジャンプしない */
     let jump=false;
     if(p.grounded){
       const d=Math.hypot(p.pos.x,p.pos.z);
       const pa=Math.atan2(-p.pos.z,p.pos.x);
+      let lo=false,hi=false,hiNear=false;
       for(let n=0;n<2;n++){
         if(!bars[n].visible)continue;
         const a=ang+n*Math.PI;
@@ -110,12 +129,15 @@ Party.start({
         const arc=(p.r+C.barW)/Math.max(d,.5);
         const t=(diff-arc)/spd;
         const err=(Math.random()-.5)*(1-p.ai.skill)*.5;
-        if(t+err>.08&&t+err<.45){jump=true;break;}
+        if(n===0){if(t+err>.08&&t+err<.45)lo=true;}
+        else{if(t+err>-.1&&t+err<.85)hi=true;if(t>.1&&t<.4)hiNear=true;}
       }
+      jump=lo&&!hi;
+      if(hiNear&&Math.random()<(1-p.ai.skill)*.25)jump=true;   // たまに青でもうっかり跳ぶ
     }
     const q=c.nearest(p);
     if(q&&Math.random()<.5){const ch=c.chase(p,q,.25);ch.jump=jump;if(jump)ch.dash=false;return ch;}
-    const r=3.5+Math.sin(c.S.clock*.3+p.i)*1.5,a=Math.atan2(p.pos.z,p.pos.x)+.2;
+    const r=Math.max(2.2,Math.min(3.5+Math.sin(c.S.clock*.3+p.i)*1.5,floorR-1.8)),a=Math.atan2(p.pos.z,p.pos.x)+.2;
     return {goal:[Math.cos(a)*r,Math.sin(a)*r],jump};
   }
 });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>キングサークル</title>
-<meta name="claude:search" content="光る円の中にひとりだけでいる間ポイントが増える、最大4人のローカル対戦3Dミニゲーム。円は数秒ごとに移動し、2人以上入るとだれも得点できない。40秒でいちばんポイントが多い人がラウンド勝ち。陣取り、キングオブザヒル。">
+<meta name="claude:search" content="光る円の中にひとりだけでいる間ポイントが増える、最大4人のローカル対戦3Dミニゲーム。円は数秒ごとに移動し、次の場所はピンクの円と矢印で予告される。2人以上入るとだれも得点できない。残り12秒は金の円でポイント2倍の逆転タイム。40秒でいちばんポイントが多い人がラウンド勝ち。陣取り、キングオブザヒル。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -13,15 +13,19 @@
 <script>
 {
 /* 調整用の数値 */
-const C={radius:2.4,moveEvery:7,warn:1.8,rate:10};
+const C={radius:2.4,moveEvery:7,warn:2.4,rate:10,
+  goldAt:27.5,goldRadius:2.0,goldMul:2};   // この秒数をすぎて円が動いたら金の円（せまい・ポイント2倍）
+const NEXT_COL=0xff2d78;   // 次の場所の予告色（明るい床でも目立つピンク）
 /* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
 const SOLO={think:.15,skill:.75};
 function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
 function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
-let zone,zoneMat,ringMat,next,nextMat,zx=0,zz=0,nx=0,nz=0,moveT=0,owner=null,contested=false;
+let zone,zoneMat,ringMat,next,nextMat,zx=0,zz=0,nx=0,nz=0,moveT=0,owner=null,contested=false,gold=false;
+let nextDisc,nextDiscMat,beam,beamMat,arrow,arrowMat,x2;
+const rad=()=>gold?C.goldRadius:C.radius;
 
 function pickSpot(c){
-  const lim=c.wallR-C.radius-.8;
+  const lim=c.wallR-C.radius-.8;   // 金の円より大きい半径で余白をとる
   for(let k=0;k<30;k++){const x=(Math.random()*2-1)*lim,z=(Math.random()*2-1)*lim;if(Math.hypot(x-zx,z-zz)>5)return [x,z];}
   return [-zx,-zz];
 }
@@ -29,7 +33,7 @@ function pickSpot(c){
 Party.start({
   title:'キングサークル',
   lead:'光る円の中にひとりだけでいると、ポイントが増えていく。40秒でいちばん多い人がラウンド勝ち。',
-  howto:'2人以上が円に入っていると、だれも得点できません。体当たりで追い出しましょう。円は7秒ごとに移動し、次の場所が少し前に点滅します。',
+  howto:'2人以上が円に入っていると、だれも得点できません。体当たりで追い出しましょう。円は7秒ごとに移動します。動く少し前に、次の場所に<b>ピンクの円・光の柱・矢印</b>が出るので先回りしよう。<b>残り12秒は金の円</b>：少しせまくなり、<b>ポイント2倍</b>。最後まで逆転のチャンスがあります。',
   mode:'score',time:40,
   arena:{shape:'square',size:6,walls:true,top:[0xeaf7de,0xcdebb6],side:0x5aa36a,wall:0xffffff,sky:'linear-gradient(#2a9df4 0%,#86d6ff 50%,#e9ffd9 100%)'},
   camera:'fixed',
@@ -44,18 +48,37 @@ Party.start({
     const crown=new T3.Mesh(new T3.CylinderGeometry(.8,.6,.8,5,1,true),new T3.MeshToonMaterial({color:0xffc928,side:T3.DoubleSide}));crown.position.y=3;zone.add(crown);
     zone.userData.crown=crown;
     zone.position.y=.03;c.scene.add(zone);
-    nextMat=new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false});
-    next=new T3.Mesh(new T3.RingGeometry(C.radius-.1,C.radius+.05,64),nextMat);next.rotation.x=-Math.PI/2;next.position.y=.04;c.scene.add(next);
+    /* 次の場所の予告：太いピンクの輪（だんだん縮む）＋うすい円＋光の柱＋今の円からの矢印 */
+    nextMat=new T3.MeshBasicMaterial({color:NEXT_COL,transparent:true,opacity:0,depthWrite:false});
+    next=new T3.Mesh(new T3.RingGeometry(C.radius-.32,C.radius+.08,64),nextMat);next.rotation.x=-Math.PI/2;next.position.y=.05;c.scene.add(next);
+    nextDiscMat=new T3.MeshBasicMaterial({color:NEXT_COL,transparent:true,opacity:0,depthWrite:false});
+    nextDisc=new T3.Mesh(new T3.CircleGeometry(C.radius,48),nextDiscMat);nextDisc.rotation.x=-Math.PI/2;nextDisc.position.y=.035;c.scene.add(nextDisc);
+    beamMat=new T3.MeshBasicMaterial({color:NEXT_COL,transparent:true,opacity:0,depthWrite:false,side:T3.DoubleSide});
+    beam=new T3.Mesh(new T3.CylinderGeometry(.45,.7,7,20,1,true),beamMat);beam.position.y=3.5;c.scene.add(beam);
+    arrowMat=new T3.MeshBasicMaterial({color:NEXT_COL,transparent:true,opacity:0,depthWrite:false});
+    arrow=new T3.Group();
+    const shaft=new T3.Mesh(new T3.PlaneGeometry(1,.45),arrowMat);shaft.rotation.x=-Math.PI/2;shaft.position.x=.5;arrow.add(shaft);
+    const hs=new T3.Shape();hs.moveTo(0,-.6);hs.lineTo(.9,0);hs.lineTo(0,.6);hs.lineTo(0,-.6);
+    const head=new T3.Mesh(new T3.ShapeGeometry(hs),arrowMat);head.rotation.x=-Math.PI/2;arrow.add(head);
+    arrow.userData={shaft,head};arrow.position.y=.06;arrow.visible=false;c.scene.add(arrow);
+    /* 金の円の「×2」 */
+    const cv=document.createElement('canvas');cv.width=256;cv.height=128;const g2=cv.getContext('2d');
+    g2.font='900 96px "M PLUS Rounded 1c",sans-serif';g2.textAlign='center';g2.textBaseline='middle';
+    g2.lineWidth=16;g2.strokeStyle='#1d1b2e';g2.strokeText('×2',128,68);g2.fillStyle='#ffd23a';g2.fillText('×2',128,68);
+    x2=new T3.Sprite(new T3.SpriteMaterial({map:new T3.CanvasTexture(cv),depthWrite:false}));x2.scale.set(2.4,1.2,1);x2.position.y=5.6;x2.visible=false;zone.add(x2);
   },
-  round(c){cpuTune(c);zx=0;zz=0;moveT=C.moveEvery;[nx,nz]=pickSpot(c);owner=null;contested=false;zone.position.set(0,.03,0);nextMat.opacity=0;},
+  round(c){cpuTune(c);zx=0;zz=0;moveT=C.moveEvery;[nx,nz]=pickSpot(c);owner=null;contested=false;gold=false;zone.position.set(0,.03,0);nextMat.opacity=0;},
   update(c,dt){
     moveT-=dt;
-    if(moveT<=0){zx=nx;zz=nz;[nx,nz]=pickSpot(c);moveT=C.moveEvery;c.sfx.beep();}
-    const inside=c.alive().filter(p=>Math.hypot(p.pos.x-zx,p.pos.z-zz)<C.radius&&p.pos.y<2.5);
+    if(moveT<=0){
+      zx=nx;zz=nz;[nx,nz]=pickSpot(c);moveT=C.moveEvery;c.sfx.beep();
+      if(!gold&&c.S.time>=C.goldAt){gold=true;c.showBig('金の円 ×2！','#ffd23a',1.3);c.toast('ラストスパート！ 金の円はポイント2倍');c.sfx.win();}
+    }
+    const inside=c.alive().filter(p=>Math.hypot(p.pos.x-zx,p.pos.z-zz)<rad()&&p.pos.y<2.5);
     contested=inside.length>1;
     owner=inside.length===1?inside[0]:null;
     if(owner){
-      owner.score+=C.rate*dt;
+      owner.score+=C.rate*(gold?C.goldMul:1)*dt;
       if(Math.random()<.3)c.particle(owner.pos.x+(Math.random()-.5),owner.pos.y+.8,owner.pos.z+(Math.random()-.5),0xffe066,0,2.5,0,.5,false,.7);
     }
   },
@@ -63,35 +86,52 @@ Party.start({
     const k=1-Math.exp(-8*dt);
     zone.position.x+=(zx-zone.position.x)*k;zone.position.z+=(zz-zone.position.z)*k;
     const cr=zone.userData.crown;cr.rotation.y+=dt*1.5;cr.position.y=3+Math.sin(c.S.clock*2)*.2;
-    const col=owner?c.COL[owner.i]:(contested?0xff8fb0:0xffe066);
-    zoneMat.color.setHex(col);ringMat.color.setHex(contested&&Math.sin(c.S.clock*20)>0?0xff4d5e:col);
-    cr.material.color.setHex(owner?c.COL[owner.i]:0xffc928);
-    const warn=c.playing&&moveT<C.warn;
-    next.position.x=nx;next.position.z=nz;
-    nextMat.opacity=warn?(Math.sin(c.S.clock*14)>0?.9:.2):0;
+    const base=gold?(Math.sin(c.S.clock*6)>0?0xffb300:0xffd23a):0xffe066;
+    const col=owner?c.COL[owner.i]:(contested?0xff8fb0:base);
+    zoneMat.color.setHex(col);ringMat.color.setHex(contested&&Math.sin(c.S.clock*20)>0?0xff4d5e:(gold?0xff9500:col));
+    const zs=rad()/C.radius;zone.scale.set(zs,1,zs);x2.visible=gold;
+    cr.material.color.setHex(owner?c.COL[owner.i]:(gold?0xff9500:0xffc928));
+    if(gold&&Math.random()<.25)c.particle(zone.position.x+(Math.random()-.5)*3,.3,zone.position.z+(Math.random()-.5)*3,0xffd23a,0,2,0,.6,false,.6);
+    /* 次の場所の予告 */
+    const warn=c.playing&&moveT<C.warn&&moveT>0;
+    const f=warn?Math.max(0,moveT/C.warn):0,pulse=.5+.5*Math.sin(c.S.clock*12);
+    const ns=(gold||c.S.time+moveT>=C.goldAt?C.goldRadius:C.radius)/C.radius;   // 次が金の円なら少し小さく
+    next.position.set(nx,.05,nz);next.scale.setScalar(ns*(1+f*.6));
+    nextMat.opacity=warn?.65+.35*pulse:0;
+    nextDisc.position.set(nx,.035,nz);nextDisc.scale.setScalar(ns);nextDiscMat.opacity=warn?.18+.14*pulse:0;
+    beam.position.set(nx,3.5,nz);beamMat.opacity=warn?.22+.18*pulse:0;beam.visible=warn;
+    arrow.visible=warn;
+    if(warn){
+      const dx=nx-zone.position.x,dz=nz-zone.position.z,d=Math.hypot(dx,dz),r0=rad()+.2,r1=C.radius*ns+.2;
+      const len=Math.max(.3,d-r0-r1-.9);
+      arrow.visible=d>r0+r1+1.2;
+      arrow.position.set(zone.position.x+dx/d*r0,.06,zone.position.z+dz/d*r0);arrow.rotation.y=-Math.atan2(dz,dx);
+      arrow.userData.shaft.scale.x=len;arrow.userData.shaft.position.x=len/2;arrow.userData.head.position.x=len;
+      arrowMat.opacity=.6+.4*pulse;
+    }
   },
   hud:p=>Math.floor(p.score)+'pt',
   /* オンライン：円の位置・次の位置・残り時間・持ち主・取り合い中かを配る。表示は frame をそのまま使う */
   netPack(c){
     const r=v=>Math.round(v*100)/100;
-    return [r(zx),r(zz),r(nx),r(nz),Math.round(moveT*10)/10,owner?owner.i:-1,contested?1:0];
+    return [r(zx),r(zz),r(nx),r(nz),Math.round(moveT*10)/10,owner?owner.i:-1,contested?1:0,gold?1:0];
   },
   netUnpack(c,d){
     if(!Array.isArray(d))return;
     [zx,zz,nx,nz,moveT]=d;
-    owner=d[5]>=0?(c.players().find(p=>p.i===d[5])||null):null;contested=!!d[6];
+    owner=d[5]>=0?(c.players().find(p=>p.i===d[5])||null):null;contested=!!d[6];gold=!!d[7];
   },
   netFrame(c,dt){moveT-=dt;this.frame(c,dt);},
   ai(p,c){
     if(soloCpu(c))p.ai.think+=SOLO.think;
     const warn=moveT<C.warn*.8;
     const gx=warn?nx:zx,gz=warn?nz:zz;
-    const inZone=Math.hypot(p.pos.x-zx,p.pos.z-zz)<C.radius+1;
+    const inZone=Math.hypot(p.pos.x-zx,p.pos.z-zz)<rad()+1;
     if(inZone){
-      const rival=c.nearest(p,c.alive().filter(q=>q!==p&&Math.hypot(q.pos.x-zx,q.pos.z-zz)<C.radius+.5));
-      if(rival&&Math.random()<p.ai.skill*.5)return {goal:[rival.pos.x,rival.pos.z],dash:true,dashAt:rival};
+      const rival=c.nearest(p,c.alive().filter(q=>q!==p&&Math.hypot(q.pos.x-zx,q.pos.z-zz)<rad()+.5));
+      if(rival&&Math.random()<p.ai.skill*(gold?.7:.5))return {goal:[rival.pos.x,rival.pos.z],dash:true,dashAt:rival};
     }
-    const off=(p.i-1.5)*.4;
+    const off=(p.i-1.5)*(gold?.25:.4);
     return {goal:[gx+off,gz-off]};
   }
 });
