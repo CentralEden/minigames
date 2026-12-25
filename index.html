@@ -147,7 +147,7 @@ const GAMES=[
   {id:'volt-bid',cat:'short',title:'ボルトビッド',desc:'エネルギーをこっそり賭けて、おみやげを競り落とすカードゲーム。',tags:['1〜4人','考える','5分'],art:'lab'},
   {id:'sky-cup',cat:'party',title:'スカイカップ',desc:'ランダムに選ばれるミニゲームを続けて遊ぶ大会。順位で点をもらい、合計点で優勝を決める。',tags:['1〜4人','大会','3〜7本'],art:'cup'},
   {id:'sky-conquest',cat:'party',title:'そらとり合戦',desc:'ミニゲームの順位で行動ポイントをもらい、浮島を取ったり奪ったりする陣取り合戦。',tags:['1〜4人','陣取り','考える'],art:'map'},
-  {id:'race-gp',cat:'mid',title:'浮島レースグランプリ',desc:'空の浮島コースを走り、強化して総合優勝をめざす。',tags:['1〜4人','レース','育成'],art:'race'},
+  {id:'race-gp',cat:'mid',title:'浮島レースグランプリ',desc:'空の浮島コースを走るレース。続けて走るグランプリか、浮島でパーツを集めてから走る「集めてレース」。',tags:['1〜4人','レース','パーツ集め'],art:'race'},
   {id:'coop-tower',cat:'mid',title:'協力タワー',desc:'みんなで肩車や箱を使い、ギミックだらけの10階建ての塔を登ろう。',tags:['1〜4人','協力','続きから'],art:'tower'},
   {id:'isle-link',cat:'mid',title:'浮島つなぎ',desc:'島のタイルをつなげて、ロボで旗を立てる陣取りボードゲーム。',tags:['1〜4人','考える','ボードゲーム'],art:'race'},
   {id:'sky-dock',cat:'mid',title:'空の造船所',desc:'素材を集めて合成し、いちばんの飛行船を作るボードゲーム。',tags:['1〜4人','考える','合成・強化'],art:'lab'},
@@ -272,7 +272,7 @@ function localTransport(){
     ch.addEventListener('message',e=>{const m=e.data;if(!m||m.name!==name||m.peer===myPeer)return;
       if(m.bye){peers.delete(m.peer);emit();return;}
       const old=peers.get(m.peer);peers.set(m.peer,{peer:m.peer,isMe:false,sameTab:false,presence:m.presence,updatedAt:Date.now(),seen:Date.now(),t0:old?old.t0:Date.now()});emit();});
-    const hb=setInterval(()=>{send();const now=Date.now();let ch2=false;for(const[k,p]of peers)if(now-p.seen>3000){peers.delete(k);ch2=true;}if(ch2)emit();},700);
+    const hb=setInterval(()=>{send();const now=Date.now();let ch2=false;for(const[k,p]of peers)if(now-p.seen>10000){peers.delete(k);ch2=true;}if(ch2)emit();},700);
     return Promise.resolve({name,
       presence(patch){for(const k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k];}mine=Object.assign({},mine);send();emit();return Promise.resolve();},
       onPeers(f){ls.push(f);setTimeout(emit,0);return()=>{ls=ls.filter(x=>x!==f);};},

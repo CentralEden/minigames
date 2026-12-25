@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>浮島レースグランプリ</title>
-<meta name="claude:search" content="空に浮かぶコースを丸いホバーロボで走る、最大4人の画面分割レースゲーム。夕焼け・雲海・ちょうちんの夜道・お菓子の4コースを3周ずつ走り、順位ポイントの合計で総合優勝を決めるグランプリと、1コースだけのクイックレースがある。レースで稼いだコインでガレージのエンジン・ブースター・ハンドルを強化でき、優勝するとミラーやスーパー級が解放される。ダッシュ、ジャンプ、加速パネル、すき間越え、ロケットや衝撃波などのアイテムあり。">
+<meta name="claude:search" content="空に浮かぶコースを丸いホバーロボで走る、最大4人の画面分割レースゲーム。夕焼け・雲海・ちょうちんの夜道・お菓子の4コースを3周ずつ走り、順位ポイントの合計で総合優勝を決めるグランプリ、1コースだけのクイックレース、広い浮島で45秒間スピード・ハンドル・ダッシュのパーツとスタートアイテムを集め（体当たりで相手のパーツを落とせる）、その強化で1レース走る「集めてレース」がある。レースで稼いだコインでメニューのガレージからエンジン・ブースター・ハンドルを強化でき、優勝するとミラーやスーパー級が解放される。ダッシュ、ジャンプ、加速パネル、すき間越え、ロケットや衝撃波などのアイテムあり。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1d1b2e;--panel:#fffdf7;--soft:#f1ebdf;--accent:#ff4d8d;--sky:linear-gradient(#5b4bb7 0%,#c56bb0 35%,#ff9a6b 65%,#ffd29a 100%);--stageL:422px}
@@ -104,6 +104,19 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .tbl td:nth-child(2){text-align:left}
 .tbl tr.me td{font-weight:800}
 .tbl .plus{color:#13a57a;font-weight:800}
+.vh .tip{position:absolute;left:50%;top:7em;transform:translateX(-50%);max-width:86%;width:max-content;padding:.25em .9em;border-radius:1em;background:rgba(29,27,46,.82);color:#fff;font-size:.95em;text-align:center;transition:opacity .4s}
+.vh .tip.off{opacity:0}
+.vh .cparts{display:flex;flex-direction:column;gap:.12em;font-size:.85em}
+.vh .cparts div{display:flex;align-items:center;gap:.35em;white-space:nowrap}
+.vh .cparts .pp{display:flex;gap:.15em}
+.vh .cparts .pp i{width:.7em;height:.7em;border-radius:50%;background:#e1d9c8}
+.vh .clock{font-size:1.25em}
+.vh .clock.hurry{background:#ff6a5e;color:#fff}
+.vh .pos .pc{font-size:.4em;display:block;-webkit-text-stroke:.12em var(--ink)}
+.pp2{display:inline-flex;gap:3px;vertical-align:middle}
+.pp2 i{width:11px;height:11px;border-radius:50%;background:#e1d9c8}
+.itag{display:inline-block;padding:0 8px;border-radius:8px;color:#fff;font-weight:800;font-size:13px}
+#modeDesc{grid-column:1/-1;margin:-2px 0 4px;font-size:13px;color:#544e63}
 .unlock{margin-top:12px;padding:8px 12px;border-radius:12px;background:#fff1c2;font-weight:800}
 /* ガレージ */
 #gCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;text-align:left}
@@ -120,8 +133,8 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .part .btn{min-height:32px;font-size:13px;padding:0 8px}
 #pause .dlg,#result .dlg{text-align:center}
 .netwait{display:none;margin:16px 0 0;font-weight:800;color:#6a6478}
-#app.net-guest #pause .netwait,#app.net-guest #standings .netwait,#app.net-guest #result .netwait,#garage.gw .netwait{display:block}
-#app.net-guest #pause .row,#app.net-guest #standings .row,#app.net-guest #result .row,#garage.gw .row,#app.net-guest #cpuBtn{display:none}
+#app.net-guest #pause .netwait,#app.net-guest #standings .netwait,#app.net-guest #result .netwait,#app.net-guest #summary .netwait{display:block}
+#app.net-guest #pause .row,#app.net-guest #standings .row,#app.net-guest #result .row,#app.net-guest #summary .row,#app.net-guest #cpuBtn{display:none}
 @media(max-width:720px){
  :root{--stageL:0px}
  #lobby{top:auto;left:0;right:0;bottom:0;width:auto;max-height:58%;border-radius:22px 22px 0 0;padding:18px}
@@ -142,18 +155,19 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <div id="toast"></div>
   <section id="lobby" aria-label="参加画面">
     <h1>浮島レースグランプリ</h1>
-    <p class="lead">空に浮かぶコースを3周。順位ポイントを集めて総合優勝をめざそう。稼いだコインでロボを強化できます。</p>
+    <p class="lead">空に浮かぶコースを3周するレース。モードを選んでスタート。稼いだコインは「ガレージ」でロボの強化に使えます。</p>
     <ul id="slots"></ul>
     <div class="row"><button class="btn" id="cpuBtn">CPUを追加</button><button class="btn" id="garageBtn">ガレージ</button></div>
     <div class="opts">
       <span>モード</span><button class="btn" id="modeBtn"></button>
+      <span id="modeDesc"></span>
       <span>コース</span><button class="btn" id="courseBtn"></button>
       <span>クラス</span><button class="btn" id="classBtn"></button>
       <span>CPUの強さ</span><button class="btn" id="lvBtn"></button>
     </div>
     <button class="btn primary" id="startBtn">スタート</button>
     <h2>ルール</h2>
-    <p class="howto">アクセルは自動。ハンドルで曲がり、下でブレーキ。ダッシュは短い加速（少し待つと再使用可）、ジャンプでコースのすき間や衝撃波をかわせます。柵のない所（しま模様のふち）から落ちると、少し前のチェックポイントからやり直し。<br>?の箱でアイテム（ロケット・衝撃波・バリア）。アイテムを持っている間はダッシュボタンでアイテムを使います。<br>コース上の金色コインは1枚ごとに最高速度が少し上がります（最大10枚。落ちたり衝撃波を受けると減ります）。</p>
+    <p class="howto">アクセルは自動。ハンドルで曲がり、下でブレーキ。ダッシュは短い加速（少し待つと再使用可）、ジャンプでコースのすき間や衝撃波をかわせます。柵のない所（しま模様のふち）から落ちると、少し前のチェックポイントからやり直し。<br>?の箱でアイテム（ロケット・衝撃波・バリア）。アイテムを持っている間はダッシュボタンでアイテムを使います。<br>コース上の金色コインは1枚ごとに最高速度が少し上がります（最大10枚。落ちたり衝撃波を受けると減ります）。<br><b>集めてレース</b>：まず広い浮島で45秒間パーツ集め。赤＝スピード、緑＝ハンドル、青＝ダッシュ（各5個まで）、?箱＝レースの最初から持てるアイテム。ダッシュで体当たりすると相手のパーツを1個落とせます。そのあと、集めた強化で1レース！</p>
     <h2>参加のしかた</h2>
     <div class="keys">
       <span>キーボード左</span><span><kbd>Space</kbd> を押す</span>
@@ -167,7 +181,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
       <span>パッド</span><span>スティック ハンドル（下でブレーキ）　X / B / RB / RT ダッシュ/アイテム　A ジャンプ</span>
       <span>一時停止</span><span><kbd>Esc</kbd> / Start</span>
     </div>
-    <p class="note">2人以上で参加すると画面が分割されます。空いた枠はCPUが走り、いつも6台でレースします。ガレージの強化とクラスの解放はこのブラウザに保存されます。</p>
+    <p class="note">2人以上で参加すると画面が分割されます。空いた枠はCPUが走り、いつも6台でレースします。参加メンバーは一覧に戻っても残ります。ガレージの強化とクラスの解放はこのブラウザに保存されます。</p>
   </section>
   <section id="pause" class="screen hidden" aria-label="一時停止">
     <div class="dlg"><h2>一時停止</h2>
@@ -176,14 +190,20 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   </section>
   <section id="standings" class="screen hidden" aria-label="途中経過">
     <div class="dlg wide"><h2 id="stTitle"></h2><p class="sub" id="stSub"></p><table class="tbl" id="stTable"></table>
-      <div class="row"><button class="btn primary" id="nextBtn">ガレージへ <span style="font-weight:500;font-size:14px">Enter</span></button><button class="btn" id="stQuitBtn">メニューへ</button></div><p class="netwait">ホストの操作を待っています…</p>
+      <div class="row"><button class="btn primary" id="nextBtn">次のレースへ <span style="font-weight:500;font-size:14px">Enter</span></button><button class="btn" id="stQuitBtn">メニューへ</button></div><p class="netwait">ホストの操作を待っています…</p>
     </div>
   </section>
   <section id="garage" class="screen hidden" aria-label="ガレージ">
-    <div class="dlg wide"><h2>ガレージ</h2><p class="sub" id="gSub">コインでパーツを強化しよう</p>
+    <div class="dlg wide"><h2>ガレージ</h2><p class="sub" id="gSub">コインでパーツを強化しよう（強化はこのブラウザに保存され、どのモードでも効きます）</p>
       <div id="gCols"></div>
       <p class="note">↑↓（W/S・スティック）で選んで、ダッシュボタンで強化。マウスでも押せます。</p>
-      <div class="row"><button class="btn primary" id="gDoneBtn">次のレースへ <span style="font-weight:500;font-size:14px">Enter</span></button></div><p class="netwait">ホストが次のレースを始めるのを待っています…（強化はできます）</p>
+      <div class="row"><button class="btn primary" id="gDoneBtn">閉じる <span style="font-weight:500;font-size:14px">Enter</span></button></div>
+    </div>
+  </section>
+  <section id="summary" class="screen hidden" aria-label="集めたパーツ">
+    <div class="dlg wide"><h2>集めたパーツ</h2><p class="sub" id="sumSub"></p><table class="tbl" id="sumTable"></table>
+      <p class="note">1個ごとに　<b style="color:#e8394b">スピード</b> 最高速度アップ　<b style="color:#13a57a">ハンドル</b> よく曲がる・ぶつかりに強い　<b style="color:#2f6ae0">ダッシュ</b> ダッシュが強く・早く使える（各5個まで）。アイテムはスタートから持っています。</p>
+      <div class="row"><button class="btn primary" id="sumBtn">レースへ <span style="font-weight:500;font-size:14px">Enter</span></button><button class="btn" id="sumQuitBtn">メニューへ</button></div><p class="netwait">ホストの操作を待っています…</p>
     </div>
   </section>
   <section id="result" class="screen hidden" aria-label="結果">
@@ -240,7 +260,40 @@ const PARTS=[
 ];
 const PART_COST=[100,180,300];
 const SAVE_KEY='mgc:race-gp:save';
-const MODES=['グランプリ 4レース','グランプリ 8レース','1レースだけ'];
+const MODES=['グランプリ 4レース','グランプリ 8レース','1レースだけ','集めてレース'];
+const MODE_DESC=['4コースを1回ずつ走り、順位ポイントの合計で総合優勝を決める',
+  '4コース＋逆走の8レース。じっくり総合優勝を争う',
+  '好きなコースを1回だけ走る',
+  '広い浮島で45秒パーツ集め→集めた強化で1レース'];
+/* 集めてレース：パーツ集めの浮島 */
+const C={
+  time:45,          // パーツ集めの秒数
+  last:10,          // 残りこの秒数で「大放出」
+  R:62,             // 浮島の半径
+  spd:17,           // 浮島での最高速度
+  steer:3.0,        // 浮島でのハンドルの効き
+  field:14,         // 最初とふだん場に出ているパーツの数（上限）
+  fieldLast:22,     // 大放出中の上限
+  spawnGap:.9,      // 新しいパーツが出る間隔（秒）
+  spawnGapLast:.45, // 大放出中の間隔
+  max:5,            // 1種類あたり集められる最大数
+  bumpRel:7,        // この速さ以上でぶつかると、ぶつけられた方がパーツを1個落とす
+  eBonus:.018,      // スピード部品1個あたりの最高速度アップ
+  hBonus:.05,       // ハンドル部品1個あたりの曲がりやすさアップ
+  bCd:.07,bMul:.035,// ダッシュ部品1個あたりの再使用短縮・強さ
+  partCoin:2        // 集めたパーツ1個あたりのもらえるコイン
+};
+/* 浮島のパーツ：0〜2は部品、3はスタートアイテムの?箱 */
+const PICK=[
+  {name:'スピード',css:'#ff4d5e',c:0xff4d5e,w:.3},
+  {name:'ハンドル',css:'#2ed39a',c:0x2ed39a,w:.27},
+  {name:'ダッシュ',css:'#3d7bff',c:0x3d7bff,w:.27},
+  {name:'アイテム',css:'#ffc531',c:0xffc531,w:.16}
+];
+const PILLARS=[0,1,2,3,4].map(k=>{const a=k/5*Math.PI*2+.3;return {x:Math.cos(a)*30,z:Math.sin(a)*30,r:4.6};});
+const APADS=[0,1,2,3,4].map(k=>{const a=(k+.5)/5*Math.PI*2+.3;return {x:Math.cos(a)*17,z:Math.sin(a)*17};});
+const ARENA_DEF={name:'パーツの浮島',sky:'linear-gradient(#2f8fe6 0%,#7fd0ff 50%,#eafaff 100%)',fog:0xe3f5ff,
+  hemi:[0xffffff,0x9cc6e6,.85],sun:[0xfff4e0,.65],cloud:0xffffff,deco:'clouds',R:C.R};
 
 const COL=[0xff4d5e,0x3d7bff,0xffc531,0x2ed39a],CSS=['#ff4d5e','#3d7bff','#ffc531','#2ed39a'],TXT=['#fff','#fff','#1d1b2e','#1d1b2e'],CNAME=['赤','青','黄','緑'];
 const EXTRA=[{c:0xa66bff,css:'#a66bff',n:'紫'},{c:0xff8f3d,css:'#ff8f3d',n:'橙'},{c:0xff7ac8,css:'#ff7ac8',n:'桃'},{c:0x35c8e6,css:'#35c8e6',n:'水'},{c:0xa8714a,css:'#a8714a',n:'茶'},{c:0x9bd44a,css:'#9bd44a',n:'若葉'}];
@@ -360,9 +413,11 @@ function devInput(dev){
 }
 
 /* ===================== 状態 ===================== */
-const S={mode:'lobby',prev:null,slots:[null,null,null,null],gpMode:0,course:0,cls:0,lv:1,
+const S={mode:'lobby',prev:null,slots:[null,null,null,null],gpMode:0,course:0,cls:0,lv:1,stage:'track',
   races:[],raceNo:0,clock:0,raceT:0,cd:0,lastCount:0,introT:0,postT:0,firstFinish:-1,allHumansDoneT:-1,wantStart:false,
-  garageFrom:'lobby',gsel:[0,0,0,0],gprev:{},champion:null};
+  colT:0,lastCall:false,sumT:0,spawnT:0,
+  gsel:[0,0,0,0],gprev:{},champion:null};
+let ARENA=null;         // 集めてレースの浮島（使っている間は TR が null）
 let roster=[];          // 出走する6台（人とCPU）
 let ready=false;
 let THREE,renderer,scene,TR=null,courseGroup=null,decoMove=[];
@@ -386,7 +441,7 @@ function buildRoster(){
     dev:s.net?(s.seat===NET.seat?'any':null):(s.dev||null),name:s.cpu?'CPU'+CNAME[i]:s.net?s.nick:'P'+(i+1),short:s.cpu?'CPU':'P'+(i+1)});});
   const grid=NET.on&&!NET.cpu?0:K.grid;   // オンラインでCPUなしなら人だけ（ホストが足したCPUは残す）
   let e=0;while(ro.length<grid){const x=EXTRA[e++];ro.push({slot:-1,ex:e-1,seat:-1,color:x.c,css:x.css,txt:'#fff',human:false,dev:null,name:'CPU'+x.n,short:'CPU'});}
-  ro.forEach((r,k)=>{r.id=k;r.pts=0;r.lastRank=0;r.lastPts=0;r.earned=0;r.gridOrder=k;
+  ro.forEach((r,k)=>{r.id=k;r.pts=0;r.lastRank=0;r.lastPts=0;r.earned=0;r.gridOrder=k;r.col={e:0,h:0,b:0,it:null};
     r.ai={lane:0,laneT:0,wob:0,skill:.5,var:rnd(-.025,.025),think:0};});
   return ro;
 }
@@ -396,6 +451,20 @@ function syncRoster(){
   if(ready){for(const r of roster)makeMeshes(r);placeGrid();}
 }
 function humans(){return roster.filter(r=>r.human);}
+/* 参加者（キーボード・パッド・CPU）を同じタブの中で引き継ぐ。一覧に戻って別のゲームを開いても同じ顔ぶれで始まる（オンライン中は使わない） */
+const SEAT_KEY='mgc-seats-v1';
+function saveSeats(){
+  if(NET.on)return;
+  try{let target;try{const o=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null');if(o&&o.target!=null)target=o.target;}catch(e){}
+    const d={slots:S.slots.map(s=>!s?null:s.cpu?{cpu:true}:s.dev?{dev:s.dev}:null)};if(target!=null)d.target=target;
+    sessionStorage.setItem(SEAT_KEY,JSON.stringify(d));}catch(e){}
+}
+function loadSeats(){
+  try{const d=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null');if(!d||!Array.isArray(d.slots))return;
+    S.slots=[0,1,2,3].map(i=>{const s=d.slots[i];return !s?null:s.cpu?{cpu:true}:(typeof s.dev==='string'&&/^(kbA|kbB|pad[0-3])$/.test(s.dev))?{dev:s.dev}:null;});
+  }catch(e){}
+}
+loadSeats();
 
 /* ===================== コースのデータ ===================== */
 function courseOf(race){return COURSES[race.c];}
@@ -461,6 +530,7 @@ function basisAt(i,obj,lane,up){
 function buildCourse(race){
   if(courseGroup){scene.remove(courseGroup);disposeGroup(courseGroup);}
   decoMove=[];NET.cb++;
+  ARENA=null;S.stage='track';
   TR=trackData(race);
   const def=TR.def,N=TR.N,W=K.W,ds=TR.ds;
   courseGroup=new THREE.Group();scene.add(courseGroup);
@@ -537,40 +607,49 @@ function buildCourse(race){
   }
   /* コイン */
   for(const cn of TR.coins){const m=new THREE.Mesh(G.gCoin,G.mCoin);framePoint(cn.i,cn.lane,1.2,m.position);courseGroup.add(m);cn.m=m;cn.pos=m.position.clone();cn.on=true;cn.t=0;}
-  buildDeco(def);
+  buildDeco(def,trackBounds());
+}
+/* コースの広がり（背景の飾りをコースから離して置くため） */
+function trackBounds(){
+  let minR=1e9,maxR=0,minY=1e9,maxY=-1e9;const pts=[];
+  for(let i=0;i<TR.N;i+=4){const p=TR.P[i],r=Math.hypot(p.x,p.z);minR=Math.min(minR,r);maxR=Math.max(maxR,r);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y+(TR.ramp[i]?K.ramp:0));pts.push(p);}
+  return {minR,maxR,minY,maxY,pts};
 }
 
-/* 背景の飾り */
-function cloudField(n,cx,cz,rMin,rMax,yMin,yMax,sMin,sMax,color,move){
+/* 背景の飾り。雲や島はコースの下か、ずっと外側にだけ置く（カメラとコースの間に入らないように） */
+function cloudField(n,place,sMin,sMax,color,move){
   const mat=new THREE.MeshLambertMaterial({color,emissive:new THREE.Color(color).multiplyScalar(.25)});
   const im=new THREE.InstancedMesh(G.gSph,mat,n*5),m=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),p=new THREE.Vector3();
   let k=0;
   for(let a=0;a<n;a++){
-    const ang=Math.random()*Math.PI*2,r=rnd(rMin,rMax),x=cx+Math.cos(ang)*r,z=cz+Math.sin(ang)*r,y=rnd(yMin,yMax),s=rnd(sMin,sMax);
+    const s=rnd(sMin,sMax),[x,y,z]=place(s);
     for(let b=0;b<5;b++){sc.set(s*rnd(1,1.6),s*rnd(.6,1),s*rnd(1,1.5));p.set(x+(b-2)*s*1.1,y+Math.random()*s*.4,z+(Math.random()-.5)*s);m.compose(p,q,sc);im.setMatrixAt(k++,m);}
   }
   const g=new THREE.Group();g.add(im);courseGroup.add(g);if(move)decoMove.push({o:g,spin:move});
   return g;
 }
-function buildDeco(def){
-  const R=def.R;
-  if(def.deco==='clouds'){
-    cloudField(170,0,0,0,R*2.2,-48,-38,9,16,0xffffff,.004);
-    cloudField(26,0,0,R*1.6,R*2.6,10,60,6,12,0xffffff,-.006);
-  }else{
-    cloudField(60,0,0,R*.3,R*2.4,-60,-25,5,10,def.cloud,.005);
-    cloudField(20,0,0,R*1.5,R*2.6,15,70,5,10,def.cloud,-.006);
-  }
+function buildDeco(def,B){
+  const R=def.R,far=B.maxR+90;
+  /* コースから水平に d 以上離れているか */
+  const away=(x,z,d)=>{if(!B.pts.length)return Math.hypot(x,z)>B.maxR+d;for(const p of B.pts){const dx=p.x-x,dz=p.z-z;if(dx*dx+dz*dz<d*d)return false;}return true;};
+  const ring=(r0,r1)=>{const a=Math.random()*Math.PI*2,r=rnd(r0,r1);return [Math.cos(a)*r,Math.sin(a)*r];};
+  /* 下の雲海：いちばん上でもコースの最低点より18以上下 */
+  const low=def.deco==='clouds'?[170,9,16]:[60,5,10];
+  cloudField(low[0],s=>{const [x,z]=ring(0,far+60);return [x,rnd(B.minY-60,B.minY-36)-s*0.0,z];},low[1],low[2],def.deco==='clouds'?0xffffff:def.cloud,.004);
+  /* 遠くの雲：コースの一番外側よりさらに90以上外 */
+  cloudField(def.deco==='clouds'?26:20,s=>{const [x,z]=ring(far+s*3,far+180);return [x,rnd(B.maxY+12,B.maxY+70),z];},6,12,def.deco==='clouds'?0xffffff:def.cloud,-.006);
   const mRock=new THREE.MeshToonMaterial({color:def.deco==='night'?0x4a3d7a:0xb87a5a});
   const mTop=new THREE.MeshToonMaterial({color:def.deco==='candy'?0xfff3a8:def.deco==='night'?0x3d8a6a:0x7fd46e});
   const islands=def.deco==='candy'?6:10;
   for(let k=0;k<islands;k++){
-    const a=k/islands*Math.PI*2+rnd(0,.4),r=R*(k%2?.35:1.75)+rnd(-20,20),s=rnd(2.5,6);
+    const s=rnd(2.5,6),inner=k%2&&B.minR>60;
+    let x=0,z=0;
+    for(let t=0;t<12;t++){[x,z]=inner?ring(0,B.minR*.6):ring(far,far+80);if(away(x,z,4*s+20))break;}
     const g=new THREE.Group();
     const c=new THREE.Mesh(new THREE.CylinderGeometry(3*s,.4,5*s,7),mRock);c.position.y=-2.5*s;g.add(c);
     g.add(new THREE.Mesh(new THREE.CylinderGeometry(3.2*s,3*s,.7*s,7),mTop));
     if(def.deco!=='candy')for(let t=0;t<3;t++){const tr=new THREE.Mesh(new THREE.ConeGeometry(s*.7,s*2.2,7),new THREE.MeshToonMaterial({color:def.deco==='night'?0x2d6a58:0x4fb56a}));tr.position.set(rnd(-2,2)*s,s*1.2,rnd(-2,2)*s);g.add(tr);}
-    g.position.set(Math.cos(a)*r,rnd(-30,-8),Math.sin(a)*r);courseGroup.add(g);decoMove.push({o:g,bob:Math.random()*6,y:g.position.y});
+    g.position.set(x,B.minY-rnd(14,30)-s*2.5,z);courseGroup.add(g);decoMove.push({o:g,bob:Math.random()*6,y:g.position.y});
   }
   if(def.deco==='sunset'){
     const sun=new THREE.Mesh(new THREE.CircleGeometry(60,40),new THREE.MeshBasicMaterial({color:0xffb46a,fog:false}));
@@ -595,18 +674,219 @@ function buildDeco(def){
     courseGroup.add(poles,lamps);
   }
   if(def.deco==='candy'){
+    /* お菓子の飾り：コースから離れた所の、コースより下だけに置く */
     const cols=[0xff5a8a,0x6fd3ff,0xffd84a,0x8a6bff,0x5ce0a6];
     for(let k=0;k<26;k++){
-      const a=Math.random()*Math.PI*2,r=R*rnd(.2,2.3),g=new THREE.Group(),s=rnd(2,5),c=cols[k%5];
-      const t=k%3;
+      const g=new THREE.Group(),s=rnd(2,5),c=cols[k%5],t=k%3;
+      let x=0,z=0;for(let q=0;q<12;q++){[x,z]=ring(0,far+60);if(away(x,z,12*s+14))break;}
+      let top=0;
       if(t===0){const st=new THREE.Mesh(new THREE.CylinderGeometry(.25*s,.25*s,8*s,8),new THREE.MeshToonMaterial({color:0xffffff}));g.add(st);
         const disc=new THREE.Mesh(new THREE.CylinderGeometry(2.4*s,2.4*s,.7*s,24),new THREE.MeshToonMaterial({color:c}));disc.rotation.x=Math.PI/2;disc.position.y=4.5*s;g.add(disc);
-        const sw=new THREE.Mesh(new THREE.TorusGeometry(1.4*s,.3*s,8,24),new THREE.MeshToonMaterial({color:0xffffff}));sw.position.set(0,4.5*s,.38*s);g.add(sw);}
-      else if(t===1){const d=new THREE.Mesh(new THREE.TorusGeometry(2*s,.9*s,12,24),new THREE.MeshToonMaterial({color:c}));d.rotation.x=Math.random()*3;g.add(d);}
-      else{const d=new THREE.Mesh(new THREE.SphereGeometry(1.6*s,16,12,0,Math.PI*2,0,Math.PI/1.7),new THREE.MeshToonMaterial({color:c}));g.add(d);}
-      g.position.set(Math.cos(a)*r,rnd(-35,-5),Math.sin(a)*r);courseGroup.add(g);decoMove.push({o:g,bob:Math.random()*6,y:g.position.y,rot:rnd(-.3,.3)});
+        const sw=new THREE.Mesh(new THREE.TorusGeometry(1.4*s,.3*s,8,24),new THREE.MeshToonMaterial({color:0xffffff}));sw.position.set(0,4.5*s,.38*s);g.add(sw);top=6.9*s;}
+      else if(t===1){const d=new THREE.Mesh(new THREE.TorusGeometry(2*s,.9*s,12,24),new THREE.MeshToonMaterial({color:c}));d.rotation.x=Math.random()*3;g.add(d);top=2.9*s;}
+      else{const d=new THREE.Mesh(new THREE.SphereGeometry(1.6*s,16,12,0,Math.PI*2,0,Math.PI/1.7),new THREE.MeshToonMaterial({color:c}));g.add(d);top=1.6*s;}
+      g.position.set(x,B.minY-10-top-rnd(0,20),z);courseGroup.add(g);decoMove.push({o:g,bob:Math.random()*6,y:g.position.y,rot:rnd(-.3,.3)});
     }
   }
+}
+
+/* ===================== 集めてレース：パーツの浮島 ===================== */
+function buildArena(){
+  if(courseGroup){scene.remove(courseGroup);disposeGroup(courseGroup);}
+  decoMove=[];NET.cb++;
+  TR=null;S.stage='arena';
+  const def=ARENA_DEF,R=C.R;
+  courseGroup=new THREE.Group();scene.add(courseGroup);
+  app.style.setProperty('--sky',def.sky);
+  scene.fog=new THREE.Fog(def.fog,140,520);
+  G.hemi.color.setHex(def.hemi[0]);G.hemi.groundColor.setHex(def.hemi[1]);G.hemi.intensity=def.hemi[2];
+  G.sun.color.setHex(def.sun[0]);G.sun.intensity=def.sun[1];
+  /* 地面：同心円のしま模様で広さが分かるように */
+  const ground=new THREE.Mesh(new THREE.CylinderGeometry(R+.6,R*.55,8,72,1),new THREE.MeshToonMaterial({color:0xb87a5a}));ground.position.y=-4.02;courseGroup.add(ground);
+  const tex=canvasTex(512,512,(x,w,h)=>{
+    for(let k=12;k>0;k--){x.fillStyle=k%2?'#8fdc78':'#7fd06a';x.beginPath();x.arc(w/2,h/2,w/2*k/12,0,Math.PI*2);x.fill();}
+    x.fillStyle='#f6eccf';x.beginPath();x.arc(w/2,h/2,w*.07,0,Math.PI*2);x.fill();});
+  const top=new THREE.Mesh(new THREE.CircleGeometry(R+.6,72).rotateX(-Math.PI/2),new THREE.MeshToonMaterial({map:tex}));top.position.y=0;courseGroup.add(top);
+  /* ふちの柵（しま模様） */
+  const ftex=canvasTex(256,16,(x,w,h)=>{for(let k=0;k<32;k++){x.fillStyle=k%2?'#ffffff':'#ff6a5e';x.fillRect(k*8,0,8,h);}});ftex.wrapS=THREE.RepeatWrapping;ftex.repeat.set(10,1);
+  const fence=new THREE.Mesh(new THREE.CylinderGeometry(R+.4,R+.4,1.1,96,1,true),new THREE.MeshToonMaterial({map:ftex,side:THREE.DoubleSide}));fence.position.y=.55;courseGroup.add(fence);
+  /* 岩の柱（よけて走る） */
+  const mRock=new THREE.MeshToonMaterial({color:0xb87a5a}),mTop=new THREE.MeshToonMaterial({color:0x6fc85e}),mTree=new THREE.MeshToonMaterial({color:0x3f9e5a});
+  for(const pl of PILLARS){
+    const g=new THREE.Group();g.position.set(pl.x,0,pl.z);
+    const rock=new THREE.Mesh(new THREE.CylinderGeometry(pl.r*.85,pl.r,3.2,9),mRock);rock.position.y=1.6;g.add(rock);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(pl.r*.95,pl.r*.85,.6,9),mTop);cap.position.y=3.4;g.add(cap);
+    const tr=new THREE.Mesh(new THREE.ConeGeometry(1.6,4,8),mTree);tr.position.y=5.6;g.add(tr);
+    courseGroup.add(g);
+  }
+  /* 加速パネル（丸） */
+  for(const pd of APADS){const m=new THREE.Mesh(G.gAPad,G.mAPad);m.position.set(pd.x,.05,pd.z);courseGroup.add(m);}
+  buildDeco(def,{minR:0,maxR:R+4,minY:0,maxY:6,pts:[]});
+  ARENA={picks:[],spawnT:0};
+}
+function arenaFree(x,z,pad){
+  if(Math.hypot(x,z)>C.R-3)return false;
+  for(const pl of PILLARS)if(Math.hypot(x-pl.x,z-pl.z)<pl.r+pad)return false;
+  return true;
+}
+function rollPickType(){let x=Math.random();for(let k=0;k<PICK.length;k++){x-=PICK[k].w;if(x<=0)return k;}return 0;}
+function pickMesh(t){
+  const g=new THREE.Group();
+  const body=t===3?new THREE.Mesh(G.gBox,G.mBox):new THREE.Mesh(G.gPick[t],G.mPick[t]);body.scale.setScalar(t===3?.85:1);g.add(body);
+  const icon=new THREE.Sprite(t===3?G.mQ:G.mIcon[t]);icon.scale.set(1.3,1.3,1);icon.position.y=t===3?0:1.5;g.add(icon);
+  const ring=new THREE.Mesh(G.gPickRing,G.mPickRing[t]);ring.position.y=-1.05;g.add(ring);
+  g.userData.body=body;
+  return g;
+}
+function addPick(t,x,z,lockId){
+  const p={t,x,z,lock:lockId==null?-1:lockId,lockT:lockId==null?0:.9,pop:lockId==null?0:1,g:pickMesh(t)};
+  p.g.position.set(x,1.2,z);courseGroup.add(p.g);ARENA.picks.push(p);return p;
+}
+function removePick(k){const p=ARENA.picks[k];courseGroup.remove(p.g);ARENA.picks.splice(k,1);}
+function spawnPick(){
+  for(let a=0;a<20;a++){
+    const ang=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*(C.R-5)+2,x=Math.cos(ang)*r,z=Math.sin(ang)*r;
+    if(!arenaFree(x,z,1.5))continue;
+    if(roster.some(q=>q.pos&&Math.hypot(q.pos.x-x,q.pos.z-z)<5))continue;   // 目の前に急に出ないように
+    if(ARENA.picks.some(p=>Math.hypot(p.x-x,p.z-z)<3))continue;
+    return addPick(rollPickType(),x,z);
+  }
+  return null;
+}
+function arenaPlace(r,k,n){
+  const a=k/n*Math.PI*2+Math.PI/2,rr=44;
+  /* 外周の輪に並び、少し内向きの斜めに走り出す（まっすぐ中央へ向かうと岩の柱にぶつかるため。この角度なら柱の外側を通る） */
+  const ph=.6,dx=-Math.sin(a)*Math.cos(ph)-Math.cos(a)*Math.sin(ph),dz=Math.cos(a)*Math.cos(ph)-Math.sin(a)*Math.sin(ph);
+  r.pos=new THREE.Vector3(Math.cos(a)*rr,K.hover,Math.sin(a)*rr);r.yaw=Math.atan2(dx,dz);r.idx=0;
+  Object.assign(r,{speed:0,vy:0,grounded:true,bx:0,bz:0,state:'run',fallT:0,cps:-1,finished:false,finishT:0,rank:k+1,place:0,
+    boostT:0,boostMul:1,dashCd:0,spinT:0,barrierT:0,invT:0,item:null,coins:0,coinsGot:0,wrongT:0,steerVis:0,squash:0,
+    wantDash:false,wantJump:false,inp:{x:0,z:0},prog:0,trail:0,msg:'',msgT:0,msgWarn:false,mul:1,gy:0,onT:true});
+  r.st={spd:1,dashCd:K.dashCd*.8,dashMul:K.dashMul,steer:1,heavy:1};
+  r.col={e:0,h:0,b:0,it:null};
+  r.ai.skill=clamp(CPU_LV[S.lv].skill+rnd(-.1,.1),.1,1);r.ai.goal=null;r.ai.think=0;r.ai.chase=-1;
+}
+function colTotal(r){const c=r.col;return c?c.e+c.h+c.b+(c.it?1:0):0;}
+function canTake(r,t){const c=r.col;if(!c)return false;if(t===3)return !c.it;return c['ehb'[t]]<C.max;}
+function takePick(r,k){
+  const p=ARENA.picks[k],c=r.col;
+  if(p.t===3){c.it=['rocket','shock','barrier'][Math.random()*3|0];if(r.human)setMsg(r,'スタートアイテム：'+ITEMS[c.it].name,false,1.2);}
+  else{c['ehb'[p.t]]++;if(r.human)setMsg(r,PICK[p.t].name+' +1',false,.8);}
+  if(loc(r))SFX.pick();
+  burst(p.x,1.2,p.z,PICK[p.t].c,8,5);
+  removePick(k);
+}
+/* ぶつけられた：持っている中で一番多いパーツを1個落とす（だれでも拾える） */
+function dropPart(v,from){
+  const c=v.col;if(!c)return;
+  let t=-1,best=0;for(let k=0;k<3;k++){const n=c['ehb'[k]];if(n>best){best=n;t=k;}}
+  if(t<0)return;
+  c['ehb'[t]]--;
+  const ex=v.pos.x-from.pos.x,ez=v.pos.z-from.pos.z,d=Math.hypot(ex,ez)||1;
+  let x=v.pos.x+ex/d*4,z=v.pos.z+ez/d*4;
+  if(!arenaFree(x,z,1)){x=v.pos.x;z=v.pos.z;}
+  const p=addPick(t,x,z,v.id);
+  v.invT=Math.max(v.invT,1.1);
+  if(v.human)setMsg(v,PICK[t].name+'を落とした！',true,1.1);
+  if(from.human)setMsg(from,'体当たり！',false,.8);
+  if(loc(v)||loc(from))SFX.bump();
+  netEv('d',Math.round(p.x),Math.round(p.z),t);
+}
+function stepArena(r,h){
+  const active=S.mode==='collect';
+  let steer=r.inp.x,brake=r.inp.z>.5;
+  if(r.spinT>0){steer=0;brake=false;r.wantDash=false;}
+  r.boostT-=h;r.spinT-=h;r.invT-=h;
+  if(!active){steer=0;r.wantDash=false;r.wantJump=false;}
+  if(r.wantJump){r.wantJump=false;if(r.grounded){r.vy=K.jumpV;r.grounded=false;r.squash=-.25;if(loc(r))SFX.jump();}}
+  if(r.wantDash){r.wantDash=false;
+    if(r.dashCd<=0){r.boostMul=K.dashMul;r.boostT=K.dashT;r.speed=Math.max(r.speed,C.spd*1.25);r.dashCd=r.st.dashCd;r.squash=.18;if(loc(r))SFX.dash();}}
+  let top=active?C.spd*r.mul:0;if(r.boostT>0)top*=r.boostMul;
+  if(!active)r.speed=Math.max(0,r.speed-K.brake*h);
+  else if(r.spinT>0)r.speed*=Math.exp(-1.6*h);
+  else if(brake)r.speed=Math.max(3,r.speed-K.brake*h);
+  else if(r.speed<top)r.speed=Math.min(top,r.speed+K.accel*1.3*h);
+  else r.speed-=(r.speed-top)*2.2*h;
+  const v=r.speed;
+  const rate=C.steer*clamp(.45+v/8,.45,1)*(brake?1.35:1)*(r.grounded?1:.6);
+  r.yaw-=steer*rate*h;r.steerVis+=(steer-r.steerVis)*Math.min(1,h*8);
+  if(r.spinT>0)r.yaw+=h*1.5;
+  const dx=Math.sin(r.yaw),dz=Math.cos(r.yaw);
+  const f=Math.exp(-4.5*h);r.bx*=f;r.bz*=f;
+  r.pos.x+=(dx*v+r.bx)*h;r.pos.z+=(dz*v+r.bz)*h;
+  /* ふちの柵と岩の柱で跳ね返る */
+  const wall=(cx,cz,rad,inside)=>{
+    const ex=r.pos.x-cx,ez=r.pos.z-cz,d=Math.hypot(ex,ez)||1e-4,nx=ex/d,nz=ez/d;
+    const hit=inside?d>rad-K.R:d<rad+K.R;if(!hit)return;
+    const lim=inside?rad-K.R:rad+K.R;r.pos.x=cx+nx*lim;r.pos.z=cz+nz*lim;
+    const sg=inside?1:-1;let hx=dx*v,hz=dz*v;const vn=(hx*nx+hz*nz)*sg;
+    if(vn>0){hx-=nx*sg*vn*1.6;hz-=nz*sg*vn*1.6;r.yaw=Math.atan2(hx,hz);r.speed=Math.hypot(hx,hz)*.9;if(vn>4&&loc(r))SFX.rail();}
+    const bn=(r.bx*nx+r.bz*nz)*sg;if(bn>0){r.bx-=nx*sg*bn*1.5;r.bz-=nz*sg*bn*1.5;}
+  };
+  wall(0,0,C.R,true);
+  for(const pl of PILLARS)wall(pl.x,pl.z,pl.r,false);
+  /* 上下（平らな地面） */
+  if(r.grounded){r.pos.y=K.hover;r.vy=0;}
+  else{r.vy+=K.g*h;r.pos.y+=r.vy*h;if(r.vy<=0&&r.pos.y<=K.hover){if(r.vy<-7)r.squash=Math.min(.3,-r.vy*.02);r.pos.y=K.hover;r.vy=0;r.grounded=true;}}
+  r.gy=0;r.onT=true;
+  if(!active)return;
+  /* 加速パネル */
+  if(r.grounded)for(const pd of APADS)if(Math.hypot(r.pos.x-pd.x,r.pos.z-pd.z)<2.4){if(r.boostT<.4&&loc(r))SFX.pad();r.boostMul=K.padMul;r.boostT=Math.max(r.boostT,K.padT);r.speed=Math.max(r.speed,C.spd*1.3);}
+  /* パーツを拾う */
+  for(let k=ARENA.picks.length-1;k>=0;k--){
+    const p=ARENA.picks[k];if(p.pop>0||(p.lock===r.id&&p.lockT>0))continue;
+    const ex=p.x-r.pos.x,ez=p.z-r.pos.z;
+    if(ex*ex+ez*ez<4.4&&r.pos.y<3.6&&canTake(r,p.t))takePick(r,k);
+  }
+}
+function updateArena(dt){
+  if(!ARENA)return;
+  for(const p of ARENA.picks){p.lockT-=dt;p.pop=Math.max(0,p.pop-dt*2.2);}
+  if(S.mode!=='collect')return;
+  const want=S.colT<=C.last?C.fieldLast:C.field;
+  S.spawnT-=dt;
+  if(ARENA.picks.length<want&&S.spawnT<=0){spawnPick();S.spawnT=S.colT<=C.last?C.spawnGapLast:C.spawnGap;}
+}
+/* CPU：近くて向きやすいパーツを狙う。強いCPUはパーツを多く持つ相手に体当たりもする */
+function aiArena(r,dt){
+  const o={x:0,z:0,dash:false,jump:false},ai=r.ai;
+  if(r.state!=='run'||!ARENA)return o;
+  ai.think-=dt;
+  if(ai.think<=0){
+    ai.think=rnd(.25,.6)+(1-ai.skill)*.5;
+    let best=null,bs=1e9;
+    for(const p of ARENA.picks){
+      if(!canTake(r,p.t)||(p.lock===r.id&&p.lockT>0))continue;
+      const ex=p.x-r.pos.x,ez=p.z-r.pos.z,d=Math.hypot(ex,ez);
+      const turn=Math.abs(angDiff(r.yaw,Math.atan2(ex,ez)));
+      const sc=d+turn*9*(1.2-ai.skill)+Math.random()*12*(1-ai.skill)+(p.t===3?4:0);
+      if(sc<bs){bs=sc;best=p;}
+    }
+    ai.goal=best?{x:best.x,z:best.z,p:best}:{x:rnd(-20,20),z:rnd(-20,20)};
+    ai.chase=-1;
+    /* 体当たり：近くに自分よりパーツが多い相手がいて、ダッシュが使えるとき */
+    if(r.dashCd<=0&&Math.random()<ai.skill*.55){
+      for(const q of roster){if(q===r||q.invT>0||colTotal(q)<=colTotal(r)||colTotal(q)<2)continue;
+        const ex=q.pos.x-r.pos.x,ez=q.pos.z-r.pos.z,d=Math.hypot(ex,ez);
+        if(d<13&&Math.abs(angDiff(r.yaw,Math.atan2(ex,ez)))<.7){ai.chase=q.id;break;}}
+    }
+  }
+  let gx,gz;
+  const q=ai.chase>=0?roster[ai.chase]:null;
+  if(q&&q.pos){gx=q.pos.x+Math.sin(q.yaw)*q.speed*.25;gz=q.pos.z+Math.cos(q.yaw)*q.speed*.25;}
+  else{if(ai.goal&&ai.goal.p&&!ARENA.picks.includes(ai.goal.p))ai.think=0;gx=ai.goal?ai.goal.x:0;gz=ai.goal?ai.goal.z:0;}
+  let want=Math.atan2(gx-r.pos.x,gz-r.pos.z);
+  /* 柱をよける */
+  const fx=Math.sin(r.yaw),fz=Math.cos(r.yaw);
+  for(const pl of PILLARS){const ex=pl.x-r.pos.x,ez=pl.z-r.pos.z,ahead=ex*fx+ez*fz;
+    if(ahead>0&&ahead<12){const side=ex*fz-ez*fx;if(Math.abs(side)<pl.r+1.8){const gd=Math.hypot(gx-r.pos.x,gz-r.pos.z);if(gd>ahead)want=r.yaw+(side>0?-1:1)*1.1;}}}
+  const diff=angDiff(r.yaw,want);
+  ai.wob+=(Math.random()-.5)*dt*4;ai.wob=clamp(ai.wob,-(1-ai.skill)*.3,(1-ai.skill)*.3);
+  o.x=clamp(-diff*3+ai.wob,-1,1);
+  const gd=Math.hypot(gx-r.pos.x,gz-r.pos.z);
+  if(Math.abs(diff)>1.5&&gd<14&&ai.skill>.3)o.z=1;   // 後ろの物はブレーキで小回り
+  if(q&&gd<9&&Math.abs(diff)<.35&&r.dashCd<=0)o.dash=true;
+  else if(!q&&r.dashCd<=0&&gd>22&&Math.abs(diff)<.2&&Math.random()<ai.skill*dt)o.dash=true;
+  return o;
 }
 
 /* ===================== 3D：ロボ ===================== */
@@ -636,11 +916,21 @@ function removeMeshes(r){
 }
 
 /* ===================== レーサーの状態 ===================== */
+function garageLv(r){return NET.on?(r.seat===NET.seat?SAVE.players[0]:netProf(r.seat)):SAVE.players[r.slot];}
 function statsFor(r){
   let lv={engine:0,booster:0,handling:0};
-  if(r.human&&r.slot>=0)lv=NET.on?(r.seat===NET.seat?SAVE.players[0]:netProf(r.seat)):SAVE.players[r.slot];
-  else{const base=S.mode==='lobby'?0:Math.min(3,Math.floor(S.raceNo/2)+(S.lv===2?1:0)-(S.lv===0?1:0));lv={engine:clamp(base,0,3),booster:clamp(base,0,3),handling:clamp(base,0,3)};}
-  return {spd:1+.025*lv.engine,dashCd:K.dashCd*(1-.12*lv.booster),dashMul:K.dashMul+.05*lv.booster,steer:1+.07*lv.handling,heavy:1+.15*lv.handling};
+  if(r.human&&r.slot>=0)lv=garageLv(r);
+  else{
+    /* CPUのパーツ：参加している人のガレージの平均の6割＋強さの分。人が強化すると少しだけ追いつく */
+    const hs=roster.filter(q=>q.human&&q.slot>=0);let avg=0;
+    for(const q of hs){const g=garageLv(q);avg+=(g.engine+g.booster+g.handling)/3;}
+    if(hs.length)avg/=hs.length;
+    const base=clamp(Math.round(avg*.6)+(S.lv-1),0,3);lv={engine:base,booster:base,handling:base};
+  }
+  /* 集めてレース：浮島で集めたパーツ */
+  const c=S.gpMode===3&&r.col?r.col:{e:0,h:0,b:0};
+  return {spd:(1+.025*lv.engine)*(1+C.eBonus*c.e),dashCd:K.dashCd*(1-.12*lv.booster)*(1-C.bCd*c.b),dashMul:K.dashMul+.05*lv.booster+C.bMul*c.b,
+    steer:(1+.07*lv.handling)*(1+C.hBonus*c.h),heavy:(1+.15*lv.handling)*(1+.08*c.h)};
 }
 function gridSlot(k){const row=k>>1,col=k&1;return {back:10+row*7+col*3.5,lane:col?-3.2:3.2};}
 function resetRacer(r,order){
@@ -659,7 +949,7 @@ function placeGrid(){
 
 /* ===================== 物理 ===================== */
 const H=1/120;
-const DRIVE_MODES=new Set(['race','post','standings','garage','result']);   // ロボが走り続ける画面（結果やガレージの裏でも景色が止まらない）
+const DRIVE_MODES=new Set(['race','post','standings','result']);   // ロボが走り続ける画面（結果やガレージの裏でも景色が止まらない）
 function updateIdx(r){
   const P=TR.P,N=TR.N;let best=r.idx,bd=1e18;
   for(let k=-60;k<=60;k++){const i=mod(r.idx+k,N),p=P[i],dx=p.x-r.pos.x,dz=p.z-r.pos.z,dy=(p.y-r.pos.y)*.3,d=dx*dx+dz*dz+dy*dy;if(d<bd){bd=d;best=i;}}
@@ -819,6 +1109,11 @@ function collide(){
     if(p.boostT>0&&q.boostT<=0)kq+=4;if(q.boostT>0&&p.boostT<=0)kp+=4;
     kp/=p.st.heavy;kq/=q.st.heavy;
     p.bx-=nx*kp;p.bz-=nz*kp;q.bx+=nx*kq;q.bz+=nz*kq;
+    /* 浮島：勢いよくぶつけた方が、ぶつけられた相手のパーツを1個落とす */
+    if(S.stage==='arena'&&S.mode==='collect'&&rel>C.bumpRel){
+      const ap=pvx*nx+pvz*nz,aq=-(qvx*nx+qvz*nz);
+      if(ap>aq+3)dropPart(q,p);else if(aq>ap+3)dropPart(p,q);
+    }
     if(rel>4){SFX.bump();for(let k=0;k<6;k++)particle(p.pos.x+nx*K.R,(p.pos.y+q.pos.y)/2,p.pos.z+nz*K.R,k&1?0xffffff:0xffe066,rnd(-5,5),rnd(2,6),rnd(-5,5),.35,true,1);}
   }
 }
@@ -852,7 +1147,7 @@ function aiInput(r,dt,auto){
   if(r.grounded){const g=mod(r.idx+Math.round((r.speed*.05+1)/ds),N);if(TR.gap[g]&&!TR.gap[r.idx])o.jump=true;}
   if(auto)return o;
   if(r.dashCd<=0&&!r.item&&bend<.35&&r.grounded&&Math.random()<ai.skill*dt*1.5)o.dash=true;
-  if(r.item){
+  if(r.item&&S.raceT>3.5){   // スタート直後は使わない（スタートアイテムが一斉に飛ばないように）
     if(r.item==='rocket'&&bend<.4&&Math.random()<dt*1.2)o.dash=true;
     else if(r.item==='barrier'&&Math.random()<dt*.5)o.dash=true;
     else if(r.item==='shock'){for(const q of roster){if(q!==r&&q.state==='run'&&Math.hypot(q.pos.x-r.pos.x,q.pos.z-r.pos.z)<K.shockR*.7&&Math.random()<dt*3*ai.skill){o.dash=true;break;}}}
@@ -902,6 +1197,18 @@ function buildViews(){
   for(const r of hs){
     const cam=new THREE.PerspectiveCamera(70,1,.1,1200);cam.layers.enableAll();cam.layers.disable(1+r.id);
     const el=document.createElement('div');el.className='vh';
+    if(S.stage==='arena'){
+      el.innerHTML=`<div class="pos"><span>1</span><small>位</small><span class="pc">パーツ 0</span></div>
+        <div class="tip">パーツを拾おう！ ダッシュで体当たりすると相手のパーツが落ちる</div>
+        <div class="tr"><span class="pill name" style="background:${r.css};color:${r.txt}">${escH(r.name)}</span><span class="pill clock">のこり 45</span></div>
+        <div class="bl"><div class="cparts">${[0,1,2].map(t=>`<div><span class="chip" style="background:${PICK[t].css}"></span>${PICK[t].name}<span class="pp">${'<i></i>'.repeat(C.max)}</span></div>`).join('')}</div>
+        <div><div class="item">アイテムなし</div><div class="dash" style="margin-top:.3em"><span>ダッシュ</span><div class="bar"><i></i></div></div></div></div>
+        <div class="msg"></div>`;
+      $('views').appendChild(el);
+      views.push({r,cam,el,camYaw:r.yaw,camPos:null,arena:true,c:{pos:el.querySelector('.pos'),posN:el.querySelector('.pos span'),pc:el.querySelector('.pc'),clock:el.querySelector('.clock'),tip:el.querySelector('.tip'),
+        pp:[...el.querySelectorAll('.cparts .pp')].map(d=>[...d.children]),item:el.querySelector('.item'),bar:el.querySelector('.bar'),barI:el.querySelector('.bar i'),msg:el.querySelector('.msg'),last:{}}});
+      continue;
+    }
     el.innerHTML=`<div class="pos"><span>1</span><small>位</small></div>
       <div class="prog">${Array.from({length:K.laps-1},(_,k)=>`<b style="left:${(k+1)/K.laps*100}%"></b>`).join('')}${roster.map(q=>`<i style="background:${q.css}" class="${q===r?'me':''}"></i>`).join('')}</div>
       <div class="tr"><span class="pill name" style="background:${r.css};color:${r.txt}">${escH(r.name)}</span><span class="pill lap">ラップ 1/${K.laps}</span><span class="pill time">0:00.0</span></div>
@@ -912,7 +1219,7 @@ function buildViews(){
       dots:[...el.querySelectorAll('.prog i')],item:el.querySelector('.item'),bar:el.querySelector('.bar'),barI:el.querySelector('.bar i'),coins:el.querySelector('.coins'),msg:el.querySelector('.msg'),last:{}}});
   }
   if(hs.length===3){
-    const el=document.createElement('div');el.className='vh ov';el.innerHTML='<div class="list"><h3>順位</h3><div></div></div>';$('views').appendChild(el);
+    const el=document.createElement('div');el.className='vh ov';el.innerHTML=`<div class="list"><h3>${S.stage==='arena'?'パーツの数':'順位'}</h3><div></div></div>`;$('views').appendChild(el);
     views.push({over:true,cam:overCam,el,listEl:el.querySelector('.list')});
   }
   layoutViews();
@@ -933,12 +1240,35 @@ function updateHud(dt){
   for(const v of views){
     if(v.over){
       const list=roster.slice().sort((a,b)=>a.rank-b.rank);
-      const html=list.map(q=>`<div class="rw"><b>${q.rank}</b><span class="chip" style="background:${q.css}"></span>${escH(q.name)}${q.finished?' ゴール':''}</div>`).join('');
+      const html=list.map(q=>`<div class="rw"><b>${q.rank}</b><span class="chip" style="background:${q.css}"></span>${escH(q.name)}${S.stage==='arena'?'　'+colTotal(q)+'個':q.finished?' ゴール':''}</div>`).join('');
       if(html!==v.lastHtml){v.listEl.lastElementChild.innerHTML=html;v.lastHtml=html;}
       continue;
     }
     const r=v.r,c=v.c,L=c.last;
     const set=(k,el,val,prop)=>{if(L[k]!==val){L[k]=val;el[prop||'textContent']=val;}};
+    if(v.arena){
+      const col=r.col||{e:0,h:0,b:0,it:null};
+      set('pos',c.posN,String(r.rank));set('pc',c.pc,'パーツ '+colTotal(r));
+      if(L.p1!==(r.rank===1)){L.p1=r.rank===1;c.pos.classList.toggle('p1',L.p1);}
+      const left=S.mode==='collect'?Math.max(0,Math.ceil(S.colT)):S.mode==='intro'||S.mode==='countdown'?C.time:0;
+      set('clock',c.clock,'のこり '+left);
+      if(L.hurry!==(left<=C.last)){L.hurry=left<=C.last;c.clock.classList.toggle('hurry',L.hurry);}
+      const tipOff=S.mode==='collect'&&S.colT<C.time-9;
+      if(L.tip!==tipOff){L.tip=tipOff;c.tip.classList.toggle('off',tipOff);}
+      [col.e,col.h,col.b].forEach((n,t)=>{if(L['pp'+t]!==n){L['pp'+t]=n;c.pp[t].forEach((d,k)=>d.style.background=k<n?PICK[t].css:'');}});
+      const it=col.it?ITEMS[col.it]:null;
+      set('item',c.item,it?'スタート：'+it.name:'アイテムなし');
+      if(L.itc!==col.it){L.itc=col.it;c.item.classList.toggle('on',!!it);c.item.style.background=it?it.css:'';}
+      const frac=clamp(1-r.dashCd/(r.st?r.st.dashCd:K.dashCd),0,1);
+      c.barI.style.width=(frac*100).toFixed(0)+'%';
+      if(L.full!==(frac>=1)){L.full=frac>=1;c.bar.classList.toggle('full',L.full);}
+      let msg='',warn=false;
+      if(r.msgT>0){r.msgT-=dt;msg=r.msg;warn=r.msgWarn;}
+      set('msg',c.msg,msg);
+      if(L.mon!==!!msg){L.mon=!!msg;c.msg.classList.toggle('on',L.mon);}
+      if(L.mw!==warn){L.mw=warn;c.msg.classList.toggle('warn',warn);}
+      continue;
+    }
     set('pos',c.posN,String(r.rank));
     if(L.p1!==(r.rank===1)){L.p1=r.rank===1;c.pos.classList.toggle('p1',L.p1);}
     const lap=r.finished?K.laps:clamp(Math.floor(r.cps/K.cps)+1,1,K.laps);
@@ -990,7 +1320,7 @@ function renderAll(dt){
     const sl=w>720?Math.min(422,w*.6):0,sh=w>720?h:Math.round(h*.42);
     const vw=Math.max(1,w-sl),vh=Math.max(1,sh);
     previewCam.aspect=vw/vh;previewCam.updateProjectionMatrix();
-    const p0=TR.P[mod(-Math.round(16/TR.ds),TR.N)];
+    const p0=TR?TR.P[mod(-Math.round(16/TR.ds),TR.N)]:{x:0,y:0,z:0};
     overviewCam(previewCam,S.clock*.15,p0,36,13);
     renderer.setViewport(sl,h-vh,vw,vh);renderer.setScissor(sl,h-vh,vw,vh);renderer.render(scene,previewCam);
     return;
@@ -998,7 +1328,7 @@ function renderAll(dt){
   const introK=S.mode==='intro'?Math.pow(clamp(S.introT/2.6,0,1),2):0;
   for(const v of views){
     const {x,y,w:vw,h:vh}=v.rect;
-    if(v.over){overviewCam(v.cam,S.clock*.05,{x:0,y:0,z:0},TR.def.R*1.5,TR.def.R*1.3);}
+    if(v.over){const R0=TR?TR.def.R:C.R*.9;overviewCam(v.cam,S.clock*.05,{x:0,y:0,z:0},R0*1.5,R0*1.3);}
     else chaseCam(v,dt,introK);
     v.cam.aspect=vw/vh;v.cam.updateProjectionMatrix();
     renderer.setViewport(x,h-y-vh,vw,vh);renderer.setScissor(x,h-y-vh,vw,vh);
@@ -1062,6 +1392,11 @@ function updateVisuals(dt){
     for(const cn of TR.coins){if(!cn.on){cn.t-=dt;if(cn.t<=0){cn.on=true;cn.m.visible=true;}}cn.m.rotation.y=t*3+cn.i;}
     G.padTex.offset.y=-(t*1.6)%1;
   }
+  if(ARENA){
+    G.mBox.color.setHSL((t*.3)%1,.75,.62);G.mBox.emissive.setHSL((t*.3)%1,.8,.3);
+    for(const p of ARENA.picks){const b=p.g.userData.body;b.rotation.y=t*2+p.x;b.rotation.x=p.t===3?t*.9:0;
+      p.g.position.set(p.x,1.2+Math.sin(t*3+p.z)*.18+p.pop*1.5,p.z);p.g.scale.setScalar(p.pop>0?1-p.pop*.4:1);}
+  }
   for(const d of decoMove){
     if(d.spin)d.o.rotation.y+=d.spin*dt;
     else{d.bob+=dt;d.o.position.y=d.y+Math.sin(d.bob*.5)*1.2;if(d.rot)d.o.rotation.y+=d.rot*dt;}
@@ -1070,7 +1405,7 @@ function updateVisuals(dt){
 
 /* ===================== 進行 ===================== */
 function buildRaces(){
-  if(S.gpMode===2)return [{c:S.course%4,rev:S.course>=4}];
+  if(S.gpMode>=2)return [{c:S.course%4,rev:S.course>=4}];
   const a=[0,1,2,3].map(c=>({c,rev:false}));
   if(S.gpMode===1)for(let c=0;c<4;c++)a.push({c,rev:true});
   return a;
@@ -1088,7 +1423,38 @@ function startGame(){
   order.sort((a,b)=>(roster[a].human?1:0)-(roster[b].human?1:0));   // 1戦目は人が後ろから
   order.forEach((id,k)=>roster[id].gridOrder=k);
   for(const id of order)roster[id].ai.var=rnd(-.025,.025);
-  ['lobby','result','standings','garage','pause'].forEach(id=>$(id).classList.add('hidden'));$('stageTag').classList.add('hidden');
+  ['lobby','result','standings','garage','pause','summary'].forEach(id=>$(id).classList.add('hidden'));$('stageTag').classList.add('hidden');
+  if(S.gpMode===3)startCollect();else startRace();
+}
+/* 集めてレース：まず浮島でパーツ集め */
+function startCollect(){
+  buildArena();
+  roster.forEach((r,k)=>arenaPlace(r,k,roster.length));
+  for(let k=0;k<C.field;k++)spawnPick();
+  buildViews();
+  S.mode='intro';S.introT=2.6;S.colT=C.time;S.lastCount=0;S.lastCall=false;S.spawnT=0;S.raceT=0;
+  showBig('パーツ集め','#fff',2.4,C.time+'秒で集めた強化でレース！');
+}
+function endCollect(){
+  S.mode='cpost';S.postT=1.8;
+  showBig('タイムアップ！','#ffe066',1.6);
+}
+function sumRows(){
+  const pp=(n,t)=>`<span class="pp2">${Array.from({length:C.max},(_,k)=>`<i style="${k<n?'background:'+PICK[t].css:''}"></i>`).join('')}</span>`;
+  const list=roster.slice().sort((a,b)=>colTotal(b)-colTotal(a)||a.id-b.id);
+  return `<tr><th></th><th>プレイヤー</th><th>スピード</th><th>ハンドル</th><th>ダッシュ</th><th>スタート</th></tr>`+
+    list.map(r=>{const c=r.col||{e:0,h:0,b:0,it:null},it=c.it?ITEMS[c.it]:null;
+      return `<tr class="${(NET.on?loc(r):r.human)?'me':''}"><td>${colTotal(r)}個</td><td><span class="chip" style="background:${r.css}"></span> ${escH(r.name)}</td><td>${pp(c.e,0)}</td><td>${pp(c.h,1)}</td><td>${pp(c.b,2)}</td><td>${it?`<span class="itag" style="background:${it.css}">${it.name}</span>`:'-'}</td></tr>`;}).join('');
+}
+function showSummary(){
+  S.mode='summary';S.sumT=12;
+  $('sumSub').textContent='次は '+raceName(S.races[0])+'　強化はこのレースだけ効きます';
+  $('sumTable').innerHTML=sumRows();
+  $('summary').classList.remove('hidden');SFX.final();
+}
+function summaryToRace(){
+  if(S.mode!=='summary')return;
+  $('summary').classList.add('hidden');
   startRace();
 }
 function startRace(){
@@ -1096,18 +1462,20 @@ function startRace(){
   buildCourse(race);
   if(S.raceNo>0)roster.slice().sort((a,b)=>a.pts-b.pts||b.lastRank-a.lastRank).forEach((r,k)=>r.gridOrder=k);   // 2戦目からはポイントの少ない順に前から
   placeGrid();
+  if(S.gpMode===3)for(const r of roster)if(r.col&&r.col.it)r.item=r.col.it;   // 浮島で取ったスタートアイテム
   buildViews();
   S.mode='intro';S.introT=2.6;S.raceT=0;S.firstFinish=-1;S.allHumansDoneT=-1;S.lastCount=0;S.lastLeft=null;
-  const label=S.races.length>1?`第${S.raceNo+1}戦 / 全${S.races.length}戦`:'クイックレース';
+  const label=raceLabel();
   showBig(raceName(race),'#fff',2.4,label+'　'+CLASSES[S.cls].name);
 }
+function raceLabel(){return S.gpMode===3?'集めてレース':S.races.length>1?`第${S.raceNo+1}戦 / 全${S.races.length}戦`:'クイックレース';}
 function endRace(){
   if(S.mode!=='race')return;
   S.mode='post';S.postT=2.6;
   const order=roster.slice().sort((a,b)=>(b.finished-a.finished)||(a.finished?a.place-b.place:progOf(b)-progOf(a)));
   const cls=CLASSES[S.cls];
   order.forEach((r,k)=>{r.lastRank=k+1;r.lastPts=K.points[k]||0;r.pts+=r.lastPts;
-    r.earned=Math.round((K.prize[k]||0)*cls.prize)+r.coinsGot*K.coinPrize;
+    r.earned=Math.round((K.prize[k]||0)*cls.prize)+r.coinsGot*K.coinPrize+(S.gpMode===3?colTotal(r)*C.partCoin:0);
     const si=saveIdx(r);if(si>=0){SAVE.players[si].coins+=r.earned;}});
   writeSave();
   showBig('フィニッシュ！','#ffe066',2.2);
@@ -1131,9 +1499,10 @@ function showQuickResult(){
   S.mode='result';
   const list=roster.slice().sort((a,b)=>a.lastRank-b.lastRank),w=list[0];
   $('resTitle').textContent=w.name+' の勝ち！';$('resTitle').style.color=w.css;
-  $('resSub').textContent=raceName(S.races[0])+'　'+CLASSES[S.cls].name;
-  $('resTable').innerHTML=`<tr><th>順位</th><th>プレイヤー</th><th>タイム</th><th>拾ったコイン</th><th>もらったコイン</th></tr>`+
-    list.map(r=>`<tr class="${(NET.on?loc(r):r.human)?'me':''}"><td>${r.lastRank}</td><td><span class="chip" style="background:${r.css}"></span> ${escH(r.name)}</td><td>${r.finished?fmtTime(r.finishT):'-'}</td><td>${r.coinsGot}</td><td>${r.human?'+'+r.earned:'-'}</td></tr>`).join('');
+  const cm=S.gpMode===3;
+  $('resSub').textContent=(cm?'集めてレース　':'')+raceName(S.races[0])+'　'+CLASSES[S.cls].name;
+  $('resTable').innerHTML=`<tr><th>順位</th><th>プレイヤー</th><th>タイム</th>${cm?'<th>パーツ</th>':''}<th>拾ったコイン</th><th>もらったコイン</th></tr>`+
+    list.map(r=>`<tr class="${(NET.on?loc(r):r.human)?'me':''}"><td>${r.lastRank}</td><td><span class="chip" style="background:${r.css}"></span> ${escH(r.name)}</td><td>${r.finished?fmtTime(r.finishT):'-'}</td>${cm?`<td>${colTotal(r)}</td>`:''}<td>${r.coinsGot}</td><td>${r.human?'+'+r.earned:'-'}</td></tr>`).join('');
   $('resUnlock').innerHTML='';
   $('result').classList.remove('hidden');SFX.win();
 }
@@ -1156,17 +1525,16 @@ function showFinal(){
   $('result').classList.remove('hidden');SFX.win();
   for(const r of roster)if(r.root&&r===w)r.squash=.3;
 }
-function nextFromStandings(){$('standings').classList.add('hidden');openGarage('gp');}
-function nextRace(){$('garage').classList.add('hidden');S.raceNo++;startRace();}
+function nextFromStandings(){if(S.mode!=='standings')return;$('standings').classList.add('hidden');S.raceNo++;startRace();}
 function toLobby(){
   S.mode='lobby';views.length=0;$('views').innerHTML='';
-  ['result','pause','standings','garage'].forEach(id=>$(id).classList.add('hidden'));$('lobby').classList.remove('hidden');$('stageTag').classList.remove('hidden');
+  ['result','pause','standings','garage','summary'].forEach(id=>$(id).classList.add('hidden'));$('lobby').classList.remove('hidden');$('stageTag').classList.remove('hidden');
   $('big').style.opacity=0;
   if(ready&&!isGuest()){buildCourse(previewRace());syncRoster();}
   renderLobby();
 }
 function pause(on){
-  if(on){if(!['intro','countdown','race','post'].includes(S.mode))return;S.prev=S.mode;S.mode='paused';$('pause').classList.remove('hidden');}
+  if(on){if(!racingModes.includes(S.mode))return;S.prev=S.mode;S.mode='paused';$('pause').classList.remove('hidden');}
   else{if(S.mode!=='paused')return;S.mode=S.prev;$('pause').classList.add('hidden');}
 }
 function updateGame(dt){
@@ -1174,7 +1542,13 @@ function updateGame(dt){
   else if(S.mode==='countdown'){
     S.cd-=dt;const n=Math.ceil(S.cd);
     if(n!==S.lastCount&&n>0&&n<=3){S.lastCount=n;showBig(String(n),'#fff',.9);SFX.beep();}
-    if(S.cd<=0){S.mode='race';showBig('GO!','#ffe066',.8);SFX.go();}
+    if(S.cd<=0){S.mode=S.stage==='arena'?'collect':'race';showBig('GO!','#ffe066',.8);SFX.go();}
+  }else if(S.mode==='collect'){
+    S.colT-=dt;
+    if(!S.lastCall&&S.colT<=C.last){S.lastCall=true;toast('パーツ大放出！ のこり'+C.last+'秒');SFX.final();}
+    const n=Math.ceil(S.colT);if(S.colT<=5&&n!==S.lastCount&&n>0){S.lastCount=n;SFX.beep();}
+    if(S.colT<=0)endCollect();
+  }else if(S.mode==='cpost'){S.postT-=dt;if(S.postT<=0)showSummary();
   }else if(S.mode==='race'){
     S.raceT+=dt;
     const hs=humans();
@@ -1185,17 +1559,17 @@ function updateGame(dt){
   }else if(S.mode==='post'){S.postT-=dt;if(S.postT<=0)showStandings();}
 }
 function updateRanks(){
+  if(S.stage==='arena'){const list=roster.slice().sort((a,b)=>colTotal(b)-colTotal(a)||a.id-b.id);list.forEach((r,k)=>r.rank=k+1);return;}
   for(const r of roster)r.prog=progOf(r);
   const list=roster.slice().sort((a,b)=>b.prog-a.prog);list.forEach((r,k)=>r.rank=k+1);
 }
 
 /* ===================== ガレージ ===================== */
-function openGarage(from){
-  S.garageFrom=from;S.mode='garage';
-  $('garage').classList.toggle('gw',isGuest()&&from==='gp');
-  if(from==='lobby'&&!NET.on&&!S.slots.some(s=>s&&!s.cpu)){toast('先にメンバーとして参加してください');S.mode='lobby';return;}
-  $('gDoneBtn').innerHTML=from==='gp'?'次のレースへ <span style="font-weight:500;font-size:14px">Enter</span>':'閉じる <span style="font-weight:500;font-size:14px">Enter</span>';
-  $('gSub').textContent=from==='gp'?'次は '+raceName(S.races[S.raceNo+1])+'。コインでパーツを強化しよう':'コインでパーツを強化しよう（強化はこのブラウザに保存されます）';
+/* ガレージ：メニューから開く。強化はこのブラウザに保存され、どのモードのレースでも効く */
+function openGarage(){
+  if(S.mode!=='lobby')return;
+  if(!NET.on&&!S.slots.some(s=>s&&!s.cpu)){toast('先にメンバーとして参加してください');return;}
+  S.mode='garage';
   $('garage').classList.remove('hidden');
   renderGarage();
 }
@@ -1217,7 +1591,7 @@ function buyPart(i,k){
   sv.coins-=PART_COST[lv];sv[pt.k]=lv+1;writeSave();SFX.buy();renderGarage();
 }
 $('gCols').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;audio();b.blur();S.gsel[+b.dataset.p]=+b.dataset.k;buyPart(+b.dataset.p,+b.dataset.k);});
-function closeGarage(){if(S.garageFrom==='gp')nextRace();else{$('garage').classList.add('hidden');S.mode='lobby';}}
+function closeGarage(){$('garage').classList.add('hidden');if(S.mode==='garage')S.mode='lobby';if(ready&&!isGuest())syncRoster();renderLobby();}
 function garageInput(){
   for(const i of garagePlayers()){
     const dev=NET.on?'any':S.slots[i].dev,inp=devInput(dev);
@@ -1228,7 +1602,7 @@ function garageInput(){
 }
 
 /* ===================== メニュー ===================== */
-function previewRace(){return S.gpMode===2?{c:S.course%4,rev:S.course>=4}:{c:0,rev:false};}
+function previewRace(){return S.gpMode>=2?{c:S.course%4,rev:S.course>=4}:{c:0,rev:false};}
 function renderLobby(){
   const gst=isGuest();
   if(NET.on)$('slots').innerHTML=S.slots.map((s,i)=>s
@@ -1237,19 +1611,20 @@ function renderLobby(){
   else $('slots').innerHTML=S.slots.map((s,i)=>s
     ?`<li><span class="chip" style="background:${CSS[i]}"></span><b>${s.cpu?'CPU':'P'+(i+1)}</b><span class="dev">${devName(s)}${s.cpu?'':'　コイン '+SAVE.players[i].coins}</span><button class="x" data-i="${i}" aria-label="外す">×</button></li>`
     :`<li class="empty"><span class="chip" style="background:${CSS[i]}"></span><b>空き</b><span class="dev">ボタンを押して参加</span></li>`).join('');
-  $('modeBtn').textContent=MODES[S.gpMode];
-  const cb=$('courseBtn');cb.disabled=S.gpMode!==2||gst;
+  $('modeBtn').textContent=MODES[S.gpMode];$('modeDesc').textContent=MODE_DESC[S.gpMode];
+  const one=S.gpMode>=2,cb=$('courseBtn');cb.disabled=!one||gst;
   for(const id of['modeBtn','classBtn','lvBtn'])$(id).disabled=gst;
-  cb.textContent=S.gpMode===2?raceName({c:S.course%4,rev:S.course>=4}):(S.gpMode===1?'全4コース＋逆走':'全4コース');
+  cb.textContent=one?raceName({c:S.course%4,rev:S.course>=4}):(S.gpMode===1?'全4コース＋逆走':'全4コース');
   const cl=CLASSES[S.cls];$('classBtn').textContent=cl.name;
   $('lvBtn').textContent=CPU_LV[S.lv].name;
   const sb=$('startBtn');
   sb.classList.toggle('wait',(!ready&&S.wantStart)||gst);
   sb.innerHTML=gst?'ホストの開始を待っています…':!ready&&S.wantStart?'準備ができたら始まります…':'スタート <span style="font-weight:500;font-size:14px">Enter / Start</span>';
   const pr=previewRace();
-  $('stageTag').textContent=(S.gpMode===2?'コース：':'第1戦：')+raceName(pr)+(cl.mirror?'（ミラー）':'');
+  $('stageTag').textContent=(S.gpMode===3?'パーツ集めのあと：':S.gpMode===2?'コース：':'第1戦：')+raceName(pr)+(cl.mirror?'（ミラー）':'');
 }
 function lobbyChanged(rebuildCourse){
+  saveSeats();
   renderLobby();
   if(!ready)return;
   if(rebuildCourse)buildCourse(previewRace());
@@ -1266,9 +1641,9 @@ function addCpu(){if(isGuest())return;const i=S.slots.indexOf(null);if(i<0)retur
 $('slots').addEventListener('click',e=>{const b=e.target.closest('.x');if(b)leave(+b.dataset.i);});
 const click=(id,fn)=>$(id).addEventListener('click',e=>{audio();e.currentTarget.blur();fn();});
 click('cpuBtn',addCpu);
-click('garageBtn',()=>openGarage('lobby'));
+click('garageBtn',openGarage);
 const hostOnly=fn=>()=>{if(!isGuest())fn();};
-click('modeBtn',()=>{if(isGuest())return;S.gpMode=(S.gpMode+1)%3;lobbyChanged(true);});
+click('modeBtn',()=>{if(isGuest())return;S.gpMode=(S.gpMode+1)%MODES.length;lobbyChanged(true);});
 click('courseBtn',()=>{if(isGuest())return;S.course=(S.course+1)%8;lobbyChanged(true);});
 click('classBtn',()=>{
   if(isGuest())return;
@@ -1277,7 +1652,8 @@ click('classBtn',()=>{
 });
 click('lvBtn',()=>{if(isGuest())return;S.lv=(S.lv+1)%3;renderLobby();});
 click('startBtn',hostOnly(startGame));click('resumeBtn',hostOnly(()=>pause(false)));click('quitBtn',hostOnly(toLobby));
-click('nextBtn',hostOnly(nextFromStandings));click('stQuitBtn',hostOnly(toLobby));click('gDoneBtn',()=>{if(isGuest()&&S.garageFrom==='gp')return;closeGarage();});
+click('nextBtn',hostOnly(nextFromStandings));click('stQuitBtn',hostOnly(toLobby));click('gDoneBtn',closeGarage);
+click('sumBtn',hostOnly(summaryToRace));click('sumQuitBtn',hostOnly(toLobby));
 click('againBtn',hostOnly(startGame));click('lobbyBtn',hostOnly(toLobby));
 function menuInput(){
   const st=pressed.has('Enter')||pressed.has('NumpadEnter')||[0,1,2,3].some(i=>padEdge(i,[9]));
@@ -1290,10 +1666,11 @@ function menuInput(){
       if(padEdge(i,[8])){const k=S.slots.findIndex(s=>s&&s.dev==='pad'+i);if(k>=0)leave(k);}
     }
     if(st)startGame();
-  }else if(['intro','countdown','race','post'].includes(S.mode)){if(esc||st)pause(true);}
+  }else if(racingModes.includes(S.mode)){if(esc||st)pause(true);}
   else if(S.mode==='paused'){if(esc||st)pause(false);}
   else if(S.mode==='standings'){if(st)nextFromStandings();}
-  else if(S.mode==='garage'){garageInput();if(st||(esc&&S.garageFrom==='lobby'))closeGarage();}
+  else if(S.mode==='summary'){if(st||(S.sumT<10.5&&[0,1,2,3].some(i=>padEdge(i,[0]))))summaryToRace();if(esc)toLobby();}   // パッドはAでも進める（押しっぱなしで飛ばさないよう少し待つ）
+  else if(S.mode==='garage'){garageInput();if(st||esc)closeGarage();}
   else if(S.mode==='result'){if(st)startGame();if(esc)toLobby();}
 }
 
@@ -1319,6 +1696,20 @@ function init3D(){
     for(let k=0;k<2;k++){const y=k*64+14;x.beginPath();x.moveTo(10,y);x.lineTo(32,y+30);x.lineTo(54,y);x.stroke();}});
   G.padTex.wrapS=G.padTex.wrapT=THREE.RepeatWrapping;G.padTex.repeat.set(1,2);
   G.gPad=sh(new THREE.PlaneGeometry(3.4,6).rotateX(-Math.PI/2));G.mPad=sh(new THREE.MeshBasicMaterial({map:G.padTex,transparent:true,opacity:.95}));
+  /* 浮島のパーツ：形・色・頭の上のマーク（スピード＝矢印、ハンドル＝輪、ダッシュ＝いなずま） */
+  G.gPick=[sh(new THREE.CylinderGeometry(.75,.75,.4,8).rotateX(Math.PI/2)),sh(new THREE.TorusGeometry(.6,.2,8,20)),sh(new THREE.OctahedronGeometry(.8))];
+  G.mPick=PICK.slice(0,3).map(p=>sh(new THREE.MeshToonMaterial({color:p.c,emissive:p.c,emissiveIntensity:.25})));
+  const icon=(t)=>canvasTex(96,96,(x,w,h)=>{x.fillStyle=PICK[t].css;x.strokeStyle='#1d1b2e';x.lineWidth=7;x.beginPath();x.arc(48,48,40,0,Math.PI*2);x.fill();x.stroke();
+    x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=9;x.lineCap='round';x.lineJoin='round';x.beginPath();
+    if(t===0){x.moveTo(26,30);x.lineTo(44,48);x.lineTo(26,66);x.moveTo(48,30);x.lineTo(66,48);x.lineTo(48,66);x.stroke();}
+    else if(t===1){x.arc(48,48,22,0,Math.PI*2);x.moveTo(26,48);x.lineTo(70,48);x.moveTo(48,48);x.lineTo(48,70);x.stroke();}
+    else{x.moveTo(54,18);x.lineTo(32,52);x.lineTo(48,52);x.lineTo(40,78);x.lineTo(66,42);x.lineTo(50,42);x.closePath();x.fill();}});
+  G.mIcon=[0,1,2].map(t=>sh(new THREE.SpriteMaterial({map:icon(t),depthTest:true})));
+  G.gPickRing=sh(new THREE.RingGeometry(1,1.35,28).rotateX(-Math.PI/2));
+  G.mPickRing=PICK.map(p=>sh(new THREE.MeshBasicMaterial({color:p.c,transparent:true,opacity:.7,depthWrite:false})));
+  const aptex=canvasTex(128,128,(x,w,h)=>{x.fillStyle='#ff9a1f';x.beginPath();x.arc(64,64,62,0,Math.PI*2);x.fill();x.strokeStyle='#fff6c0';x.lineWidth=10;
+    for(let k=0;k<3;k++){x.beginPath();x.arc(64,64,14+k*16,0,Math.PI*2);x.stroke();}});
+  G.gAPad=sh(new THREE.CircleGeometry(2.4,28).rotateX(-Math.PI/2));G.mAPad=sh(new THREE.MeshBasicMaterial({map:aptex,transparent:true}));
   G.v1=new THREE.Vector3();
   previewCam=new THREE.PerspectiveCamera(50,1,.1,1200);previewCam.layers.enableAll();
   overCam=new THREE.PerspectiveCamera(55,1,.1,2000);overCam.layers.enableAll();
@@ -1335,7 +1726,7 @@ function resize(){if(!renderer)return;renderer.setSize(app.clientWidth,app.clien
 
 /* ===================== ループ ===================== */
 let last=performance.now(),acc=0;
-const racingModes=['intro','countdown','race','post'];
+const racingModes=['intro','countdown','race','post','collect','cpost'];
 function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -1343,6 +1734,23 @@ function frame(now){
   if(ready){
     S.clock+=dt;
     if(isGuest()){netGuestFrame(dt);}
+    else if(racingModes.includes(S.mode)&&S.stage==='arena'){
+      /* 集めてレース：浮島のパーツ集め */
+      for(const r of roster){
+        let inp={x:0,z:0,dash:false,jump:false};
+        if(r.human)inp=r.dev?devInput(r.dev):netInput(r.seat);else inp=aiArena(r,dt);
+        r.inp=inp;if(inp.dash)r.wantDash=true;if(inp.jump)r.wantJump=true;
+        r.dashCd=Math.max(0,r.dashCd-dt);
+        r.mul=r.human?1:CPU_LV[S.lv].spd+r.ai.var;
+      }
+      acc+=dt;
+      while(acc>=H){for(const r of roster)stepArena(r,H);collide();acc-=H;}
+      updateArena(dt);
+      updateRanks();
+      updateGame(dt);
+      updateHud(dt);
+      if(NET.on)for(const r of roster)if(r.human&&r.msgT>0&&!loc(r))r.msgT-=dt;
+    }
     else if(racingModes.includes(S.mode)){
       for(const r of roster){
         let inp={x:0,z:0,dash:false,jump:false};
@@ -1357,12 +1765,17 @@ function frame(now){
       updateGame(dt);
       updateHud(dt);
       if(NET.on)for(const r of roster)if(r.human&&r.msgT>0&&!loc(r))r.msgT-=dt;   // 相手の画面のメッセージも時間で消す
-    }else if(views.length&&TR&&(S.mode==='standings'||S.mode==='result'||(S.mode==='garage'&&S.garageFrom==='gp'))){
+    }else if(views.length&&TR&&(S.mode==='standings'||S.mode==='result')){
       /* 結果・ガレージ画面の裏：全員CPU操縦で走らせ続ける（音は出さない） */
       for(const r of roster){r.inp=r.state==='run'?aiInput(r,dt,true):{x:0,z:0};if(r.inp.jump)r.wantJump=true;}
       rubberBand();sfxMute=true;
       acc+=dt;while(acc>=H){for(const r of roster)stepRacer(r,H);collide();acc-=H;}
       sfxMute=false;
+    }else if(S.mode==='summary'){
+      /* 集めたパーツの表：少し待つと自動でレースへ */
+      S.sumT-=dt;const n=Math.max(0,Math.ceil(S.sumT));
+      const b=$('sumBtn'),tx='レースへ（'+n+'） ';if(b.dataset.n!==String(n)){b.dataset.n=n;b.innerHTML=tx+'<span style="font-weight:500;font-size:14px">Enter</span>';}
+      if(S.sumT<=0)summaryToRace();
     }else if(S.mode==='lobby'||S.mode==='garage'){
       for(const r of roster){if(!r.root||!r.pos)continue;r.pos.y=(r.gy0||(r.gy0=r.pos.y))+Math.sin(S.clock*2+r.id)*.12;r.gy=r.gy0-K.hover;r.onT=true;}
     }
@@ -1435,33 +1848,33 @@ function netSetup(net){
   app.classList.toggle('net-guest',isGuest());
   if(!NET.on){
     if(was){
-      for(let i=0;i<4;i++)if(S.slots[i]&&S.slots[i].net)S.slots[i]=null;
+      S.slots=[null,null,null,null];loadSeats();   // オフラインに戻ったら、このタブの顔ぶれに戻す
       Object.assign(NET,{applied:null,ph:'',roSig:'',ck:-1,lastEv:-1});
-      $('garage').classList.remove('gw');
       S.mode='play';toLobby();
     }
     return;
   }
   NET.lastIn={};
   if(NET.host){
+    if(!was)S.slots=[null,null,null,null];   // オフラインの顔ぶれ（CPU含む）は持ち込まない
     if(!was||S.mode==='lobby'){netSlotsFromSeats();if(S.mode!=='lobby'&&S.mode!=='garage')toLobby();else lobbyChanged(false);}
     else netReseat();
   }else{
     if(!was){S.slots=[null,null,null,null];NET.applied=null;NET.ph='';NET.roSig='';NET.ck=-1;NET.lastEv=-1;
-      ['result','pause','standings','garage'].forEach(id=>$(id).classList.add('hidden'));}
+      ['result','pause','standings','garage','summary'].forEach(id=>$(id).classList.add('hidden'));}
     renderLobby();
   }
 }
 /* ホスト：状態をまるごと配る（約20回/秒、1KB前後） */
 function netPublish(){
-  if(!TR||!window.MGCNet)return;
+  if((!TR&&!ARENA)||!window.MGCNet)return;
   const M=[];
   roster.forEach((r,k)=>{if(r.human&&r.msgT>0&&r.msg)M.push([k,String(r.msg).slice(0,20),r1(r.msgT),r.msgWarn?1:0]);});
   const st={sid:NET.sid,g:NET.gen,ph:S.mode,pv:S.prev||'',gm:S.gpMode,co:S.course,cls:S.cls,lv:S.lv,
     sl:S.slots.map(s=>!s?-1:s.cpu?-2:s.net?s.seat:-1),
     rs:S.races.map(r=>[r.c,r.rev?1:0]),rn:S.raceNo,
-    ck:NET.cb,cr:[TR.race.c,TR.race.rev?1:0],cl:(TR.race.cl||[]).slice(0,8),
-    t:r1(S.raceT),cd:r2(S.cd),it:r2(S.introT),
+    ck:NET.cb,cr:TR?[TR.race.c,TR.race.rev?1:0]:[0,0],cl:TR?(TR.race.cl||[]).slice(0,8):[],sg:ARENA?1:0,
+    t:r1(S.raceT),cd:r2(S.cd),it:r2(S.introT),ct:r1(S.colT),
     ro:roster.map(r=>[r.slot,r.ex==null?-1:r.ex,r.human?1:0,r.seat==null?-1:r.seat,String(r.name).slice(0,12)]),
     R:roster.map(r=>{
       if(!r.pos)return 0;
@@ -1470,7 +1883,9 @@ function netPublish(){
       return [r2(r.pos.x),r2(r.pos.y),r2(r.pos.z),Math.round(r.yaw*1000)/1000,r1(r.speed),r1(r.vy),f,r.cps,r.rank,ITEM_I[r.item]||0,r.coins,
         Math.round(clamp(1-r.dashCd/cd,0,1)*20),r.place||0,r1(r.finishT||0),Math.round((r.steerVis||0)*10)];}),
     P:roster.map(r=>[r.pts,r.lastRank,r.lastPts,r.earned,r.coinsGot]),
-    M,B:TR.boxes.map(b=>b.on?1:0).join(''),C:TR.coins.map(c=>c.on?1:0).join(''),E:NET.evq};
+    Q:S.gpMode===3?roster.map(r=>{const c=r.col;return c?[c.e,c.h,c.b,ITEM_I[c.it]||0]:0;}):0,
+    A:ARENA?ARENA.picks.slice(0,40).map(p=>[p.t,r1(p.x),r1(p.z),p.pop>0?1:0]):0,
+    M,B:TR?TR.boxes.map(b=>b.on?1:0).join(''):'',C:TR?TR.coins.map(c=>c.on?1:0).join(''):'',E:NET.evq};
   MGCNet.publish({st});
 }
 /* ゲスト：自分の入力（ボタンは押した回数）と、自分のガレージのパーツを送る */
@@ -1493,33 +1908,35 @@ function netRoster(ro){
       short:human&&slot>=0?'P'+(slot+1):'CPU',pts:0,lastRank:0,lastPts:0,earned:0,gridOrder:k,ai:{lane:0,laneT:0,wob:0,skill:.5,var:0,think:0},
       pos:new THREE.Vector3(),idx:0,yaw:0,speed:0,vy:0,grounded:true,state:'run',fallT:0,cps:-1,finished:false,finishT:0,rank:k+1,place:0,
       boostT:0,boostMul:1,dashCd:0,spinT:0,barrierT:0,invT:0,item:null,coins:0,coinsGot:0,wrongT:0,steerVis:0,steerT:0,squash:0,
-      msg:'',msgT:0,msgWarn:false,prog:0,trail:0,mul:1,st:{dashCd:1},gy:0,onT:true,fresh:true,tg:null};
+      msg:'',msgT:0,msgWarn:false,prog:0,trail:0,mul:1,st:{dashCd:1},gy:0,onT:true,fresh:true,tg:null,col:{e:0,h:0,b:0,it:null}};
     makeMeshes(r);return r;});
   views.length=0;$('views').innerHTML='';
 }
 function guestPhase(ph,prev){
   if(ph==='lobby'){NET.ph=ph;toLobby();return;}
   $('lobby').classList.add('hidden');$('stageTag').classList.add('hidden');
-  if(S.mode==='garage'&&S.garageFrom==='lobby')$('garage').classList.add('hidden');
+  $('garage').classList.add('hidden');
   if(ph!=='paused')$('pause').classList.add('hidden');
-  if(['intro','countdown','race','post'].includes(ph))['result','standings','garage'].forEach(id=>$(id).classList.add('hidden'));
+  if(racingModes.includes(ph))['result','standings','summary'].forEach(id=>$(id).classList.add('hidden'));
   const race=S.races[S.raceNo];
-  if(ph==='intro'&&race){S.lastCount=0;const label=S.races.length>1?`第${S.raceNo+1}戦 / 全${S.races.length}戦`:'クイックレース';showBig(raceName(race),'#fff',2.4,label+'　'+CLASSES[S.cls].name);}
-  if(ph==='race'&&prev==='countdown'){showBig('GO!','#ffe066',.8);SFX.go();}
+  if(ph==='intro'&&S.stage==='arena'){S.lastCount=0;showBig('パーツ集め','#fff',2.4,C.time+'秒で集めた強化でレース！');}
+  else if(ph==='intro'&&race){S.lastCount=0;showBig(raceName(race),'#fff',2.4,raceLabel()+'　'+CLASSES[S.cls].name);}
+  if((ph==='race'||ph==='collect')&&prev==='countdown'){showBig('GO!','#ffe066',.8);SFX.go();}
   if(ph==='post'&&prev!=='paused')showBig('フィニッシュ！','#ffe066',2.2);
-  if(ph==='standings'&&race){$('garage').classList.add('hidden');$('result').classList.add('hidden');showStandings();}
-  if(ph==='result'&&race){$('standings').classList.add('hidden');$('garage').classList.add('hidden');if(S.races.length===1)showQuickResult();else showFinal();}
-  if(ph==='garage'&&S.races[S.raceNo+1]){$('standings').classList.add('hidden');openGarage('gp');}
+  if(ph==='cpost'&&prev!=='paused')showBig('タイムアップ！','#ffe066',1.6);
+  if(ph==='summary'&&race){showSummary();}
+  if(ph==='standings'&&race){$('result').classList.add('hidden');showStandings();}
+  if(ph==='result'&&race){$('standings').classList.add('hidden');if(S.races.length===1)showQuickResult();else showFinal();}
   if(ph==='paused')$('pause').classList.remove('hidden');
   S.mode=ph;NET.ph=ph;
 }
 function netApply(st){
   if(!st||typeof st!=='object')return;
   const now=performance.now();
-  const PH=['lobby','intro','countdown','race','post','standings','garage','result','paused'];
+  const PH=['lobby','intro','countdown','race','post','standings','result','paused','collect','cpost','summary'];
   const ph=PH.includes(st.ph)?st.ph:'lobby';
   NET.gen=st.g|0;NET.sid=String(st.sid||'').slice(0,8);
-  S.gpMode=nm(st.gm,0,2,0)|0;S.course=nm(st.co,0,7,0)|0;S.cls=nm(st.cls,0,2,0)|0;S.lv=nm(st.lv,0,2,1)|0;
+  S.gpMode=nm(st.gm,0,MODES.length-1,0)|0;S.course=nm(st.co,0,7,0)|0;S.cls=nm(st.cls,0,2,0)|0;S.lv=nm(st.lv,0,2,1)|0;
   if(Array.isArray(st.sl))S.slots=[0,1,2,3].map(i=>{const v=st.sl[i]|0;if(v===-2)return{cpu:true};if(v>=0&&v<4){const m=NET.seats.find(q=>q.seat===v);return{net:true,seat:v,nick:m?m.nick:'P'+(v+1)};}return null;});
   if(Array.isArray(st.rs))S.races=st.rs.slice(0,8).map(a=>({c:nm(a&&a[0],0,3,0)|0,rev:!!(a&&a[1])}));
   S.raceNo=clamp(st.rn|0,0,Math.max(0,S.races.length-1));
@@ -1527,11 +1944,11 @@ function netApply(st){
   if((st.ck|0)!==NET.ck&&Array.isArray(st.cr)){
     NET.ck=st.ck|0;
     const cl=Array.isArray(st.cl)?st.cl.slice(0,8).map(v=>nm(v,0,2,0)|0):[];
-    buildCourse({c:nm(st.cr[0],0,3,0)|0,rev:!!st.cr[1],cl});
+    if(st.sg)buildArena();else buildCourse({c:nm(st.cr[0],0,3,0)|0,rev:!!st.cr[1],cl});
     for(const r of roster)r.fresh=true;
   }
   if(Array.isArray(st.ro)){const sig=JSON.stringify(st.ro);if(sig!==NET.roSig){NET.roSig=sig;netRoster(st.ro);}}
-  S.raceT=nm(st.t,0,9999,0);S.cd=nm(st.cd,-5,10,0);S.introT=nm(st.it,-5,10,0);S.prev=PH.includes(st.pv)?st.pv:null;
+  S.raceT=nm(st.t,0,9999,0);S.colT=nm(st.ct,-5,99,0);S.cd=nm(st.cd,-5,10,0);S.introT=nm(st.it,-5,10,0);S.prev=PH.includes(st.pv)?st.pv:null;
   const me=guestMe();
   if(Array.isArray(st.R))roster.forEach((r,k)=>{
     const a=st.R[k];if(!Array.isArray(a))return;
@@ -1552,6 +1969,11 @@ function netApply(st){
   if(Array.isArray(st.P))roster.forEach((r,k)=>{const a=st.P[k];if(!Array.isArray(a))return;
     const cg=nm(a[4],0,999,0)|0;if(r===me&&cg>r.coinsGot&&ph==='race')SFX.coin();
     r.pts=nm(a[0],0,999,0)|0;r.lastRank=nm(a[1],0,8,0)|0;r.lastPts=nm(a[2],0,99,0)|0;r.earned=nm(a[3],0,9999,0)|0;r.coinsGot=cg;});
+  if(Array.isArray(st.Q))roster.forEach((r,k)=>{const a=st.Q[k];if(!Array.isArray(a))return;
+    const c={e:nm(a[0],0,C.max,0)|0,h:nm(a[1],0,C.max,0)|0,b:nm(a[2],0,C.max,0)|0,it:ITEM_K[a[3]|0]||null};
+    if(r===me&&ph==='collect'&&c.e+c.h+c.b+(c.it?1:0)>colTotal(r))SFX.pick();
+    r.col=c;});
+  if(ARENA&&Array.isArray(st.A))guestPicks(st.A);
   const ms=new Map();if(Array.isArray(st.M))for(const m of st.M)if(Array.isArray(m))ms.set(m[0]|0,m);
   roster.forEach((r,k)=>{const m=ms.get(k);if(m){r.msg=String(m[1]||'').slice(0,20);r.msgT=nm(m[2],0,99,0);r.msgWarn=!!m[3];}else r.msgT=0;});
   if(TR&&typeof st.B==='string'&&st.B.length===TR.boxes.length)TR.boxes.forEach((b,k)=>{const on=st.B[k]==='1';if(on!==b.on){b.on=on;b.g.visible=on;if(!on)burst(b.pos.x,b.pos.y,b.pos.z,0xffffff,10,6);}b.t=on?0:1e9;});
@@ -1562,19 +1984,38 @@ function netApply(st){
     if(NET.lastEv<0)NET.lastEv=Math.max(0,...ids);
     for(const e of st.E){if(!Array.isArray(e)||(e[0]|0)<=NET.lastEv)continue;NET.lastEv=e[0]|0;
       if(e[1]==='t')toast(String(e[2]||'').slice(0,40));
-      else if(e[1]==='w'){const p={x:nm(e[2],-5000,5000,0),y:nm(e[3],-5000,5000,0),z:nm(e[4],-5000,5000,0)};wave(p,0xb35bff);SFX.shock();}}
+      else if(e[1]==='w'){const p={x:nm(e[2],-5000,5000,0),y:nm(e[3],-5000,5000,0),z:nm(e[4],-5000,5000,0)};wave(p,0xb35bff);SFX.shock();}
+      else if(e[1]==='d'){const t=nm(e[4],0,2,0)|0;burst(nm(e[2],-99,99,0),1.2,nm(e[3],-99,99,0),PICK[t].c,10,6);SFX.bump();}}
   }
   /* 画面の切り替え（ホストのメニューに合わせる） */
   if(ph!==NET.ph)guestPhase(ph,NET.ph);
   else if(ph==='lobby'&&S.mode!=='garage'){const sg=JSON.stringify([st.sl,st.gm,st.co,st.cls,st.lv,NET.seats,NET.cpu]);if(sg!==NET.lobSig){NET.lobSig=sg;renderLobby();}}
   /* レースの報酬：ホストが計算した分を自分のセーブに入れる（1レース1回） */
-  if(me&&['post','standings','garage','result'].includes(ph)&&netOnce(NET.gen+':'+S.raceNo)){if(me.earned>0){SAVE.players[0].coins+=me.earned;writeSave();}}
-  if(ph!=='lobby'&&me&&(!views.length||views[0].r!==me))buildViews();
+  if(me&&['post','standings','result'].includes(ph)&&netOnce(NET.gen+':'+S.raceNo)){if(me.earned>0){SAVE.players[0].coins+=me.earned;writeSave();}}
+  if(ph!=='lobby'&&me&&(!views.length||views[0].r!==me||!!views[0].arena!==(S.stage==='arena')))buildViews();
+}
+/* ゲスト：浮島のパーツをホストの一覧に合わせる（同じ種類・ほぼ同じ場所の物は作り直さずに使う） */
+function guestPicks(A){
+  const old=ARENA.picks,used=new Set(),next=[];
+  for(const a of A.slice(0,40)){
+    if(!Array.isArray(a))continue;
+    const t=nm(a[0],0,3,0)|0,x=nm(a[1],-99,99,0),z=nm(a[2],-99,99,0);
+    let p=null;
+    for(const q of old)if(!used.has(q)&&q.t===t&&Math.abs(q.x-x)<.3&&Math.abs(q.z-z)<.3){p=q;break;}
+    if(p)used.add(p);
+    else{p={t,x,z,lock:-1,lockT:0,pop:a[3]?1:0,g:pickMesh(t)};courseGroup.add(p.g);}
+    p.x=x;p.z=z;if(!a[3])p.pop=0;
+    next.push(p);
+  }
+  for(const q of old)if(!used.has(q))courseGroup.remove(q.g);
+  ARENA.picks=next;
 }
 function netGuestFrame(dt){
   const d=window.MGCNet&&MGCNet.get(NET.hostSeat);
   if(d&&d.st&&d!==NET.applied){NET.applied=d;netApply(d.st);}
-  if(!TR)return;
+  if(!TR&&!ARENA)return;
+  if(ARENA)for(const p of ARENA.picks)p.pop=Math.max(0,p.pop-dt*2.2);
+  if(S.mode==='collect')S.colT-=dt;
   if(S.mode==='intro')S.introT-=dt;
   else if(S.mode==='countdown'){S.cd-=dt;const n=Math.ceil(S.cd);if(n!==S.lastCount&&n>0&&n<=3){S.lastCount=n;showBig(String(n),'#fff',.9);SFX.beep();}}
   else if(S.mode==='race')S.raceT+=dt;
@@ -1584,9 +2025,12 @@ function netGuestFrame(dt){
     const e=Math.min(.25,(now-g.t)/1000);
     const px=g.x+g.vx*e,py=g.y+g.vy*e,pz=g.z+g.vz*e;
     const dx=px-r.pos.x,dy=py-r.pos.y,dz=pz-r.pos.z;
-    if(r.fresh||dx*dx+dy*dy+dz*dz>144){r.pos.set(px,py,pz);r.yaw=g.yaw;r.idx=nearestIdx(r.pos);r.fresh=false;}
-    else{r.pos.x+=dx*k;r.pos.y+=dy*k;r.pos.z+=dz*k;r.yaw+=angDiff(r.yaw,g.yaw)*k;updateIdx(r);}
+    const jump=r.fresh||dx*dx+dy*dy+dz*dz>144;
+    if(jump){r.pos.set(px,py,pz);r.yaw=g.yaw;r.fresh=false;}
+    else{r.pos.x+=dx*k;r.pos.y+=dy*k;r.pos.z+=dz*k;r.yaw+=angDiff(r.yaw,g.yaw)*k;}
     r.steerVis+=(r.steerT-r.steerVis)*Math.min(1,dt*8);
+    if(!TR){r.gy=0;r.onT=true;continue;}   // 浮島は平らな地面
+    if(jump)r.idx=nearestIdx(r.pos);else updateIdx(r);
     if(r.state==='fall')r.fallT-=dt;
     const i=r.idx,P=TR.P[i],Sv=TR.Sd[i],T=TR.T[i],ox=r.pos.x-P.x,oz=r.pos.z-P.z,lat=ox*Sv.x+oz*Sv.z;
     r.gy=P.y+(ox*T.x+oz*T.z)*TR.slope[i];r.onT=Math.abs(lat)<=K.W&&!TR.gap[i];
@@ -1597,7 +2041,7 @@ function guestMenuInput(){
   if(S.mode!=='garage')return;
   const st=pressed.has('Enter')||pressed.has('NumpadEnter')||[0,1,2,3].some(i=>padEdge(i,[9])),esc=pressed.has('Escape');
   garageInput();
-  if(S.garageFrom==='lobby'&&(st||esc))closeGarage();
+  if(st||esc)closeGarage();
 }
 (function(){
   const go=()=>{MGCNet.ready.then(netSetup);MGCNet.onSeats(()=>netSetup(MGCNet));MGCNet.onEnd(()=>netSetup({online:false}));};
