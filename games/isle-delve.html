@@ -272,7 +272,9 @@ const T_={
   RESO_MAX:5, RESO_POW:1.5,
   INN_PER_LV:5, START_G:300,
   BAG_GEAR:40, MAX_STACK:99,
-  NET_SEND:50, NET_ALL:3000, NET_CENTER:500
+  NET_SEND:50, NET_ALL:3000, NET_CENTER:500,
+  /* 人数による調整（迷宮にいる人数 1〜4）：hp=敵HP bhp=ボスHP dmg=単体攻撃 aoe=全体攻撃 rew=経験値 brk=ボスの盾 */
+  PS:[null,{hp:.34,bhp:.2,dmg:.37,aoe:.68,rew:1.7,brk:-2},{hp:.56,bhp:.37,dmg:.6,aoe:.85,rew:1.35,brk:-1},{hp:.74,bhp:.55,dmg:.74,aoe:.8,rew:1.12,brk:0},{hp:1,bhp:1,dmg:1,aoe:1,rew:1,brk:0}]
 };
 const expNeed=L=>Math.floor(8*Math.pow(L,1.8)+12);
 const EXP_TOT=[0,0];for(let L=1;L<=T_.MAX_LV;L++)EXP_TOT[L+1]=EXP_TOT[L]+expNeed(L);   // EXP_TOT[L] = Lv L になるのに必要な累計
@@ -435,14 +437,14 @@ const ROBOS=[
 /* ===================== 敵 =====================
    s: HP/ATK/DEF/MAG/RES/SPD/ガード   el: 属性の倍率   sh: 見た目の形 */
 const EN={
-  moslin:{nm:'モスリン',s:[28,9,4,3,3,7,2],el:{fi:W},exp:6,g:5,dr:[['moss',.6],['spore',.05]],sh:'bun',col:0x7cc46a,sc:.8,
+  moslin:{nm:'モスリン',s:[30,10,4,3,3,7,2],el:{fi:W},exp:6,g:5,dr:[['moss',.6],['spore',.05]],sh:'bun',col:0x7cc46a,sc:.8,
     act:[['hit',1,.7],['spore1',0,.3]]},
-  kinobon:{nm:'キノボン',s:[36,11,6,4,4,6,3],el:{fi:W,sl:W},exp:8,g:7,dr:[['cap',.6],['spore',.05]],sh:'bun',col:0xe2b38a,sc:.9,cap:0xd8443c,
+  kinobon:{nm:'キノボン',s:[38,12,6,4,4,6,3],el:{fi:W,sl:W},exp:8,g:7,dr:[['cap',.6],['spore',.05]],sh:'bun',col:0xe2b38a,sc:.9,cap:0xd8443c,
     act:[['hit',1.1,.8],['sleepall',0,.2]]},
   batbot:{nm:'コウモリボット',s:[22,10,3,2,3,13,2],el:{th:W,bl:R},exp:7,g:6,dr:[['scrap',.5],['spore',.05]],sh:'wing',col:0x6a5a8a,sc:.8,
     act:[['hit2',.55,1]]},
   rockro:{nm:'岩ころ',s:[90,16,14,2,6,5,5],el:{bl:W,ic:W,sl:R},exp:25,g:20,dr:[['moss',1,2],['spore',.15],['star',.1]],sh:'rock',col:0x9a8a78,sc:1.2,elite:1},
-  mashlord:{nm:'マッシュロード',s:[1000,22,10,18,8,10,6],el:{fi:W,sl:W,ic:R},exp:300,g:300,dr:[],sh:'bun',col:0xf0d8b8,sc:2.2,cap:0xc0303a,crown:1,boss:1},
+  mashlord:{nm:'マッシュロード',s:[1500,33,12,26,10,10,6],el:{fi:W,sl:W,ic:R},exp:300,g:300,dr:[],sh:'bun',col:0xf0d8b8,sc:2.2,cap:0xc0303a,crown:1,boss:1},
   haguru:{nm:'ハグルマン',s:[70,20,16,5,8,9,3],el:{th:W,sl:R},exp:18,g:14,dr:[['brass',.6],['sand',.05]],sh:'gear',col:0xc8a050,sc:.9,
     act:[['hit',1,.7],['selfdef',0,.3]]},
   tiktak:{nm:'チクタク蜂',s:[48,18,8,8,8,16,2],el:{ic:W},exp:16,g:12,dr:[['spring',.6],['sand',.05]],sh:'wing',col:0xffc531,sc:.8,
@@ -450,14 +452,14 @@ const EN={
   pghost:{nm:'振り子の亡霊',s:[60,10,8,22,18,11,3],el:{li:W,bl:R,dk:N0},exp:20,g:16,dr:[['spring',.3],['sand',.08]],sh:'ghost',col:0xa8b8ff,sc:.9,
     act:[['curse',0,.4],['dark',1.1,.6]]},
   zenmai:{nm:'ゼンマイ兵',s:[180,28,22,6,12,8,5],el:{th:W,bl:W},exp:60,g:50,dr:[['brass',1,2],['sand',.15],['star',.1]],sh:'gear',col:0x8a7a9a,sc:1.25,elite:1},
-  chrono:{nm:'クロノガード',s:[2200,40,24,45,20,15,6],el:{th:W,ic:R},exp:1100,g:900,dr:[],sh:'gear',col:0xd0b060,sc:2.2,clock:1,boss:1},
+  chrono:{nm:'クロノガード',s:[1800,40,24,42,20,15,6],el:{th:W,ic:R},exp:1100,g:900,dr:[],sh:'gear',col:0xd0b060,sc:2.2,clock:1,boss:1},
   crystan:{nm:'クリスタン',s:[110,26,30,10,10,8,3],el:{bl:W,sl:R,ic:R},exp:30,g:26,dr:[['shine',.6],['dcry',.05]],sh:'rock',col:0x8fd8ff,sc:.95,crys:1,
     act:[['selfdef',0,.3],['hit',1.1,.7]]},
   mole:{nm:'炭鉱モグラ',s:[130,34,18,6,10,10,3],el:{ic:W,sl:W},exp:32,g:28,dr:[['ore',.6],['dcry',.05]],sh:'mole',col:0x7a5a48,sc:1},
   lampeat:{nm:'ランプ食い',s:[90,20,14,30,22,14,2],el:{li:W,dk:R},exp:28,g:24,dr:[['shine',.4],['dcry',.08]],sh:'ghost',col:0x4a3a6a,sc:.95,
     act:[['eatlight',1,.5],['hit',1,.5]]},
   golem:{nm:'鉱石ゴーレム',s:[400,44,40,10,20,6,6],el:{bl:W,th:W},exp:110,g:110,dr:[['ore',1,3],['dcry',.2],['star',.15]],sh:'rock',col:0x6a7080,sc:1.5,crys:1,elite:1},
-  drake:{nm:'ジェムドレイク',s:[4500,58,36,60,34,20,7],el:{},exp:2400,g:2000,dr:[],sh:'drake',col:0xd04a5a,sc:2.2,boss:1}
+  drake:{nm:'ジェムドレイク',s:[4100,58,36,60,34,20,7],el:{},exp:2400,g:2000,dr:[],sh:'drake',col:0xd04a5a,sc:2.2,boss:1}
 };
 const EN_ORDER=['moslin','kinobon','batbot','rockro','mashlord','haguru','tiktak','pghost','zenmai','chrono','crystan','mole','lampeat','golem','drake'];
 const SCALE=[{nm:'赤',col:0xe04a4a,el:{ic:W,fi:R}},{nm:'青',col:0x3a7aff,el:{th:W,ic:R}},{nm:'黄',col:0xffc531,el:{fi:W,th:R}}];
@@ -1168,10 +1170,14 @@ function returnTown(kind){
 const ST_T={poison:3,para:3,sleep:2,blind:3,atkU:3,atkD:3,defU:3,defD:3,magU:3,magD:3,spdU:3,spdD:3,regen:3};
 const OPP={atkU:'atkD',atkD:'atkU',defU:'defD',defD:'defU',magU:'magD',magD:'magU',spdU:'spdD',spdD:'spdU'};
 const isBoss=u=>u.s===1&&!!EN[u.k].boss;
-function mkEnemy(k,fl,idx,row){
-  const e=EN[k],s=e.s,f=e.boss?1:1+.06*(fl-1),f2=e.boss?1:1+.08*(fl-1);
-  return {id:'e'+idx,s:1,k,nm:e.nm,hp:Math.round(s[0]*f),mh:Math.round(s[0]*f),atk:Math.round(s[1]*f),def:s[2],mag:Math.round(s[3]*f),res:s[4],spd:s[5],luk:e.boss?10:5,
-    g:s[6],gm:s[6],st:{},row,at:0,da:0,ko:0,ai:{n:0,used:{},wind:0,clock:1,col:0,cc:0,spdUp:0,steal:0},exp:Math.round(e.exp*f2),gold:Math.round(e.g*f2)};
+/* 人数の調整値（ホストが、迷宮にいる人数から決める） */
+const psOf=n=>T_.PS[clamp(n|0,1,4)];
+const PSN=()=>(G.bt&&G.bt.n)||actIdx().length||1;
+function mkEnemy(k,fl,idx,row,n){
+  const e=EN[k],s=e.s,f=e.boss?1:1+.06*(fl-1),f2=e.boss?1:1+.08*(fl-1),P=psOf(n||PSN());
+  const hp=Math.max(1,Math.round(s[0]*f*(e.boss?P.bhp:P.hp))),g=Math.max(2,s[6]+(e.boss?P.brk:0));
+  return {id:'e'+idx,s:1,k,nm:e.nm,hp,mh:hp,atk:Math.round(s[1]*f),def:s[2],mag:Math.round(s[3]*f),res:s[4],spd:s[5],luk:e.boss?10:5,
+    g,gm:g,st:{},row,at:0,da:0,ko:0,ai:{n:0,used:{},wind:0,clock:1,col:0,cc:0,spdUp:0,steal:0},exp:Math.round(e.exp*f2*P.rew),gold:Math.round(e.g*f2)};
 }
 function mkPartyUnit(i){
   const sv=G.sv,m=sv.party[i],s=calcStats(i);
@@ -1180,21 +1186,22 @@ function mkPartyUnit(i){
 }
 function startBattle(kind,list,opts){
   const run=G.run,D=DUN[run.d],fl=run.fl;opts=opts||{};
-  let ks=[];
+  let ks=[];const pn=actIdx().length||1;
   if(list)ks=list;
-  else if(kind==='tut')ks=['moslin','moslin'];
+  else if(kind==='tut')ks=pn===1?['moslin']:['moslin','moslin'];
   else if(kind==='boss')ks=[D.boss];
-  else if(kind==='elite'||kind==='key')ks=[D.elite,pickR(D.mobs),pickR(D.mobs)];
-  else if(kind==='robo')ks=[pickR(D.mobs),pickR(D.mobs),pickR(D.mobs)];
+  else if(kind==='elite'||kind==='key'){ks=[D.elite];for(let k=0;k<Math.min(2,pn-1);k++)ks.push(pickR(D.mobs));}
+  else if(kind==='robo'){const c=pn===1?2:3;for(let k=0;k<c;k++)ks.push(pickR(D.mobs));}
   else{
-    let n=fl===1?ri(2,3):ri(2,3);if(fl>1&&rnd()<Math.min(.45,.15*(fl-1)))n=4;
+    let n=ri(2,3);if(fl>1&&rnd()<Math.min(.45,.15*(fl-1)))n=4;
     if(opts.alarm)n=ri(3,4);
+    if(pn===1)n=Math.max(1,n-1);else if(pn===2&&n===4)n=3;
     for(let k=0;k<n;k++)ks.push(pickR(D.mobs));
   }
   const u=[];
   for(const i of actIdx())u.push(mkPartyUnit(i));
-  ks.forEach((k,j)=>u.push(mkEnemy(k,fl,j,j<3?0:1)));
-  const bt={kind,u,now:0,turn:null,phase:'start',wait:.9,g:run.reso||0,rew:{exp:0,g:0,dr:{}},opts,ne:ks.length,first:'',rounds:0,log:''};
+  ks.forEach((k,j)=>u.push(mkEnemy(k,fl,j,j<3?0:1,pn)));
+  const bt={kind,u,n:pn,now:0,turn:null,phase:'start',wait:.9,g:run.reso||0,rew:{exp:0,g:0,dr:{}},opts,ne:ks.length,first:'',rounds:0,log:''};
   // 行動順の初期値
   let sur=false,pre=false;
   const band=lightBand(run.light);
@@ -1335,6 +1342,7 @@ function hit1(a,t,o){
     if(t.st.defU)d*=.75;if(t.st.defD)d*=1.25;if(t.st.guard)d*=.5;
   }else{if(t.st.guard)d*=.5;}
   if(t.st.brk)d*=T_.BREAK_DMG;
+  if(a.s===1){const P=psOf(PSN());d*=o.aoe?P.aoe:P.dmg;}
   d=Math.floor(d*(.9+rnd()*.2));
   if(mult===0){res.d=0;res.f|=64;return res;}
   if(mult<0){res.d=Math.abs(d);res.f|=4;return res;}
@@ -1415,7 +1423,7 @@ function skCost(u,k){const c=SK[k].en;return Math.ceil(c*(1-(u.x?u.x.thrift:0)/1
 function validCmd(u,kind,id,tgt){
   const bt=G.bt;
   if(kind===0)return tgtOk(u,'e',tgt);
-  if(kind===1){const S=SK[id];if(!S||S.pas||!u.sk.includes(String(id).split(':')[0]))return false;if(u.en<skCost(u,id.split(':')[0]))return false;return tgtOk(u,S.tg,tgt);}
+  if(kind===1){const b=String(id).split(':')[0],S=SK[b];if(!S||S.pas||!u.sk.includes(b))return false;if(u.en<skCost(u,b))return false;return tgtOk(u,S.tg,tgt);}
   if(kind===2)return true;
   if(kind===3){const I=ITEMS[id];if(!I||!I.bt||(G.sv.items[id]||0)<1)return false;if(id==='smoke')return bt.kind!=='boss'&&bt.kind!=='elite'&&bt.kind!=='key';return tgtOk(u,I.tg||'',tgt);}
   if(kind===4){const t=unit(tgt);return !!t&&t.s===0&&t!==u&&t.row!==u.row;}
@@ -1506,7 +1514,7 @@ function syncParty(){
 function enemyAct(u){
   const bt=G.bt,e=EN[u.k],ai=u.ai,out=[];let label=u.nm,wt=1;const warn=null;
   const single=(pw,ty,o)=>{const t=enemyTarget();if(!t)return null;const r=hit1(u,t,Object.assign({ty:ty||'phys',pw,els:o&&o.el?[o.el]:[]},o||{}));applyDmg(u,t,r,{ty:ty||'phys'},out);return t;};
-  const all=(pw,ty,el)=>{for(const t of alive(0)){const r=hit1(u,t,{ty,pw,els:el?[el]:[]});applyDmg(u,t,r,{ty},out);}};
+  const all=(pw,ty,el)=>{for(const t of alive(0)){const r=hit1(u,t,{ty,pw,els:el?[el]:[],aoe:1});applyDmg(u,t,r,{ty},out);}};
   const k=u.k;
   if(k==='rockro'){
     if(!ai.charged){ai.charged=1;label+='は力をためている…';out.push([u.id,0,256]);}
@@ -1522,15 +1530,15 @@ function enemyAct(u){
   }else if(k==='mashlord'){
     if(u.hp<=u.mh*.5&&!ai.spdUp){const b=eff(u,'spd');ai.spdUp=1;const a=eff(u,'spd');u.at=bt.now+(u.at-bt.now)*b/a;logEv('マッシュロードがいきりたった！ 速さアップ');}
     const n=ai.n;
-    if(n===0){label+='：胞子の雨';for(const t of alive(0)){const r=hit1(u,t,{ty:'mag',pw:.6,els:[]});applyDmg(u,t,r,{ty:'mag'},out);statusTry(u,t,'poison',.4);if(u.hp<=u.mh*.5)statusTry(u,t,'sleep',.25);}ai.n=1;}
+    if(n===0){label+='：胞子の雨';for(const t of alive(0)){const r=hit1(u,t,{ty:'mag',pw:.6,els:[],aoe:1});applyDmg(u,t,r,{ty:'mag'},out);statusTry(u,t,'poison',.4);if(u.hp<=u.mh*.5)statusTry(u,t,'sleep',.25);}ai.n=1;}
     else if(n===1){label+='：ふみつけ';single(1.6);ai.n=2;}
     else if(n===2){
       const kb=bt.u.filter(x=>x.s===1&&!x.ko&&x.k==='kinobon').length;
-      if(kb<2&&bt.u.filter(x=>x.s===1&&!x.ko).length<6){const idx=bt.u.filter(x=>x.s===1).length;const nu=mkEnemy('kinobon',G.run.fl,idx,1);nu.id='e'+(bt.ne++);nu.at=bt.now+1000/nu.spd*.8;bt.u.push(nu);label+='：なかま呼び（キノボン）';ev('spawn',nu.id);}
+      if(kb<(bt.n<=2?1:2)&&bt.u.filter(x=>x.s===1&&!x.ko).length<6){const idx=bt.u.filter(x=>x.s===1).length;const nu=mkEnemy('kinobon',G.run.fl,idx,1,bt.n);nu.id='e'+(bt.ne++);nu.at=bt.now+1000/nu.spd*.8;bt.u.push(nu);label+='：なかま呼び（キノボン）';ev('spawn',nu.id);}
       else{label+='：ふみつけ';single(1.6);}
       ai.n=3;
     }else if(n===3){label+='は大きくかがんだ…（次に大ジャンプ）';ai.n=4;out.push([u.id,0,256]);}
-    else{label+='：大ジャンプ！';all(1.5,'phys');ai.n=0;}
+    else{label+='：大ジャンプ！';all(1.7,'phys');ai.n=0;}
   }else if(k==='chrono'){
     const x=rnd();
     if(x<.45){label+='：秒針斬り';single(1.3,'phys',{el:'sl'});}
@@ -1540,7 +1548,7 @@ function enemyAct(u){
     const x=rnd(),el=['fi','ic','th'][ai.col];
     if(x<.3){label+='：'+EL[el]+'のブレス';all(1.1,'mag',el);}
     else if(x<.65){label+='：爪';single(1.4);}
-    else if(x<.9){label+='：結晶の雨';for(const t of alive(0)){const r=hit1(u,t,{ty:'phys',pw:.7,els:[]});applyDmg(u,t,r,{ty:'phys'},out);statusTry(u,t,'blind',.3);}}
+    else if(x<.9){label+='：結晶の雨';for(const t of alive(0)){const r=hit1(u,t,{ty:'phys',pw:.7,els:[],aoe:1});applyDmg(u,t,r,{ty:'phys'},out);statusTry(u,t,'blind',.3);}}
     else if(ai.steal<2){ai.steal++;label+='：光を奪う（あかり −10）';G.run.light=Math.max(0,G.run.light-10);out.push([u.id,0,256]);}
     else{label+='：爪';single(1.4);}
   }else{
@@ -1564,7 +1572,7 @@ function enemyAct(u){
 }
 function bossBell(u){
   const bt=G.bt,out=[];u.bellNow=1;u.ai.clock=1;
-  for(const t of alive(0)){const r=hit1(u,t,{ty:'mag',pw:1.8,els:[]});applyDmg(u,t,r,{ty:'mag'},out);}
+  for(const t of alive(0)){const r=hit1(u,t,{ty:'mag',pw:1.5,els:[],aoe:1});applyDmg(u,t,r,{ty:'mag'},out);}
   ev('act',u.id,'クロノガード：零時の鐘！',out);ev('sfx','bell');bt.log='零時の鐘！';
   turnEnd(u,1);bt.phase='anim';bt.wait=T_.ACT_ANIM*1.4/G.cfg.spd;dirty();
 }
@@ -1729,7 +1737,7 @@ function apply(seat,a){
   if(G.sc==='make'){
     if(t!=='mk')return false;const ch=a[1]|0,f=a[2],v=a[3];if(!G.mk||!canEdit(seat,ch))return false;const m=G.sv.party[ch];
     if(f==='nm'){const s=String(v||'').replace(/[<>&"'\s]/g,'').slice(0,6);if(!s)return false;m.nm=s;}
-    else if(f==='job'){if(!JOBS[v])return false;m.job=v;m.eq={w:0,a:0,x1:0,x2:0};G.sv.gear=G.sv.gear.filter(g=>isEquipped(G.sv,g.u));starterGear(G.sv,m);const s=calcStats(ch);m.hp=s.hp;m.en=s.en;}
+    else if(f==='job'){if(!JOBS[v])return false;m.job=v;m.eq={w:0,a:0,x1:0,x2:0};G.sv.gear=G.sv.gear.filter(g=>isEquipped(G.sv,g.u));starterGear(G.sv,m);m.row=JOBS[v].row;const s=calcStats(ch);m.hp=s.hp;m.en=s.en;}
     else if(f==='row'){m.row=v?1:0;}
     else if(f==='ok'){G.mk.ok[seat]=v?1:0;
       if(humanSeats().every(i=>G.mk.ok[i])){G.mk=null;G.sc='town';G.sv.party.forEach((p,i)=>{const s=calcStats(i);p.hp=s.hp;p.en=s.en;});writeSave();hint(10);logEv('探検隊の結成だ！');}}
@@ -2421,7 +2429,7 @@ function lobbyMenu(){
   if(NET.on){
     if(!NET.cpu){for(let i=0;i<4;i++)if(!NET.seats.find(s=>s.seat===i))items.push({t:(i+1)+'番の席：'+(LOB.addCpu[i]?'CPUが入る':'空き（人だけ）'),sub:'決定で切りかえ',ok:()=>{LOB.addCpu[i]=LOB.addCpu[i]?0:1;hostSeats();}});}
   }else{
-    items.push({t:'空いた席：'+(LOB.cpu?'CPUが入る':'留守番（人だけで遊ぶ）'),sub:'決定で切りかえ',ds:'人だけで遊ぶと、空いた席のキャラは町で留守番します（冒険に出るのは席に入った人のキャラだけ）',ok:()=>{LOB.cpu=!LOB.cpu;syncLobbySl();}});
+    items.push({t:'空いた席：'+(LOB.cpu?'CPUが入る':'留守番（人だけで遊ぶ）'),sub:'決定で切りかえ',ds:'人だけで遊ぶと、空いた席のキャラは町で留守番します（冒険に出るのは席に入った人のキャラだけ）。敵の強さは冒険に出る人数に合わせて変わるので、1人でも遊べます',ok:()=>{LOB.cpu=!LOB.cpu;syncLobbySl();}});
     if(humanSeats().length===1&&LOB.cpu)items.push({t:'仲間の操作：'+(LOB.selfAll?'ぜんぶ自分で':'CPUにまかせる'),sub:'決定で切りかえ',ds:'1人のとき、仲間3人をCPUにするか、4人とも自分で操作するか',ok:()=>{LOB.selfAll=!LOB.selfAll;syncLobbySl();}});
     if(humanSeats().length>1)items.push({t:'マウスの担当：P'+(LOB.mouse+1),sub:'決定で切りかえ',ok:()=>{const h=humanSeats();LOB.mouse=h[(h.indexOf(LOB.mouse)+1)%h.length];}});
   }
@@ -3069,7 +3077,7 @@ function enemyLabel(x,o){
   if(x[12]&&o.koT>=1){el.style.display='none';return;}el.style.display='';
   const e=EN[x[1]];const h=(e.boss?2.6:1.5)*o.scale+.2;
   const p=proj(new THREE.Vector3(o.g.position.x,h,o.g.position.z));
-  el.style.transform=`translate(${p.x|0}px,${p.y|0}px) translate(-50%,-100%)`;
+  el.style.transform=`translate(${p.x|0}px,${Math.max(e.boss?150:0,p.y)|0}px) translate(-50%,-100%)`;
   // 中身（変わったときだけ）
   const book=V.t&&V.t.book&&V.t.book[x[1]];
   let wk='';
