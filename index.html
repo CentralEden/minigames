@@ -122,6 +122,7 @@ body.in-room nav{top:var(--barh,54px)}
 /* ---------- 分類 ---------- */
 const CATS=[
   {id:'mini',name:'ミニゲーム',time:'1ラウンド 20〜40秒',detail:'1試合 3〜5分。何度でもすぐ遊び直せる短いゲーム。'},
+  {id:'party',name:'パーティー',time:'1回 8〜15分',detail:'ミニゲームを続けて遊び、その結果で競うモード。大会で合計点を競ったり、順位で島を取り合ったりする。'},
   {id:'mid',name:'30分前後',time:'1回 20〜40分',detail:'コースやステージをいくつも続けて遊ぶ、ひと区切りのあるゲーム。'},
   {id:'long',name:'数時間',time:'1回 1〜3時間',detail:'物語や冒険をじっくり進める長めのゲーム。途中で中断して続きから遊ぶ。'},
   {id:'grow',name:'育成・くり返し',time:'1回 10〜30分 × 何度も',detail:'1回では終わらず、遊ぶたびにキャラクターや装備を強化していくゲーム。'}
@@ -130,19 +131,21 @@ const CATS=[
 /* ---------- ゲーム一覧（ここに足していく） ---------- */
 const GAMES=[
   {id:'pop-arena',cat:'mini',title:'ポップアリーナ',desc:'体当たりで相手を場外へ。床は外側から崩れていく。',tags:['1〜4人','押し出し','サバイバル'],art:'pop'},
-  {id:'coin-rush',cat:'mini',title:'コインラッシュ',desc:'降ってくるコインを集める。体当たりで相手のコインをばらまける。',tags:['1〜4人','40秒','得点'],art:'coin'},
-  {id:'paint-battle',cat:'mini',title:'ペイントバトル',desc:'走ったところが自分の色に。いちばん広く塗った人の勝ち。',tags:['1〜4人','35秒','陣取り'],art:'paint'},
-  {id:'bomb-tag',cat:'mini',title:'ボムタッチ',desc:'触ると爆弾が移る。爆発したときに持っていたら脱落。',tags:['1〜4人','鬼ごっこ','サバイバル'],art:'bomb'},
-  {id:'spin-bar',cat:'mini',title:'くるくるバー',desc:'中心から回るバーをジャンプでよける。だんだん速くなる。',tags:['1〜4人','タイミング','サバイバル'],art:'bar'},
-  {id:'king-circle',cat:'mini',title:'キングサークル',desc:'光る円にひとりでいるとポイント。円はどんどん移動する。',tags:['1〜4人','40秒','陣取り'],art:'king'},
+  {id:'coin-rush',cat:'mini',title:'コインラッシュ',desc:'降ってくるコインを集める。体当たりでばらまける。宝箱と最後のゴールドラッシュで逆転も。',tags:['1〜4人','30秒','得点'],art:'coin'},
+  {id:'paint-battle',cat:'mini',title:'ペイントバトル',desc:'走ったところが自分の色に。ダッシュは太く塗れる。壁で区切られた床を広く塗った人の勝ち。',tags:['1〜4人','30秒','陣取り'],art:'paint'},
+  {id:'bomb-tag',cat:'mini',title:'ボムタッチ',desc:'触ると爆弾が移る。柱を回って逃げろ。爆発したときに持っていたら脱落。',tags:['1〜4人','鬼ごっこ','サバイバル'],art:'bomb'},
+  {id:'spin-bar',cat:'mini',title:'くるくるバー',desc:'赤いバーは跳んで、青いバーはくぐってよける。床は外側から落ちていく。',tags:['1〜4人','タイミング','サバイバル'],art:'bar'},
+  {id:'king-circle',cat:'mini',title:'キングサークル',desc:'光る円にひとりでいるとポイント。円は移動し、最後は金色で2倍。',tags:['1〜4人','40秒','陣取り'],art:'king'},
   {id:'star-haul',cat:'mini',title:'ほしはこび',desc:'星を拾って自分の基地へ運ぶ。体当たりで横取りできる。',tags:['1〜4人','40秒','運搬'],art:'coin'},
-  {id:'sleepy-watch',cat:'mini',title:'ねむりの見張り番',desc:'見張りが起きたら止まれ！動いているとスタートへ戻される。',tags:['1〜4人','40秒','タイミング'],art:'king'},
+  {id:'sleepy-watch',cat:'mini',title:'ねむりの見張り番',desc:'5つのアトラクションを越えて、最初にベッドへ着いた人の勝ち。見張りが起きたら止まれ！',tags:['1〜4人','最大75秒','レース'],art:'king'},
   {id:'boulder-roll',cat:'mini',title:'ゴロゴロ大玉',desc:'光った列を転がってくる大玉をよけて、最後まで生き残れ。',tags:['1〜4人','よけゲー','サバイバル'],art:'pop'},
-  {id:'pump-balloon',cat:'mini',title:'ふくらめバルーン',desc:'風船をたたくと得点。でも割ってしまったら点が半分！',tags:['1〜4人','40秒','度胸試し'],art:'bomb'},
-  {id:'pad-scramble',cat:'mini',title:'パッドとりあい',desc:'合図で降ってくる、人数より1枚少ないパッドを奪い合う。',tags:['1〜4人','イス取り','サバイバル'],art:'king'},
+  {id:'pump-balloon',cat:'mini',title:'ふくらめバルーン',desc:'5つの風船から狙いを選んでふくらませる。割ったら点が半分！金の風船は2倍。',tags:['1〜4人','30秒','度胸試し'],art:'bomb'},
+  {id:'pad-scramble',cat:'mini',title:'パッドとりあい',desc:'合図で降ってくる、人数より1枚少ないパッドを奪い合う。最後の一瞬はロックで守られる。',tags:['1〜4人','イス取り','サバイバル'],art:'king'},
   {id:'crumble-trail',cat:'mini',title:'あしあとガラガラ',desc:'歩いた床が崩れていく。最後まで立っていた人の勝ち。',tags:['1〜4人','床崩し','サバイバル'],art:'paint'},
   {id:'cloud-hop',cat:'mini',title:'くもわたりダイス',desc:'もう一歩？止まる？カミナリに気をつけて雲をわたるダイスゲーム。',tags:['1〜4人','考える','5分'],art:'race'},
   {id:'volt-bid',cat:'mini',title:'ボルトビッド',desc:'エネルギーをこっそり賭けて、おみやげを競り落とすカードゲーム。',tags:['1〜4人','考える','5分'],art:'lab'},
+  {id:'sky-cup',cat:'party',title:'スカイカップ',desc:'ランダムに選ばれるミニゲームを続けて遊ぶ大会。順位で点をもらい、合計点で優勝を決める。',tags:['1〜4人','大会','3〜7本'],art:'cup'},
+  {id:'sky-conquest',cat:'party',title:'そらとり合戦',desc:'ミニゲームの順位で行動ポイントをもらい、浮島を取ったり奪ったりする陣取り合戦。',tags:['1〜4人','陣取り','考える'],art:'map'},
   {id:'race-gp',cat:'mid',title:'浮島レースグランプリ',desc:'空の浮島コースを走り、強化して総合優勝をめざす。',tags:['1〜4人','レース','育成'],art:'race'},
   {id:'coop-tower',cat:'mid',title:'協力タワー',desc:'みんなで肩車や箱を使い、ギミックだらけの10階建ての塔を登ろう。',tags:['1〜4人','協力','続きから'],art:'tower'},
   {id:'isle-link',cat:'mid',title:'浮島つなぎ',desc:'島のタイルをつなげて、ロボで旗を立てる陣取りボードゲーム。',tags:['1〜4人','考える','ボードゲーム'],art:'race'},
@@ -167,6 +170,8 @@ const ART={
   tower:`<rect width="320" height="180" fill="#b9c6ff"/><rect x="120" y="20" width="80" height="160" fill="#8c7bd6"/><rect x="104" y="60" width="112" height="10" fill="#fff"/><rect x="104" y="110" width="112" height="10" fill="#fff"/>${bot(140,98,12,'#ffc531',1)}${bot(178,48,12,'#2ed39a',-1)}`,
   adv:`<rect width="320" height="180" fill="#ffd3a1"/><path d="M40 120 l40-50 l30 30 l40-60 l50 80z" fill="#9a7bb8"/><ellipse cx="200" cy="140" rx="110" ry="22" fill="#bfe8a8"/>${bot(220,120,16,'#ff4d5e',-1)}`,
   lab:`<rect width="320" height="180" fill="#d7e3ea"/><rect x="40" y="130" width="240" height="14" fill="#8a96a8"/>${bot(160,98,30,'#3d7bff',0)}<rect x="196" y="80" width="40" height="12" rx="4" fill="#ffc531"/><circle cx="90" cy="60" r="16" fill="none" stroke="#8a96a8" stroke-width="8"/>`,
+  cup:`<rect width="320" height="180" fill="#ffd56b"/><rect x="40" y="118" width="70" height="40" fill="#c0c7d6"/><rect x="125" y="98" width="70" height="60" fill="#ffe066" stroke="#c98f00" stroke-width="3"/><rect x="210" y="128" width="70" height="30" fill="#e3a46b"/><text x="160" y="140" font-size="30" font-weight="800" text-anchor="middle" fill="#1d1b2e">1</text>${bot(160,74,22,'#ff4d5e',0)}${bot(75,96,18,'#3d7bff',1)}${bot(245,108,16,'#2ed39a',-1)}${[[60,30,'#ff4d8d'],[110,20,'#3d7bff'],[200,26,'#2ed39a'],[260,40,'#ff4d5e'],[150,30,'#fff']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="9" height="5" fill="${c}" transform="rotate(30 ${x} ${y})"/>`).join('')}`,
+  map:`<rect width="320" height="180" fill="#9adfff"/>${Array.from({length:20},(_,k)=>{const i=k%5,j=k/5|0,o=[0,0,-1,-1,1,0,-1,-1,-1,1,2,-1,3,-1,-1,2,2,-1,3,3][k],c=o<0?'#f3ffe8':['#ff4d5e','#3d7bff','#ffc531','#2ed39a'][o];return `<ellipse cx="${60+i*50}" cy="${36+j*36}" rx="21" ry="12" fill="${c}" stroke="#5aa36a" stroke-width="3"/>`}).join('')}<path d="M152 98 l6 12 l8-10 l8 10 l6-12 v18 h-28z" fill="#ffc928"/>`,
   rogue:`<rect width="320" height="180" fill="#3c3a5a"/><rect x="110" y="30" width="100" height="150" fill="#5b5880"/><rect x="146" y="120" width="28" height="60" rx="14" fill="#ffd36b"/>${bot(110,150,14,'#ff4d5e',1)}${bot(212,150,14,'#2ed39a',-1)}`
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,19 +198,26 @@ document.getElementById('main').innerHTML=CATS.map(c=>{
 /* ---------- ゲームを開く ---------- */
 const player=document.getElementById('player'),frame=document.getElementById('frame');
 let current=null,lastBtn=null;
-function open(id,fromNet){
+function open(id,fromNet,hash){
   const g=GAMES.find(x=>x.id===id&&!x.off);if(!g)return;
+  if(!fromNet&&g.cat==='party')modeFresh(id);
   if(R.locked&&!fromNet){
     if(!R.isHost)return;            // ゲストはホストが選ぶのを待つ
     hostPick(id);return;
   }
   current=id;player.hidden=false;document.body.style.overflow='hidden';
-  frame.src='games/'+id+'.html';
-  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  frame.src='games/'+id+'.html'+(hash||'');
+  const h=MP.page&&(MP.page===id||MP.pending)?MP.page:id;
+  if(location.hash!=='#'+h)history.replaceState(null,'','#'+h);
   renderBar();
 }
 function close(fromNet){
   if(!current)return;
+  if(!fromNet&&MP.page){
+    // パーティーモードの途中：確かめてから閉じる（続きは sessionStorage に残る）
+    if(MP.state&&(!R.locked||R.isHost)&&!confirm('モードを中断して目録にもどりますか？\n（同じタブなら、あとで続きから再開できます）'))return;
+    MP.page=null;MP.pending=null;MP.result=null;
+  }
   if(R.locked&&R.isHost&&!fromNet){hostPick(null);return;}
   if(R.locked&&!R.isHost&&!fromNet)R.dismissed=R.ge;
   current=null;frame.src='about:blank';player.hidden=true;document.body.style.overflow='';
@@ -222,7 +234,7 @@ function route(){const id=location.hash.slice(1);if(R.locked)return;if(GAMES.som
    部屋を作った人（ホスト）がメンバーと遊ぶゲームを決め、ゲームの状態もホストが持つ。
    通信は「いまの自分の状態」を全員に見せるしくみ（presence）だけを使う。 */
 const PCOL=['#ff4d5e','#3d7bff','#ffc531','#2ed39a'];
-const R={cpu:false,on:false,room:null,named:null,code:'',isHost:false,me:'',nick:'',peers:[],roster:[],locked:false,game:null,ge:0,dismissed:-1,err:'',busy:false,lastG:new Map(),gv:0,unsub:null};
+const R={mm:null,ghash:'',cpu:false,on:false,room:null,named:null,code:'',isHost:false,me:'',nick:'',peers:[],roster:[],locked:false,game:null,ge:0,dismissed:-1,err:'',busy:false,lastG:new Map(),gv:0,unsub:null};
 const roomEl=document.getElementById('room'),roomBox=document.getElementById('roomBox');
 const bar=document.getElementById('bar');
 const store={get(k){try{return localStorage.getItem('mgc:'+k);}catch(e){return null;}},set(k,v){try{localStorage.setItem('mgc:'+k,v);}catch(e){}}};
@@ -322,6 +334,7 @@ function onPeers(ch){
     R.roster=roster;
     if(changed)pushHost();
     if(changed&&current)sendSession();
+    checkGo();
   }else{
     const h=hostPeer();
     if(!h){if(R.locked||R.roster.length){R.err='ホストが部屋を出ました。';leaveRoom(true);}return;}
@@ -335,7 +348,10 @@ function onPeers(ch){
     const game=typeof hp.game==='string'?hp.game:null,ge=hp.ge|0;
     if(game!==R.game||ge!==R.ge){
       R.game=game;R.ge=ge;
-      if(game&&R.dismissed!==ge){if(current)close(true);open(game,true);}
+      const mm=hp.mm&&typeof hp.mm==='object'?hp.mm:null;
+      MP.pending=mm&&mm.h==='mgc-match'?{game,token:String(mm.tk||''),slots:[],target:[1,2,3,5].includes(mm.target)?mm.target:1,label:String(mm.label||'').slice(0,40)}:null;
+      R.ghash=mm&&(mm.h==='mgc-match'||mm.h==='mgc-resume')?'#'+mm.h:'';
+      if(game&&R.dismissed!==ge){if(current)close(true);open(game,true,R.ghash);}
       else if(!game&&current)close(true);
     }else if(rChanged&&current)sendSession();
   }
@@ -343,13 +359,13 @@ function onPeers(ch){
   forwardData();
   renderRoom();renderBar();renderCards();
 }
-function pushHost(){if(R.named&&R.isHost)R.named.presence({roster:R.roster,locked:R.locked,game:R.game,ge:R.ge,cpu:R.cpu}).catch(()=>{});}
+function pushHost(){if(R.named&&R.isHost)R.named.presence({roster:R.roster,locked:R.locked,game:R.game,ge:R.ge,cpu:R.cpu,mm:R.mm}).catch(()=>{});}
 function lockRoom(){R.locked=true;pushHost();roomEl.hidden=true;document.body.classList.add('in-room');renderBar();renderCards();}
-function hostPick(id){
-  R.game=id;R.ge++;
+function hostPick(id,mm){
+  R.game=id;R.ge++;R.mm=mm||null;
   if(R.named)R.named.presence({g:null}).catch(()=>{});   // 前のゲームのデータを消してから切り替える
   pushHost();
-  if(id){if(current)close(true);open(id,true);}else close(true);
+  if(id){if(current)close(true);open(id,true,mm&&mm.h?'#'+mm.h:'');}else close(true);
 }
 /* ゲーム（iframe）とのやりとり */
 function postFrame(m){try{frame.contentWindow.postMessage(Object.assign({mgc:'net'},m),'*');}catch(e){}}
@@ -374,12 +390,87 @@ function forwardData(){
 }
 addEventListener('message',e=>{
   if(e.source!==frame.contentWindow)return;
-  const m=e.data;if(!m||m.mgc!=='net')return;
+  const m=e.data;if(!m)return;
+  if(m.mgc==='match'){onMatchMsg(m);return;}
+  if(m.mgc==='mode'){onModeMsg(m);return;}
+  if(m.mgc!=='net')return;
   if(m.type==='hello')sendSession();
   else if(m.type==='pres'&&R.on&&R.locked&&R.named){
     R.named.presence({g:m.data,ge:R.ge}).catch(err=>{if(err&&err.code==='invalid_argument')console.warn('送るデータが大きすぎます',err.message);});
   }
 });
+
+/* ---------- パーティーモード（大会・陣取り合戦）の切り替え役 ----------
+   モードの画面（games/sky-cup.html など）が「このミニゲームをこの席で1試合」と頼むと、
+   iframe をそのミニゲーム（#mgc-match）に切り替え、順位が返ってきたらモードの画面（#mgc-resume）にもどす。
+   モードの途中経過（state）はここで預かり、sessionStorage にも残す。
+   オンラインではホストの目録だけが進め、ゲストはホストが選んだページを開くだけ。 */
+const MODE_KEY='mgc-mode-v1';
+const MP={page:null,state:null,result:null,saved:null,pending:null,helloT:0,goT:0,goSent:false,selfReady:false};
+function modeSave(){try{sessionStorage.setItem(MODE_KEY,JSON.stringify({page:MP.page,state:MP.state}));}catch(e){}}
+function modeFresh(id){
+  let sv=null;try{sv=JSON.parse(sessionStorage.getItem(MODE_KEY)||'null');}catch(e){}
+  Object.assign(MP,{page:id,state:null,result:null,pending:null,saved:sv&&sv.page===id&&sv.state?sv.state:null});
+}
+const drives=()=>!(R.on&&R.locked&&!R.isHost);   // ひとりで（同じ画面で）遊んでいるか、ホスト
+function postChild(m){try{frame.contentWindow.postMessage(Object.assign({v:1},m),'*');}catch(e){}}
+function goFrame(id,hash){
+  if(R.on&&R.locked){if(R.isHost)hostPick(id,{h:hash.slice(1),tk:MP.pending?MP.pending.token:'',label:MP.pending?MP.pending.label:'',target:MP.pending?MP.pending.target:1});return;}
+  if(current)frame.src='about:blank';
+  open(id,true,hash);
+}
+function backToMode(){clearTimeout(MP.helloT);clearTimeout(MP.goT);if(MP.page)goFrame(MP.page,'#mgc-resume');}
+function sendGo(){
+  const P=MP.pending;if(!P||MP.goSent)return;
+  MP.goSent=true;clearTimeout(MP.goT);postChild({mgc:'match',type:'go',token:P.token});
+}
+function checkGo(){
+  // ホスト：全員のミニゲームの準備ができたら（または8秒たったら）始める
+  if(!R.isHost||!MP.pending||!MP.selfReady||MP.goSent)return;
+  const ok=R.roster.every(id=>{if(id===R.me)return true;const p=R.peers.find(q=>q.peer===id);return !p||(p.presence&&p.presence.mr===R.ge);});
+  if(ok)sendGo();
+}
+function onMatchMsg(m){
+  const P=MP.pending;if(!P||current!==P.game)return;
+  if(m.type==='hello'){
+    if(!m.match)return;
+    clearTimeout(MP.helloT);MP.helloT=0;
+    postChild({mgc:'match',type:'match',token:P.token,slots:P.slots,target:P.target,label:P.label});
+  }else if(m.type==='ready'){
+    if(m.token!==P.token)return;
+    if(!drives()){if(R.named)R.named.presence({mr:R.ge}).catch(()=>{});return;}
+    if(!(R.on&&R.locked)){sendGo();return;}
+    MP.selfReady=true;clearTimeout(MP.goT);MP.goT=setTimeout(sendGo,8000);checkGo();
+  }else if((m.type==='result'||m.type==='quit')&&drives()&&m.token===P.token){
+    MP.result=m.type==='result'?{game:P.game,ranks:Array.isArray(m.ranks)?m.ranks.slice(0,4):[],stats:Array.isArray(m.stats)?m.stats.slice(0,4):[],kind:String(m.kind||'')}:{game:P.game,quit:true};
+    MP.pending=null;backToMode();
+  }
+}
+function onModeMsg(m){
+  if(m.type==='hello'){
+    if(!drives()){postChild({mgc:'mode',type:'resume',state:null,result:null,guest:true});return;}
+    if(MP.page!==current)return;
+    postChild({mgc:'mode',type:'resume',state:MP.state,result:MP.result,saved:MP.state?null:MP.saved});
+    return;
+  }
+  if(!drives()||!MP.page||current!==MP.page)return;
+  if(m.type==='save'){MP.state=m.state==null?null:m.state;MP.result=null;MP.saved=null;modeSave();}
+  else if(m.type==='run'){
+    const id=String(m.game||''),g=GAMES.find(x=>x.id===id&&x.cat==='mini'&&!x.off);
+    MP.state=m.state==null?null:m.state;MP.saved=null;
+    if(!g){MP.result={game:id,skipped:true};modeSave();postChild({mgc:'mode',type:'resume',state:MP.state,result:MP.result});return;}
+    MP.pending={game:id,token:Math.random().toString(36).slice(2,10),slots:Array.isArray(m.slots)?m.slots.slice(0,4):[],target:[1,2,3,5].includes(m.target)?m.target:1,label:String(m.label||'').slice(0,40)};
+    MP.result=null;MP.goSent=false;MP.selfReady=false;modeSave();
+    goFrame(id,'#mgc-match');
+    // party.js を使っていないゲームは返事（hello）が来ないので、飛ばしてモードにもどす
+    clearTimeout(MP.helloT);
+    MP.helloT=setTimeout(()=>{if(MP.pending&&MP.pending.game===id){MP.result={game:id,skipped:true};MP.pending=null;backToMode();}},12000);
+  }else if(m.type==='done'){
+    try{sessionStorage.removeItem(MODE_KEY);}catch(e){}
+    Object.assign(MP,{page:null,state:null,result:null,saved:null,pending:null});
+    if(R.on&&R.locked)hostPick(null);else close(true);
+  }
+}
 
 /* 画面 */
 function renderRoom(){
@@ -428,7 +519,7 @@ function renderCards(){
 }
 document.getElementById('onlBtn').addEventListener('click',()=>{roomEl.hidden=false;renderRoom();const f=roomBox.querySelector('input,button');if(f)f.focus();});
 document.getElementById('barRoom').addEventListener('click',()=>{roomEl.hidden=false;renderRoom();});
-document.getElementById('barBack').addEventListener('click',()=>{R.dismissed=-1;if(R.game)open(R.game,true);});
+document.getElementById('barBack').addEventListener('click',()=>{R.dismissed=-1;if(R.game)open(R.game,true,R.ghash);});
 roomBox.addEventListener('click',e=>{
   const id=e.target.id;
   if(id==='mkRoom')enterRoom(newCode(),true);
