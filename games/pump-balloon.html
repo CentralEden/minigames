@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ふくらめバルーン</title>
-<meta name="claude:search" content="中央の風船にダッシュで当たるたびに点が入る、最大4人のローカル対戦3Dミニゲーム。叩くほど風船は大きくなり点数も増えるが、割ってしまうと自分の点が半分になる度胸試し。40秒でいちばん点の多い人がラウンド勝ち。チキンレース、パーティーゲーム。">
+<meta name="claude:search" content="広場のあちこちにある風船にダッシュで当たるたびに点が入る、最大4人のローカル対戦3Dミニゲーム。叩くほど風船は大きくなり点数も増えるが、割ってしまうと自分の点が半分になる。どの風船をねらうか、いつ別の風船に乗りかえるかを考える度胸試し。ときどき出る金の風船は点が2倍。30秒でいちばん点の多い人がラウンド勝ち。チキンレース、パーティーゲーム。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -13,181 +13,206 @@
 <script>
 {
 /* 調整用の数値 */
-const C={TIME:40,LIMIT_MIN:8,LIMIT_MAX:20,VALUE_STEP:4,BR0:1.0,BR_STEP:.09,BR_MAX:2.6,SHAKE_MIN:1,SHAKE_MAX:3,PUMP_BOUNCE:8,POP_R:4.0,POP_PUSH:14,POP_STUN:.6,RESPAWN:1.2,CPU_BRAVE:.12,STRETCH:1.12,LIFT:.35};
+const C={TIME:30,LIMIT_MIN:5,LIMIT_MAX:13,VALUE_STEP:3,BR0:.9,BR_STEP:.12,BR_MAX:2.3,SHAKE_MIN:1,SHAKE_MAX:2,PUMP_BOUNCE:8,POP_R:3.6,POP_PUSH:14,POP_STUN:.6,RESPAWN:2.0,GOLD_CHANCE:.3,CPU_BRAVE:.15,STRETCH:1.12,LIFT:.35};
 /* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
 const SOLO={think:.15,skill:.75};
 function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
 function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 const COLORS=[0xff5fa8,0xb06cff,0xff8a3d,0x3fd8e0];
+const GOLD=0xffc928;
 const CONFETTI=[0xff5fa8,0xffe066,0x7fe0ff,0xffffff,0xb06cff,0x8dff8a];
-const B={pumps:0,limit:12,lead:2,on:true,t:0,r:C.BR0,grow:1,pulse:0,ci:0,id:0};
-let gId=null;
-let grp,ball,ballMat,knot,shine,numSpr,numCv,numTex,lastLabel='';
+/* 風船の台：中央と、ななめ4か所 */
+const SPOTS=[[0,0],[7.2,-7.2],[-7.2,-7.2],[-7.2,7.2],[7.2,7.2]].map(([x,z])=>({x,z}));
+const BS=SPOTS.map((s,k)=>({k,x:s.x,z:s.z,pumps:0,limit:10,lead:2,on:true,t:0,r:C.BR0,grow:1,pulse:0,ci:k%COLORS.length,id:0,gold:false,gId:null,lastLabel:''}));
 
-const valueOf=n=>1+Math.floor(n/C.VALUE_STEP);
+const valueOf=b=>(1+Math.floor(b.pumps/C.VALUE_STEP))*(b.gold?2:1);
 const radiusOf=n=>Math.min(C.BR_MAX,C.BR0+n*C.BR_STEP);
-const shaking=()=>B.on&&B.pumps>=B.limit-B.lead;
+const shaking=b=>b.on&&b.pumps>=b.limit-b.lead;
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 
-function newBalloon(){
-  B.pumps=0;B.limit=ri(C.LIMIT_MIN,C.LIMIT_MAX);B.lead=ri(C.SHAKE_MIN,C.SHAKE_MAX);
-  B.on=true;B.t=0;B.r=C.BR0;B.grow=0;B.pulse=0;B.ci=(B.ci+1)%COLORS.length;B.id++;
-  ballMat.color.setHex(COLORS[B.ci]);knot.material.color.setHex(COLORS[B.ci]);
-  grp.visible=true;numSpr.visible=true;
+function newBalloon(b,host){
+  b.pumps=0;b.limit=ri(C.LIMIT_MIN,C.LIMIT_MAX);b.lead=ri(C.SHAKE_MIN,C.SHAKE_MAX);
+  b.on=true;b.t=0;b.r=C.BR0;b.grow=0;b.pulse=0;b.ci=(b.ci+1)%COLORS.length;b.id++;
+  if(host)b.gold=!BS.some(q=>q!==b&&q.gold&&q.on)&&Math.random()<C.GOLD_CHANCE;
+  paint(b);b.lastLabel='';
+  b.g.visible=true;b.num.visible=true;
 }
-function drawNum(text,hot){
-  const x=numCv.getContext('2d'),w=numCv.width,h=numCv.height;
+function paint(b){
+  const col=b.gold?GOLD:COLORS[b.ci];
+  b.mat.color.setHex(col);b.mat.emissive.setHex(b.gold?0x7a5200:0x331020);b.knot.material.color.setHex(col);
+  b.ring.material.color.setHex(b.gold?GOLD:0xffffff);
+}
+function drawNum(b,text,hot){
+  const x=b.cv.getContext('2d'),w=b.cv.width,h=b.cv.height;
   x.clearRect(0,0,w,h);
   x.font='800 104px "M PLUS Rounded 1c",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
-  x.lineJoin='round';x.lineWidth=18;x.strokeStyle=hot?'#7a0d1e':'#1d1b2e';x.strokeText(text,w/2,h/2+6);
-  x.fillStyle=hot?'#ff4d5e':'#ffffff';x.fillText(text,w/2,h/2+6);
-  numTex.needsUpdate=true;
+  x.lineJoin='round';x.lineWidth=18;x.strokeStyle=hot?'#7a0d1e':b.gold?'#6a4500':'#1d1b2e';x.strokeText(text,w/2,h/2+6);
+  x.fillStyle=hot?'#ff4d5e':b.gold?'#ffe066':'#ffffff';x.fillText(text,w/2,h/2+6);
+  b.tex.needsUpdate=true;
 }
-function pump(p,c,nx,nz){
-  const val=valueOf(B.pumps);
-  B.pumps++;
+function pump(b,p,c,nx,nz){
+  const val=valueOf(b);
+  b.pumps++;
   p.vel.x=nx*C.PUMP_BOUNCE;p.vel.z=nz*C.PUMP_BOUNCE;p.vel.y=3;p.dashT=0;p.knockT=.3;p.squash=.2;
-  if(B.pumps>=B.limit){pop(p,c);return;}
-  p.score+=val;B.pulse=1;
-  const cx=nx*B.r,cz=nz*B.r,cy=C.LIFT+B.r*C.STRETCH;
+  if(b.pumps>=b.limit){pop(b,p,c);return;}
+  p.score+=val;b.pulse=1;
+  const cx=b.x+nx*b.r,cz=b.z+nz*b.r,cy=C.LIFT+b.r*C.STRETCH;
   for(let k=0;k<8;k++)c.particle(cx,cy,cz,k&1?0xffffff:c.COL[p.i],nx*4+(Math.random()-.5)*5,Math.random()*5+2,nz*4+(Math.random()-.5)*5,.45,true,1);
-  c.tone(260+B.pumps*38,.12,'triangle',.08,520+B.pumps*50);
-  if(B.pumps%C.VALUE_STEP===0)c.sfx.coin();
+  c.tone(260+b.pumps*40,.12,'triangle',.08,520+b.pumps*52);
+  if(b.pumps%C.VALUE_STEP===0)c.sfx.coin();
 }
-function pop(p,c){
+function pop(b,p,c){
   const before=p.score;
   p.score=Math.floor(p.score/2);
   for(const q of c.alive()){
-    const d=Math.hypot(q.pos.x,q.pos.z);
+    const dx=q.pos.x-b.x,dz=q.pos.z-b.z,d=Math.hypot(dx,dz);
     if(d>=C.POP_R)continue;
-    const nx=d>1e-3?q.pos.x/d:1,nz=d>1e-3?q.pos.z/d:0;
+    const nx=d>1e-3?dx/d:1,nz=d>1e-3?dz/d:0;
     q.vel.x=nx*C.POP_PUSH;q.vel.z=nz*C.POP_PUSH;q.vel.y=6;q.stunT=C.POP_STUN;q.knockT=.6;q.hitT=.5;q.dashT=0;
   }
-  const cy=C.LIFT+B.r*C.STRETCH;
-  confetti(c);
-  c.burst(0,cy,0,COLORS[B.ci],24,10);
-  c.wave(0,0,COLORS[B.ci],22);c.wave(0,0,0xffffff,14);
-  c.sfx.boom();c.tone(1800,.08,'square',.06,200);c.shake(.6);
+  const cy=C.LIFT+b.r*C.STRETCH;
+  confetti(b,c);
+  c.burst(b.x,cy,b.z,b.gold?GOLD:COLORS[b.ci],24,10);
+  c.wave(b.x,b.z,b.gold?GOLD:COLORS[b.ci],18);c.wave(b.x,b.z,0xffffff,11);
+  c.sfx.boom();c.tone(1800,.08,'square',.06,200);c.shake(.5);
   c.toast(before>0?`${p.name} が わった！ ${before}点 → ${p.score}点`:`${p.name} が わった！`);
-  B.on=false;B.t=C.RESPAWN;grp.visible=false;numSpr.visible=false;
+  b.on=false;b.t=C.RESPAWN;b.g.visible=false;b.num.visible=false;
 }
-
 /* 割れたときの紙ふぶき（ホストとゲストの両方で手元に出す） */
-function confetti(c){
-  const cy=C.LIFT+B.r*C.STRETCH;
-  for(let k=0;k<70;k++){
+function confetti(b,c){
+  const cy=C.LIFT+b.r*C.STRETCH;
+  for(let k=0;k<50;k++){
     const a=Math.random()*Math.PI*2,u=Math.random()*2-1,h=Math.sqrt(1-u*u),s=6+Math.random()*9;
-    c.particle(Math.cos(a)*h*B.r,cy+u*B.r,Math.sin(a)*h*B.r,CONFETTI[k%CONFETTI.length],Math.cos(a)*h*s,Math.abs(u)*s+4,Math.sin(a)*h*s,.9+Math.random()*.7,true,1.1);
+    c.particle(b.x+Math.cos(a)*h*b.r,cy+u*b.r,b.z+Math.sin(a)*h*b.r,CONFETTI[k%CONFETTI.length],Math.cos(a)*h*s,Math.abs(u)*s+4,Math.sin(a)*h*s,.9+Math.random()*.7,true,1.1);
   }
 }
 
-function balloonVisual(c,dt){
-    B.grow=Math.min(1,B.grow+dt*3);
-    B.r+=(radiusOf(B.pumps)-B.r)*Math.min(1,dt*10);
-    B.pulse=Math.max(0,B.pulse-dt*4);
-    const g=B.grow<1?1-Math.pow(1-B.grow,3):1;
-    const r=B.r*g,sh=shaking();
-    const jit=sh?.07+.05*Math.min(1,(B.pumps-(B.limit-B.lead))/2):0;
-    const t=c.S.clock;
-    grp.position.set(sh?Math.sin(t*47)*jit*2:0,0,sh?Math.cos(t*39)*jit*2:0);
-    const pl=Math.sin(B.pulse*Math.PI)*.12;
-    const sy=C.STRETCH*(1-pl*.6),sxz=1+pl+(sh?Math.sin(t*60)*jit*.5:0);
-    ball.scale.set(r*sxz,r*sy,r*sxz);
-    ball.position.y=C.LIFT+r*sy;
-    shine.position.set(-r*.42,C.LIFT+r*sy*1.45,r*.55);shine.scale.set(r*.9,r*1.4,r*.45);
-    knot.position.y=C.LIFT+.05;
-    numSpr.position.set(grp.position.x,C.LIFT+r*sy*2+1.15+Math.sin(t*4)*.08,grp.position.z);
-    const s=(1+B.pulse*.25)*(.7+.3*g);numSpr.scale.set(3.6*s,1.8*s,1);
-    const label='+'+valueOf(B.pumps)+(sh?'!':'');
-    if(label!==lastLabel){lastLabel=label;drawNum('+'+valueOf(B.pumps),sh);}
+function balloonVisual(b,c,dt){
+  b.grow=Math.min(1,b.grow+dt*3);
+  b.r+=(radiusOf(b.pumps)-b.r)*Math.min(1,dt*10);
+  b.pulse=Math.max(0,b.pulse-dt*4);
+  const g=b.grow<1?1-Math.pow(1-b.grow,3):1;
+  const r=b.r*g,sh=shaking(b);
+  const jit=sh?.07+.05*Math.min(1,(b.pumps-(b.limit-b.lead))/2):0;
+  const t=c.S.clock+b.k*1.7;
+  b.g.position.set(b.x+(sh?Math.sin(t*47)*jit*2:0),0,b.z+(sh?Math.cos(t*39)*jit*2:0));
+  const pl=Math.sin(b.pulse*Math.PI)*.12;
+  const sy=C.STRETCH*(1-pl*.6),sxz=1+pl+(sh?Math.sin(t*60)*jit*.5:0);
+  b.ball.scale.set(r*sxz,r*sy,r*sxz);
+  b.ball.position.y=C.LIFT+r*sy+Math.sin(t*1.3)*.05;
+  b.shine.position.set(-r*.42,C.LIFT+r*sy*1.45,r*.55);b.shine.scale.set(r*.9,r*1.4,r*.45);
+  b.knot.position.y=C.LIFT+.05;
+  b.num.position.set(b.g.position.x,C.LIFT+r*sy*2+1.05+Math.sin(t*4)*.08,b.g.position.z);
+  const s=(1+b.pulse*.25)*(.7+.3*g)*.85;b.num.scale.set(3.6*s,1.8*s,1);
+  const label='+'+valueOf(b)+(sh?'!':'')+(b.gold?'g':'');
+  if(label!==b.lastLabel){b.lastLabel=label;drawNum(b,'+'+valueOf(b),sh);}
+}
+function buildBalloon(b,c){
+  const T3=c.THREE;
+  /* 台（ずっと見えている。風船が割れても場所がわかる） */
+  const ped=new T3.Mesh(new T3.CylinderGeometry(1.25,1.4,.16,28),new T3.MeshToonMaterial({color:0xffffff}));ped.position.set(b.x,.06,b.z);ped.receiveShadow=true;c.scene.add(ped);
+  b.ring=new T3.Mesh(new T3.RingGeometry(1.05,1.25,32),new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9}));
+  b.ring.rotation.x=-Math.PI/2;b.ring.position.set(b.x,.15,b.z);c.scene.add(b.ring);
+  b.g=new T3.Group();c.scene.add(b.g);
+  b.mat=new T3.MeshToonMaterial({color:COLORS[b.ci],emissive:0x331020,emissiveIntensity:.25});
+  b.ball=new T3.Mesh(new T3.SphereGeometry(1,32,24),b.mat);b.ball.castShadow=true;b.g.add(b.ball);
+  b.shine=new T3.Mesh(new T3.SphereGeometry(.2,12,8),new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));b.g.add(b.shine);
+  b.knot=new T3.Mesh(new T3.ConeGeometry(.16,.3,10),new T3.MeshToonMaterial({color:COLORS[b.ci]}));b.g.add(b.knot);
+  const str=new T3.Mesh(new T3.CylinderGeometry(.025,.025,C.LIFT,5),new T3.MeshBasicMaterial({color:0x6a5a70}));str.position.y=C.LIFT/2;b.g.add(str);
+  b.cv=document.createElement('canvas');b.cv.width=256;b.cv.height=128;
+  b.tex=new T3.CanvasTexture(b.cv);
+  b.num=new T3.Sprite(new T3.SpriteMaterial({map:b.tex,depthTest:false,transparent:true}));
+  b.num.renderOrder=10;c.scene.add(b.num);
+}
+function resetAll(host){for(const b of BS){newBalloon(b,host);b.grow=1;}}
+
+/* CPU：点数・きょり・こみ具合・割れそうかどうかで、ねらう風船を決める */
+function pickBalloon(p,c){
+  const others=c.alive().filter(q=>q!==p);
+  const losing=others.length&&others.every(q=>q.score>=p.score);
+  let best=null,bv=-1;
+  for(const b of BS){
+    if(!b.on||b.grow<.6)continue;
+    const d=Math.hypot(b.x-p.pos.x,b.z-p.pos.z);
+    let v=valueOf(b)/(d+5);
+    if(shaking(b)){
+      if(c.S.clock>=(p.data.braveAt||0)){p.data.braveAt=c.S.clock+1.2;p.data.brave=Math.random()<C.CPU_BRAVE+(losing?.35:0);}
+      v*=p.score<=2?.9:(p.data.brave?.6:.04);
+    }
+    const crowd=others.filter(q=>Math.hypot(q.pos.x-b.x,q.pos.z-b.z)<d-.5).length;
+    v*=Math.pow(.7,crowd);
+    if(p.data.tg===b.k)v*=1.35;
+    if(v>bv){bv=v;best=b;}
+  }
+  return best;
 }
 
 Party.start({
   title:'ふくらめバルーン',
-  lead:'風船にダッシュで当たると、書いてある数字だけ点が入る。でも割ってしまったら自分の点が半分！ 40秒でいちばん多い人がラウンド勝ち。',
-  howto:'風船は叩くほど大きくなり、数字も増えます。震えだしたら割れる寸前かも。ダッシュで相手をはじいて邪魔するのもあり。',
+  lead:'広場の5つの風船に、ダッシュで当たると書いてある数字だけ点が入る。でも割ってしまったら自分の点が半分！ どの風船をねらうかが勝負。30秒でいちばん多い人がラウンド勝ち。',
+  howto:'風船は叩くほど大きくなり、数字も増えます。震えだしたら割れる寸前かも（あと1〜2回）。大きい風船で点をかせぐか、小さい風船で安全にいくか。金色の風船は点が2倍。割れても少したつと同じ台に新しい風船が出ます。ダッシュで相手をはじいて邪魔するのもあり。',
   mode:'score',time:C.TIME,camera:'fixed',
   resultLabel:'合計ポイント',
-  arena:{shape:'circle',size:6,walls:true,top:[0xffe1ec,0xffffff],side:0xe58fb0,wall:0x8fe3ff,sky:'linear-gradient(#ff7a7a 0%,#ffb37a 45%,#ffe7c2 100%)',fog:0xffd6c4},
+  arena:{shape:'circle',size:8,walls:true,top:[0xffe1ec,0xffffff],side:0xe58fb0,wall:0x8fe3ff,sky:'linear-gradient(#ff7a7a 0%,#ffb37a 45%,#ffe7c2 100%)',fog:0xffd6c4},
+  spawn(idx,n,c){const a=Math.PI/2+idx*Math.PI/2;return [Math.cos(a)*5.2,Math.sin(a)*5.2];},
   init(c){
-    const T3=c.THREE;
-    grp=new T3.Group();c.scene.add(grp);
-    ballMat=new T3.MeshToonMaterial({color:COLORS[0],emissive:0x331020,emissiveIntensity:.25});
-    ball=new T3.Mesh(new T3.SphereGeometry(1,32,24),ballMat);ball.castShadow=true;grp.add(ball);
-    shine=new T3.Mesh(new T3.SphereGeometry(.2,12,8),new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
-    shine.scale.set(1,1.6,.5);grp.add(shine);
-    knot=new T3.Mesh(new T3.ConeGeometry(.16,.3,10),new T3.MeshToonMaterial({color:COLORS[0]}));grp.add(knot);
-    const str=new T3.Mesh(new T3.CylinderGeometry(.025,.025,C.LIFT,5),new T3.MeshBasicMaterial({color:0x6a5a70}));str.position.y=C.LIFT/2;grp.add(str);
-    numCv=document.createElement('canvas');numCv.width=256;numCv.height=128;
-    numTex=new T3.CanvasTexture(numCv);
-    numSpr=new T3.Sprite(new T3.SpriteMaterial({map:numTex,depthTest:false,transparent:true}));
-    numSpr.scale.set(3.6,1.8,1);numSpr.renderOrder=10;c.scene.add(numSpr);
-    B.ci=-1;newBalloon();B.grow=1;
-    if(document.fonts)document.fonts.ready.then(()=>{lastLabel='';});
+    for(const b of BS)buildBalloon(b,c);
+    c.scene.fog.near=55;c.scene.fog.far=130;
+    resetAll(true);
+    if(document.fonts)document.fonts.ready.then(()=>{for(const b of BS)b.lastLabel='';});
   },
-  round(c){cpuTune(c);newBalloon();B.grow=1;lastLabel='';},
+  round(c){cpuTune(c);resetAll(true);for(const p of c.players())p.data.tg=-1;},
   solid(p,c){
-    if(!B.on||B.grow<.6)return;
-    const d=Math.hypot(p.pos.x,p.pos.z),lim=B.r+p.r;
-    if(d>=lim||p.pos.y-p.r>C.LIFT+B.r*2*C.STRETCH)return;
-    const nx=d>1e-4?p.pos.x/d:1,nz=d>1e-4?p.pos.z/d:0;
-    p.pos.x=nx*lim;p.pos.z=nz*lim;
     const m=c.S.mode;
-    if(p.dashT>0&&(m==='play'||m==='lobby')){pump(p,c,nx,nz);return;}
-    const vn=p.vel.x*nx+p.vel.z*nz;
-    if(vn<0){p.vel.x-=nx*vn*1.5;p.vel.z-=nz*vn*1.5;}
+    for(const b of BS){
+      if(!b.on||b.grow<.6)continue;
+      const dx=p.pos.x-b.x,dz=p.pos.z-b.z,d=Math.hypot(dx,dz),lim=b.r+p.r;
+      if(d>=lim||p.pos.y-p.r>C.LIFT+b.r*2*C.STRETCH)continue;
+      const nx=d>1e-4?dx/d:1,nz=d>1e-4?dz/d:0;
+      p.pos.x=b.x+nx*lim;p.pos.z=b.z+nz*lim;
+      if(p.dashT>0&&(m==='play'||m==='lobby')){pump(b,p,c,nx,nz);continue;}
+      const vn=p.vel.x*nx+p.vel.z*nz;
+      if(vn<0){p.vel.x-=nx*vn*1.5;p.vel.z-=nz*vn*1.5;}
+    }
   },
   frame(c,dt){
-    if(!B.on){
-      B.t-=dt;
-      if(B.t<=0)newBalloon();
-      return;
+    for(const b of BS){
+      if(!b.on){b.t-=dt;if(b.t<=0)newBalloon(b,true);continue;}
+      balloonVisual(b,c,dt);
     }
-    balloonVisual(c,dt);
   },
-  /* オンライン：風船の有無・回数・震え具合・色をゲストに渡す（割れる回数そのものは送らない） */
-  netPack(c){return [B.on?1:0,B.pumps,shaking()?B.pumps-(B.limit-B.lead):-1,B.ci,B.id];},
+  /* オンライン：風船ごとに有無・回数・震え具合・色・番号・金かどうかを渡す（割れる回数そのものは送らない） */
+  netPack(c){const a=[];for(const b of BS)a.push(b.on?1:0,b.pumps,shaking(b)?b.pumps-(b.limit-b.lead):-1,b.ci,b.id,b.gold?1:0);return a;},
   netUnpack(c,d){
-    /* 別のゲームの古い状態が届いたときは無視する */
-    if(!Array.isArray(d)||d.length!==5||typeof d[4]!=='number')return;
-    const [on,pumps,sk,ci,id]=d;
-    if(on){
-      if(id!==gId||!B.on){const first=gId===null;B.ci=(ci+COLORS.length-1)%COLORS.length;newBalloon();if(first)B.grow=1;lastLabel='';}
-      else if(pumps>B.pumps){B.pulse=1;c.tone(260+pumps*38,.12,'triangle',.08,520+pumps*50);}
-      B.pumps=pumps;B.lead=1;B.limit=sk>=0?pumps-sk+1:pumps+99;
-    }else if(B.on){
-      if(gId!==null){confetti(c);c.tone(1800,.08,'square',.06,200);c.shake(.6);}
-      B.on=false;grp.visible=false;numSpr.visible=false;
-    }
-    gId=id;
+    if(!Array.isArray(d)||d.length!==BS.length*6||typeof d[4]!=='number')return;
+    BS.forEach((b,k)=>{
+      const [on,pumps,sk,ci,id,gold]=d.slice(k*6,k*6+6);
+      if(on){
+        if(id!==b.gId||!b.on){const first=b.gId===null;b.ci=(ci+COLORS.length-1)%COLORS.length;b.gold=!!gold;newBalloon(b,false);if(first)b.grow=1;}
+        else if(pumps>b.pumps){b.pulse=1;c.tone(260+pumps*40,.12,'triangle',.08,520+pumps*52);}
+        b.pumps=pumps;b.lead=1;b.limit=sk>=0?pumps-sk+1:pumps+99;
+        if(b.gold!==!!gold){b.gold=!!gold;paint(b);b.lastLabel='';}
+      }else if(b.on){
+        if(b.gId!==null){confetti(b,c);c.tone(1800,.08,'square',.06,200);c.shake(.5);}
+        b.on=false;b.g.visible=false;b.num.visible=false;
+      }
+      b.gId=id;
+    });
   },
-  netFrame(c,dt){if(B.on)balloonVisual(c,dt);},
+  netFrame(c,dt){for(const b of BS)if(b.on)balloonVisual(b,c,dt);},
   hud:p=>String(p.score),
   ai(p,c){
     if(soloCpu(c))p.ai.think+=SOLO.think;
-    let d=Math.hypot(p.pos.x,p.pos.z);
-    let ux=d>.01?p.pos.x/d:Math.cos(p.i*1.7),uz=d>.01?p.pos.z/d:Math.sin(p.i*1.7);
-    /* 少しずつ回り込んで、ほかのCPUと重なりにくくする */
-    const a=Math.atan2(uz,ux)+(p.i%2?.25:-.25);ux=Math.cos(a);uz=Math.sin(a);
-    const at=k=>[ux*k,uz*k];
-    if(!B.on||B.grow<.6)return {goal:at(C.BR0+3)};
-    const surf=d-B.r;
-    let attack=true;
-    if(shaking()){
-      const others=c.players().filter(q=>q!==p);
-      const lowest=others.every(q=>q.score>=p.score);
-      if(!(lowest||p.score<=3)){
-        if(c.S.clock>=(p.data.braveAt||0)){p.data.braveAt=c.S.clock+1;p.data.brave=Math.random()<C.CPU_BRAVE;}
-        attack=!!p.data.brave;
-      }
-    }
-    if(attack){
-      if(surf<2.5+.7&&surf>.3&&p.dashCd<=0)return {goal:[0,0],dash:Math.random()<.5+p.ai.skill*.5};
-      return {goal:at(B.r+2.5)};
-    }
-    const q=c.nearest(p,c.alive().filter(q=>q!==p&&Math.hypot(q.pos.x,q.pos.z)-B.r<3));
-    if(q)return c.chase(p,q,.6);
-    return {goal:at(B.r+3.5)};
+    const b=pickBalloon(p,c);
+    if(!b){p.data.tg=-1;return {goal:[p.pos.x*.6,p.pos.z*.6]};}
+    p.data.tg=b.k;
+    const dx=p.pos.x-b.x,dz=p.pos.z-b.z;let d=Math.hypot(dx,dz);
+    let ux=d>.01?dx/d:Math.cos(p.i*1.7),uz=d>.01?dz/d:Math.sin(p.i*1.7);
+    const surf=d-b.r;
+    if(surf<3.2&&surf>.3&&p.dashCd<=0)return {goal:[b.x,b.z],dash:Math.random()<.45+p.ai.skill*.5};
+    /* 近づいたら、少し回り込んでほかの人と重なりにくくする */
+    if(surf<4){const a=Math.atan2(uz,ux)+(p.i%2?.3:-.3);ux=Math.cos(a);uz=Math.sin(a);}
+    return {goal:[b.x+ux*(b.r+2.4),b.z+uz*(b.r+2.4)]};
   }
 });
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ねむりの見張り番</title>
-<meta name="claude:search" content="眠そうな見張りロボが目を開けている間に動くとスタートに戻される、だるまさんがころんだ風の最大4人のローカル対戦3Dミニゲーム。ランプが緑の間に進み、黄色で止まる準備、赤で動いたらアウト。40秒でいちばん多くゴールした人がラウンド勝ち。パーティーゲーム、だるまさんがころんだ。">
+<meta name="claude:search" content="眠そうな見張りロボが目を開けている間に動くと、挑戦中のアトラクションの最初に戻される、だるまさんがころんだ風の最大4人のローカル対戦3Dミニゲーム。とびいし・一本橋・てんめつ床・うごく足場・もどりベルトの5つのアトラクションをこえて、いちばん先にベッドへたどり着いた人の勝ち。ランプが緑の間に進み、黄色で止まる準備、赤で動いたらアウト。パーティーゲーム、だるまさんがころんだ、アスレチック。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -13,14 +13,56 @@
 <script>
 {
 /* 調整用の数値 */
-const C={TIME:40,GREEN:[1.5,3.5],YELLOW:.6,RED:[1.2,2.4],RED_GRACE:.25,MOVE_LIMIT:1.2,CATCH_STUN:.5,GOAL_ROW:-6.5};
+const C={TIME:75,GREEN:[1.8,3.6],YELLOW:.6,RED:[1.1,2.0],RED_GRACE:.25,MOVE_LIMIT:1.2,CATCH_STUN:.5,
+  BLINK_HOLD:1.3,BLINK_WARN:1.0,FERRY_DWELL:.9,FERRY_TRAVEL:1.6,BELT:3.2};
 /* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
 const SOLO={think:.15,skill:.75};
 function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
 function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 const LAMP={green:0x3ee86a,yellow:0xffd21f,red:0xff2e3e};
 const SIGN={green:['すすめ！','#2ec45a'],yellow:['とまる準備！','#e0a800'],red:['うごくな！','#ff2e3e']};
-let phase='green',phaseT=0,phaseAge=0,phaseId=0,W=null,mStart,mGoal,zzz=[],zT=0,elEdge=null,elSign=null,lastSign='';
+const T=1.6,H=1/120;
+
+/* ---------- コース ----------
+   17×17マスの島を、5本のレーン（アトラクション）がジグザグにつなぐ。
+   手前（画面下）のレーンからスタートして、奥のレーンの右はしにある見張りのベッドがゴール。
+   レーンの間は生け垣で仕切られていて、レーンのはしの曲がり角だけで次へ進める。 */
+const LANES=[
+  {j:[6,8],dir:1,cp:[-7,7],end:4.8,name:'とびいし',tip:'すき間はジャンプでこえよう'},
+  {j:[3,5],dir:-1,cp:[7,4],end:5.4,name:'一本橋',tip:'曲がり角はゆっくり'},
+  {j:[0,2],dir:1,cp:[-7,1],end:4.8,name:'てんめつ床',tip:'全部の床が出たらチャンス'},
+  {j:[-3,-1],dir:-1,cp:[7,-2],end:3.4,name:'うごく足場',tip:'足場に乗って運んでもらおう'},
+  {j:[-6,-4],dir:1,cp:[-7,-5],end:99,name:'もどりベルト',tip:'止まると押し戻される'}
+];
+for(const L of LANES)L.zm=(L.j[0]+L.j[1])/2*T;
+const GAPS=[[-5,-4],[-1,0],[3,4]];
+const BEAM=[[5,4],[4,4],[3,4],[3,5],[2,5],[1,5],[0,5],[0,4],[0,3],[-1,3],[-2,3],[-3,3],[-3,4],[-4,4],[-5,4]];
+const BEAMSET=new Set(BEAM.map(b=>b.join()));
+const BLINK=[-5,4];const blinkGroup=i=>(i+5)%2;
+const FERRY={x0:2.6,x1:-2.6,hx:1.4,hz:2.3,z:-2*T};
+const BELT={x0:-5.5*T,x1:5.5*T,z0:-6.5*T,z1:-3.5*T};
+const GOAL_X=6.5*T;
+const HEDGES=[{z:5.5*T,x0:-8.5*T,x1:5.5*T},{z:2.5*T,x0:-5.5*T,x1:8.5*T},{z:-.5*T,x0:-8.5*T,x1:5.5*T},{z:-3.5*T,x0:-5.5*T,x1:8.5*T},{z:-6.5*T,x0:-8.5*T,x1:8.5*T}];
+const HW=.25;
+const OFF=[[-.55,-.55],[.55,-.55],[-.55,.55],[.55,.55]];
+function laneOf(z){const j=Math.round(z/T);for(let k=0;k<LANES.length;k++)if(j>=LANES[k].j[0]&&j<=LANES[k].j[1])return k;return -1;}
+/* 各マスの種類：0=ふつう 1=すき間 2=一本橋 3=てんめつ(グループ0) 4=てんめつ(グループ1) 5=ベルト 6=ベッド 7=スタート 8=芝生（入れない） */
+function kindOf(i,j){
+  if(j<=-7)return 8;
+  const k=laneOf(j*T);
+  if(k===0){if(GAPS.some(g=>i>=g[0]&&i<=g[1]))return 1;return i<=-6?7:0;}
+  if(k===1){if(i>=-5&&i<=5)return BEAMSET.has(i+','+j)?2:1;return 0;}
+  if(k===2){if(i>=BLINK[0]&&i<=BLINK[1])return 3+blinkGroup(i);return 0;}
+  if(k===3){if(i>=-2&&i<=2)return 1;return 0;}
+  if(k===4){if(i>=-5&&i<=5)return 5;if(i>=7)return 6;return 0;}
+  return 0;
+}
+
+let phase='green',phaseT=0,phaseAge=0,phaseId=0,W=null,zzz=[],zT=0,elEdge=null,elSign=null,lastSign='';
+let blinkT=0,blinkG=0,ferryT=0;
+const F={x:FERRY.x0,vx:0,tx:FERRY.x0,dock:'E',left:0,mesh:null};
+let beltTex=null,beltOff=0,ferryMesh=null;
+const blinkTiles=[];let CTX=null;
 
 function rand(r){return r[0]+Math.random()*(r[1]-r[0]);}
 function setPhase(c,ph){
@@ -29,42 +71,95 @@ function setPhase(c,ph){
   else if(ph==='yellow'){phaseT=C.YELLOW;c.tone(1250,.07,'square',.06);c.tone(1250,.09,'square',.06,0,.12);}
   else{phaseT=rand(C.RED);c.tone(180,.4,'sawtooth',.06,120);c.shake(.15);}
 }
-function startZ(c){return 7*c.T;}
-function sendBack(c,p,stun){
-  const lim=c.wallR-1;
-  const x=Math.max(-lim,Math.min(lim,p.pos.x));
-  p.pos.set(x,p.r,startZ(c));p.vel.set(0,0,0);p.dashT=0;p.knockT=0;
+/* マスの状態を変える（ゲストには party.js の床の情報として自動で届く） */
+function setTile(t,s){
+  if(t.state===s)return;
+  if(s===0){t.state=0;t.t=0;t.vy=0;t.m.visible=true;t.m.material[2]=t.top;t.m.position.set(t.x,-.5,t.z);t.m.rotation.set(0,0,0);}
+  else if(s===1){if(t.state===0)CTX.dropTile(t,99);else{t.state=1;t.t=99;}}
+  else{t.state=3;t.m.visible=false;}
+}
+function layout(c){
+  for(const t of c.tiles){const k=kindOf(t.i,t.j);
+    if(k===1||(k===4))setTile(t,3);else{t.state=-1;setTile(t,0);}
+  }
+  blinkT=0;blinkG=0;ferryT=0;
+}
+/* てんめつ床：片方のグループだけ出ている → もう片方が出て、出ていた方が点滅 → 消える、をくり返す */
+function updateBlink(dt){
+  blinkT+=dt;
+  const P=C.BLINK_HOLD+C.BLINK_WARN;
+  if(blinkT>=P){blinkT-=P;blinkG=1-blinkG;}
+  const both=blinkT>=C.BLINK_HOLD;
+  for(const t of blinkTiles){
+    const g=blinkGroup(t.i);
+    if(g===blinkG)setTile(t,both?1:0);
+    else setTile(t,both?0:3);
+  }
+}
+/* うごく足場：東の岸で止まる → 西へ → 西の岸で止まる → 東へ */
+function ferryAt(t){
+  const D=C.FERRY_DWELL,R=C.FERRY_TRAVEL,cy=2*(D+R),u=((t%cy)+cy)%cy;
+  const sm=k=>k*k*(3-2*k);
+  if(u<D)return {x:FERRY.x0,dock:'E',left:D-u};
+  if(u<D+R)return {x:FERRY.x0+(FERRY.x1-FERRY.x0)*sm((u-D)/R),dock:null,left:0};
+  if(u<2*D+R)return {x:FERRY.x1,dock:'W',left:2*D+R-u};
+  return {x:FERRY.x1+(FERRY.x0-FERRY.x1)*sm((u-2*D-R)/R),dock:null,left:0};
+}
+function updateFerry(dt){
+  ferryT+=dt;
+  const f=ferryAt(ferryT);
+  F.vx=dt>0?(f.x-F.x)/dt:0;F.x=f.x;F.dock=f.dock;F.left=f.left;
+}
+function progress(p){
+  const k=p.data.sec||0,L=LANES[k];
+  return k*100+(L.dir>0?p.pos.x+8.5*T:8.5*T-p.pos.x)+(p.data.done?50:0);
+}
+function respawn(c,p,stun){
+  const k=p.data.sec||0,L=LANES[k],o=OFF[p.i];
+  const x=L.cp[0]*T+o[0]*T*.9,z=L.cp[1]*T+o[1]*T*.9;
+  p.pos.set(x,p.r+.4,z);p.vel.set(0,0,0);p.dashT=0;p.knockT=0;p.data.fs=false;p.data.bk=0;
   if(stun)p.stunT=C.CATCH_STUN;
-  c.wave(x,startZ(c),c.COL[p.i],7);
+  c.wave(x,z,c.COL[p.i],7);
 }
 function sim(c,dt,live){
   phaseT-=dt;phaseAge+=dt;
   if(phaseT<=0)setPhase(c,phase==='green'?'yellow':phase==='yellow'?'red':'green');
   for(const p of c.alive()){
-    if(phase==='red'&&phaseAge>=C.RED_GRACE&&Math.hypot(p.vel.x,p.vel.z)>C.MOVE_LIMIT){
+    const sec=p.data.sec||0;
+    if(phase==='red'&&phaseAge>=C.RED_GRACE&&p.pos.y>-1&&Math.hypot(p.vel.x,p.vel.z)>C.MOVE_LIMIT){
       c.burst(p.pos.x,p.pos.y,p.pos.z,0xff2e3e,14,6);
       c.sfx.out();
-      sendBack(c,p,true);
-      c.toast(`${p.name} 見つかった！ スタートへ`);
+      respawn(c,p,true);
+      c.toast(`${p.name} 見つかった！「${LANES[sec].name}」の最初へ`);
       W.alarm=.6;
       continue;
     }
-    if(p.pos.z<C.GOAL_ROW*c.T){
-      if(live)p.score++;
-      c.burst(p.pos.x,p.pos.y+.6,p.pos.z,0xffd84a,22,8);c.wave(p.pos.x,p.pos.z,0xffd84a,12);
-      c.sfx.coin();c.sfx.pick();
-      sendBack(c,p,false);
+    /* 足が地面についているときだけ、進んだレーンを記録する */
+    if(Math.abs(p.pos.y-p.r)<.15){
+      const k=laneOf(p.pos.z);
+      if(k>sec){
+        p.data.sec=k;
+        const L=LANES[k];
+        c.wave(p.pos.x,p.pos.z,c.COL[p.i],9);c.sfx.pick();
+        if(live&&!c.players().some(q=>q!==p&&(q.data.sec||0)>=k))c.toast(`${p.name} が先頭！「${L.name}」 ${L.tip}`);
+      }
+      if((p.data.sec||0)===4&&p.pos.x>GOAL_X){
+        c.burst(p.pos.x,p.pos.y+.6,p.pos.z,0xffd84a,26,9);c.wave(p.pos.x,p.pos.z,0xffd84a,14);
+        c.sfx.coin();c.sfx.pick();
+        if(live){p.data.done=true;p.score=1;c.endRound(p);return;}
+        p.data.sec=0;respawn(c,p,false);
+      }
     }
   }
 }
 function decide(c){
-  const ps=c.players();if(!ps.length)return null;
-  const top=Math.max(...ps.map(p=>p.score));
-  const tied=ps.filter(p=>p.score===top).sort((a,b)=>a.pos.z-b.pos.z);
-  if(tied.length===1)return tied[0];
-  if(tied[1].pos.z-tied[0].pos.z<.5)return null;
-  return tied[0];
+  const ps=c.players().slice().sort((a,b)=>progress(b)-progress(a));
+  if(!ps.length)return null;
+  if(ps[1]&&progress(ps[0])-progress(ps[1])<.5)return null;
+  return ps[0];
 }
+
+/* ---------- 見張りロボ ---------- */
 function makeWatcher(c){
   const T3=c.THREE,g=new T3.Group();
   const mBody=new T3.MeshToonMaterial({color:0x9a9cab}),mDark=new T3.MeshToonMaterial({color:0x4a4a5c});
@@ -79,7 +174,6 @@ function makeWatcher(c){
     const pupil=new T3.Mesh(new T3.SphereGeometry(.24,16,12),new T3.MeshBasicMaterial({color:0xff2e3e}));pupil.position.z=.16;pupil.scale.z=.4;e.add(pupil);
     eyes.push({g:e,white,pupil});
   }
-  /* 両側の柱に大きなランプ（顔をかくさない位置） */
   const lampMat=new T3.MeshBasicMaterial({color:LAMP.green});
   const haloMat=new T3.MeshBasicMaterial({color:LAMP.green,transparent:true,opacity:.35,depthWrite:false});
   const halos=[];
@@ -90,21 +184,128 @@ function makeWatcher(c){
     const halo=new T3.Mesh(new T3.SphereGeometry(1.35,24,16),haloMat);halo.position.copy(lamp.position);g.add(halo);halos.push(halo);
   }
   const ant=new T3.Mesh(new T3.CylinderGeometry(.09,.09,1.1,8),mDark);ant.position.set(0,2.6,-.4);ant.rotation.x=-.3;head.add(ant);
-  /* 両脇の耳ランプ */
   const sideMat=new T3.MeshBasicMaterial({color:LAMP.green});
   for(const x of[-2.35,2.35]){const s=new T3.Mesh(new T3.SphereGeometry(.42,16,12),sideMat);s.position.set(x,.3,.4);head.add(s);}
-  /* 床に見張りの視線（赤の間だけ光る帯） */
+  /* 床に見張りの視線（赤の間だけ光る帯）。島の上だけをおおう */
   const beamMat=new T3.MeshBasicMaterial({color:0xff2e3e,transparent:true,opacity:0,depthWrite:false});
   const beam=new T3.Mesh(new T3.PlaneGeometry(c.wallR*2,c.wallR*2),beamMat);beam.rotation.x=-Math.PI/2;beam.position.set(0,1.66,c.wallR+2.6);g.add(beam);
   g.position.set(0,-1.6,-(c.wallR+2.6));
   c.scene.add(g);
   return {g,head,eyes,lampMat,haloMat,halos,sideMat,beamMat,open:0,alarm:0};
 }
+function textSprite(c,text,color,w){
+  const cv=document.createElement('canvas');cv.width=w||256;cv.height=64;
+  const x=cv.getContext('2d');x.font='800 40px "M PLUS Rounded 1c",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.lineJoin='round';x.lineWidth=10;x.strokeStyle='#1d1b2e';x.strokeText(text,cv.width/2,34);x.fillStyle=color||'#fff';x.fillText(text,cv.width/2,34);
+  const tex=new c.THREE.CanvasTexture(cv);
+  const s=new c.THREE.Sprite(new c.THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+  s.scale.set(4*cv.width/256,1,1);
+  if(document.fonts)document.fonts.ready.then(()=>{x.clearRect(0,0,cv.width,cv.height);x.font='800 40px "M PLUS Rounded 1c",system-ui,sans-serif';x.strokeText(text,cv.width/2,34);x.fillText(text,cv.width/2,34);tex.needsUpdate=true;});
+  return s;
+}
 function zTexture(c){
   const cv=document.createElement('canvas');cv.width=cv.height=64;
   const x=cv.getContext('2d');x.font='800 52px "M PLUS Rounded 1c",sans-serif';x.textAlign='center';x.textBaseline='middle';
   x.lineWidth=8;x.strokeStyle='#1d1b2e';x.strokeText('Z',32,34);x.fillStyle='#ffffff';x.fillText('Z',32,34);
   return new c.THREE.CanvasTexture(cv);
+}
+function beltTexture(c){
+  const cv=document.createElement('canvas');cv.width=cv.height=64;
+  const x=cv.getContext('2d');
+  x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=9;x.lineCap='round';x.lineJoin='round';
+  x.beginPath();x.moveTo(40,14);x.lineTo(22,32);x.lineTo(40,50);x.stroke();
+  const t=new c.THREE.CanvasTexture(cv);t.wrapS=t.wrapT=c.THREE.RepeatWrapping;return t;
+}
+/* コースの見た目（生け垣・足場・ベルト・ベッド・看板） */
+function buildCourse(c){
+  const T3=c.THREE;
+  const mats={
+    7:new T3.MeshToonMaterial({color:0xffffff}),
+    2:new T3.MeshToonMaterial({color:0xc98a4b}),
+    3:new T3.MeshToonMaterial({color:0x5fd3ff}),
+    4:new T3.MeshToonMaterial({color:0xff8ad8}),
+    5:new T3.MeshToonMaterial({color:0x6b6f80}),
+    6:new T3.MeshToonMaterial({color:0xffc928,emissive:0x8a5a00,emissiveIntensity:.3}),
+    8:new T3.MeshToonMaterial({color:0x5f9a48})
+  };
+  for(const t of c.tiles){
+    const k=kindOf(t.i,t.j);
+    if(mats[k]){t.top=mats[k];t.m.material[2]=mats[k];}
+    if(k===3||k===4)blinkTiles.push(t);
+  }
+  /* 生け垣 */
+  const mH=new T3.MeshToonMaterial({color:0x3f8f3a}),mH2=new T3.MeshToonMaterial({color:0x4fa847});
+  const gBall=new T3.SphereGeometry(.42,10,8);
+  for(const h of HEDGES){
+    const len=h.x1-h.x0;
+    const b=new T3.Mesh(new T3.BoxGeometry(len,.7,HW*2.2),mH);b.position.set((h.x0+h.x1)/2,.35,h.z);b.castShadow=true;c.scene.add(b);
+    for(let x=h.x0+.4;x<=h.x1-.3;x+=.8){const s=new T3.Mesh(gBall,mH2);s.position.set(x,.72,h.z);s.scale.set(1,.8,.8);c.scene.add(s);}
+  }
+  /* うごく足場 */
+  ferryMesh=new T3.Group();
+  const raft=new T3.Mesh(new T3.BoxGeometry(FERRY.hx*2,.5,FERRY.hz*2),new T3.MeshToonMaterial({color:0xd9a066}));raft.position.y=-.25;raft.receiveShadow=true;ferryMesh.add(raft);
+  const mPlank=new T3.MeshToonMaterial({color:0xa86e3a});
+  for(let k=-2;k<=2;k++){const pl=new T3.Mesh(new T3.BoxGeometry(FERRY.hx*2+.02,.06,.08),mPlank);pl.position.set(0,.01,k*.9);ferryMesh.add(pl);}
+  ferryMesh.position.set(F.x,0,FERRY.z);c.scene.add(ferryMesh);
+  /* ベルトの矢印（流れる向き＝押し戻す向き） */
+  beltTex=beltTexture(c);beltTex.repeat.set(11,3);
+  const belt=new T3.Mesh(new T3.PlaneGeometry(BELT.x1-BELT.x0,BELT.z1-BELT.z0),new T3.MeshBasicMaterial({map:beltTex,transparent:true,depthWrite:false}));
+  belt.rotation.x=-Math.PI/2;belt.position.set((BELT.x0+BELT.x1)/2,.02,(BELT.z0+BELT.z1)/2);c.scene.add(belt);
+  /* 見張りのベッド */
+  const bed=new T3.Group();
+  const frame=new T3.Mesh(new T3.BoxGeometry(3.0,.3,4.4),new T3.MeshToonMaterial({color:0x8a5a3a}));frame.position.y=.15;bed.add(frame);
+  const mat=new T3.Mesh(new T3.BoxGeometry(2.8,.18,4.2),new T3.MeshToonMaterial({color:0xffffff}));mat.position.y=.38;bed.add(mat);
+  const blanket=new T3.Mesh(new T3.BoxGeometry(2.86,.1,2.6),new T3.MeshToonMaterial({color:0x7a6cff}));blanket.position.set(0,.5,.7);bed.add(blanket);
+  const pillow=new T3.Mesh(new T3.SphereGeometry(.6,16,10),new T3.MeshToonMaterial({color:0xfff2b0}));pillow.scale.set(1.6,.4,.8);pillow.position.set(0,.6,-1.4);bed.add(pillow);
+  bed.position.set(7.5*T,0,-5*T);c.scene.add(bed);
+  /* 看板（アトラクションの名前） */
+  LANES.forEach((L,k)=>{
+    const s=textSprite(c,(k+1)+'. '+L.name,'#fff',320);
+    s.position.set(L.cp[0]*T+(L.dir>0?1.6:-1.6),2.6,L.cp[1]*T-1.2);c.scene.add(s);
+    if(k){const pole=new T3.Mesh(new T3.CylinderGeometry(.06,.06,2,6),new T3.MeshToonMaterial({color:0xffffff}));pole.position.set(L.cp[0]*T,1,L.cp[1]*T-2.1);c.scene.add(pole);
+      const flag=new T3.Mesh(new T3.PlaneGeometry(.9,.55),new T3.MeshBasicMaterial({color:0xff5f8a,side:T3.DoubleSide}));flag.position.set(L.cp[0]*T+.45*L.dir,1.7,L.cp[1]*T-2.1);c.scene.add(flag);}
+  });
+  const g=textSprite(c,'ゴール','#ffe066');g.position.set(7.5*T,2.4,-5*T);c.scene.add(g);
+  /* すき間の下は暗い穴に見せる（下の雲が床に見えないように）。斜めから見るので、少し奥にずらして島のふちとそろえる */
+  {const pit=new T3.Mesh(new T3.PlaneGeometry(17*T,15*T),new T3.MeshBasicMaterial({color:0x24476e}));pit.rotation.x=-Math.PI/2;pit.position.set(0,-3.5,1*T-2.7);c.scene.add(pit);}
+  /* party.js の土台の岩は、すき間の下に床があるように見えるので隠す */
+  c.scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='CylinderGeometry'&&o.geometry.parameters.height===9)o.visible=false;});
+}
+
+/* ---------- カメラ ----------
+   party.js のカメラは小さな場を中心から見る作りなので、このゲームでは
+   カメラの lookAt をこのゲームの中だけ差し替えて、全員が入るように追いかける。 */
+const CAM={x:0,z:1,d:42,last:0};
+function camStep(c){
+  const now=performance.now(),dt=Math.min(.05,(now-(CAM.last||now))/1000);CAM.last=now;
+  const app=document.getElementById('app'),asp=Math.max(.6,app.clientWidth/Math.max(1,app.clientHeight));
+  const m=c.S.mode;
+  const ps=c.players().filter(p=>p.alive&&p.pos.y>-2);
+  /* 斜め上から見下ろすので、画面の下側（手前）は狭く、上側（奥）は広く映る。
+     手前はHUD、奥は時計にかからないよう余白をとって、全員が入る距離を求める */
+  let x0=-14,x1=14,z0=-17,z1=13.6;
+  if(!(m==='lobby'||m==='result'||!ps.length)){
+    x0=1e9;x1=-1e9;z0=1e9;z1=-1e9;
+    for(const p of ps){x0=Math.min(x0,p.pos.x);x1=Math.max(x1,p.pos.x);z0=Math.min(z0,p.pos.z);z1=Math.max(z1,p.pos.z);}
+    x0-=3;x1+=3;z0-=2.5;z1+=1.5;
+  }
+  const A=.25,B=.48;
+  let td=Math.max((z1-z0)/(A+B),(x1-x0)/2/(.36*asp));
+  td=Math.max(20,Math.min(60,td));
+  /* 余った分は奥（これから進む側）に回す */
+  const tx=(x0+x1)/2,tz=z1-A*td;
+  const k=1-Math.exp(-2.6*dt);
+  CAM.x+=(tx-CAM.x)*k;CAM.z+=(tz-CAM.z)*k;CAM.d+=(td-CAM.d)*k;
+}
+function hookCamera(c){
+  const cam=c.camera,orig=cam.lookAt.bind(cam),v=new c.THREE.Vector3();
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cam.lookAt=function(){
+    camStep(c);
+    cam.position.set(CAM.x,CAM.d*.8,CAM.z+CAM.d*.62);
+    if(!calm&&c.S.shake>0){cam.position.x+=(Math.random()-.5)*c.S.shake;cam.position.y+=(Math.random()-.5)*c.S.shake;}
+    v.set(CAM.x,-.5,CAM.z);return orig(v);
+  };
 }
 
 const PH=['green','yellow','red'];let gSeen=false;
@@ -129,8 +330,7 @@ function watchVisual(c,dt){
     W.head.rotation.y=show==='red'?Math.sin(c.S.clock*1.6)*.18+(W.alarm>0?Math.sin(c.S.clock*40)*.05:0):Math.sin(c.S.clock*.7)*.05;
     W.head.rotation.z=show==='green'?Math.sin(c.S.clock*1.2)*.12:0;
     W.head.position.y=2+(show==='green'?Math.sin(c.S.clock*1.2)*.12:0);
-    W.beamMat.opacity=show==='red'?.12+.05*Math.sin(c.S.clock*8):0;
-    /* Zzz（ねむっている間だけ） */
+    W.beamMat.opacity=show==='red'?.1+.04*Math.sin(c.S.clock*8):0;
     zT-=dt;
     if(show==='green'&&zT<=0){zT=.7;const z=zzz.find(q=>!q.on);if(z){z.on=true;z.t=0;z.s.visible=true;}}
     for(const z of zzz){
@@ -149,76 +349,198 @@ function watchVisual(c,dt){
         if(v){elSign.firstChild.style.background=SIGN[v][1];elSign.lastChild.textContent=SIGN[v][0];elSign.lastChild.style.color=SIGN[v][1];}
       }
     }
+    /* 足場とベルトの見た目 */
+    if(ferryMesh)ferryMesh.position.x=F.x;
+    if(beltTex&&phase!=="red"){beltOff=(beltOff+dt*C.BELT/T)%1;beltTex.offset.x=beltOff;}
+}
+
+/* ---------- CPU ---------- */
+const sp=p=>Math.hypot(p.vel.x,p.vel.z);
+function laneZ(p,L){return L.zm+(p.i-1.5)*.75;}
+function navGaps(p,c,L,careful,fine){
+  const x=p.pos.x;
+  let edge=null,gi=-1;
+  for(let k=0;k<GAPS.length;k++){const e=(GAPS[k][0]-.5)*T,far=(GAPS[k][1]+.5)*T;if(far>x-.2){edge=e;gi=k;break;}}
+  const z=laneZ(p,L);
+  if(edge===null)return {goal:[x+6,z],dash:!careful&&p.dashCd<=0&&Math.random()<p.ai.skill*.35};
+  const e=edge-x;
+  if(e<6)p.ai.think=fine;
+  if(!p.grounded||e<-.05)return {goal:[x+6,z]};
+  if(p.ai.gi!==gi){p.ai.gi=gi;p.ai.ja=Math.random()<(1-p.ai.skill)*.35?3.3+Math.random()*.5:.6+Math.random()*1.5;}
+  if(careful&&e>1.4&&e<4.2)return {goal:null};
+  if(e<p.ai.ja&&(sp(p)>5||e<1.2))return {goal:[x+6,z],jump:true};
+  return {goal:[x+6,z],dash:!careful&&e>7&&p.dashCd<=0&&Math.random()<p.ai.skill*.3};
+}
+/* 一本橋：曲がり角だけを目印にして進み、角の手前でブレーキ。角に着いてゆっくりになってから次へ */
+const dirOf=(a,b)=>(b[0]-a[0])+','+(b[1]-a[1]);
+const BEAM_WP=BEAM.filter((b,k)=>k===0||k===BEAM.length-1||dirOf(BEAM[k-1],b)!==dirOf(b,BEAM[k+1]));
+function navBeam(p,c,fine){
+  p.ai.think=fine;
+  if(p.pos.x>5.5*T)p.data.bk=0;
+  let k=p.data.bk||0;
+  const at=k<BEAM_WP.length?BEAM_WP[k]:null;
+  if(at){
+    const d=Math.hypot(at[0]*T-p.pos.x,at[1]*T-p.pos.z);
+    if(d<.4&&sp(p)<3){k++;p.data.bk=k;}
+  }
+  if(k>=BEAM_WP.length)return {goal:[-7*T,LANES[1].zm]};
+  const b=BEAM_WP[k],bx=b[0]*T,bz=b[1]*T,d=Math.hypot(bx-p.pos.x,bz-p.pos.z);
+  for(const q of c.alive()){
+    if(q===p)continue;
+    const dq=Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z);
+    if(dq<1.9&&Math.hypot(q.pos.x-bx,q.pos.z-bz)<d-.2&&q.pos.y>0)return {goal:null};
+  }
+  if(d<sp(p)/c.P.fric*(.8+p.ai.skill*.3)+.05)return {goal:null};
+  return {goal:[bx,bz]};
+}
+function navBlink(p,c,L,fine){
+  p.ai.think=fine;
+  /* 点滅中の床は、消える前に通りぬけられるときだけ通り道に使う。止まるのは点滅していない床の上 */
+  const P=C.BLINK_HOLD+C.BLINK_WARN,left=blinkT>=C.BLINK_HOLD?P-blinkT:0;
+  const st=i=>{if(i<BLINK[0]||i>BLINK[1])return 0;const t=c.tileAt(i*T,L.zm);return t?t.state:3;};
+  const x=p.pos.x,i=Math.round(x/T);
+  let k=i,best=i;
+  while(k<6){
+    const s=st(k+1);
+    if(s===3)break;
+    if(s===1&&Math.abs((k+1.5)*T-x)/7.5>left-.1)break;
+    k++;if(s===0)best=k;
+  }
+  if(best>=6)return {goal:[7.3*T,laneZ(p,L)]};
+  if(best===i&&i<BLINK[0])return {goal:[(BLINK[0]-.9)*T,laneZ(p,L)]};
+  return {goal:[best*T,laneZ(p,L)]};
+}
+function navFerry(p,c,L){
+  const z=laneZ(p,L);
+  if(p.data.fs){
+    if(F.dock==='W')return {goal:[-5*T,z]};
+    return {goal:[F.x,z]};
+  }
+  if(p.pos.x>3.6){
+    p.ai.think=Math.min(p.ai.think,.06);
+    if(F.dock==='E'&&F.left>.45)return {goal:[F.x-.3,z]};
+    return {goal:[5.3,z]};
+  }
+  return {goal:[-7.3*T,z]};
+}
+function cpuGoal(p,c,careful,fine){
+  const sec=p.data.sec||0,L=LANES[sec],ax=L.dir*p.pos.x;
+  if(sec<4&&ax>L.end*T){
+    if(ax>6.3*T)return {goal:[L.dir*7*T,LANES[sec+1].zm]};
+    return {goal:[L.dir*7.4*T,laneZ(p,L)]};
+  }
+  if(sec===0)return navGaps(p,c,L,careful,fine);
+  if(sec===1)return navBeam(p,c,fine);
+  if(sec===2)return navBlink(p,c,L,fine);
+  if(sec===3)return navFerry(p,c,L);
+  return {goal:[8*T,laneZ(p,L)],dash:!careful&&p.dashCd<=0&&Math.random()<p.ai.skill*.3};
 }
 
 Party.start({
   title:'ねむりの見張り番',
-  lead:'見張りが目を開けている間に動くと、スタートに戻される。40秒でいちばん多くゴールした人がラウンド勝ち。',
-  howto:'ランプが黄色になったら止まる準備。押されて動いてもアウトです。同点のときはゴールに近い人の勝ち。',
-  note:'手前の白い列がスタート、奥の金色の列がゴールです。',
+  lead:'見張りがねむっている間に5つのアトラクションをこえて、いちばん先に見張りのベッドへたどり着いた人の勝ち。目を開けている間に動くと、いま挑戦中のアトラクションの最初に戻される。',
+  howto:'ランプが緑の間に進み、黄色で止まる準備、赤の間は動かない（ジャンプ中や、押されて動いてもアウト）。コースは「とびいし（すき間をジャンプ）→ 一本橋（落ちないように曲がる）→ てんめつ床（床が全部出たらわたる）→ うごく足場（乗って運んでもらう）→ もどりベルト（止まると押し戻される）」。落ちてもそのアトラクションの最初から。赤の間は、てんめつ床・足場・ベルトの仕掛けも止まるので、止まっていれば落ちません。',
+  note:'手前の白いマスがスタート、奥の右はしのベッドがゴールです。75秒でだれも着かなければ、いちばん先に進んでいた人の勝ち。',
   mode:'score',time:C.TIME,
-  arena:{shape:'square',size:7,walls:true,top:[0x8fd46a,0x7cc35a],side:0x4d8a3a,wall:0xffffff},
+  arena:{shape:'square',size:8,walls:true,top:[0x8fd46a,0x7cc35a],side:0x4d8a3a,wall:0xffffff,fog:0xcdeaff},
   phys:{fric:7,accel:60},
   camera:'fixed',
-  resultLabel:'合計ゴール',
   hitLabel:'ダッシュ命中',
-  spawn(idx,n,c){return [(idx-(n-1)/2)*3.2,7*c.T];},
+  spawn(idx,n,c){const o=OFF[idx%4];return [(-7+o[0]*.9)*T,(7+o[1]*.9)*T];},
   init(c){
-    const T3=c.THREE;
-    mStart=new T3.MeshToonMaterial({color:0xffffff});
-    mGoal=new T3.MeshToonMaterial({color:0xffc928,emissive:0x8a5a00,emissiveIntensity:.3});
+    const T3=c.THREE;CTX=c;
+    c.scene.fog.near=60;c.scene.fog.far=140;
+    buildCourse(c);
     W=makeWatcher(c);
     const tex=zTexture(c);
     for(let k=0;k<4;k++){const s=new T3.Sprite(new T3.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));s.visible=false;c.scene.add(s);zzz.push({s,t:0,on:false});}
+    hookCamera(c);
     const app=document.getElementById('app');
     const st=document.createElement('style');
     st.textContent=`#watchEdge{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 10px #ff2e3e,inset 0 0 90px 30px rgba(255,46,62,.55);opacity:0;transition:opacity .12s}
-#watchSign{position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:999px;background:rgba(255,253,247,.94);font-weight:800;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.12);pointer-events:none}
+#watchSign{position:absolute;top:64px;right:16px;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:999px;background:rgba(255,253,247,.94);font-weight:800;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.12);pointer-events:none}
 #watchSign i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
-@media(max-width:720px){#watchSign{top:56px;font-size:15px}}`;
+@media(max-width:720px){#watchSign{top:104px;font-size:15px}}`;
     document.head.appendChild(st);
     elEdge=document.createElement('div');elEdge.id='watchEdge';app.appendChild(elEdge);
     elSign=document.createElement('div');elSign.id='watchSign';elSign.innerHTML='<i></i><span></span>';app.appendChild(elSign);
   },
   round(c){cpuTune(c);
-    for(const t of c.tiles){if(t.j===7)t.m.material[2]=mStart;else if(t.j===-7)t.m.material[2]=mGoal;}
+    layout(c);updateFerry(0);
+    for(const p of c.players()){p.data.sec=0;p.data.done=false;p.data.fs=false;}
     phase='green';phaseT=rand(C.GREEN)+.5;phaseAge=0;
+  },
+  solid(p,c){
+    /* 生け垣：高さに関係なく通れない（レーンを飛びこえる近道を防ぐ） */
+    for(const h of HEDGES){
+      const dz=p.pos.z-h.z,m=p.r+HW;
+      if(Math.abs(dz)>=m||p.pos.x<h.x0-m||p.pos.x>h.x1+m)continue;
+      if(p.pos.x>=h.x0&&p.pos.x<=h.x1){const s=dz>=0?1:-1;p.pos.z=h.z+s*m;if(p.vel.z*s<0)p.vel.z=0;}
+      else{const ex=p.pos.x<h.x0?h.x0:h.x1,dx=p.pos.x-ex,d=Math.hypot(dx,dz);if(d<m&&d>1e-4){p.pos.x=ex+dx/d*m;p.pos.z=h.z+dz/d*m;}}
+    }
+    const bottom=p.pos.y-p.r;
+    /* うごく足場：上に立てて、いっしょに運ばれる（運ばれる分は「動いた」に数えない） */
+    const onF=Math.abs(p.pos.x-F.x)<FERRY.hx&&Math.abs(p.pos.z-FERRY.z)<FERRY.hz&&bottom<=.05&&bottom>-.6&&p.vel.y<=0;
+    if(onF){
+      if(p.data.fs&&!p.data.gfix&&p.dashT<=0){
+        /* party.js は足場を地面と思わないので、空中扱いで足りない分の加速と摩擦をここで足す */
+        let ix=p.stunT>0?0:p.inp.x,iz=p.stunT>0?0:p.inp.z;const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m;}
+        p.vel.x+=ix*c.P.accel*.5*H;p.vel.z+=iz*c.P.accel*.5*H;
+        const f=Math.exp(-(c.P.fric-.5)*H);p.vel.x*=f;p.vel.z*=f;
+      }
+      p.pos.y=p.r;p.vel.y=0;p.pos.x+=F.vx*H;p.airDash=true;p.data.fs=true;
+    }else p.data.fs=false;
+    p.data.gfix=false;
+    /* もどりベルト */
+    if(phase!=="red"&&bottom<=.05&&p.pos.x>BELT.x0&&p.pos.x<BELT.x1&&p.pos.z>BELT.z0&&p.pos.z<BELT.z1)p.pos.x-=C.BELT*H;
+    /* 落ちたら挑戦中のアトラクションの最初へ */
+    if(p.pos.y<-3){
+      c.burst(p.pos.x,-1,p.pos.z,c.COL[p.i],10,6);
+      respawn(c,p,false);
+      if(c.S.mode==='play')c.toast(`${p.name} 落ちた！「${LANES[p.data.sec||0].name}」の最初へ`);
+    }
   },
   update(c,dt){
     sim(c,dt,true);
-    if(c.S.time>=C.TIME)c.endRound(decide(c));
+    if(c.S.mode==='play'&&c.S.time>=C.TIME)c.endRound(decide(c));
   },
   lobby(c,dt){sim(c,dt,false);},
-  frame(c,dt){watchVisual(c,dt);},
-  /* オンライン：見張りの状態（信号・目・警報）をゲストに渡す */
-  netPack(c){return [PH.indexOf(phase),phaseId,Math.round(W?W.alarm*100:0)/100];},
+  frame(c,dt){
+    /* 見張りが目を開けている間は、仕掛けも止まる（止まっていれば落ちない） */
+    const run=phase==="red"?0:dt;
+    updateBlink(run);updateFerry(run);
+    /* 足場の上にいる人は、次のフレームの最初だけ「地面にいる」ことにしてジャンプできるようにする */
+    for(const p of c.alive())if(p.data.fs){p.grounded=true;p.data.gfix=true;}
+    watchVisual(c,dt);
+  },
+  /* オンライン：見張りの状態（信号・目・警報）と足場の位置をゲストに渡す。床の点滅は party.js の床情報で届く */
+  netPack(c){return [PH.indexOf(phase),phaseId,Math.round(W?W.alarm*100:0)/100,Math.round(F.x*100)/100];},
   netUnpack(c,d){
-    /* 別のゲームの古い状態が届いたときは無視する */
-    if(!Array.isArray(d)||d.length!==3||typeof d[1]!=='number')return;
+    if(!Array.isArray(d)||d.length!==4||typeof d[1]!=='number')return;
     const ph=PH[d[0]]||'green';
     if(gSeen&&d[1]!==phaseId)setPhase(c,ph);else phase=ph;
     gSeen=true;phaseId=d[1];
     if(W&&d[2]>W.alarm+.1)W.alarm=d[2];
+    F.tx=+d[3]||0;
   },
-  netFrame(c,dt){watchVisual(c,dt);},
-  hud:p=>String(p.score),
+  netFrame(c,dt){
+    const gap=F.tx-F.x;F.x=Math.abs(gap)>2?F.tx:F.x+gap*Math.min(1,dt*14);
+    watchVisual(c,dt);
+  },
+  hud:p=>p.data&&p.data.done?'ゴール':((p.data&&p.data.sec||0)+1)+'/5',
   ai(p,c){
-    if(soloCpu(c))p.ai.think+=SOLO.think;
-    const others=c.alive().filter(q=>q!==p);
-    const dist=q=>Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z);
-    if(phase==='red'){
-      const th=others.find(q=>q.dashT>0&&dist(q)<2.4);
-      return {goal:null,jump:!!th&&Math.random()<p.ai.skill};
-    }
+    const solo=soloCpu(c);
+    if(solo)p.ai.think+=SOLO.think;
+    const fine=solo?.08:.03;
+    if(phase==='red'||p.stunT>0)return {goal:null};
+    let careful=phase==='green'&&phaseT<.8;
     if(phase==='yellow'){
+      careful=true;
       if(p.ai.ph!==phaseId){p.ai.ph=phaseId;p.ai.react=.35-p.ai.skill*.3+(Math.random()<(1-p.ai.skill)*.9?.25+Math.random()*.3:0);}
       if(phaseAge>=p.ai.react)return {goal:null};
-      return {goal:[p.pos.x,-12]};
+      p.ai.think=Math.min(p.ai.think,.05);
     }
-    const ahead=others.find(q=>q.pos.z<p.pos.z&&p.pos.z-q.pos.z<2.5&&Math.abs(q.pos.x-p.pos.x)<2.5&&Math.hypot(q.vel.x,q.vel.z)<1&&q.stunT<=0);
-    if(ahead)return c.chase(p,ahead,.4);
-    const late=phaseT<.5;
-    return {goal:[p.pos.x*.97,-12],dash:!late&&p.dashCd<=0&&Math.random()<p.ai.skill*.35};
+    return cpuGoal(p,c,careful,fine);
   }
 });
 }
