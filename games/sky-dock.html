@@ -47,7 +47,10 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 #top .r{color:var(--sub)}
 #top .m{overflow:hidden;text-overflow:ellipsis}
 /* 右の棚とログ */
-#side{position:absolute;top:10px;right:10px;width:300px;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 190px)}
+#side{position:absolute;top:10px;right:10px;width:300px;display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 190px);overflow-y:auto;scrollbar-width:thin}
+#side>.box{flex:none}
+.inframe #side{top:60px;max-height:calc(100% - 240px)}   /* 目録の「目録にもどる」ボタンと重ならないように */
+@media(max-height:820px){#logBox{display:none}}
 .box{padding:10px 12px;border-radius:16px;background:rgba(255,253,247,.95);box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .box h3{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline}
 .box h3 small{font-weight:500;color:var(--sub);font-size:12px}
@@ -60,9 +63,44 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .bp.dim{opacity:.4}
 .bp.cur{border-color:var(--c);background:#fff}
 .bp.ok{background:#fff}
+.bp .chk{grid-column:2/4;display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:12px;font-weight:800}
+.bp .chk .y{color:#13995f}.bp .chk .n{color:#d6334a}
+.bp .chk .st{margin-left:auto;padding:0 7px;border-radius:999px;background:#e9e2d4;color:#544e63}
+.bp .chk .st.go{background:#13995f;color:#fff}
+.bp .tags{grid-column:2/4;display:flex;flex-wrap:wrap;gap:3px}
+.bp .tags span{font-size:11px;font-weight:800;padding:0 6px;border-radius:999px;background:var(--k);color:#fff}
+.bp .tags span.tr{background:#1d1b2e}
+.bp.help{border-color:#ffb400;background:#fffbe6;box-shadow:0 0 0 2px rgba(255,180,0,.35)}
+.bp .gain{grid-column:2/4;font-size:12px;font-weight:800;color:#b26b00}
+#goal{font-size:12px;line-height:1.45}
+#goal .gl{margin:0;padding-left:1.1em}
+#goal .gl1{color:#544e63}
+#goal .nx{margin-top:5px;padding:5px 8px;border-radius:10px;background:#fff4cc;font-weight:800;color:#5a4300}
+#goal .nx div::before{content:'▶ ';color:#ff8a00}
+#act .hp{margin-top:6px;padding:5px 8px;border-radius:10px;background:#fff4cc;font-size:12px;font-weight:800;color:#5a4300;line-height:1.45}
+#act .op small{font-size:11px;font-weight:800;color:#b26b00;margin-left:4px}
+.pt .st b{color:#c98f00}
+/* 最終品評会の発表 */
+#show{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));padding:14px 18px;border-radius:20px;background:rgba(255,253,247,.96);box-shadow:0 8px 0 rgba(29,27,46,.18);border:4px solid var(--c,#1d1b2e)}
+#show .who{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800}
+#show .who .chip{width:26px;height:26px}
+#show .who .tt{margin-left:auto;font-size:30px;font-variant-numeric:tabular-nums}
+#show .who .tt small{font-size:14px;color:var(--sub)}
+#show .rows{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;margin-top:6px;font-size:13px}
+#show .rows div{display:flex;justify-content:space-between;padding:2px 8px;border-radius:8px;background:var(--soft);transition:opacity .2s}
+#show .rows div.off{opacity:.3}
+#show .rows div.on{background:#fff1b8}
+#show .rows b{font-variant-numeric:tabular-nums}
+#show .board{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#show .board span{display:flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;background:var(--soft);font-weight:800;font-size:13px}
+#show .board .chip{width:12px;height:12px}
+#show .sk{margin-top:6px;font-size:12px;color:var(--sub);text-align:right}
+#confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .cost{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
 .rd{display:inline-block;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2);vertical-align:-1px}
-#log{font-size:13px;line-height:1.45;max-height:170px;overflow:hidden}
+#log{font-size:13px;line-height:1.45;max-height:118px;overflow:hidden}
 #log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #log i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 /* 下のプレイヤーパネル */
@@ -164,13 +202,16 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <div id="loading" role="status"><div class="box"><div class="dots"><i></i><i></i><i></i><i></i></div><b>3Dを読み込み中…</b><small>待っている間も、左の画面で参加やCPUの追加ができます</small></div></div>
   <div id="top" class="hidden"><span class="r" id="roundTxt">ラウンド 1 / 6</span><span class="m" id="msgTxt"></span></div>
   <div id="side" class="hidden">
+    <div class="box" id="goalBox"><h3>めざすこと <small id="goalSub"></small></h3><div id="goal"></div></div>
     <div class="box"><h3>設計図の棚 <small id="deckTxt"></small></h3><div id="shelf"></div></div>
-    <div class="box"><h3>できごと</h3><div id="log"></div></div>
+    <div class="box" id="logBox"><h3>できごと</h3><div id="log"></div></div>
   </div>
   <div id="hud" class="hidden"></div>
   <div id="act" class="hidden"></div>
   <div id="info" class="hidden"></div>
   <div id="tut" class="hidden"><p id="tutTxt"></p><div class="tr"><span>戻る長押しでスキップ</span><div class="gauge"><i id="tutGauge"></i></div><button class="btn" id="tutSkip" style="min-height:32px;font-size:13px">スキップ</button></div></div>
+  <div id="show" class="hidden"></div>
+  <div id="confetti"></div>
   <div id="big"><span></span></div>
   <div id="toast"></div>
   <section id="lobby" aria-label="参加画面">
@@ -189,8 +230,10 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <p class="note hidden" id="netNote"></p>
     <h2>ルール</h2>
     <ol class="howto">
+      <li><b>目標</b>：6ラウンド後に、点がいちばん高い飛行船を作った人の勝ち。点は「パーツ」「合成」「品評会」「試験飛行」で増える。</li>
       <li>作業ロボを場所に1体ずつ置いて、鉄・羽・光を集める。先に置いた人がその場所を使える。</li>
-      <li>工房で素材を払うと、設計図のパーツが飛行船に付く。パーツは点になり、毎ラウンド素材をくれるものもある（工房は2席、4人のときは3席）。</li>
+      <li>工房で素材を払うと、設計図のパーツが飛行船に付く。パーツは点になり、毎ラウンド素材をくれるものもある（工房は人数と同じ席数）。</li>
+      <li>はじめは全員 鉄1・羽1・光1。3人なら3番手、4人なら3・4番手は <b>手番ボーナス1点</b> から始まる。</li>
       <li>同じ種類・同じレベルのパーツ2つを合成炉で合成すると強くなる。Lv3 は 20 点。</li>
       <li>第3・第6ラウンドの終わりに品評会。エンジン・ウイング・コアを全部持っていれば試験飛行 +5。</li>
     </ol>
@@ -255,6 +298,12 @@ const LAB_FROM=2,LAB_TO=5;      // 研究所が開くラウンド
 const MERGE_MAX=2;              // 合成炉1回で合成できる数
 const CHIP_STOCK={2:4,3:2};     // 合成チップの在庫（種類ごと）
 const SHELF_SIZE=4;             // 棚の枚数
+/* 手番順の有利・不利の調整（CPU同士 1000戦ずつのシミュレーションで決めた）
+   以前は「3・4番手だけ光+1／工房2席」で、3人のとき2番手の勝率が約17%しかなかった。
+   原因：工房が2席なので、第1ラウンドに作れる素材を持つ1番手と3番手が工房を取り、2番手だけ作れずに出遅れる。
+   → 全員同じ素材で始め、工房を人数分の席にし、後ろの手番に少しだけ点を足す。 */
+const START_RES={i:1,f:1,l:1};
+const SEAT_BONUS={3:[0,0,1],4:[0,0,1,1]};   // 人数ごと・手番順ごとの手番ボーナス（点）
 
 /* 資源：i=鉄 f=羽 l=光 */
 const RES=['i','f','l'];
@@ -296,7 +345,7 @@ const SPACES=[
   {id:'hill',  name:'風の丘',   cap:2,desc:'1人目：羽+2 と 積み増しを全部／2人目：羽+1'},
   {id:'spring',name:'星の泉',   cap:1,desc:'光+1 と 積み増しを全部'},
   {id:'trade', name:'交換所',   cap:1,desc:'好きな資源2個 → 好きな資源1個 を2回まで（すべりウイングがあれば 1個→1個 も）'},
-  {id:'shop',  name:'工房',     cap:2,desc:'棚から設計図を1枚えらび、コストを払ってパーツを作る（4人のときは3席）'},
+  {id:'shop',  name:'工房',     cap:2,desc:'棚から設計図を1枚えらび、コストを払ってパーツを作る（人数と同じ席数）'},
   {id:'forge', name:'合成炉',   cap:2,desc:'同じ種類・同じレベル2つを合成（1回で2合成まで）。合成したら光+1'},
   {id:'lab',   name:'研究所',   cap:1,desc:'作業ロボの3体目をもらう（次のラウンドから。1人1回）。第2〜5ラウンドだけ開く'},
   {id:'bell',  name:'先手の鐘', cap:1,desc:'次のラウンドの先手になる ＋ 好きな資源+1'},
@@ -317,7 +366,7 @@ const DIFFS=['よわい','ふつう','つよい'];
 const TUT=[
   'ロボを場所に1体ずつ置いて素材を集めよう。<b>先に置いた人がその場所を使える</b>。<br>まずは <b>採掘場</b> にロボを置いてみよう。',
   '工房で素材を払うと、設計図のパーツができる。パーツは点になって、毎ラウンド素材をくれるものもある。<br>素材を配ったよ。<b>工房</b> で1つ作ってみよう。',
-  '<b>同じ種類・同じレベルのパーツ2つを合成炉で合成</b>すると強いパーツに！ Lv3 まで育てると 20 点だよ。<br>決定でゲーム開始！'
+  '<b>同じ種類・同じレベルのパーツ2つを合成炉で合成</b>すると強いパーツに！ Lv3 まで育てると 20 点だよ。<br>右上の<b>「めざすこと」</b>に次のおすすめ、棚の設計図に <b style="color:#13995f">✓</b><b style="color:#d6334a">✗</b> で足りない素材が出るよ。決定でゲーム開始！'
 ];
 
 /* =====================================================================
@@ -325,6 +374,7 @@ const TUT=[
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const app=$('app');
+try{if(window.parent&&window.parent!==window)app.classList.add('inframe');}catch(e){}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
 const rd=r=>`<i class="rd" style="background:${RCOL[r]}"></i>`;
@@ -339,6 +389,24 @@ function partPts(x){return x.lv===1?CARD[x.c].pts:LV_PTS[x.lv];}
 const S={mode:'lobby',slots:[null,null,null,null],seats:3,diff:1,speed:0,mouse:0,tut:true,wantStart:false,prev:null};
 try{const o=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(o){['seats','diff','speed','mouse'].forEach(k=>{if(typeof o[k]==='number')S[k]=o[k];});if(typeof o.tut==='boolean')S.tut=o.tut;}}catch(e){}
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify({seats:S.seats,diff:S.diff,speed:S.speed,mouse:S.mouse,tut:S.tut}));}catch(e){}}
+/* 参加者をこのタブの中で引き継ぐ（他のゲームと共通の形。オンライン中は使わない） */
+const SEAT_KEY='mgc-seats-v1',DEV_RE=/^(kbA|kbB|pad[0-3])$/;
+function saveSeats(){
+  if(NET.on)return;
+  try{
+    let tg;try{tg=(JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null')||{}).target;}catch(e){}
+    const o={slots:S.slots.map(s=>!s?null:s.cpu?{cpu:true}:DEV_RE.test(s.dev||'')?{dev:s.dev}:null)};
+    if([1,2,3,5].includes(tg))o.target=tg;
+    sessionStorage.setItem(SEAT_KEY,JSON.stringify(o));
+  }catch(e){}
+}
+function loadSeats(){
+  try{
+    const d=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null');
+    if(!d||!Array.isArray(d.slots))return;
+    S.slots=[0,1,2,3].map(i=>{const s=d.slots[i];return !s?null:s.cpu?{cpu:true}:(typeof s.dev==='string'&&DEV_RE.test(s.dev))?{dev:s.dev}:null;});
+  }catch(e){}
+}
 
 let st=null;        // ゲームの状態（そのままセーブできる形）
 let ui=null;        // 人間の手番の画面状態
@@ -367,8 +435,8 @@ function newGame(seats){
     stack:{mine:0,hill:0,spring:0},touched:{},places:[],bellBy:null,log:[],reshuffles:0,contests:[],over:false,diff:S.diff,tn:0,rec:[]};
   order.forEach((s,pos)=>{
     const sl=S.slots[s]||{cpu:true};
-    st.players[s]={seat:s,cpu:!!sl.cpu,net:sl.cpu||sl.net==null?-1:sl.net,nick:sl.cpu?'':String(sl.nick||'').slice(0,12),res:{i:1,f:1,l:pos>=2?1:0},wMax:START_WORKERS,wLeft:0,
-      third:false,thirdNext:false,parts:[],contest:0,coreBonus:0,want:false};
+    st.players[s]={seat:s,cpu:!!sl.cpu,net:sl.cpu||sl.net==null?-1:sl.net,nick:sl.cpu?'':String(sl.nick||'').slice(0,12),res:Object.assign({},START_RES),wMax:START_WORKERS,wLeft:0,
+      third:false,thirdNext:false,parts:[],contest:0,coreBonus:0,start:(SEAT_BONUS[order.length]||[])[pos]||0,want:false};
   });
   refillShelf();
 }
@@ -390,7 +458,7 @@ const totalRes=p=>p.res.i+p.res.f+p.res.l;
 const occ=sp=>st.places.filter(x=>x.sp===sp).length;
 const countCard=(p,id)=>p.parts.filter(x=>x.lv===1&&x.c===id).length;
 const kindsOwned=p=>new Set(p.parts.map(x=>x.k));
-function capOf(sp){if((sp==='mine'||sp==='hill')&&st.n===2)return 1;if(sp==='shop'&&st.n>=4)return 3;return SP[sp].cap;}
+function capOf(sp){if((sp==='mine'||sp==='hill')&&st.n===2)return 1;if(sp==='shop')return Math.max(2,st.n);return SP[sp].cap;}
 function affordable(p){return st.shelf.map((c,i)=>i).filter(i=>have(p.res,CARD[st.shelf[i]].cost));}
 function mergeOptions(p){
   const out=[],seen=new Set();
@@ -499,7 +567,8 @@ function scoreOf(p){
   const parts=p.parts.reduce((s,x)=>s+partPts(x),0);
   const all3=kindsOwned(p).size===3;
   const trial=all3?TRIAL_BONUS:0,tri=all3?TRI_BONUS*countCard(p,'tri'):0,res=Math.floor(totalRes(p)/3);
-  return {parts,contest:p.contest,bonus:p.coreBonus,trial,tri,res,total:parts+p.contest+p.coreBonus+trial+tri+res};
+  const sb=p.start||0;
+  return {parts,contest:p.contest,bonus:p.coreBonus,trial,tri,res,start:sb,total:parts+p.contest+p.coreBonus+trial+tri+res+sb};
 }
 
 /* =====================================================================
@@ -658,7 +727,7 @@ function startMatch(fromSave){
     for(let i=0;i<4&&n<want;i++)if(!S.slots[i]){S.slots[i]={cpu:true};n++;}
   }
   if(!ready){S.wantStart=fromSave?'save':true;renderLobby();return;}
-  S.wantStart=false;
+  S.wantStart=false;clearShow();
   $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('pause').classList.add('hidden');
   ['top','side','hud'].forEach(id=>$(id).classList.remove('hidden'));
   app.classList.add('playing');
@@ -748,25 +817,140 @@ function ranking(){
   return st.order.map(s=>({s,sc:scoreOf(P(s)),w:P(s).wMax+(P(s).thirdNext?1:0),r:totalRes(P(s))}))
     .sort((a,b)=>b.sc.total-a.sc.total||a.w-b.w||b.r-a.r);
 }
-function finish(){
-  clearSave();S.mode='result';busy=true;renderTop();
-  const rk=ranking();
-  let place=1;
+function rankPlaced(){
+  const rk=ranking();let place=1;
   rk.forEach((x,i)=>{if(i>0){const y=rk[i-1];if(!(y.sc.total===x.sc.total&&y.w===x.w&&y.r===x.r))place=i+1;}x.place=place;});
+  return rk;
+}
+/* 最終ラウンドの片付けのあと：最終品評会の演出 → 結果の表 */
+function finish(){
+  clearSave();busy=true;ui=null;
+  S.mode='show';show=buildShow(rankPlaced());NET.showEnd=0;
+  ['side','act','info','hud','tut'].forEach(id=>$(id).classList.add('hidden'));
+  $('show').classList.remove('hidden');$('result').classList.add('hidden');
+  renderTop();netPub();
+}
+function showResult(rk){
+  S.mode='result';busy=true;renderTop();
   const tops=rk.filter(x=>x.place===1);
   $('resTitle').textContent=tops.length>1?tops.map(x=>pName(x.s)).join('・')+' が同率優勝！':pName(tops[0].s)+' の優勝！';
   $('resTitle').style.color=tops.length>1?'#1d1b2e':(tops[0].s===2?'#c98f00':(tops[0].s===3?'#13a57a':CSS[tops[0].s]));
-  $('resTable').innerHTML='<tr><th>順位</th><th style="text-align:left">プレイヤー</th><th>パーツ</th><th>品評会</th><th>コア合成</th><th>試験飛行</th><th>三色コア</th><th>資源÷3</th><th>合計</th></tr>'+
-    rk.map(x=>`<tr><td>${x.place}</td><td><span class="chip" style="background:${CSS[x.s]}"></span>${esc(pName(x.s))}</td><td>${x.sc.parts}</td><td>${x.sc.contest}</td><td>${x.sc.bonus}</td><td>${x.sc.trial}</td><td>${x.sc.tri}</td><td>${x.sc.res}</td><td class="tot">${x.sc.total}</td></tr>`).join('');
+  const sb=rk.some(x=>x.sc.start>0);
+  $('resTable').innerHTML='<tr><th>順位</th><th style="text-align:left">プレイヤー</th><th>パーツ</th><th>品評会</th><th>コア合成</th><th>試験飛行</th><th>三色コア</th><th>資源÷3</th>'+(sb?'<th>手番ボーナス</th>':'')+'<th>合計</th></tr>'+
+    rk.map(x=>`<tr><td>${x.place}</td><td><span class="chip" style="background:${CSS[x.s]}"></span>${esc(pName(x.s))}</td><td>${x.sc.parts}</td><td>${x.sc.contest}</td><td>${x.sc.bonus}</td><td>${x.sc.trial}</td><td>${x.sc.tri}</td><td>${x.sc.res}</td>${sb?`<td>${x.sc.start}</td>`:''}<td class="tot">${x.sc.total}</td></tr>`).join('');
   $('resNote').textContent='同点のときは、作業ロボが少ない人 → 残り資源が多い人の順。';
-  $('result').classList.remove('hidden');$('act').classList.add('hidden');
+  $('result').classList.remove('hidden');$('act').classList.add('hidden');$('hud').classList.remove('hidden');
   const gst=NET.on&&!NET.host;$('resWait').classList.toggle('hidden',!gst);$('resBtns').classList.toggle('hidden',gst);
   winners=new Set(tops.map(x=>x.s));
-  sfx.win();
-  netPub();
+  renderAll();
 }
+
+/* ---------- 最終品評会の演出（約15〜20秒・決定でスキップ） ----------
+   点の低い順に飛行船が1隻ずつ舞台へ → 項目ごとに点が増える → ドラムロール → 優勝発表と紙吹雪。
+   演出は最後の状態だけから決まるので、オンラインのゲストも同じ順で再生する（スキップと終わりはホストが知らせる）。 */
+const SHOW_CATS=[['parts','パーツ'],['contest','品評会'],['bonus','コア合成'],['trial','試験飛行'],['tri','三色コア'],['res','資源÷3'],['start','手番ボーナス']];
+let show=null;
+function buildShow(rk){
+  const list=rk.slice().reverse(),n=list.length;
+  const k=n<=2?1.45:n===3?1.15:1;      // 人数が少ないときは少しゆっくり
+  let t=1.6;const segs=[];
+  for(const x of list){
+    const g={s:x.s,sc:x.sc,t0:t,cats:[]};
+    t+=.75*k;g.tIn=t;
+    for(const [key,label] of SHOW_CATS){const v=x.sc[key]||0;if(key==='start'&&!v)continue;const c={key,label,v,t0:t};if(v>0)t+=.34*k;c.t1=t;g.cats.push(c);}
+    g.tTot=t;t+=.75*k;g.tOut=t;t+=.45*k;g.t1=t;
+    segs.push(g);
+  }
+  const drum=t;t+=1.9;const reveal=t;t+=3.4;
+  return {t:0,segs,drum,reveal,end:t,rk,tops:rk.filter(x=>x.place===1).map(x=>x.s),fx:{},html:''};
+}
+const ease=u=>{u=Math.max(0,Math.min(1,u));return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;};
+function catVal(c,t){return c.t1<=c.t0?(t>=c.t0?c.v:0):Math.round(c.v*Math.max(0,Math.min(1,(t-c.t0)/(c.t1-c.t0))));}
+function updateShow(){
+  if(!show)return;
+  // 描画が重くても長さが変わらないよう、実際の時間で進める
+  const now=performance.now();if(show.at==null)show.at=now;
+  show.t=(now-show.at)/1000;const t=show.t,fx=show.fx;
+  const once=(k,fn)=>{if(!fx[k]){fx[k]=1;fn();}};
+  once('intro',()=>{showBig('最終品評会！','#ffe066',1.4,true);sfx.go();});
+  for(const g of show.segs){
+    if(t>=g.t0)once('in'+g.s,()=>sfx.place());
+    for(const c of g.cats)if(c.v>0&&t>=c.t1)once('c'+g.s+c.key,()=>sfx.ding());
+    if(t>=g.tTot)once('tot'+g.s,()=>{sfx.build();const sh=ships[g.s];if(sh)sparkle(STAGE.x,STAGE.y,STAGE.z,COL[g.s]);});
+  }
+  if(t>=show.drum)once('drum',()=>{showBig('優勝は…','#fff',1.8,true);sfx.drum();});
+  if(t>=show.reveal)once('rev',revealWinner);
+  /* 下の発表パネル */
+  const cur=show.segs.find(g=>t>=g.t0&&t<g.t1);
+  const done=show.segs.filter(g=>t>=g.tTot);
+  let h,col='#1d1b2e';
+  if(cur&&t<show.drum){
+    col=CSS[cur.s];
+    const tot=cur.cats.reduce((a,c)=>a+catVal(c,t),0);
+    h=`<div class="who"><span class="chip" style="background:${CSS[cur.s]}"></span>${esc(pName(cur.s))}<span class="tt">${tot}<small>点</small></span></div><div class="rows">${cur.cats.map(c=>{const on=t>=c.t0&&t<c.t1&&c.v>0,shown=t>=c.t1||on;return `<div class="${!c.v&&shown?'off':''} ${on?'on':''}"><span>${c.label}</span><b>${shown?catVal(c,t):'…'}</b></div>`;}).join('')}</div>`;
+  }else if(t<show.segs[0].t0){h='<div class="who">最終品評会：点の低い順に 1隻ずつ発表！</div>';}
+  else{
+    const rev=t>=show.reveal;
+    h=`<div class="who">${rev?(show.tops.length>1?show.tops.map(pName).map(esc).join('・')+' が同率優勝！':esc(pName(show.tops[0]))+' の優勝！'):'結果は…'}</div>`;
+  }
+  const board=show.rk.filter(x=>done.some(g=>g.s===x.s)).sort((a,b)=>a.place-b.place);
+  if(board.length)h+=`<div class="board">${board.map(x=>`<span><i class="chip" style="background:${CSS[x.s]}"></i>${esc(pName(x.s))} ${x.sc.total}点${t>=show.reveal&&x.place===1?' ★':''}</span>`).join('')}</div>`;
+  h+=`<div class="sk">${NET.on&&!NET.host?'ホストが進めています':'決定 / Enter でスキップ'}</div>`;
+  if(h!==show.html){show.html=h;$('show').innerHTML=h;}
+  $('show').style.setProperty('--c',col);
+  if(t>=show.end)endShow();
+}
+function revealWinner(){
+  if(!show)return;
+  winners=new Set(show.tops);
+  const tops=show.tops;
+  showBig(tops.length>1?'同率優勝！':pName(tops[0])+' の優勝！',tops.length>1?'#fff':CSS[tops[0]],2.6,true);
+  confetti();sfx.win();
+  for(const s of tops)sparkle(STAGE.x,STAGE.y+.5,STAGE.z,COL[s]);
+}
+function endShow(){
+  if(!show)return;
+  const s0=show;
+  if(!s0.fx.rev){s0.fx.rev=1;revealWinner();}
+  show=null;resetShips();
+  $('show').classList.add('hidden');
+  showResult(s0.rk);
+  if(NET.on&&NET.host){NET.showEnd=1;netPub();}
+}
+function skipShow(){if(S.mode!=='show'||(NET.on&&!NET.host))return;endShow();}
+function clearShow(){show=null;$('show').classList.add('hidden');$('confetti').innerHTML='';resetShips();}
+function confetti(){
+  const box=$('confetti');box.innerHTML='';
+  const cols=CSS.concat(['#ffffff','#ff8ad8']),n=reduce?24:90;
+  for(let k=0;k<n;k++){const i=document.createElement('i');i.style.left=(Math.random()*100).toFixed(1)+'%';i.style.background=cols[k%cols.length];
+    i.style.animationDuration=(2.2+Math.random()*1.8).toFixed(2)+'s';i.style.animationDelay=(Math.random()*.7).toFixed(2)+'s';box.appendChild(i);}
+  clearTimeout(confetti.t);confetti.t=setTimeout(()=>{box.innerHTML='';},5200);
+}
+/* 演出中の飛行船の位置（舞台＝中央の手前） */
+const STAGE={x:0,y:8,z:7};
+function shipPose(s,sh){
+  const b=berthOf(s),home={x:b.x,y:1.3,z:b.z,ry:-b.a+Math.PI/2,sc:1,tl:0};
+  if(!show)return home;
+  const t=show.t,lerp=(A,B,u)=>({x:A.x+(B.x-A.x)*u,y:A.y+(B.y-A.y)*u,z:A.z+(B.z-A.z)*u,ry:A.ry+(B.ry-A.ry)*u,sc:A.sc+(B.sc-A.sc)*u,tl:A.tl+(B.tl-A.tl)*u});
+  if(t>=show.reveal&&show.tops.includes(s)){
+    const m=show.tops.length,j=show.tops.indexOf(s);
+    const to={x:(j-(m-1)/2)*3.4,y:STAGE.y+.3,z:STAGE.z,ry:home.ry+(t-show.reveal)*1.6,sc:m>1?1.4:1.8,tl:.5};
+    return lerp(home,to,ease((t-show.reveal)/.8));
+  }
+  const g=show.segs.find(x=>x.s===s);
+  if(g&&t>=g.t0&&t<g.t1){
+    const stg={x:STAGE.x,y:STAGE.y,z:STAGE.z,ry:home.ry+(t-g.t0)*.9,sc:1.6,tl:.5};
+    if(t<g.tIn)return lerp(home,stg,ease((t-g.t0)/(g.tIn-g.t0)));
+    if(t<g.tOut)return stg;
+    return lerp(stg,home,ease((t-g.tOut)/(g.t1-g.tOut)));
+  }
+  if(t>=show.drum&&t<show.reveal){const j=Math.floor((t-show.drum)*7)%st.order.length;if(st.order[j]===s)return Object.assign(home,{y:home.y+.7});}
+  return home;
+}
+function resetShips(){for(let s=0;s<4;s++){const sh=ships[s];if(!sh)continue;const p=shipPose(s,sh);sh.g.position.set(p.x,p.y,p.z);sh.g.rotation.set(0,p.ry,0);sh.g.scale.setScalar(1);}}
 let winners=new Set();
 function toLobby(){
+  clearShow();
   S.mode='lobby';st=null;ui=null;tut=null;timer=null;busy=false;
   ['result','pause','top','side','hud','act','info','tut'].forEach(id=>$(id).classList.add('hidden'));
   $('lobby').classList.remove('hidden');app.classList.remove('playing');
@@ -855,8 +1039,9 @@ function confirmSpace(){
   else if(sp==='forge')enterForge(0,[]);
   else if(sp==='trade')enterTrade(0,[]);
   syncAll();renderAll();
-  function enterRest(){menu('休憩所：もらう資源をえらぶ',['i','f'].map(r=>({label:rd(r)+RNAME[r]+' +1',fn:()=>{pushUndo(()=>enterRest());st.rec.push(['r',r]);toConfirm(actRest(p,r));}})));}
+  function enterRest(){menu('休憩所：もらう資源をえらぶ',['i','f'].map(r=>({label:rd(r)+RNAME[r]+' +1'+hintSm(p,{[r]:1}),fn:()=>{pushUndo(()=>enterRest());st.rec.push(['r',r]);toConfirm(actRest(p,r));}})));}
 }
+function hintSm(p,gain,res){const h=gainHelps(p,gain,res)[0];return h?`<small>${h.a?CARD[h.id].name+' あと'+h.a:CARD[h.id].name+'が作れる！'}</small>`:'';}
 function menu(title,opts,extra){ui=Object.assign({stage:'menu',cur:ui?ui.cur:0,title,opts,i:Math.max(0,opts.findIndex(o=>!o.dis))},extra||{});renderAll();}
 function toConfirm(text,lines){
   const all=(lines||[]).concat(text?[text]:[]);
@@ -875,7 +1060,7 @@ function enterBell(lines){
   const done=lines.length,extra=countCard(p,'bellw');
   if(done>extra){toConfirm('',lines);return;}
   const title=done===0?'先手の鐘：もらう資源をえらぶ':'鐘つきウイング：もう1つ資源をえらぶ';
-  menu(title,RES.map(r=>({label:rd(r)+RNAME[r]+' +1',fn:()=>{
+  menu(title,RES.map(r=>({label:rd(r)+RNAME[r]+' +1'+hintSm(p,{[r]:1}),fn:()=>{
     pushUndo(()=>enterBell(lines));st.rec.push(['b',r]);
     const t=done===0?actBell(p,r):actBellExtra(p,r);
     enterBell(lines.concat([t]));syncAll();renderAll();
@@ -918,7 +1103,8 @@ function enterTrade(done,lines){
 }
 function enterTradeGet(done,lines,pay){
   const p=P(st.cur);
-  menu('交換所：もらう資源をえらぶ（払う '+costTxt(pay)+'）',RES.map(r=>({label:rd(r)+RNAME[r]+' +1',fn:()=>{
+  const left={};for(const r of RES)left[r]=p.res[r]-(pay[r]||0);
+  menu('交換所：もらう資源をえらぶ（払う '+costTxt(pay)+'）',RES.map(r=>({label:rd(r)+RNAME[r]+' +1'+hintSm(p,{[r]:1},left),fn:()=>{
     pushUndo(()=>enterTradeGet(done,lines,pay));st.rec.push(['t',pay.i||0,pay.f||0,pay.l||0,r]);
     const t=actTrade(p,pay,r);sfx.ok();
     const nl=lines.concat([t]);
@@ -945,8 +1131,79 @@ function humanMove(dx,dy){
 /* =====================================================================
    画面（HTML）
    ===================================================================== */
-function renderAll(){if(!st)return;renderTop();renderShelf();renderHud();renderAct();renderLog();renderTags();}
+function renderAll(){if(!st)return;renderTop();renderGoal();renderShelf();renderHud();renderAct();renderLog();renderTags();}
 function curHuman(){return st&&st.cur>=0&&P(st.cur)&&!P(st.cur).cpu&&ui;}
+
+/* ---------- 目標の見える化（ヒント） ---------- */
+// ヒントを見せる相手：手番中の人／オンラインは自分／ローカルで人が1人ならその人
+function viewer(){
+  if(!st||!st.round)return null;
+  if(curHuman())return P(st.cur);
+  if(NET.on){const s=st.order.find(x=>mine(x));return s!=null?P(s):null;}
+  const hs=st.order.filter(s=>!P(s).cpu);
+  return hs.length===1?P(hs[0]):null;
+}
+const missOf=(res,id)=>RES.reduce((n,r)=>n+Math.max(0,(CARD[id].cost[r]||0)-(res[r]||0)),0);
+const missTxt=(res,id)=>RES.filter(r=>(CARD[id].cost[r]||0)>(res[r]||0)).map(r=>RNAME[r]+((CARD[id].cost[r]||0)-(res[r]||0))).join('・');
+const lvCount=(p,k,lv)=>p.parts.filter(x=>x.k===k&&x.lv===lv).length;
+// 資源 gain をもらうと、棚のどの設計図に近づくか（res を省くと p の今の資源）
+function gainHelps(p,gain,res){
+  res=res||p.res;const after={};for(const r of RES)after[r]=(res[r]||0)+(gain[r]||0);
+  const out=[];
+  st.shelf.forEach((id,i)=>{const b=missOf(res,id),a=missOf(after,id);if(a<b)out.push({i,id,b,a});});
+  return out.sort((x,y)=>x.a-y.a||CARD[y.id].pts-CARD[x.id].pts);
+}
+const helpLine=h=>h.a===0?`<b>${CARD[h.id].name}</b>が作れる！`:`${CARD[h.id].name} あと${h.a}個`;
+function gainTxt(p,gain,res){const h=gainHelps(p,gain,res);return h.length?'→ '+h.slice(0,2).map(helpLine).join('／'):'';}
+function spaceGain(p,sp){
+  const r=GATHER[sp];if(!r)return null;
+  const first=occ(sp)===0;let n=sp==='spring'?1:(first?2:1);
+  if(first)n+=st.stack[sp];if(sp==='mine')n+=countCard(p,'drill');
+  return {[r]:n};
+}
+// その場所に置くと何がうれしいか（行動メニューの下に出す）
+function spaceHelp(p,sp){
+  const g=spaceGain(p,sp);
+  if(g){const r=Object.keys(g)[0],t=gainTxt(p,g);return `${RNAME[r]}+${g[r]} `+(t||'（棚の設計図には今は使わない。資源はためておける）');}
+  if(sp==='rest'||sp==='bell'){
+    const rs=sp==='rest'?['i','f']:RES;const best=rs.map(r=>({r,h:gainHelps(p,{[r]:1})})).filter(x=>x.h.length).sort((a,b)=>a.h[0].a-b.h[0].a)[0];
+    return (sp==='bell'?'次のラウンドの先手になる＋':'')+(best?`${RNAME[best.r]}をえらぶと → ${helpLine(best.h[0])}`:'好きな資源を1つもらえる');
+  }
+  if(sp==='shop'){const a=affordable(p);return a.length?'作れる：'+a.map(i=>`<b>${CARD[st.shelf[i]].name}</b>（${CARD[st.shelf[i]].pts}点）`).join('・'):'';}
+  if(sp==='forge'){const m=mergeOptions(p);const seen=new Set();
+    return m.filter(o=>{const k=o.k+o.lv;if(seen.has(k))return false;seen.add(k);return true;}).map(o=>`${KNAME[o.k]} Lv${o.lv}×2 → <b>Lv${o.lv+1}（${LV_PTS[o.lv+1]}点）</b>`).join('・');}
+  if(sp==='trade'){
+    for(const id of st.shelf.slice().sort((a,b)=>CARD[b].pts-CARD[a].pts)){if(missOf(p.res,id)>0&&tradePlan(p,id))return `交換すると <b>${CARD[id].name}</b> が作れる`;}
+    return '余った資源2個 → 足りない資源1個';
+  }
+  if(sp==='lab')return '次のラウンドから ロボが3体に（毎ラウンド1回多く置ける）';
+  return '';
+}
+// 「次にやるとよいこと」を最大3つ
+function nextGoals(v){
+  const out=[];
+  const m=mergeOptions(v);if(m.length){const o=m.slice().sort((a,b)=>b.lv-a.lv)[0];out.push(`合成炉で ${KNAME[o.k]} Lv${o.lv}×2 を合成できる（Lv${o.lv+1}＝${LV_PTS[o.lv+1]}点）`);}
+  const aff=affordable(v);
+  if(aff.length)out.push(`工房で <b>${CARD[st.shelf[aff.sort((a,b)=>CARD[st.shelf[b]].pts-CARD[st.shelf[a]].pts)[0]]].name}</b> が作れる`);
+  for(const k of KINDS){
+    if(lvCount(v,k,2)%2===1&&st.chips[k][3]>0)out.push(`${KNAME[k]} Lv2 をもう1つ作ると Lv3（20点）に`);
+    else if(lvCount(v,k,1)%2===1&&st.chips[k][2]>0)out.push(`${KNAME[k]}をもう1つ作ると合成できる（Lv2＝7点）`);
+  }
+  const miss=KINDS.filter(k=>!v.parts.some(x=>x.k===k));
+  if(miss.length)out.push(`${miss.map(k=>KNAME[k]).join('・')}がまだない（3種類そろうと試験飛行 +5）`);
+  if(!aff.length){const c=st.shelf.slice().sort((a,b)=>missOf(v.res,a)-missOf(v.res,b)||CARD[b].pts-CARD[a].pts)[0];if(c)out.push(`<b>${CARD[c].name}</b> まで あと ${missTxt(v.res,c)}`);}
+  if(st.round===ROUNDS)out.push('最後のラウンド：残った資源は3個で1点');
+  return out.slice(0,3);
+}
+function nextContest(){return CONTEST_ROUNDS.find(r=>r>=st.round);}
+function renderGoal(){
+  const v=viewer(),nc=nextContest();
+  $('goalSub').textContent=nc?'品評会：第'+nc+'ラウンドの終わり':'';
+  /* はじめの2ラウンドはくわしく、そのあとは1行に縮める（棚を見やすく） */
+  let h=st.round>=3&&v?`<div class="gl1">点のもと：パーツ／<b>合成</b> Lv2＝7・Lv3＝20／<b>3種類</b>で+5／<b>品評会</b>1位+3</div>`:`<ol class="gl"><li>6ラウンドで<b>点がいちばん高い</b>人の勝ち</li><li>同じ種類・同じLvのパーツ2つを<b>合成</b>：Lv2＝7点・Lv3＝20点</li><li>エンジン・ウイング・コアの<b>3種類</b>そろうと +5</li><li><b>品評会</b>：種類ごとの「強さ」1位に +3（Lv1=1・Lv2=3・Lv3=7）</li></ol>`;
+  if(v){const g=nextGoals(v);if(g.length)h+=`<div class="nx" style="border-left:4px solid ${CSS[v.seat]}">${g.map(x=>`<div>${x}</div>`).join('')}</div>`;}
+  if(h!==renderGoal.last){renderGoal.last=h;$('goal').innerHTML=h;}
+}
 function renderTop(){
   $('roundTxt').textContent=tut?'チュートリアル':'ラウンド '+Math.max(1,st.round)+' / '+ROUNDS+(CONTEST_ROUNDS.includes(st.round)?'（品評会）':'');
   let m='';
@@ -961,17 +1218,36 @@ function renderTop(){
   }else m=st.over?'最終得点':'片付け中…';
   $('msgTxt').textContent=m;
 }
-function cardHtml(id,i,cls){
+function cardHtml(id,i,cls,v,gain){
   const c=CARD[id];
-  return `<div class="bp ${cls}" data-i="${i}" style="--k:${KCOL[c.kind]}"><span class="band"></span><b>${c.name}${costHtml(c.cost)}</b><span class="pts">${c.pts}点</span><span class="ab">${KNAME[c.kind]}：${c.txt}</span></div>`;
+  let x='';
+  if(v){
+    const miss=missOf(v.res,id);
+    x+=`<span class="chk">${RES.filter(r=>c.cost[r]).map(r=>{const h=v.res[r],n=c.cost[r],ok=h>=n;return `<span class="${ok?'y':'n'}">${ok?'✓':'✗'} ${rd(r)}${RNAME[r]} ${Math.min(h,n)}/${n}</span>`;}).join('')}<span class="st ${miss?'':'go'}">${miss?'あと'+miss+'個':'作れる！'}</span></span>`;
+    const tg=[];
+    if(lvCount(v,c.kind,1)%2===1&&st.chips[c.kind][2]>0)tg.push(`<span>これで${KNAME[c.kind]}が合成できる</span>`);
+    if(v.parts.length&&!v.parts.some(q=>q.k===c.kind))tg.push('<span class="tr">まだない種類（3種類で +5）</span>');
+    if(tg.length)x+=`<span class="tags">${tg.join('')}</span>`;
+    if(gain)x+=`<span class="gain">${gain}</span>`;
+  }
+  return `<div class="bp ${cls}" data-i="${i}" style="--k:${KCOL[c.kind]}"><span class="band"></span><b>${c.name}${costHtml(c.cost)}</b><span class="pts">${c.pts}点</span><span class="ab">${KNAME[c.kind]}：${c.txt}</span>${x}</div>`;
 }
 function renderShelf(){
-  const p=curHuman()?P(st.cur):null,shelf=ui&&ui.stage==='shelf'&&p;
+  const p=curHuman()?P(st.cur):null,shelf=ui&&ui.stage==='shelf'&&p,v=viewer();
+  /* 場所えらびの間：その場所の資源で近づく設計図を光らせる */
+  const help={};
+  if(p&&ui.stage==='space'){
+    const sp=SPACES[ui.cur].id,g=spaceGain(p,sp);
+    if(g&&!canPlace(p,sp)){const r=Object.keys(g)[0];for(const h of gainHelps(p,g))help[h.i]=`${RNAME[r]}+${g[r]} で `+(h.a?'あと'+h.a+'個':'作れる！');}
+    else if(sp==='shop'&&!canPlace(p,sp))for(const i of affordable(p))help[i]='工房で作れる！';
+    else if((sp==='rest'||sp==='bell')&&!canPlace(p,sp))for(const r of (sp==='rest'?['i','f']:RES))for(const h of gainHelps(p,{[r]:1}))if(!help[h.i])help[h.i]=`${RNAME[r]}をえらぶと `+(h.a?'あと'+h.a+'個':'作れる！');
+  }
   $('shelf').innerHTML=st.shelf.map((id,i)=>{
     let cls='';
     if(p){const ok=have(p.res,CARD[id].cost);cls=ok?'ok':(shelf?'dim':'');}
     if(shelf&&ui.shelfCur===i)cls+=' cur';
-    return cardHtml(id,i,cls);
+    if(help[i])cls+=' help';
+    return cardHtml(id,i,cls,v,help[i]);
   }).join('')+(st.shelf.length<SHELF_SIZE?'<div class="bp dim" style="cursor:default"><span class="band" style="background:#ccc"></span><b>（空き）</b></div>':'');
   $('shelf').style.setProperty('--c',p?CSS[p.seat]:'#1d1b2e');
   $('deckTxt').textContent='山札 '+st.deck.length+'・捨て札 '+st.discard.length;
@@ -979,7 +1255,8 @@ function renderShelf(){
 function partsHtml(p){
   return KINDS.map(k=>{
     const ps=p.parts.filter(x=>x.k===k).sort((a,b)=>b.lv-a.lv);
-    return `<span style="color:${KCOL[k]};font-weight:800">${KNAME[k]}</span><span class="lv" style="--k:${KCOL[k]}">${ps.map(x=>`<i class="l${x.lv}" title="${partName(x)}"></i>`).join('')||'<span style="color:#bbb">―</span>'}</span><span class="st">強さ ${strength(p,k)}</span>`;
+    const me=strength(p,k),top=Math.max(...st.order.map(s=>strength(P(s),k)));
+    return `<span style="color:${KCOL[k]};font-weight:800">${KNAME[k]}</span><span class="lv" style="--k:${KCOL[k]}">${ps.map(x=>`<i class="l${x.lv}" title="${partName(x)}"></i>`).join('')||'<span style="color:#bbb">―</span>'}</span><span class="st" title="品評会：強さが1位なら+3（同点は+1）">強さ ${me}${me>0&&me===top?'<b> ★1位</b>':''}</span>`;
   }).join('');
 }
 function renderHud(){
@@ -999,7 +1276,8 @@ function renderAct(){
     if(curHuman()&&ui.stage==='space'){
       el.classList.remove('hidden');el.style.setProperty('--c',CSS[st.cur]);
       const p=P(st.cur),sp=SPACES[ui.cur],why=canPlace(p,sp.id);
-      el.innerHTML=`<h4>${sp.name} ${why?`<span style="color:#e0344b;font-size:13px">（${why}）</span>`:''}</h4><div style="font-size:13px">${sp.desc}</div><div class="hint">←→ 場所をえらぶ　決定：ロボを置く${undo.length?'　戻る：やり直し':''}</div>`;
+      const hp=why?'':spaceHelp(p,sp.id);
+      el.innerHTML=`<h4>${sp.name} ${why?`<span style="color:#e0344b;font-size:13px">（${why}）</span>`:''}</h4><div style="font-size:13px">${sp.desc}</div>${hp?`<div class="hp">${hp}</div>`:''}<div class="hint">←→ 場所をえらぶ　決定：ロボを置く${undo.length?'　戻る：やり直し':''}</div>`;
     }else el.classList.add('hidden');
     return;
   }
@@ -1044,6 +1322,7 @@ function updateInfo(dt){
 function devName(s){if(s.cpu)return 'コンピューター';if(s.dev==='kbA')return 'キーボード左';if(s.dev==='kbB')return 'キーボード右';return 'パッド '+(+s.dev.slice(3)+1);}
 function renderLobby(){
   if(NET.on){renderNetLobby();return;}
+  saveSeats();
   ['cpuBtn','seatBtn','diffBtn','speedBtn','mouseBtn','tutBtn','startBtn'].forEach(id=>{$(id).classList.remove('hidden');$(id).disabled=false;});$('netNote').classList.add('hidden');
   $('slots').innerHTML=S.slots.map((s,i)=>s
     ?`<li><span class="chip" style="background:${CSS[i]}"></span><b>${s.cpu?'CPU':'P'+(i+1)}</b><span class="dev">${devName(s)}</span><button class="x" data-i="${i}" aria-label="${s.cpu?'CPU':'P'+(i+1)}を外す">×</button></li>`
@@ -1092,8 +1371,8 @@ click('tutSkip',()=>{if(tut)endTutorial();});
 
 /* ---------- 大きな文字・トースト ---------- */
 let bigTimer=0,toastTimer=0;
-function showBig(text,color,hold){
-  if(NET.on&&NET.host){NET.big++;NET.bigTxt=text;NET.bigCol=color||'#fff';if(text!=='品評会！')NET.bigSub='';}
+function showBig(text,color,hold,local){
+  if(NET.on&&NET.host&&!local){NET.big++;NET.bigTxt=text;NET.bigCol=color||'#fff';if(text!=='品評会！')NET.bigSub='';}
   const el=$('big'),sp=el.firstElementChild;
   sp.textContent=text;sp.style.color=color||'#fff';
   el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');el.style.opacity=1;bigTimer=hold||1;
@@ -1123,7 +1402,9 @@ const sfx={
   turn:()=>tone(880,.12,'triangle',.06),
   go:()=>tone(1040,.3,'square',.06),
   join:()=>{tone(520,.08,'triangle',.07);tone(780,.12,'triangle',.07,0,.08);},
-  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.24,'square',.05,0,i*.12))
+  win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.24,'square',.05,0,i*.12)),
+  ding:()=>tone(1320,.07,'square',.035),
+  drum:()=>{for(let k=0;k<26;k++)tone(k%2?104:92,.06,'triangle',.03+k*.0025,0,k*.068);}
 };
 
 /* =====================================================================
@@ -1210,6 +1491,7 @@ function menuInput(){
     if(stt)startMatch(false);
   }else if(S.mode==='game'){if(esc||(stt&&!curHuman()))pause(true);else if(stt)pause(true);}
   else if(S.mode==='paused'){if(esc||stt)pause(false);}
+  else if(S.mode==='show'){if(stt||esc||devRead('any').ok)skipShow();}
   else if(S.mode==='result'){if(stt)startMatch(false);if(esc)toLobby();}
 }
 /* マウス：マウス担当の手番だけ */
@@ -1283,7 +1565,8 @@ function init3D(){
     for(let k=0;k<5;k++){const b=new THREE.Mesh(gC,mCloud);b.scale.set(s*(1+Math.random()*.6),s*(.6+Math.random()*.4),s*(1+Math.random()*.5));b.position.set((k-2)*s*1.1,Math.random()*s*.4,(Math.random()-.5)*s);g.add(b);}
     g.position.set(x,y,z);scene.add(g);deco.push({o:g,spd:.3+Math.random()*.6});};
   for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=18+Math.random()*55;cloud(Math.cos(a)*r,-15-Math.random()*6,Math.sin(a)*r,2+Math.random()*2.5);}
-  for(let k=0;k<8;k++){const a=Math.random()*Math.PI*2,r=50+Math.random()*30;cloud(Math.cos(a)*r,4+Math.random()*14,Math.sin(a)*r-25,2+Math.random()*2);}
+  /* 上の雲は島の奥（カメラと場の間に入らない所）だけ */
+  for(let k=0;k<8;k++){cloud(-80+Math.random()*160,4+Math.random()*12,-45-Math.random()*30,2+Math.random()*2);}
   const mRock=toon(0xb87a5a),mGrass=toon(0x7fd46e);
   for(let k=0;k<6;k++){
     const a=-Math.PI*.15-k*Math.PI*.15-Math.random()*.1,r=52+Math.random()*18,s=1.4+Math.random()*1.6,g=new THREE.Group();
@@ -1516,8 +1799,8 @@ function update3D(dt){
   const dist=(S.mode==="lobby"?42:38)/Math.max(.62,wide);
   const sway=reduce?0:Math.sin(clock3*.25)*.8;
   camera.position.set(sway,dist*.82,dist*.6);camera.lookAt(0,-1.2,1.2);
-  const offT=S.mode==='lobby'?(W>720?-Math.min(410,W*.34)/2:0):(W>900?160:W>720?120:0);
-  const offY=S.mode==='lobby'?0:(H>500?40:0);
+  const offT=S.mode==='lobby'?(W>720?-Math.min(410,W*.34)/2:0):S.mode==='show'?0:(W>900?160:W>720?120:0);
+  const offY=S.mode==='lobby'||S.mode==='show'?0:(H>500?40:0);
   camOff+=(offT-camOff)*Math.min(1,dt*4);
   camera.setViewOffset(W,H,camOff,offY,W,H);
   /* 建物の動き */
@@ -1528,9 +1811,10 @@ function update3D(dt){
   for(const s of SPACES){const b=B[s.id];if(b.ring.visible){const k=1+Math.sin(clock3*6)*.04;b.ring.scale.set(k,k,k);}}
   /* 飛行船 */
   for(let s=0;s<4;s++){const sh=ships[s];if(!sh)continue;
+    if(show){const q=shipPose(s,sh);sh.g.position.set(q.x,q.y,q.z);sh.g.rotation.set(q.tl,q.ry,0);sh.g.scale.setScalar(q.sc);}
     sh.inner.position.y=Math.sin(clock3*1.4+sh.ph)*.12;
     if(sh.pop>0){sh.pop=Math.max(0,sh.pop-dt*2.5);const k=1+Math.sin(sh.pop*Math.PI)*.18;sh.inner.scale.setScalar(k);}
-    if(winners.has(s))sh.g.rotation.y+=dt*.8;
+    if(winners.has(s)&&!show)sh.g.rotation.y+=dt*.8;
   }
   /* 作業ロボ（ぴょんと移動） */
   for(let s=0;s<4;s++)for(const wk of workers[s]){
@@ -1580,6 +1864,7 @@ $('c').addEventListener('pointermove',e=>{
 });
 $('c').addEventListener('pointerleave',()=>{hoverInfo=null;hoverSpace=-1;});
 $('c').addEventListener('click',e=>{
+  if(S.mode==='show'){skipShow();return;}
   if(S.mode!=='game'||!mouseTurn())return;
   const i=pickSpace(e);
   if(ui.stage==='space'&&i>=0){ui.cur=i;confirmSpace();}
@@ -1595,7 +1880,7 @@ const KCH={e:'engine',w:'wing',c:'core'};
 function packSt(){
   return {r:st.round,o:st.order,f:st.first,c:st.cur,n:st.n,tn:st.tn,
     pl:st.players.map(p=>p&&[p.cpu?1:0,p.cpu?-1:p.net,p.cpu?'':String(p.nick||'').slice(0,12),p.res.i,p.res.f,p.res.l,p.wMax,p.wLeft,p.third?1:0,p.thirdNext?1:0,
-      p.parts.map(x=>x.lv===1?x.c:x.k[0]+x.lv).join(','),p.contest,p.coreBonus]),
+      p.parts.map(x=>x.lv===1?x.c:x.k[0]+x.lv).join(','),p.contest,p.coreBonus,p.start||0]),
     dk:st.deck.length,dc:st.discard.length,sh:st.shelf,ch:KINDS.flatMap(k=>[st.chips[k][2],st.chips[k][3]]),sk:[st.stack.mine,st.stack.hill,st.stack.spring],
     pc:st.places.map(x=>[x.s,SP[x.sp].idx]),bb:st.bellBy,lg:st.log.slice(-6).map(l=>[l.s,String(l.t).slice(0,64)]),ov:st.over?1:0,df:st.diff};
 }
@@ -1606,7 +1891,7 @@ function unpackSt(o){
   for(const s of order){const a=(o.pl&&o.pl[s])||[];const cpu=!!a[0];
     const parts=String(a[10]||'').split(',').filter(Boolean).map(x=>CARD[x]?{k:CARD[x].kind,lv:1,c:x}:KCH[x[0]]&&(x[1]==='2'||x[1]==='3')?{k:KCH[x[0]],lv:+x[1]}:null).filter(Boolean).slice(0,30);
     players[s]={seat:s,cpu,net:cpu?-1:int(a[1],-1,3,-1),nick:cpu?'':String(a[2]||'').slice(0,12),res:{i:int(a[3],0,99,0),f:int(a[4],0,99,0),l:int(a[5],0,99,0)},
-      wMax:int(a[6],0,3,2),wLeft:int(a[7],0,3,0),third:!!a[8],thirdNext:!!a[9],parts,contest:int(a[11],0,99,0),coreBonus:int(a[12],0,99,0),want:false};}
+      wMax:int(a[6],0,3,2),wLeft:int(a[7],0,3,0),third:!!a[8],thirdNext:!!a[9],parts,contest:int(a[11],0,99,0),coreBonus:int(a[12],0,99,0),start:int(a[13],0,9,0),want:false};}
   const ch=Array.isArray(o.ch)?o.ch:[];const chips={};KINDS.forEach((k,i)=>chips[k]={2:int(ch[i*2],0,9,0),3:int(ch[i*2+1],0,9,0)});
   const sk=Array.isArray(o.sk)?o.sk:[];
   return {v:1,round:int(o.r,0,ROUNDS,0),order,first:int(o.f,0,3,order[0]),cur:int(o.c,-1,3,-1),n:order.length,players,
@@ -1617,7 +1902,7 @@ function unpackSt(o){
     reshuffles:0,contests:[],over:!!o.ov,diff:int(o.df,0,2,1),tn:int(o.tn,0,1e9,0),rec:[]};
 }
 function netStateObj(){
-  const o={m:S.mode==='lobby'?'lobby':S.mode==='result'?'result':'game',a:NET.seq.slice(),bg:[NET.big,NET.bigTxt,NET.bigCol,NET.bigSub],pz:S.mode==='paused'?1:0};
+  const o={m:S.mode==='lobby'?'lobby':S.mode==='result'||S.mode==='show'?'result':'game',se:NET.showEnd?1:0,a:NET.seq.slice(),bg:[NET.big,NET.bigTxt,NET.bigCol,NET.bigSub],pz:S.mode==='paused'?1:0};
   if(S.mode==='lobby'||!st)o.L={s:S.slots.map(x=>!x?null:x.cpu?'c':x.net),diff:S.diff,speed:S.speed};
   else{o.s=packSt();o.tn=st.tn;o.ph=busy||!P(st.cur)?'done':'go';}
   return o;
@@ -1731,12 +2016,18 @@ function netRecv(o){
   let ns;try{ns=unpackSt(o.s);}catch(e){return;}
   st=ns;
   S.slots=[0,1,2,3].map(s=>st.players[s]?(st.players[s].cpu?{cpu:true}:{dev:'any',net:st.players[s].net,nick:st.players[s].nick}):null);
-  if(S.mode==='lobby'||(S.mode==='result'&&o.m!=='result')){
+  if(S.mode==='lobby'||((S.mode==='result'||S.mode==='show')&&o.m!=='result')){
+    clearShow();
     $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('pause').classList.add('hidden');
     ['top','side','hud'].forEach(id=>$(id).classList.remove('hidden'));
     app.classList.add('playing');winners=new Set();S.mode='game';timer=null;
   }
-  if(o.m==='result'){if(S.mode!=='result'){ui=null;finish();}syncAll();renderAll();return;}
+  if(o.m==='result'){
+    if(S.mode!=='result'&&S.mode!=='show'){ui=null;syncAll();finish();}
+    if(o.se&&S.mode==='show')endShow();
+    if(S.mode==='result'){syncAll();renderAll();}
+    return;
+  }
   S.mode='game';timer=null;
   const s=st.cur;
   if(s>=0&&mine(s)&&o.ph!=='done'){
@@ -1787,7 +2078,7 @@ function netOn(net){
 }
 function netOff(){
   NET.on=false;NET.host=false;NET.pub=null;NET.last=null;NET.lobby=null;
-  S.slots=[null,null,null,null];
+  S.slots=[null,null,null,null];loadSeats();
   toLobby();
 }
 if(window.MGCNet)MGCNet.ready.then(net=>{
@@ -1821,6 +2112,7 @@ function step(now,maxDt){
     if(timer){timer.t-=dt;if(timer.t<=0){const f=timer.fn;timer=null;f();}}
     gameInput(dt);
   }
+  if(S.mode==='show')updateShow();
   menuInput();
   if(ready)update3D(dt);
   updateInfo(dt);
@@ -1829,7 +2121,7 @@ function step(now,maxDt){
   pressed.clear();released.clear();
 }
 function frame(now){requestAnimationFrame(frame);step(now,.05);}
-renderLobby();
+loadSeats();renderLobby();
 requestAnimationFrame(t=>{last=t;frame(t);});
 /* 描画が止まっている（裏のタブなど）ときも、ゆっくり進める */
 setInterval(()=>{const now=performance.now();if(now-last>=100)step(now,.25);},50);
@@ -1840,7 +2132,8 @@ function showErr(){
 }
 Party.loadThree().then(()=>{try{init3D();}catch(e){showErr();throw e;}}).catch(showErr);
 /* テスト・確認用（ゲームの状態を読むだけ） */
-window.__skyDock={get st(){return st;},get ui(){return ui;},get mode(){return S.mode;},S,NET,mine,canPlace,affordable,mergeOptions,tradePays,scoreOf};
+$('show').addEventListener('click',skipShow);
+window.__skyDock={get st(){return st;},get ui(){return ui;},get mode(){return S.mode;},get show(){return show;},ships,S,NET,skipShow,mine,canPlace,affordable,mergeOptions,tradePays,scoreOf};
 }
 </script>
 </body>
