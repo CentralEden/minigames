@@ -2609,6 +2609,7 @@ function renderTop(){
   $('spdBtn').textContent=c.cfg.spd+'倍速';
 }
 function renderPanes(sc){
+  if(!V.c||!V.p||!V.p.length||(sc==='town'&&!V.t))return;
   const ae=document.activeElement;if(ae&&ae.id&&ae.id.startsWith('nmIn'))return;
   const seats=myLocalSeats();const el=$('panes');el.className='n'+seats.length;
   let h='';
