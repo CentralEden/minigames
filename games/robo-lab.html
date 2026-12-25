@@ -344,6 +344,20 @@ const TIERS=[
   {hp:12, dmg:4.6,coin:520,xp:330,lv:15,rec:360}
 ];
 const UNLOCK_NEED=2; // 次の★を開くのに必要な、ひとつ前の★のクリア数
+/* 人数による難易度（ホストが「ミッションに出た人数」から計算。ゲストは表示だけ）。並びは [1人, 2人, 3人, 4人]
+   ザコは「数」で増やし、1体の固さは少しだけ（何回当てれば倒せるかが人数で大きく変わらないように）。
+   1体しかいないボスと、みんなで手分けできるターゲットは固さで増やす。CPUの仲間はいないので、1人のときは本当に1人。 */
+const PARTY={
+  hp:    [.9,  1.05,1.15,1.25],  // ザコの体力
+  more:  [-.15,.4,  .8,  1.2],   // 防衛：各ウェーブの敵を この割合だけ増やす（1人は少し減らす）
+  foes:  [0,   1,   1,   2],     // 回収：同時に出る敵の上限に足す
+  boss:  [.8,  1.6, 2.3, 3.0],   // ボスの体力
+  target:[1,   1.5, 1.8, 2.1],   // タイム：ターゲットの固さ
+  time:  [1.2, 1.1, 1,   1],     // 制限時間（タイム・回収・ボス）。1人だと手分けできないので少し長め
+  spare: [1,   0,   0,   0]      // 予備電池：全員ダウンしても1回だけ復帰できる（仲間に助けてもらえない1人用）
+};
+const PT=(k,n)=>PARTY[k][clamp(n|0,1,4)-1];
+const timeLimit=()=>M&&M.def.time?Math.round(M.def.time*PT('time',M.n)):0;
 /* 素材の落ちやすさ（敵1体あたり）。★ごとに増える */
 const MAT_DROP={scrap:[.35,.05],chip:[.03,.05],core:[0,.015]};
 /* パイロットレベルで解放されるもの */
@@ -369,8 +383,8 @@ const TYPE={
 };
 const MISSIONS=[
   {id:'d1',type:'defense',tier:1,name:'ガレージの見張り',desc:'ザコボの群れを3ウェーブ撃退しよう。',size:6,waves:['grunt*2','grunt*3','grunt*4']},
-  {id:'t1',type:'time',tier:1,name:'的あてれんしゅう',desc:'60秒以内にターゲットを8個こわそう。',size:6,targets:8,time:60},
-  {id:'c1',type:'collect',tier:1,name:'ネジひろい',desc:'60秒以内にネジを12個あつめよう。',size:6,goal:12,time:60,foes:'grunt',every:12,max:2},
+  {id:'t1',type:'time',tier:1,name:'的あてれんしゅう',desc:'時間内にターゲットを8個こわそう。',size:6,targets:8,time:60},
+  {id:'c1',type:'collect',tier:1,name:'ネジひろい',desc:'時間内にネジを12個あつめよう。',size:6,goal:12,time:60,foes:'grunt',every:12,max:2},
   {id:'b1',type:'boss',tier:1,name:'でかボあらわる',desc:'大きなドカボをたおそう。突進に注意！',size:7,boss:.5,moves:['charge'],time:180},
   {id:'d2',type:'defense',tier:2,name:'ジャンクの嵐',desc:'すばやいハヤボと弾をうつウツボがまざってくる。',size:6,waves:['grunt*3,runner*1','grunt*2,shooter*2','runner*3,grunt*2','shooter*2,runner*2,grunt*2']},
   {id:'t2',type:'time',tier:2,name:'空中ターゲット',desc:'台の上の的はジャンプで乗ってからダッシュ！',size:7,targets:12,high:4,time:60},
@@ -1391,7 +1405,7 @@ function startMission(){
   if(!ui.joins.length)ui.joins=[{dev:'kbA',pi:save.cur}];
   const tier=TIERS[def.tier-1],n=ui.joins.length;
   M={def,tier,n,t:0,state:'intro',introT:3.6,lastCount:0,endT:0,paused:false,players:[],foes:[],shots:[],items:[],targets:[],shocks:[],platforms:[],queue:[],
-    wave:0,waveT:1.2,got:0,broken:0,gearT:0,foeT:4,boss:null,clear:false,seed:1+Math.floor(Math.random()*2e9),rid:Math.random().toString(36).slice(2,8),hpMul:tier.hp*(1+.35*(n-1)),dmgMul:tier.dmg,coinVal:Math.round(BAL.coinVal*(1+(def.tier-1)*.8))};
+    wave:0,waveT:1.2,got:0,broken:0,gearT:0,foeT:4,boss:null,clear:false,seed:1+Math.floor(Math.random()*2e9),rid:Math.random().toString(36).slice(2,8),hpMul:tier.hp*PT('hp',n),dmgMul:tier.dmg,spare:PT('spare',n),revive:false,coinVal:Math.round(BAL.coinVal*(1+(def.tier-1)*.8))};
   if(def.type==='time')setupTargets(def);
   buildArena(def);
   ui.joins.forEach((j,k)=>M.players.push(makePlayer(k,j)));
@@ -1403,6 +1417,7 @@ function startMission(){
   $('mName').textContent=`★${def.tier} ${def.name}`;
   renderHud();
   showBig(def.name,'#fff',1.4);
+  if(M.spare>0)toast('1人用：予備電池つき（ダウンしても1回だけ復帰できる）');
 }
 function makePlayer(k,j){
   // j.rp：オンラインのゲストが持ち込んだロボ（届いたプロフィールの写し）
@@ -1439,7 +1454,7 @@ function setupTargets(def){
     const t={x,z,y:1.1,hp:0,maxHp:0,cd:0,move:null,armored:i>=pts.length-arm,ph:R0()*6,dead:false};
     if(i<high){const pl={x,z,hw:rand(.9,1.2),hd:rand(.9,1.2),top:rand(1.4,1.8)};M.platforms.push(pl);t.y=pl.top+1.05;}
     else if(i<high+mov)t.move={cx:x,cz:z,rad:rand(1.4,2.2),spd:rand(.6,1.1)*(R0()<.5?1:-1)};
-    t.maxHp=t.hp=10*M.tier.hp*(t.armored?3:1)*(1+.2*(M.n-1));
+    t.maxHp=t.hp=10*M.tier.hp*(t.armored?3:1)*PT('target',M.n);
     M.targets.push(t);
   });
 }
@@ -1467,7 +1482,7 @@ function spawnFoe(k,x,z,fromSky){
 }
 function spawnBoss(def){
   const e=spawnFoe('boss',0,-wallR*.45,true);
-  e.boss=true;e.hp=e.maxHp=FOES.boss.hp*def.boss*M.tier.hp*(1+.6*(M.n-1));e.state='move';e.t=2.5;
+  e.boss=true;e.hp=e.maxHp=FOES.boss.hp*def.boss*M.tier.hp*PT('boss',M.n);e.state='move';e.t=2.5;
   const tel=new THREE.Mesh(gm.plane,new THREE.MeshBasicMaterial({color:0xff4d5e,transparent:true,opacity:.35,depthWrite:false}));tel.rotation.x=-Math.PI/2;tel.visible=false;scene.add(tel);e.tel=tel;
   M.boss=e;
   $('bossName').textContent=FOES.boss.name+(def.tier>1?' ★'+def.tier:'');$('bossBar').classList.remove('hidden');
@@ -1807,7 +1822,7 @@ function updateMission(dt){
     M.t+=dt;
     const d=M.def;
     for(const p of M.players){
-      if(p.down){p.downT-=dt;if(p.downT<=0&&alivePlayers().length){const q=alivePlayers()[0];p.down=false;p.hp=Math.round(p.maxHp*.6);p.inv=2;p.pos.set(q.pos.x,6,q.pos.z);p.vel.set(0,0,0);p.bot.root.visible=true;toast(p.name+' が復帰！');SFX.join();}}
+      if(p.down){p.downT-=dt;if(p.downT<=0&&(alivePlayers().length||M.revive)){const q=alivePlayers()[0];M.revive=false;p.down=false;p.hp=Math.round(p.maxHp*.6);p.inv=2;p.pos.set(q?q.pos.x:0,6,q?q.pos.z:0);p.vel.set(0,0,0);p.bot.root.visible=true;toast(p.name+' が復帰！');SFX.join();}}
       else if(p.fx==='repair'&&p.hp<p.maxHp){p.regen+=p.maxHp*p.fxv.regen*dt;if(p.regen>=1){const v=Math.floor(p.regen);p.regen-=v;p.hp=Math.min(p.maxHp,p.hp+v);}}
     }
     for(let k=M.queue.length-1;k>=0;k--){const q=M.queue[k];q.t-=dt;q.m.material.opacity=.5+Math.sin(clock*14)*.4;
@@ -1815,21 +1830,24 @@ function updateMission(dt){
     const live=M.foes.filter(e=>!e.dead).length;
     if(d.type==='defense'){
       if(!live&&!M.queue.length){
-        if(M.wave<M.waves.length){M.waveT-=dt;if(M.waveT<=0){const list=M.waves[M.wave].slice();const extra=Math.floor(list.length*.3*(M.n-1));for(let k=0;k<extra;k++)list.push(list[k%list.length]);
+        if(M.wave<M.waves.length){M.waveT-=dt;if(M.waveT<=0){const list=M.waves[M.wave].slice();const extra=Math.round(list.length*PT('more',M.n));if(extra<0)list.length=Math.max(1,list.length+extra);for(let k=0;k<extra;k++)list.push(list[k%list.length]);
           list.forEach(k=>queueFoe(k));M.wave++;M.waveT=1.4;toast(`ウェーブ ${M.wave}/${M.waves.length}`);}}
         else finish(true);
       }
     }else if(d.type==='time'){
-      if(M.broken>=M.targets.length)finish(true);else if(M.t>=d.time)finish(false);
+      if(M.broken>=M.targets.length)finish(true);else if(M.t>=timeLimit())finish(false);
     }else if(d.type==='collect'){
       const gears=M.items.filter(i=>i.kind==='gear').length;
       M.gearT-=dt;if(M.gearT<=0&&gears<5){M.gearT=rand(.6,1.4);const a=Math.random()*Math.PI*2,r=rand(1.5,wallR-1.5);dropItem('gear',clamp(Math.cos(a)*r,-wallR+1,wallR-1),7,clamp(Math.sin(a)*r,-wallR+1,wallR-1));}
-      M.foeT-=dt;if(M.foeT<=0){M.foeT=d.every;if(live+M.queue.length<d.max+Math.floor((M.n-1)*.5)){const ks=parseList(d.foes);queueFoe(ks[Math.random()*ks.length|0]);}}
-      if(M.got>=d.goal)finish(true);else if(M.t>=d.time)finish(false);
+      M.foeT-=dt;if(M.foeT<=0){M.foeT=d.every;if(live+M.queue.length<d.max+PT('foes',M.n)){const ks=parseList(d.foes);queueFoe(ks[Math.random()*ks.length|0]);}}
+      if(M.got>=d.goal)finish(true);else if(M.t>=timeLimit())finish(false);
     }else if(d.type==='boss'){
-      if(M.boss&&M.boss.dead)finish(true);else if(M.t>=d.time)finish(false);
+      if(M.boss&&M.boss.dead)finish(true);else if(M.t>=timeLimit())finish(false);
     }
-    if(M.state==='play'&&!alivePlayers().length)finish(false);
+    if(M.state==='play'&&!alivePlayers().length&&!M.revive){
+      if(M.spare>0){M.spare--;M.revive=true;for(const p of M.players)if(!p.left)p.downT=Math.min(p.downT,2.5);showBig('予備電池で復帰！','#7dffb5',1.4);}
+      else finish(false);
+    }
   }else if(M.state==='end'){
     M.endT-=dt;if(M.endT<=0){M.state='done';showResult();}
   }
@@ -1951,7 +1969,7 @@ function updateHud(){
   if(d.type==='collect')goal=`ネジ ${M.got}/${d.goal}`;
   if(d.type==='boss'&&M.boss)goal='ボスをたおせ！';
   $('mGoal').textContent=goal;
-  const lim=d.time&&d.type!=='defense'?d.time:0,tt=$('mTime');
+  const lim=d.time&&d.type!=='defense'?timeLimit():0,tt=$('mTime');
   tt.textContent=lim?fmtT(Math.ceil(lim-M.t)):fmtT(M.t);
   tt.classList.toggle('low',!!lim&&lim-M.t<=10&&M.state==='play');
   if(M.boss)$('bossBar').querySelector('i').style.width=Math.max(0,M.boss.hp/M.boss.maxHp*100).toFixed(1)+'%';

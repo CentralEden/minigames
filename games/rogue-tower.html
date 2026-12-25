@@ -361,6 +361,19 @@ const enhCost=l=>[20+l*18,l>=2?l-1:0];  // +l → +(l+1) の費用 [素材, コ�
 const runNeed=l=>18+l*12;         // 次のレベルまで
 const LV_DMG=.05,LV_SPD=.03;      // レベル1つにつき ダッシュ威力+5%、速さ+3%。3レベルごとに最大HP+1
 
+/* ---------- 人数による難易度（ホストが「いまランにいる人数」から計算。ゲストは表示だけ） ----------
+   並びは [1人, 2人, 3人, 4人]。CPUの仲間はいないので、1人のときは本当に1人。
+   ふつうの敵は「数」で増やし、1体ずつの体力は変えない（序盤の敵は2回当てれば倒せる、という手ごたえを人数で崩さないため）。
+   1体しかいないボスは体力で増やす。 */
+const PARTY={
+  cnt:   [-.4, 1.6,  3.3,  5.0],   // 1ウェーブの敵の量（コスト）に足す。仲間がいると倒れても階のクリアで起き上がれるので、上の階ほど多めに（1階ごとに +6%）
+  boss:  [.8,  1.5,  2.15, 2.8],   // ボスの体力
+  minion:[2,   3,    3,    4],     // ボスが一度に呼ぶ子分
+  spare: [1,   0,    0,    0],     // 予備バッテリー：全員倒れても復活できる回数（ボスを倒すたびに補充）。仲間に起こしてもらえない1人用
+  stairR:[1.7, 1.9,  2.2,  2.5]    // 階段に「乗った」とみなす半径（4人でも並んで乗れる広さ）
+};
+const GRACE=.3;                   // ダッシュを当てた直後に体当たりされない時間（すれ違いざまの事故を防ぐ）
+
 /* ---------- 塔の区画（5階ごとに暗く、劇的に） ---------- */
 const TIERS=[
   {name:'石の回廊',  sky:'linear-gradient(#4b5bd0 0%,#8f9cf5 45%,#ffd2a1 100%)',fog:0x9aa3e8,hemi:[0xffffff,0x8a90c8],hemiI:.75,sunI:.75,sunC:0xfff4e0,top:[0xf3e6cf,0xe6d3b3],side:0x9c7a62,pillar:0xc9a98a,cap:0xf3e6cf,back:0xa88a74,deco:0x8b7bb8,abyss:0x2a2560,torch:0xffb347},
@@ -503,6 +516,7 @@ const PL=[null,null,null,null];
 const NET={on:false,host:false,seat:-1,seats:[],hostSeat:0,lastIn:[],dc:0,jc:0,inKey:'',inT:0,pubT:0,evq:[],evId:0,lastEv:-1,applied:null,
   rk:0,grk:-1,eid:0,tid:0,rid:0,cid:0,bid:0,rw:null,rwId:Math.floor(Date.now()/1000)%100000*10,grw:-1,brr:{},bsel:1,bpick:-1,bround:-1,brrN:0,bkey:'',profS:'',clk:0,clkAt:0,gmode:''};
 const plist=()=>PL.filter(Boolean);
+const PT=k=>PARTY[k][clamp(plist().length,1,4)-1];
 const actives=()=>PL.filter(p=>p&&!p.down);
 let run=null,room=null,B=null;
 let enemies=[],bullets=[],rings=[],shards=[],spawns=[],teles=[],chests=[];
@@ -759,7 +773,7 @@ function paintBot(p){
 function pName(i){const s=S.slots[i];return s&&s.net&&s.nick?s.nick:'P'+(i+1);}
 function makePlayer(i){
   const p={i,v:makeBotV(i),name:pName(i),dev:null,pos:new THREE.Vector3(),vel:new THREE.Vector3(),face:Math.PI,faceT:Math.PI,r:PH.r,
-    down:false,rev:0,hp:BASE_HP,inv:0,hitT:0,grounded:false,airDash:true,dashT:0,charges:1,chargeT:0,dashGap:0,knockT:0,
+    down:false,rev:0,hp:BASE_HP,inv:0,grace:0,hitT:0,grounded:false,airDash:true,dashT:0,charges:1,chargeT:0,dashGap:0,knockT:0,
     wantDash:false,wantJump:false,inp:{x:0,z:0},hitSet:new Set(),safe:{x:0,z:0},boost:{},st:newStats(),leechN:0,orbHit:new Map(),
     squash:0,blink:2,tag:null,charm:false};
   const tag=document.createElement('div');tag.className='tag';tag.style.background=CSS[i];tag.style.color=TXT[i];$('labels').appendChild(tag);p.tag=tag;
@@ -785,7 +799,7 @@ function placePlayer(p,drop){
   p.pos.set(x,drop?6:PH.r,z);p.vel.set(0,0,0);p.face=p.faceT=Math.PI;p.safe={x,z};p.dashT=0;p.knockT=0;p.grounded=false;
 }
 function resetPlayer(p){
-  p.boost={};p.st=newStats();p.down=false;p.rev=0;p.inv=0;p.leechN=0;p.charges=maxCharges(p);p.chargeT=0;p.hp=maxHp(p);p.charm=false;paintBot(p);
+  p.boost={};p.st=newStats();p.down=false;p.rev=0;p.inv=0;p.grace=0;p.leechN=0;p.charges=maxCharges(p);p.chargeT=0;p.hp=maxHp(p);p.charm=false;paintBot(p);
 }
 
 /* ---------- 能力の計算 ---------- */
@@ -867,8 +881,8 @@ function enemyMesh(e){
 }
 function spawnEnemy(type,x,z,opt){
   const def=ENEMIES[type];opt=opt||{};
-  const fl=run?run.floor:1,n=Math.max(1,plist().length);
-  const hpMul=type==='dummy'?1:(1+(fl-1)*.09)*(1+.25*(n-1))*(run&&run.hard?1.35:1);
+  const fl=run?run.floor:1;
+  const hpMul=type==='dummy'?1:(1+(fl-1)*.09)*(run&&run.hard?1.35:1);
   const e={type,def,boss:false,hp:def.hp*hpMul,maxHp:def.hp*hpMul,r:def.r,spd:def.spd*(1+(fl-1)*.015),
     pos:new THREE.Vector3(x,def.r,z),vel:new THREE.Vector3(),face:Math.random()*6,st:'walk',t:0,stT:0,atkCd:1+Math.random(),flash:0,knockT:0,
     slowT:0,appear:0,dead:false,falling:false,vy:0,lastBy:null,strafe:Math.random()<.5?1:-1,aim:[0,1],tele:null,hz:0};
@@ -879,8 +893,8 @@ function spawnEnemy(type,x,z,opt){
 }
 function spawnBoss(){
   const idx=Math.min(BOSSES.length-1,Math.floor(run.floor/BOSS_EVERY)-1);
-  const bd=BOSSES[idx],n=plist().length;
-  const hp=bd.hp*(1+.55*(n-1))*(run.hard?1.35:1);
+  const bd=BOSSES[idx];
+  const hp=bd.hp*PT('boss')*(run.hard?1.35:1);
   const e={type:'boss',def:{name:bd.name,dmg:1,drop:0,color:bd.color},bdef:bd,boss:true,hp,maxHp:hp,r:bd.r,spd:2,pos:new THREE.Vector3(0,bd.r,-2*T),vel:new THREE.Vector3(),
     face:0,st:'idle',t:0,atkT:1.6,act:null,flash:0,knockT:0,slowT:0,appear:0,dead:false,falling:false,vy:0,lastBy:null,stun:0,spdMul:1,rage:false,atkI:0,hz:0};
   e.m=enemyMesh(e);enemies.push(e);room.bossE=e;
@@ -1144,7 +1158,7 @@ function bossStart(e,kind,tg){
     a.len=rayLen(e.pos.x,e.pos.z,a.dx,a.dz,e.r);a.dur=1/e.spdMul;
     a.tele=teleRect(e.pos.x,e.pos.z,Math.atan2(a.dx,a.dz),a.len+e.r,e.r*2,a.dur,0xff3355);SFX.warn();
   }else if(kind==='summon'){
-    const n=2+Math.floor(plist().length/2);SFX.warn();
+    const n=PT('minion');SFX.warn();
     for(let k=0;k<n;k++){const t=pickSpawnTile(4);if(t)queueSpawn(e.bdef.minion,t[0],t[1],k*.15);}
     burst(e.pos.x,e.pos.y+e.r,e.pos.z,0xb05cff,20,7);
   }
@@ -1163,6 +1177,7 @@ function bossDefeated(e){
   for(const b of bullets)if(!b.dead)killBullet(b,true);
   spawnShards(e.pos.x,e.pos.z,18+run.floor,false);spawnShards(e.pos.x,e.pos.z,3,true);
   room.bossChest=true;
+  if(run.spare<PT('spare')){run.spare=PT('spare');toast('予備バッテリーを補充した！');}
 }
 
 /* ---------- 素材と宝箱 ---------- */
@@ -1221,7 +1236,7 @@ function openChest(c,p){
 
 /* ---------- プレイヤー ---------- */
 function updatePlayer(p,h){
-  p.inv-=h;p.hitT-=h;p.knockT-=h;p.dashGap-=h;
+  p.inv-=h;p.grace-=h;p.hitT-=h;p.knockT-=h;p.dashGap-=h;
   const mc=maxCharges(p),cd=dashCd(p);
   if(p.charges>mc)p.charges=mc;
   if(p.charges<mc){p.chargeT+=h;if(p.chargeT>=cd){p.charges++;p.chargeT=0;}}else p.chargeT=0;
@@ -1291,7 +1306,7 @@ function endDash(p){
 function hurt(p,amt,sx,sz,o){
   o=o||{};
   if(p.down||S.mode!=='play'||!run)return false;
-  if(!o.pit&&(p.inv>0||p.dashT>0))return false;
+  if(!o.pit&&(p.inv>0||p.grace>0||p.dashT>0))return false;
   if(hasR('charm')&&!p.charm){p.charm=true;p.inv=1;dmgText(p.pos.x,p.pos.y+1.4,p.pos.z,'お守り！','block');SFX.guard();return false;}
   p.hp-=amt;p.inv=1.1;p.hitT=.5;
   const dx=p.pos.x-sx,dz=p.pos.z-sz,d=Math.hypot(dx,dz)||1;
@@ -1312,6 +1327,12 @@ function downPlayer(p){
       run.phoenixUsed=true;
       for(const q of plist()){q.down=false;q.hp=Math.min(2,maxHp(q));q.inv=2.5;paintBot(q);burst(q.pos.x,q.pos.y,q.pos.z,0xff8a3d,24,9);}
       showBig('不死鳥の羽！','#ff8a3d',1.5);SFX.revive();return;
+    }
+    if(run.spare>0){
+      run.spare--;
+      for(const q of plist()){q.down=false;q.hp=Math.max(2,Math.ceil(maxHp(q)*.5));q.inv=2.5;paintBot(q);burst(q.pos.x,q.pos.y,q.pos.z,0x7dffb5,24,9);}
+      for(const b of bullets)if(!b.dead)killBullet(b,true);
+      showBig('予備バッテリー！','#7dffb5',1.5,run.spare?`のこり ${run.spare}`:'次のボスを倒すと補充');SFX.revive();return;
     }
     run.endT=2.2;showBig('全滅…','#ff7a8a',2);SFX.lose();
   }
@@ -1369,7 +1390,7 @@ function contacts(){
         for(let k=0;k<14;k++)particle(p.pos.x+nx*p.r,p.pos.y,p.pos.z+nz*p.r,k&1?0xffffff:0xffe066,(Math.random()-.5)*10,Math.random()*7+2,(Math.random()-.5)*10,.35+Math.random()*.3,true,1);
         SFX.hit(c.crit?1.4:1);S.shake=Math.max(S.shake,e.boss?.3:.2);
         if(e.boss||e.type==='dummy'){p.vel.x=-nx*9;p.vel.z=-nz*9;}else{p.vel.x*=.35;p.vel.z*=.35;}
-        endDash(p);
+        p.grace=GRACE;endDash(p);
         if(e.type!=='dummy'&&run)onHitEffects(p,e);
       }else if(p.dashT<=0&&e.def.dmg&&!(e.boss&&e.pos.y>e.r+1.2)){
         const charging=e.boss&&e.act&&e.act.kind==='charge'&&e.act.ph===1;
@@ -1456,10 +1477,10 @@ function updSpawns(h){
   }
 }
 function genWaves(floor){
-  const n=plist().length,nw=floor<=2?2:(floor<12?3:4),waves=[];
+  const nw=floor<=2?2:(floor<12?3:4),waves=[];
   const pool=Object.keys(ENEMIES).filter(k=>ENEMIES[k].cost&&ENEMIES[k].from<=floor&&(!ENEMIES[k].unlock||unlocked(ENEMIES[k].unlock)));
   for(let w=0;w<nw;w++){
-    let budget=(2.4+floor*.55+w*.7+(n-1)*1.3)*(run.hard?1.3:1);const list=[];
+    const pc=PT('cnt');let budget=(2.4+floor*.55+w*.7+(pc>0?pc*(1+(floor-1)*.06):pc))*(run.hard?1.3:1);const list=[];
     while(budget>.5&&list.length<11){
       const wts=pool.map(k=>1+(ENEMIES[k].from>=floor-2?1.2:0));let r=Math.random()*wts.reduce((a,b)=>a+b,0),k=0;
       while(r>wts[k]){r-=wts[k];k++;}
@@ -1498,7 +1519,7 @@ function roomLogic(h){
   }else if(R.phase==='clear'){
     if(run.floor>=FLOORS){if(R.t>3)endRun(true);return;}
     const act=actives();
-    const on=act.filter(p=>Math.hypot(p.pos.x-STAIR.x,p.pos.z-STAIR.z)<1.7&&p.pos.y<3).length;
+    const sr=PT('stairR'),on=act.filter(p=>Math.hypot(p.pos.x-STAIR.x,p.pos.z-STAIR.z)<sr&&p.pos.y<3).length;
     R.onStairs=on;
     if(act.length&&on===act.length){R.stairT+=h;if(R.stairT>.45)enterBoost(false);}else R.stairT=0;
   }
@@ -1538,7 +1559,8 @@ function startRun(){
   syncPlayers();
   const start=(SV.opt.start===11&&unlocked('f11'))?11:(SV.opt.start===6&&unlocked('f6'))?6:1;
   run={floor:start-1,startFloor:start,kills:0,mat:0,core:0,time:0,rerolls:lv('reroll'),endT:0,cleared:start-1,xp:0,lv:1+Math.floor((start-1)/5)*2,
-    relics:[],newRelics:[],hard:!!(SV.opt.hard&&unlocked('hard')),phoenixUsed:false,bosses:0};
+    relics:[],newRelics:[],hard:!!(SV.opt.hard&&unlocked('hard')),phoenixUsed:false,bosses:0,spare:0};
+  run.spare=PT('spare');
   for(const p of plist())resetPlayer(p);
   document.body.classList.remove('camp');document.body.classList.add('run');
   $('camp').classList.add('hidden');$('top').classList.remove('hidden');
@@ -1837,7 +1859,7 @@ function updateHud(){
     if(k2!==r.k2){r.k2=k2;r.bst.innerHTML=Object.entries(p.boost).filter(([k])=>k!=='heal').map(([k,v])=>`<span>${BOOSTS.find(b=>b.id===k).icon}${v>1?v:''}</span>`).join('');}
   }
   if(run&&S.mode!=='camp'){
-    $('floorTxt').innerHTML=`${run.floor}F<small>${TIERS[run.tier||0].name}${run.hard?'・ハード':''}</small>`;
+    $('floorTxt').innerHTML=`${run.floor}F<small>${TIERS[run.tier||0].name}${run.hard?'・ハード':''}${run.spare>0?'・予備電池'+run.spare:''}</small>`;
     $('lvTxt').textContent='Lv '+run.lv;$('xpBar').style.width=(run.xp/runNeed(run.lv)*100).toFixed(0)+'%';
     let w='';
     if(room){if(room.phase==='clear')w=run.floor>=FLOORS?'制覇！':(plist().length>1?`全員で階段へ（${room.onStairs}/${actives().length}）`:'奥の階段へ');
