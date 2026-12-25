@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ミニゲーム目録</title>
-<meta name="claude:search" content="友だちと集まって遊ぶ3Dゲームを集めた目録ページ。1回にかかる時間で、ミニゲーム、30分前後、数時間、くり返し遊んで強化する育成ゲームに分かれ、カードを選ぶとその場でゲームが始まる。オンラインの部屋を作れば、離れた友だちとも同じゲームで遊べる。ゲームライブラリ、パーティーゲーム集。">
+<meta name="claude:search" content="友だちと集まって遊ぶ3Dゲームを集めた目録ページ。1回にかかる時間で、ミニゲーム、じっくり5分、パーティー、30分前後、数時間、くり返し遊んで強化する育成ゲームに分かれ、カードを選ぶとその場でゲームが始まる。オンラインの部屋を作れば、離れた友だちとも同じゲームで遊べる。ゲームライブラリ、パーティーゲーム集。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -122,6 +122,7 @@ body.in-room nav{top:var(--barh,54px)}
 /* ---------- 分類 ---------- */
 const CATS=[
   {id:'mini',name:'ミニゲーム',time:'1ラウンド 20〜40秒',detail:'1試合 3〜5分。何度でもすぐ遊び直せる短いゲーム。'},
+  {id:'short',name:'じっくり5分',time:'1回 3〜10分',detail:'ターンごとに考えて遊ぶ、短めのカード・ボードゲーム。'},
   {id:'party',name:'パーティー',time:'1回 8〜15分',detail:'ミニゲームを続けて遊び、その結果で競うモード。大会で合計点を競ったり、順位で島を取り合ったりする。'},
   {id:'mid',name:'30分前後',time:'1回 20〜40分',detail:'コースやステージをいくつも続けて遊ぶ、ひと区切りのあるゲーム。'},
   {id:'long',name:'数時間',time:'1回 1〜3時間',detail:'物語や冒険をじっくり進める長めのゲーム。途中で中断して続きから遊ぶ。'},
@@ -142,8 +143,8 @@ const GAMES=[
   {id:'pump-balloon',cat:'mini',title:'ふくらめバルーン',desc:'5つの風船から狙いを選んでふくらませる。割ったら点が半分！金の風船は2倍。',tags:['1〜4人','30秒','度胸試し'],art:'bomb'},
   {id:'pad-scramble',cat:'mini',title:'パッドとりあい',desc:'合図で降ってくる、人数より1枚少ないパッドを奪い合う。最後の一瞬はロックで守られる。',tags:['1〜4人','イス取り','サバイバル'],art:'king'},
   {id:'crumble-trail',cat:'mini',title:'あしあとガラガラ',desc:'歩いた床が崩れていく。最後まで立っていた人の勝ち。',tags:['1〜4人','床崩し','サバイバル'],art:'paint'},
-  {id:'cloud-hop',cat:'mini',title:'くもわたりダイス',desc:'もう一歩？止まる？カミナリに気をつけて雲をわたるダイスゲーム。',tags:['1〜4人','考える','5分'],art:'race'},
-  {id:'volt-bid',cat:'mini',title:'ボルトビッド',desc:'エネルギーをこっそり賭けて、おみやげを競り落とすカードゲーム。',tags:['1〜4人','考える','5分'],art:'lab'},
+  {id:'cloud-hop',cat:'short',title:'くもわたりダイス',desc:'もう一歩？止まる？カミナリに気をつけて雲をわたるダイスゲーム。',tags:['1〜4人','考える','5分'],art:'race'},
+  {id:'volt-bid',cat:'short',title:'ボルトビッド',desc:'エネルギーをこっそり賭けて、おみやげを競り落とすカードゲーム。',tags:['1〜4人','考える','5分'],art:'lab'},
   {id:'sky-cup',cat:'party',title:'スカイカップ',desc:'ランダムに選ばれるミニゲームを続けて遊ぶ大会。順位で点をもらい、合計点で優勝を決める。',tags:['1〜4人','大会','3〜7本'],art:'cup'},
   {id:'sky-conquest',cat:'party',title:'そらとり合戦',desc:'ミニゲームの順位で行動ポイントをもらい、浮島を取ったり奪ったりする陣取り合戦。',tags:['1〜4人','陣取り','考える'],art:'map'},
   {id:'race-gp',cat:'mid',title:'浮島レースグランプリ',desc:'空の浮島コースを走り、強化して総合優勝をめざす。',tags:['1〜4人','レース','育成'],art:'race'},

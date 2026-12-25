@@ -133,6 +133,47 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 #resTable .tot{font-weight:800;font-size:18px}
 #resTable .chip{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
 #err{position:absolute;right:16px;bottom:16px;max-width:360px;padding:14px 18px;border-radius:16px;background:#fff;font-weight:800;font-size:15px}
+/* ヘルプ（いつでも開ける・自分の画面だけ） */
+.hbtn{min-height:30px;padding:0 10px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.hbtn kbd{background:rgba(255,255,255,.2);border-color:transparent;color:#fff;min-width:1.4em;font-size:11px}
+#help{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:rgba(29,27,46,.45);z-index:9}
+#help .hp{width:min(660px,100%);max-height:calc(100% - 8px);display:flex;flex-direction:column;border-radius:22px;background:var(--panel);box-shadow:0 8px 0 rgba(29,27,46,.2);overflow:hidden}
+#help .hh{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
+#help .hh b{flex:1;font-size:20px}
+#help .tabs{display:flex;gap:4px;flex-wrap:wrap;padding:0 18px 8px;border-bottom:2px solid var(--soft)}
+#help .tabs button{border:0;border-radius:999px;padding:3px 10px;background:var(--soft);font-weight:800;font-size:12px;cursor:pointer;color:var(--ink)}
+#help .tabs button.on{background:var(--ink);color:#fff}
+#help .hb{overflow:auto;padding:12px 22px;font-size:16px;line-height:1.7;text-align:left}
+#help .hb h3{margin:0 0 6px;font-size:20px}
+#help .hb p{margin:6px 0}
+#help .hb ul{margin:4px 0;padding-left:1.3em}
+#help .hb li{margin:3px 0}
+#help .hf{display:flex;gap:10px;align-items:center;padding:10px 18px 6px}
+#help .hf .pg{flex:1;text-align:center;font-weight:800;color:var(--sub)}
+#help .hk{padding:0 18px 12px;font-size:12px;color:var(--sub);text-align:center}
+.fig{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0;padding:10px;border-radius:14px;background:var(--soft);font-weight:800;font-size:14px}
+.fig .ar{font-size:20px;color:var(--sub)}
+.fig .lb{font-size:13px;color:var(--sub);font-weight:500}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.cols>div{padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;line-height:1.6}
+.cols b.h{display:block;font-size:15px;margin-bottom:4px}
+.cols ul{padding-left:1.1em;margin:4px 0}
+.ex{margin:8px 0;padding:10px 14px;border-radius:14px;border:2px dashed #d9d1c2;font-size:14px}
+.hx2{display:inline-grid;place-items:center;width:46px;height:40px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-size:12px;font-weight:800;color:#3a2a10;line-height:1.1;text-align:center}
+.hxrow{display:flex;gap:2px;justify-content:center;align-items:center}
+.hxs{display:flex;flex-direction:column;align-items:center;gap:0}
+.hxs .hxrow+.hxrow{margin-top:-8px}
+.mk2{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+.calc{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;font-size:14px;margin:6px 0}
+.calc b{text-align:right}
+.who{display:inline-flex;align-items:center;gap:4px}
+.who i{display:inline-block;width:14px;height:14px;border-radius:50%}
+#act .pv{margin-top:6px;padding:6px 8px;border-radius:10px;background:#fff6d6;font-size:12px;font-weight:800;line-height:1.5}
+#act .pv b{color:#d0336a}
+#act .now{font-size:12px;font-weight:800;color:#2a6fd6;margin-bottom:4px;line-height:1.45}
+.mk .rec{color:#ff4d8d;font-size:12px;font-weight:800}
+#rec{position:absolute;left:0;top:0;padding:2px 10px;border-radius:999px;background:#ff4d8d;color:#fff;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none;transform:translate(-50%,-140%);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+@media(max-width:560px){.cols{grid-template-columns:1fr}}
 @media(max-width:900px){
  #plist{width:180px}#side{width:200px}
  #prompt{max-width:calc(100% - 400px);font-size:14px}
@@ -159,7 +200,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <div id="flash"></div>
   <div id="labels"></div>
   <div id="loading" role="status"><div class="box"><div class="dots"><i></i><i></i><i></i><i></i></div><b>3Dを読み込み中…</b><small>待っている間も、左の画面で参加やCPUの追加ができます</small></div></div>
-  <div id="top" class="hidden"><span id="roundTxt"></span><span id="stormCnt"></span><span class="storm" id="stormTxt"></span></div>
+  <div id="top" class="hidden"><span id="roundTxt"></span><span id="stormCnt"></span><span class="storm" id="stormTxt"></span><button class="hbtn" id="helpBtn" aria-label="ルールのヘルプ">？ ルール <kbd>H</kbd></button></div>
   <div id="prompt" class="hidden"></div>
   <div id="log" class="hidden"></div>
   <div id="plist" class="hidden"></div>
@@ -171,6 +212,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <div id="bubble" class="hidden"></div>
   <div id="spec" class="hidden"></div>
   <div id="pop" class="hidden"></div>
+  <div id="rec" class="hidden">★おすすめ</div>
   <div id="big"><span></span></div>
   <div id="toast"></div>
   <section id="lobby" aria-label="参加画面">
@@ -191,6 +233,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <button class="btn primary" id="startBtn">スタート</button>
     <p class="note hidden" id="netNote"></p>
     <h2>ルール</h2>
+    <button class="btn" id="rulesBtn" style="width:100%;margin-bottom:8px">ルールを図で見る <kbd>H</kbd></button>
     <ul class="howto">
       <li>市場からタイルを1枚取り、つながるように置く（左ほど安い・一番左はタダで結晶+1）</li>
       <li>ロボを2歩まで動かし、立っているタイルに旗を立てる／結晶で強化（Lv1→2は1個、2→3は2個）</li>
@@ -211,10 +254,12 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
       <span>パッド</span><span>スティック・十字 カーソル　A（X・RB）決定　B 戻る</span>
       <span>マウス</span><span>クリック 決定　右クリック 戻る（マウス担当の手番）</span>
       <span>一時停止</span><span><kbd>Esc</kbd> / Start</span>
+      <span>ルール</span><span><kbd>H</kbd> / パッドY（ゲーム中もいつでも）</span>
       <span>オンライン</span><span>自分の席を、手元のどのキーボード・パッドでも操作できます</span>
     </div>
     <p class="note">空いた席はCPUになります（オンラインではホストがCPUを入れるか選べます）。手番の確定までは「戻る」で1つ前に戻せます。カーソルを島に0.5秒止めると島の価値と旗の強さが出ます。途中経過は自動で保存されます。</p>
   </section>
+  <section id="help" class="hidden" aria-label="ルールのヘルプ"></section>
   <section id="pause" class="screen hidden" aria-label="一時停止">
     <div class="dlg"><h2>一時停止</h2><p class="note">ここまでの進み具合は保存されています。</p>
       <div class="row"><button class="btn primary" id="resumeBtn">続ける</button><button class="btn" id="quitBtn">参加画面へ</button></div>
@@ -470,6 +515,7 @@ function newGame(){
   order.forEach((p,i)=>{if(i>=2)pl[p].cry+=LATE_BONUS;});
   game={n,seats,order,turn:0,round:1,bag,market:bag.splice(0,4),board:{},flags:{},pl,storms:0,seen:{},fid:1,tn:0,
     tut:{on:cfg.tut&&!NET.on&&seats.some(s=>!s.cpu),step:0},log:'ゲーム開始！'};
+  game.guide=game.tut.on;   // チュートリアルのあるゲームは、2ラウンド目まで★おすすめを出す
 }
 
 /* ===================== 3D ===================== */
@@ -805,6 +851,10 @@ function actMove(k){
   const r=vis.robots[p];if(r&&path.length>1){r.path=path.slice(1);}
   turn.phase='flag';
   const opts=flagOpts();turn.menu=opts.findIndex(o=>o.ok);
+  if(mine(p)&&!isCpu(p)){
+    if(canUp(game,p,k))hint('upgrade');
+    if(guideOn()){const gp=opts[0].ok?gainPlant(p,k):null,gu=opts[1].ok?gainUp(p,k):null;if(gu!=null&&(gp==null||gu>gp))turn.menu=1;}
+  }
 }
 function flagOpts(){
   const p=turn.p,k=game.pl[p].pos,c=upCost(game,p,k);
@@ -1026,6 +1076,7 @@ function runStorm(){
   turn=null;
   setStorm(true);renderAll();
   showBig(final?'最後の嵐！':'嵐が来た！',1.2*a+.3);SFX.thunder();lightning();
+  hint('storm');if(final)hint('final');
   netPub();
   const res=stormScores(game);
   later(1.3*a+.2,()=>{});
@@ -1096,10 +1147,12 @@ function renderAll(){
     <div class="now">いま嵐なら +${now[p]}</div>${on&&turn.cpu?'<span class="think">考え中…</span>':''}</div>`;}).join('');
   // 市場
   const p=turn?turn.p:-1,cry=p>=0?g.pl[p].cry:0;
+  let recSlot=-1;
+  if(guideOn()&&turn.phase==='market'&&!turn.busy){const mb=marketBest(p);let bv=-1;mb.forEach((m,i)=>{if(g.market[i]&&PRICE[i]<=cry){const v=m.g*10-PRICE[i];if(v>bv){bv=v;recSlot=i;}}});}
   $('market').innerHTML=g.market.map((t,i)=>{
     if(!t)return `<button class="mk" disabled data-i="${i}"><span class="tn">（空き）</span></button>`;
     const dis=p>=0&&PRICE[i]>cry,sel=turn&&turn.phase==='market'&&turn.sel===i;
-    return `<button class="mk${sel?' sel':''}" data-i="${i}" ${dis?'disabled':''}><span class="hx" style="${hxStyle(t)}">${t.tr?'宝':''}</span><span class="tn">${TERR[t.t].name}${t.tr?'<span class="tr">宝</span>':''}<small>${t.t==='tornado'?'旗を動かせる':t.t==='rainbow'?'ワイルド':t.t==='lake'?'価値×2':'地形'}</small></span><span class="pr">${i===0?'タダ＋<span class="cry"></span>1':'<span class="cry"></span>'+PRICE[i]}</span></button>`;}).join('');
+    return `<button class="mk${sel?' sel':''}" data-i="${i}" ${dis?'disabled':''}><span class="hx" style="${hxStyle(t)}">${t.tr?'宝':''}</span><span class="tn">${i===recSlot?'<span class="rec">★おすすめ </span>':''}${TERR[t.t].name}${t.tr?'<span class="tr">宝</span>':''}<small>${t.t==='tornado'?'旗を動かせる':t.t==='rainbow'?'ワイルド':t.t==='lake'?'価値×2':'地形'}</small></span><span class="pr">${i===0?'タダ＋<span class="cry"></span>1':'<span class="cry"></span>'+PRICE[i]}</span></button>`;}).join('');
   const nx=g.bag[0];
   $('next').innerHTML=nx?`<span>次に市場へ</span><span class="hx" style="${hxStyle(nx)}"></span><span>${tileName(nx)}</span><span style="margin-left:auto">袋 ${g.bag.length}</span>`:'<span>袋は空っぽ</span>';
   // 行動パネル
@@ -1111,19 +1164,21 @@ function renderAll(){
   else{
     const dv=game.seats[p].dev;
     const dname=dv==='kbA'?'Space 決定 / Shift 戻る':dv==='kbB'?'. 決定 / / 戻る':dv==='any'?'Space・. ・パッドA 決定 / Shift・/ ・パッドB 戻る':'A 決定 / B 戻る';
-    if(turn.phase==='market'){ph='① 市場からタイルを選ぶ';hint='上下で選んで決定。'+dname;}
-    else if(turn.phase==='place'){ph='② 置くマスを選ぶ（'+tileName(turn.tile)+'）';hint='光っているマスに置けます。戻るで市場へ。';}
+    if(turn.phase==='market'){ph='① 市場からタイルを選ぶ';hint='上下で選んで決定。'+dname+(recSlot>=0?'　★がおすすめ':'');}
+    else if(turn.phase==='place'){ph='② 置くマスを選ぶ（'+tileName(turn.tile)+'）';hint='光っているマスに置けます。戻るで市場へ。'+(recCell()?'　★おすすめのマスがあります':'');}
     else if(turn.phase==='tornado'){ph='③ 竜巻：動かす旗を選ぶ';hint='竜巻のマスで決定＝動かさない';btns=`<button class="ab" data-a="nomove">動かさない</button>`;}
     else if(turn.phase==='tdest'){ph='③ 竜巻：旗の行き先を選ぶ';hint='となりの旗のない地形マスへ。戻るで選び直し。';}
-    else if(turn.phase==='move'){ph='④ ロボの行き先（2歩まで）';hint='今のマスも選べます。';}
+    else if(turn.phase==='move'){ph='④ ロボの行き先（2歩まで）';hint='今のマスも選べます。'+(recCell()?'　★おすすめのマスがあります':'');}
     else if(turn.phase==='flag'){ph='⑤ 旗の行動 → 決定で手番確定';
-      const tutUp=game.tut.on&&game.tut.step===2;
-      btns=flagOpts().map((o,i)=>`<button class="ab${turn.menu===i?' sel':''}${tutUp&&o.id==='up'?' glow':''}" data-a="${o.id}" ${o.ok?'':'disabled'}>${o.label}</button>`).join('');
+      const tutUp=game.tut.on&&game.tut.step===2,k=game.pl[p].pos;
+      const gl=id=>{const v=id==='plant'?gainPlant(p,k):id==='up'?(canUp(game,p,k)?gainUp(p,k):null):null;return v==null?'':`<small style="display:block;font-weight:500;font-size:12px;color:var(--sub)">いま嵐なら ${sgn(v)}点</small>`;};
+      btns=flagOpts().map((o,i)=>`<button class="ab${turn.menu===i?' sel':''}${tutUp&&o.id==='up'?' glow':''}" data-a="${o.id}" ${o.ok?'':'disabled'}>${o.label}${o.ok?gl(o.id):''}</button>`).join('');
       hint='上下で選んで決定。';}
     else ph='…';
     if(turn.phase!=='market'&&turn.phase!=='done')btns+=`<button class="ab" data-a="back" style="min-height:34px;font-size:13px">← 戻る</button>`;
   }
-  $('act').innerHTML=`<div class="ph">${ph}</div>${btns}<div class="hint">${hint}</div>`;
+  const gd=S.mode==='play'?guideHtml():{now:'',pv:''};
+  $('act').innerHTML=`${gd.now?`<div class="now">${gd.now}</div>`:''}<div class="ph">${ph}</div>${btns}<div class="hint">${hint}</div>${gd.pv?`<div class="pv">${gd.pv}</div>`:''}`;
   // 上の案内
   const pr=$('prompt');
   if(turn&&S.mode==='play'){
@@ -1156,6 +1211,7 @@ function finishTut(){tutDone=true;try{localStorage.setItem(KEY+'tutDone','1');}c
 let specQ=[],specT=0;
 function checkSpecial(){
   for(const t of game.market)if(t&&SPEC_TXT[t.t]&&!game.seen[t.t]){game.seen[t.t]=true;specQ.push(t.t);}
+  for(const t of game.market){if(t&&t.t==='lake')hint('lake');if(t&&t.tr)hint('treasure');}
 }
 let bigT=0,toastT=0;
 function showBig(t,hold){if(NET.on&&NET.host){NET.big++;NET.bigTxt=t;}const b=$('big');b.innerHTML='<span>'+t+'</span>';b.classList.add('on');bigT=hold||1;}
@@ -1174,8 +1230,178 @@ function showIsland(cells,a){
 function clearRings(){if(!ready)return;for(const k in vis.ring)vis.ring[k].visible=false;}
 function clearHl(){for(const k in vis.hl)vis.hl[k].visible=false;}
 
+/* ===================== ヘルプ（いつでも開ける。オンラインでは自分の画面だけで、ゲームは止まらない） ===================== */
+const fhx=(t,txt)=>`<span class="hx2" style="background:${TERR[t].css}">${txt||''}</span>`;
+const FAR='<span class="ar">→</span>';
+const fwho=(i,txt)=>`<span class="who"><i style="background:${CSS[i]}"></i>${txt}</span>`;
+const HELP_PAGES=[
+  {t:'めざすこと',h:`<p>島のタイルをつなげて大きな<b>「島」</b>をつくり、ロボで<b>🚩旗</b>を立てるゲームです。</p>
+    <p>ゲームのとちゅうで<b>嵐が3回</b>来ます。嵐のたびに、島ごとに<b>旗がいちばん強い人</b>が点をもらいます。</p>
+    <div class="fig">${fhx('forest')}${fhx('forest','🚩')}${fhx('forest')}${FAR}<span>⛈️嵐</span>${FAR}${fwho(0,'あか +3点')}</div>
+    <p>3回目の嵐がおわったとき、<b>点がいちばん多い人の勝ち</b>！</p>`},
+  {t:'1手番の流れ',h:`<ul><li>① <b>市場</b>からタイルを1枚えらぶ（💎結晶で買う。一番左はタダ）。</li>
+    <li>② タイルを<b>置く</b>。置けるのは、ほかのタイルか天空塔（まん中）のとなりの空きマス。</li>
+    <li>③ <b>ロボを2歩まで</b>動かす（タイルと天空塔の上だけ歩ける。動かなくてもOK）。</li>
+    <li>④ ロボのいるマスで「<b>旗を立てる</b>」「<b>強化</b>」「なにもしない」から1つ。→ 手番おわり。</li></ul>
+    <div class="fig"><span class="mk2">🛒<span>えらぶ</span></span>${FAR}<span class="mk2">⬡<span>置く</span></span>${FAR}<span class="mk2">🤖<span>2歩</span></span>${FAR}<span class="mk2">🚩<span>旗</span></span></div>
+    <p>④で決定するまでは、「戻る」で1つ前にやり直せます。</p>`},
+  {t:'島とは',h:`<p><b>同じ地形がつながったまとまり</b>が「島」です。地形は 森・風車畑・鉱山・湖 の4つ。</p>
+    <div class="fig"><span class="hxs"><span class="hxrow">${fhx('forest')}${fhx('forest','宝')}</span><span class="hxrow">${fhx('forest')}${fhx('mill')}${fhx('mill')}</span></span><span class="lb">森の島（3マス）と<br>風車畑の島（2マス）</span></div>
+    <ul><li><b>2マス以上</b>の島だけが点になる。</li>
+    <li>島の<b>価値＝マス数＋宝の数</b>。<b>湖は価値が2倍</b>。</li></ul>
+    <div class="ex">森の島：3マス＋宝1 ＝ <b>価値4</b>　／　湖の島：2マス → 2×2 ＝ <b>価値4</b></div>
+    <p>カーソルやマウスをタイルに止めると、その島の価値と旗の強さが出ます。</p>`},
+  {t:'嵐の点のもらい方',h:`<p>島ごとに、<b>旗のレベル（Lv）の合計</b>をくらべます。</p>
+    <ul><li><b>1位</b>：島の価値ぶん、全部もらえる。</li><li><b>2位</b>：価値の半分（はんぱは切りすて）。</li><li>1位が同点なら、その人たちが半分ずつ。</li></ul>
+    <div class="ex"><b>れい：</b>森の島 5マス＋宝1 ＝ 価値6<br>${fwho(0,'あか：Lv1の旗が2本 → 2')}　${fwho(1,'あお：Lv1の旗が1本 → 1')}
+    <div class="calc"><span>1位</span><span>あか</span><b>+6点</b><span>2位</span><span>あお（6の半分）</span><b>+3点</b></div></div>
+    <p><b>旗は嵐のあとも残る</b>ので、次の嵐でもまた点になります。</p>
+    <p>画面左のパネルの「<b>いま嵐なら +○</b>」で、いまの見こみ点がわかります。</p>`},
+  {t:'旗と強化',h:`<ul><li>旗の本数：2人なら8本、3人なら7本、4人なら6本。</li>
+    <li>旗はLv1で立つ。1マスに旗は1本だけ（竜巻には立てられない）。</li>
+    <li><b>強化</b>：自分の旗の上にロボがいるとき、💎でレベルを上げる。<br>Lv1→2：💎1個　／　Lv2→3：💎2個（Lv3まで）</li>
+    <li>使わずに<b>余った旗は、さいごに1本につき−1点</b>。</li></ul>
+    <div class="fig">${fhx('mine','🚩1')}${FAR}<span>💎1</span>${FAR}${fhx('mine','🚩2')}${FAR}<span>💎2</span>${FAR}${fhx('mine','🚩3')}</div>
+    <p>ほかの人の島に旗を立てて、強さで追いこすこともできます。</p>`},
+  {t:'市場と結晶 💎',h:`<ul><li>市場にはタイルが4枚。値段は<b>左から 💎0・1・2・3</b>。</li>
+    <li><b>一番左はタダで、さらに💎+1</b>もらえる。</li>
+    <li>取ったら右のタイルがつめて、袋から1枚ふえる（「次に市場へ」で見える）。</li>
+    <li>💎は高いタイルと強化に使う。同点のときは💎が多い人が上。</li></ul>
+    <div class="fig"><span class="mk2">${fhx('forest')}<span>タダ＋💎1</span></span><span class="mk2">${fhx('lake')}<span>💎1</span></span><span class="mk2">${fhx('mill','宝')}<span>💎2</span></span><span class="mk2">${fhx('mine')}<span>💎3</span></span></div>`},
+  {t:'特別なタイル',h:`<div class="cols"><div><b class="h">${fhx('rainbow')} 虹</b><ul><li><b>ワイルド</b>：となりの、すべての地形の島に同時に入る。</li><li>虹をはさんで、同じ地形どうしがつながる。</li><li>旗も立てられる。</li></ul></div>
+    <div><b class="h">${fhx('tornado','🌪')} 竜巻</b><ul><li>どの島にも入らない。旗も立てられない（ロボは歩ける）。</li><li>置いたとき、盤の旗を1本（だれのでも）<b>となりの空いた地形マスへ動かせる</b>。動かさなくてもOK。</li></ul></div></div>`},
+  {t:'嵐が来るときと終わり',h:`<ul><li>タイルが <b>12枚・24枚・36枚（全部）</b> になったラウンドの終わりに嵐。</li>
+    <li>上の帯に「次の嵐まで あと○枚」が出ます。赤くなったら、このラウンドの終わりに嵐。</li>
+    <li>3回目の嵐でおしまい。余った旗を引いて、<b>合計が多い人の勝ち</b>。</li></ul>
+    <p>コツ：大きくなりそうな島に早めに旗を立てる。人の島を大きくしすぎないように置く。</p>`}
+];
+const help={open:false,page:0};
+function helpShow(pg){audio();if(pg!=null)help.page=Math.max(0,Math.min(HELP_PAGES.length-1,pg));help.open=true;renderHelp();}
+function helpHide(){help.open=false;$('help').classList.add('hidden');$('help').innerHTML='';}
+function renderHelp(){
+  const el=$('help'),n=HELP_PAGES.length,P=HELP_PAGES[help.page];
+  el.classList.remove('hidden');
+  el.innerHTML=`<div class="hp"><div class="hh"><b>？ 浮島つなぎのルール</b><button class="x" data-h="x" aria-label="とじる">×</button></div>
+    <div class="tabs">${HELP_PAGES.map((p,i)=>`<button data-h="${i}" class="${i===help.page?'on':''}">${i+1}. ${p.t}</button>`).join('')}</div>
+    <div class="hb"><h3>${help.page+1}. ${P.t}</h3>${P.h}</div>
+    <div class="hf"><button class="btn" data-h="prev" ${help.page?'':'disabled'}>← まえ</button><span class="pg">${help.page+1} / ${n}</span><button class="btn primary" data-h="next">${help.page<n-1?'つぎ →':'とじる'}</button></div>
+    <div class="hk">←→ ページ　決定 つぎへ　戻る・<kbd>H</kbd>・パッドY でとじる${NET.on?'（ヘルプを見ていてもゲームは進みます）':'（見ている間はゲームが止まります）'}</div></div>`;
+}
+$('help').addEventListener('click',e=>{
+  const b=e.target.closest('[data-h]');
+  if(!b){if(e.target.id==='help')helpHide();return;}
+  const h=b.dataset.h;SFX.move();
+  if(h==='x')helpHide();else if(h==='prev')helpPage(-1);else if(h==='next')helpPage(1,true);else{help.page=+h;renderHelp();}
+});
+function helpPage(d,closeAtEnd){const n=HELP_PAGES.length;if(closeAtEnd&&d>0&&help.page>=n-1){helpHide();return;}help.page=Math.max(0,Math.min(n-1,help.page+d));renderHelp();}
+/* H キー・パッドY で開く/閉じる。開いている間は入力をヘルプが使う（true を返す） */
+function helpInput(dt){
+  const yPad=[0,1,2,3].some(i=>padEdge(i,[3]));
+  const hKey=pressed.has('KeyH');
+  if(!help.open){
+    if(hKey||(yPad&&S.mode!=='lobby')){helpShow(specKey&&HINTS[specKey]?HINTS[specKey].page:undefined);return true;}
+    return false;
+  }
+  const st=pressed.has('Enter')||pressed.has('NumpadEnter')||[0,1,2,3].some(i=>padEdge(i,[9]));
+  if(hKey||yPad||pressed.has('Escape')||st){helpHide();return true;}
+  const d=dirStep('any',dt);
+  if(d){SFX.move();helpPage((Math.abs(d.x)>=Math.abs(d.y)?d.x:d.y)>0?1:-1);}
+  else if(okEdge('any')){SFX.move();helpPage(1,true);}
+  else if(backEdge('any')){SFX.back();helpHide();}
+  return true;
+}
+/* ===================== はじめて起きたことのヒント（この端末で1回だけ。吹き出しで出る） ===================== */
+const HINTS={
+  storm:{page:3,t:'<b>⛈️ 嵐が来た！</b> 島ごとに旗のLvの合計をくらべて、1位は島の価値ぶん、2位は半分の点。<b>旗は残る</b>から次の嵐でもまた点になるよ。'},
+  final:{page:7,t:'<b>最後の嵐！</b> このあと、使わずに余った旗は1本につき<b>−1点</b>。'},
+  lake:{page:2,t:'<b>湖のタイル</b>：湖の島は<b>価値が2倍</b>。小さくても点が大きい！'},
+  treasure:{page:2,t:'<b>宝のタイル</b>（「宝」マーク）：島の価値が<b>+1</b>される。'},
+  upgrade:{page:4,t:'自分の旗の上にいるので<b>強化</b>できる！ 💎を使って旗のLvを上げると、島の1位を取りやすくなるよ。'}
+};
+const HINT_KEY=KEY+'hints';
+let hintSeen={};try{hintSeen=JSON.parse(localStorage.getItem(HINT_KEY)||'{}')||{};}catch(e){}
+let specKey=null;
+function hint(key){
+  if(!Object.hasOwn(HINTS,key)||hintSeen[key]||specQ.includes(key)||specKey===key)return;
+  if(!game||!game.seats.some((s,p)=>mine(p)))return;   /* この画面で遊んでいる人がいるときだけ */
+  hintSeen[key]=1;try{localStorage.setItem(HINT_KEY,JSON.stringify(hintSeen));}catch(e){}
+  specQ.push(key);
+}
+/* ===================== プレイ中のガイド（いま何をする番か・何点ふえるか・おすすめ） ===================== */
+const nowScore=p=>stormScores(game).tot[p];
+function gainPlace(p,tile,k){const b=nowScore(p);game.board[k]=tile;const v=nowScore(p);delete game.board[k];return v-b;}
+function gainPlant(p,k){if(!canPlant(game,p,k))return null;const b=nowScore(p);game.flags[k]={p,lv:1,id:-1};const v=nowScore(p);delete game.flags[k];return v-b;}
+function gainUp(p,k){if(upCost(game,p,k)<0)return null;const b=nowScore(p),f=game.flags[k];f.lv++;const v=nowScore(p);f.lv--;return v-b;}
+const sgn=v=>(v>=0?'+':'−')+Math.abs(v);
+function islandTxt(k){
+  const iss=islandsAt(game,k);if(!iss.length)return '';
+  return iss.map(is=>TERR[is.t].name+'の島 '+is.size+'マス'+(is.scored?'（価値'+is.value+'）':'（2マスから点）')).join('・');
+}
+const guideOn=()=>game&&game.guide&&game.round<=2&&turn&&mine(turn.p)&&!NET.on;
+let gCache={key:'',v:null};
+function cached(key,fn){if(gCache.key!==key){gCache={key,v:fn()};}return gCache.v;}
+/* 市場の各タイル：置き方しだいで いま嵐なら 最大何点ふえるか */
+function marketBest(p){
+  return cached('mk'+game.tn+':'+placedCount(game)+':'+game.market.map(tcode).join(''),()=>{
+    const cells=placeable(game);
+    return game.market.map(t=>{if(!t)return {g:0,k:null};let g=-99,k=null;for(const c of cells){const v=gainPlace(p,t,c);if(v>g){g=v;k=c;}}return {g:Math.max(0,g),k};});
+  });
+}
+/* おすすめのマス（置く／ロボの行き先）。点がふえる順、同じなら島が大きくなる順 */
+function recCell(){
+  if(!guideOn())return null;
+  const p=turn.p;
+  if(turn.phase==='place')return cached('pl'+game.tn+':'+turn.slot+':'+tcode(turn.tile),()=>{
+    let best=null,bs=-1e9;
+    for(const k of placeable(game)){game.board[k]=turn.tile;const v=nowScore(p),sz=Math.max(0,...islandsAt(game,k).map(is=>is.size));delete game.board[k];
+      const nearMe=Object.keys(game.flags).some(f=>game.flags[f].p===p&&NB[k].includes(f))?.5:0;
+      const sc=v*10+sz+nearMe;if(sc>bs){bs=sc;best=k;}}
+    return best;});
+  if(turn.phase==='move')return cached('mv'+game.tn+':'+turn.placed+':'+JSON.stringify(turn.tm),()=>{
+    let best=null,bs=-1e9;
+    for(const k of Object.keys(reach(game,game.pl[p].pos,ROBO_STEPS))){
+      const gp=gainPlant(p,k),gu=canUp(game,p,k)?gainUp(p,k):null;if(gp==null&&gu==null)continue;
+      const sz=Math.max(0,...islandsAt(game,k).map(is=>is.value));
+      const sc=Math.max(gp==null?-99:gp,gu==null?-99:gu)*10+sz+(gp!=null?.5:0);if(sc>bs){bs=sc;best=k;}}
+    return best;});
+  return null;
+}
+/* 行動パネルの「いま何をする番か」と「何点ふえるか」 */
+function guideHtml(){
+  if(!turn||!mine(turn.p)||turn.busy||turn.sent)return {now:'',pv:''};
+  const p=turn.p,ph=turn.phase,k=turn.cursor;let now='',pv='';
+  if(ph==='market'){
+    now='いまは<b>タイルをえらぶ番</b>：島を大きくできるタイルを取ろう。左ほど安い。';
+    const t=game.market[turn.sel];
+    if(t){const mb=marketBest(p)[turn.sel];
+      pv=TERR[t.t].name+(t.tr?'（宝つき：価値+1）':'')+'：'+(t.t==='tornado'?'島にならない。置くと旗を1本動かせる。':t.t==='rainbow'?'となりの島ぜんぶにつながる。':t.t==='lake'?'湖の島は価値2倍。':'同じ地形のとなりに置くと島が大きくなる。')+
+        (mb&&mb.g>0?'<br>うまく置けば いま嵐なら <b>'+sgn(mb.g)+'点</b>':'');}
+  }else if(ph==='place'){
+    now='いまは<b>置くマスをえらぶ番</b>：自分の旗がある島を大きくすると点がふえる。';
+    if(!canPlace(game,k))pv='ここには置けない（タイルか天空塔のとなりの空きマスだけ）';
+    else{const g=gainPlace(p,turn.tile,k);game.board[k]=turn.tile;const it=islandTxt(k);delete game.board[k];
+      pv='ここに置くと：'+(it||(turn.tile.t==='tornado'?'竜巻（島にならない）':'まだ島にならない（1マス）'))+'<br>いま嵐なら あなた <b>'+sgn(g)+'点</b>';}
+  }else if(ph==='tornado'){now='いまは<b>竜巻の番</b>：人の旗を島からはずしたり、自分の旗をよい島へ動かしたりできる。';pv='光っている旗をえらぶ／竜巻のマスで決定＝動かさない';}
+  else if(ph==='tdest'){now='いまは<b>旗の行き先をえらぶ番</b>：となりの、旗のない地形マスへ。';}
+  else if(ph==='move'){
+    now='いまは<b>ロボの行き先をえらぶ番</b>：旗を立てたいマス（自分の旗なら強化）へ行こう。';
+    const prev=reach(game,game.pl[p].pos,ROBO_STEPS);
+    if(!(k in prev))pv='ここへは行けない（2歩まで・タイルの上だけ）';
+    else{const gp=gainPlant(p,k),gu=canUp(game,p,k)?gainUp(p,k):null,it=islandTxt(k);
+      pv=(it?it+'<br>':'')+(gp!=null?'旗を立てると いま嵐なら <b>'+sgn(gp)+'点</b>':gu!=null?'強化すると いま嵐なら <b>'+sgn(gu)+'点</b>':game.flags[k]?(game.flags[k].p!==p?'ほかの人の旗がある（立てられない）':game.flags[k].lv>=MAX_LV?'自分の旗（Lv3：もう強化できない）':'自分の旗（強化には💎が足りない）'):game.pl[p].hand?'ここには旗を立てられない':'旗がもうない');}
+  }else if(ph==='flag'){now='いまは<b>旗の行動をえらぶ番</b>：決定で手番がおわる。';}
+  return {now,pv};
+}
+
 /* ---------- 島の説明ポップ ---------- */
 let hovK=null,hovT=0,hovShown=null;
+/* ★おすすめの札をマスの上に出す */
+function placeRec(){
+  const el=$('rec'),k=S.mode==='play'&&turn&&!turn.busy?recCell():null;
+  if(!k){el.classList.add('hidden');return;}
+  const c=CELL[k],v=new THREE.Vector3(c.x,.9,c.z).project(camera);
+  el.style.left=((v.x+1)/2*app.clientWidth)+'px';el.style.top=((1-v.y)/2*app.clientHeight)+'px';el.classList.remove('hidden');
+}
 function updateHover(dt){
   let k=null;
   if(mouseCell&&mouseMoved)k=mouseCell;
@@ -1203,8 +1429,26 @@ function updateHover(dt){
 
 /* ===================== 参加画面 ===================== */
 function devName(s){if(s.cpu)return 'コンピューター';if(s.dev==='kbA')return 'キーボード左';if(s.dev==='kbB')return 'キーボード右';return 'パッド '+(+s.dev.slice(3)+1);}
+/* 一覧に戻っても顔ぶれが残るように（ほかのゲームと共通のキー。オンライン中は使わない） */
+const SEAT_KEY='mgc-seats-v1';
+function saveSeats(){   /* 空いた席はスタートでCPUになるので、CPUとして残す */
+  if(NET.on||!S.slots.some(x=>x&&!x.cpu))return;
+  try{const old=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null')||{};
+    sessionStorage.setItem(SEAT_KEY,JSON.stringify({slots:S.slots.map((s,i)=>i>=cfg.seats?null:!s||s.cpu?{cpu:true}:s.dev?{dev:s.dev}:{cpu:true}),target:old.target||1}));}catch(e){}
+}
+function loadSeats(){
+  try{
+    const d=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null');if(!d||!Array.isArray(d.slots))return;
+    const used=new Set();
+    const sl=[0,1,2,3].map(i=>{const s=d.slots[i];if(!s)return null;if(s.cpu)return {cpu:true};
+      if(typeof s.dev==='string'&&/^(kbA|kbB|pad[0-3])$/.test(s.dev)&&!used.has(s.dev)){used.add(s.dev);return {dev:s.dev};}return null;});
+    const last=sl.reduce((m,s,i)=>s?i:m,-1);if(last<0)return;
+    S.slots=sl;cfg.seats=Math.max(2,last+1);if(cfg.mouse>=cfg.seats)cfg.mouse=0;
+  }catch(e){}
+}
 function renderLobby(){
   if(NET.on){renderNetLobby();return;}
+  saveSeats();
   ['cpuBtn','seatBtn','lvlBtn','spdBtn','mouseBtn','tutBtn','startBtn'].forEach(id=>{$(id).classList.remove('hidden');$(id).disabled=false;});$('netNote').classList.add('hidden');
   $('slots').innerHTML=S.slots.map((s,i)=>{
     if(i>=cfg.seats)return `<li class="empty off"><span class="chip" style="background:${CSS[i]}"></span><b>—</b><span class="dev">使わない席</span></li>`;
@@ -1251,6 +1495,7 @@ click('mouseBtn',()=>{cfg.mouse=(cfg.mouse+1)%cfg.seats;saveCfg();renderLobby();
 click('tutBtn',()=>{cfg.tut=!cfg.tut;saveCfg();renderLobby();});
 click('startBtn',()=>{saveCfg();startGame();});
 click('contBtn',continueGame);
+click('rulesBtn',()=>helpShow(0));click('helpBtn',()=>helpShow());
 click('resumeBtn',()=>pause(false));click('quitBtn',toLobby);
 click('againBtn',()=>{startGame();});click('lobbyBtn',toLobby);
 function pause(on){
@@ -1283,23 +1528,27 @@ let last=performance.now(),clock=0;
 function frame(now,maxDt){
   const dt=Math.min(maxDt||.05,(now-last)/1000);last=now;clock+=dt;
   pollPads();
-  menuInput();
-  if(!S.paused&&game&&(S.mode==='play'||S.mode==='storm')){
+  const helpBusy=helpInput(dt);          // ヘルプが入力を使ったら、ゲームの操作はしない
+  if(!helpBusy)menuInput();
+  const hold=!NET.on&&help.open;          // ひとりで（1台で）遊んでいるときだけ、ヘルプ中は止める
+  if(!S.paused&&!hold&&game&&(S.mode==='play'||S.mode==='storm')){
     // 演出の待ち行列
     if(queue.length){qT+=dt;while(queue.length&&qT>=queue[0].d){qT-=queue[0].d;const q=queue.shift();q.f();}}
     else qT=0;
     if(S.mode==='play'&&turn){
       if(isCpu(turn.p)){if(turn.cpu)updateCpu(dt);}
-      else if(mine(turn.p))humanInput(dt);
+      else if(mine(turn.p)&&!help.open)humanInput(dt);
     }
   }
   // 吹き出し
   if(specT>0){specT-=dt;if(specT<=0)$('spec').classList.add('hidden');}
-  if(specT<=0&&specQ.length&&S.mode==='play'){const t=specQ.shift();$('spec').innerHTML=SPEC_TXT[t];$('spec').classList.remove('hidden');specT=5;}
+  if(specT<=0)specKey=null;
+  if(specT<=0&&specQ.length&&(S.mode==='play'||S.mode==='storm')&&!help.open){const t=specQ.shift();specKey=t;
+    $('spec').innerHTML=(SPEC_TXT[t]||HINTS[t].t)+'<div style="font-size:12px;color:var(--sub);font-weight:500;margin-top:4px">'+(HINTS[t]?'はじめてのヒント　':'')+'<kbd>H</kbd> / パッドY でくわしいルール</div>';$('spec').classList.remove('hidden');specT=HINTS[t]?8:6;}
   if(bigT>0){bigT-=dt;if(bigT<=0)$('big').classList.remove('on');}
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on');}
   const tg=$('tutG');if(tg)tg.style.width=Math.min(100,skipT/SKIP_HOLD*100)+'%';
-  if(ready){updateVisuals(dt);if(game)updateHover(dt);renderer.render(scene,camera);}
+  if(ready){updateVisuals(dt);if(game)updateHover(dt);placeRec();renderer.render(scene,camera);}
   pressed.clear();
 }
 // 描画は requestAnimationFrame、止まっているとき（裏のタブなど）はタイマーで進行だけ続ける
@@ -1520,7 +1769,7 @@ function netRecv(o){
   const fresh=S.mode==='lobby'||S.mode==='result'&&o.m!=='result'||!prev;
   game=g;
   if(fresh)enterGame();
-  if(o.m==='storm'){if(S.mode!=='storm'){setStorm(true);SFX.thunder();lightning();}S.mode='storm';}
+  if(o.m==='storm'){if(S.mode!=='storm'){setStorm(true);SFX.thunder();lightning();hint('storm');if(g.storms>=2)hint('final');}S.mode='storm';}
   else if(o.m==='result'){if(S.mode!=='result'){setStorm(false);S.mode='result';turn=null;showResult();}}
   else{if(S.mode==='storm')setStorm(false);S.mode='play';}
   // 点が動いたらロボの上に表示
@@ -1607,7 +1856,7 @@ if(window.MGCNet)MGCNet.ready.then(net=>{
 });
 
 /* ===================== 起動 ===================== */
-renderLobby();
+loadSeats();renderLobby();
 requestAnimationFrame(rafLoop);
 window.Party.loadThree().then(()=>{try{init3D();}catch(e){showErr();throw e;}}).catch(showErr);
 function showErr(){

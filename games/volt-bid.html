@@ -42,8 +42,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 #top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:6px 18px;border-radius:999px;background:rgba(255,253,247,.94);font-weight:800;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap;max-width:calc(100% - 24px)}
 #top .st{overflow:hidden;text-overflow:ellipsis}
 #top .rd{color:var(--sub)}
-#rule1{position:absolute;top:56px;left:50%;transform:translateX(-50%);padding:3px 14px;border-radius:999px;background:rgba(29,27,46,.7);color:#fff;font-size:13px;font-weight:800;white-space:nowrap}
-#log{position:absolute;top:86px;left:50%;transform:translateX(-50%);padding:3px 14px;border-radius:999px;background:rgba(29,27,46,.82);color:#fff;font-size:14px;font-weight:800;white-space:nowrap;transition:opacity .3s}
+#log{position:absolute;top:112px;left:50%;transform:translateX(-50%);padding:3px 14px;border-radius:999px;background:rgba(29,27,46,.82);color:#fff;font-size:14px;font-weight:800;white-space:nowrap;transition:opacity .3s}
 #side{position:absolute;top:12px;right:12px;width:170px;padding:10px 12px;border-radius:16px;background:rgba(255,253,247,.92);font-size:13px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 #side h4{margin:0 0 4px;font-size:13px}
 #side .ln{display:flex;justify-content:space-between;gap:6px}
@@ -67,7 +66,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .bid button{width:26px;height:26px;border:0;border-radius:7px;background:var(--soft);font-weight:800;font-size:14px;cursor:pointer;padding:0;color:var(--ink)}
 .bid button.on{background:var(--ink);color:#fff}
 .bid button:disabled{opacity:.3;cursor:default}
-.bid .okb{width:auto;padding:0 8px;background:var(--c);color:var(--t)}
+.bid .okb{width:auto;flex:none;padding:0 8px;background:var(--c);color:var(--t);white-space:nowrap}
 .bid .msg{font-size:12px;color:var(--accent);font-weight:800}
 #prompt{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;max-width:calc(100% - 24px)}
 #prompt .q{padding:4px 16px;border-radius:999px;background:rgba(29,27,46,.82);color:#fff;font-weight:800;font-size:15px;white-space:nowrap}
@@ -89,7 +88,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 #curtain .num{font-size:120px;font-weight:800;line-height:1;margin:6px 0}
 #curtain .arrows{display:flex;gap:12px;justify-content:center;margin-bottom:14px}
 #curtain .btn{min-width:110px}
-#tut{position:absolute;top:118px;left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 24px));padding:14px 18px;border-radius:18px;background:#fff;box-shadow:0 6px 0 rgba(29,27,46,.2);font-weight:800;font-size:16px;z-index:4}
+#tut{position:absolute;top:146px;left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 24px));padding:14px 18px;border-radius:18px;background:#fff;box-shadow:0 6px 0 rgba(29,27,46,.2);font-weight:800;font-size:16px;z-index:4}
 #tut .tn{font-size:12px;color:var(--accent)}
 #tut .row{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12px;color:var(--sub);font-weight:500}
 #tut .gauge{flex:1;height:6px;border-radius:3px;background:#eee4d2;overflow:hidden}
@@ -130,6 +129,62 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 #resTable td small{display:block;font-size:11px;color:var(--sub)}
 #resTable .chip{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
 #err{position:absolute;right:16px;bottom:16px;max-width:360px;padding:14px 18px;border-radius:16px;background:#fff;font-weight:800;font-size:15px}
+/* ヘルプ（いつでも開ける・自分の画面だけ） */
+.hbtn{min-height:30px;padding:0 10px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.hbtn kbd{background:rgba(255,255,255,.2);border-color:transparent;color:#fff;min-width:1.4em;font-size:11px}
+#help{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:rgba(29,27,46,.45);z-index:9}
+#help .hp{width:min(660px,100%);max-height:calc(100% - 8px);display:flex;flex-direction:column;border-radius:22px;background:var(--panel);box-shadow:0 8px 0 rgba(29,27,46,.2);overflow:hidden}
+#help .hh{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
+#help .hh b{flex:1;font-size:20px}
+#help .tabs{display:flex;gap:4px;flex-wrap:wrap;padding:0 18px 8px;border-bottom:2px solid var(--soft)}
+#help .tabs button{border:0;border-radius:999px;padding:3px 10px;background:var(--soft);font-weight:800;font-size:12px;cursor:pointer;color:var(--ink)}
+#help .tabs button.on{background:var(--ink);color:#fff}
+#help .hb{overflow:auto;padding:12px 22px;font-size:16px;line-height:1.7;text-align:left}
+#help .hb h3{margin:0 0 6px;font-size:20px}
+#help .hb p{margin:6px 0}
+#help .hb ul{margin:4px 0;padding-left:1.3em}
+#help .hb li{margin:3px 0}
+#help .hf{display:flex;gap:10px;align-items:center;padding:10px 18px 6px}
+#help .hf .pg{flex:1;text-align:center;font-weight:800;color:var(--sub)}
+#help .hk{padding:0 18px 12px;font-size:12px;color:var(--sub);text-align:center}
+.fig{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0;padding:10px;border-radius:14px;background:var(--soft);font-weight:800;font-size:14px}
+.fig .ar{font-size:20px;color:var(--sub)}
+.fig .lb{font-size:13px;color:var(--sub);font-weight:500}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.cols>div{padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;line-height:1.6}
+.cols b.h{display:block;font-size:15px;margin-bottom:4px}
+.cols ul{padding-left:1.1em;margin:4px 0}
+.ex{margin:8px 0;padding:10px 14px;border-radius:14px;border:2px dashed #d9d1c2;font-size:14px}
+/* はじめて起きたことのヒント */
+#hintCard{position:absolute;top:146px;left:50%;transform:translateX(-50%);width:min(500px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#fff;border:3px solid #ffd54a;box-shadow:0 6px 0 rgba(29,27,46,.2);z-index:8;font-size:15px;font-weight:800;line-height:1.55}
+#hintCard.modal{box-shadow:0 6px 0 rgba(29,27,46,.2),0 0 0 100vmax rgba(29,27,46,.3)}
+#hintCard .ic{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#fff6d6;font-size:26px}
+#hintCard .tt{font-size:12px;color:var(--accent)}
+#hintCard .bt{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+#hintCard .bt .btn{min-height:34px;font-size:13px;padding:0 12px}
+#hintCard .bt small{font-size:12px;color:var(--sub);font-weight:500}
+.cd{display:inline-grid;place-items:center;min-width:44px;height:52px;padding:0 4px;border-radius:9px;border:2px solid rgba(0,0,0,.25);font-size:13px;line-height:1.1;text-align:center;font-weight:800}
+.bn{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:var(--ink);color:#fff;font-size:15px}
+.bn.sh{background:#ffe066;color:var(--ink);text-decoration:line-through}
+.who{display:inline-flex;align-items:center;gap:4px}
+.who i{display:inline-block;width:14px;height:14px;border-radius:50%}
+.calc{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;font-size:14px;margin:6px 0}
+.calc b{text-align:right}
+/* 入札のときのガイド */
+#guide{position:absolute;top:56px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 400px);padding:5px 16px;border-radius:14px;background:rgba(29,27,46,.86);color:#fff;font-size:14px;font-weight:800;text-align:center;line-height:1.45}
+#guide .k{color:#ffe066}
+#guide small{display:block;font-size:12px;color:#d9d3f0;font-weight:500}
+.card .pv{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;font-size:12px;font-weight:800;align-items:center}
+.card .pv .g{padding:0 5px;border-radius:6px;border:1px solid rgba(0,0,0,.2);line-height:18px}
+.card .pv .g.rec{box-shadow:0 0 0 2px #ff4d8d}
+.card .mean{font-size:12px;color:#544e63;margin-top:4px;line-height:1.4}
+.card .mean b{color:var(--ink)}
+.bid button.rec{box-shadow:0 0 0 3px #ff4d8d}
+.bid .star{font-size:11px;color:#ff4d8d;font-weight:800}
+#curtain .cpv{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px;font-weight:800;font-size:14px}
+#curtain .cpv span{padding:2px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.3)}
+#curtain .cmean{color:#ffe066;font-weight:800;margin:0 0 12px;max-width:520px;margin-inline:auto}
+@media(max-width:560px){.cols{grid-template-columns:1fr}}
 @media(max-width:720px){
  #lobby{top:auto;left:0;right:0;bottom:0;width:auto;max-height:56%;border-radius:22px 22px 0 0;padding:18px}
  #lobby h1{font-size:30px}
@@ -146,8 +201,8 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <canvas id="c"></canvas>
   <div id="labels"></div>
   <div id="loading" role="status"><div class="box"><div class="dots"><i></i><i></i><i></i><i></i></div><b>3Dを読み込み中…</b><small>待っている間も、左の画面で参加やCPUの追加ができます</small></div></div>
-  <div id="top" class="hidden"><span class="rd" id="roundTxt">ラウンド 1/9</span><span class="st" id="statusTxt"></span></div>
-  <div id="rule1" class="hidden">ほかの人のパネルは見ないお約束</div>
+  <div id="top" class="hidden"><span class="rd" id="roundTxt">ラウンド 1/9</span><span class="st" id="statusTxt"></span><button class="hbtn" id="helpBtn" aria-label="ルールのヘルプ">？ ルール <kbd>H</kbd></button></div>
+  <div id="guide" class="hidden"></div>
   <div id="log" class="hidden"></div>
   <div id="side" class="hidden"></div>
   <div id="hud"></div>
@@ -161,7 +216,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <h1>ボルトビッド</h1>
     <p class="lead">エネルギーをこっそり賭けて、ほしいおみやげを競り落とせ！</p>
     <ul id="slots"></ul>
-    <div class="row"><button class="btn" id="cpuBtn">CPUを追加</button><button class="btn" id="rulesBtn">ルール</button></div>
+    <div class="row"><button class="btn" id="cpuBtn">CPUを追加</button><button class="btn" id="rulesBtn">ルール（図つき） <kbd>H</kbd></button></div>
     <div class="sets">
       <button class="btn" id="seatBtn"></button>
       <button class="btn" id="lvBtn"></button>
@@ -184,21 +239,12 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
       <span>パッド</span><span>スティック・十字 えらぶ　A・X・RB 決定　B 戻る</span>
       <span>マウス</span><span>パネルの数字・ホイール・クリック（マウス担当だけ）</span>
       <span>一時停止</span><span><kbd>Esc</kbd> / Start</span>
+      <span>ルール</span><span><kbd>H</kbd> / パッドY（ゲーム中もいつでも）</span>
     </div>
     <p class="note">3〜4人で遊べます（空いている席はCPU）。カーソルやマウスを止めると説明が出ます。パッドはつないだあとボタンを1回押すと認識されます。</p>
   </section>
-  <section id="rules" class="screen hidden" aria-label="ルール">
-    <div class="dlg"><h2>ルール</h2>
-      <div class="rules">
-        <p>9ラウンドで、浮島のおみやげカードを集めて得点を競います。エネルギーは12からスタート（上限15）。</p>
-        <h3>1ラウンド</h3><ul><li>台座にカードが2枚（最後のラウンドは3枚）出ます。</li><li>全員がこっそり 0〜5 の数字を決めます（自分のエネルギーまで）。</li><li>一番大きい数字の人から、カードを1枚ずつ取ります（2枚なら2位まで、3枚なら3位まで）。出した数字ぶんのエネルギーを払います（ガラクタは払わない）。</li></ul>
-        <h3>ショートとスパーク</h3><ul><li>同じ数字（1以上）を出した人どうしは<b>ショート</b>。何も取れず、出した数字の半分（切り捨て）をスパーク皿へ。</li><li>次に1位になった人がスパーク皿のエネルギーを全部もらえます。</li><li>0 を出した人は順位にもショートにも入りません。</li></ul>
-        <h3>充電</h3><ul><li>カードを取れなかった人は全員エネルギー+1。</li><li>電池を取るとすぐ+4。</li></ul>
-        <h3>得点</h3><ul><li>カードの数字の合計（ガラクタは−2、電池は0）</li><li>4種類（くだもの・ほうせき・きのこ・はな）を1枚ずつそろえるごとに +4</li><li>同じ種類を3枚以上持っている種類ごとに +3</li><li>金のおみやげ（5）は好きな種類として数える（自動で一番いい割り当て）</li><li>残りエネルギー3につき1点</li></ul>
-      </div>
-      <div class="row"><button class="btn primary" id="rulesClose">とじる</button></div>
-    </div>
-  </section>
+  <div id="hintCard" class="hidden" role="status"></div>
+  <section id="help" class="hidden" aria-label="ルールのヘルプ"></section>
   <section id="pause" class="screen hidden" aria-label="一時停止">
     <div class="dlg"><h2>一時停止</h2><p class="note" id="pauseMsg"></p>
       <div class="row"><button class="btn primary" id="resumeBtn">続ける</button><button class="btn" id="quitBtn">参加画面へ</button></div>
@@ -262,7 +308,7 @@ const KB={
 };
 const GAME_KEYS=new Set(['Space','ShiftLeft','Period','Slash','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','NumpadEnter','Escape']);
 const TUT=[
-  '数字をこっそりえらんで決定！ 一番大きい人から、好きなおみやげを1つ取れるよ',
+  '数字をこっそりえらんで決定！ 一番大きい人から、好きなおみやげを1つ取れるよ。パネルの「取ると +○点」を見て、★おすすめの数字をえらんでみよう',
   '同じ数字の人どうしは<b>ショート</b>！ 何も取れず、エネルギーの半分が次に1位になった人へ。かぶらない数字を考えよう',
   '取れなかったらエネルギー +1。4種類そろえる・同じ種類3枚でボーナス。ガラクタは −2 だよ'
 ];
@@ -515,7 +561,8 @@ function init3D(){
     for(let k=0;k<5;k++){const b=new THREE.Mesh(gPuff,mC);b.scale.set(s*(1+Math.random()*.6),s*(.6+Math.random()*.4),s*(1+Math.random()*.5));b.position.set((k-2)*s*1.1,Math.random()*s*.4,(Math.random()-.5)*s);g.add(b);}
     g.position.set(x,y,z);scene.add(g);deco.push({o:g,spd:.3+Math.random()*.6});};
   for(let k=0;k<26;k++){const a=Math.random()*Math.PI*2,r=16+Math.random()*50;cloud(Math.cos(a)*r,-14-Math.random()*6,Math.sin(a)*r,2+Math.random()*2.5);}
-  for(let k=0;k<8;k++){const a=Math.random()*Math.PI*2,r=45+Math.random()*25;cloud(Math.cos(a)*r,6+Math.random()*14,Math.sin(a)*r-20,2+Math.random()*2);}
+  /* 上の雲は台の奥（カメラの反対側）だけ。横に流れても手前には来ない */
+  for(let k=0;k<8;k++)cloud(-75+Math.random()*150,6+Math.random()*14,-30-Math.random()*40,2+Math.random()*2);
   const ro=new ResizeObserver(resize);ro.observe(app);resize();
   ready=true;
   syncLobbyBots();
@@ -579,9 +626,11 @@ function renderHud(){
   $('hud').innerHTML=players.map(p=>{
     const sc=fullScore(p),max=Math.min(MAX_BID,p.e);
     const showBid=phase==='bid'&&!p.cpu&&!S.hide&&(!NET.on||p.i===NET.seat);
-    const bid=showBid?`<div class="bid">${[0,1,2,3,4,5].map(n=>`<button data-i="${p.i}" data-n="${n}" class="${n===p.cur?'on':''}" ${n>max||p.done?'disabled':''}>${n}</button>`).join('')}`+
+    const rb=showBid&&showRec()?recBid(p):-1;
+    const bid=showBid?`<div class="bid">${[0,1,2,3,4,5].map(n=>`<button data-i="${p.i}" data-n="${n}" class="${n===p.cur?'on':''}${n===rb&&!p.done?' rec':''}" ${n>max||p.done?'disabled':''}>${n}</button>`).join('')}`+
       (p.done?`<span class="msg">✓ 決定ずみ</span>`:`<button class="okb" data-i="${p.i}" data-ok="1">決定</button>`)+
-      (p.nagT>=NAG_TIME&&!p.done?'<span class="msg">決定してね</span>':'')+`</div>`:'';
+      (p.nagT>=NAG_TIME&&!p.done?'<span class="msg">決定してね</span>':'')+`</div>`+
+      (p.done?'':pvHtml(p)+`<div class="mean">${meanTxt(p,p.cur)}</div>`):'';
     return `<div class="card${p.taking?' turn':''}${p.nagT>=NAG_TIME&&!p.done&&phase==='bid'?' nag':''}" style="--c:${CSS[p.i]};--t:${TXT[p.i]}" data-i="${p.i}">`+
       `<div class="hd"><span class="chip" style="background:${CSS[p.i]}"></span><b>${p.name}${p.i===ms&&players.filter(q=>!q.cpu).length>1?' 🖱':''}</b><span class="sc">${sc.all}<small>点</small></span></div>`+
       `<div class="en">⚡${p.e}<span class="bar"><i style="width:${p.e/MAX_E*100}%"></i></span></div>`+
@@ -677,6 +726,181 @@ $('tutSkip').addEventListener('click',()=>{audio();tutEnd();});
 let tutHold=0;
 const tutOn=()=>tut&&!tut.done;
 
+/* ===== ヘルプ（いつでも開ける。オンラインでは自分の画面だけで、ゲームは止まらない） ===== */
+const fcd=(t,v)=>{const c={t,v:v==null?(SPECIAL[t]?SPECIAL[t].v:1):v},d=cardDef(c);return `<span class="cd" style="background:${d.col};color:${d.ink}">${d.name.replace('のおみやげ','')}<br>${t==='bat'?'⚡+4':c.v<0?'−2':c.v}</span>`;};
+const FAR='<span class="ar">→</span>';
+const fwho=(i,txt)=>`<span class="who"><i style="background:${CSS[i]}"></i>${txt}</span>`;
+const HELP_PAGES=[
+  {t:'めざすこと',h:`<p><b>9ラウンド</b>で「おみやげカード」を集めて、<b>点がいちばん多い人の勝ち</b>。</p>
+    <p>カードは「入札（にゅうさつ）」で取ります。みんなで<b>こっそり数字を出して、大きい数字の人から</b>好きなカードを取れる。</p>
+    <div class="fig"><span>⚡12</span>${FAR}<span class="bn">3</span><span class="lb">を出して1位</span>${FAR}${fcd('f',3)}<span class="lb">ゲット</span>${FAR}<span>⚡9</span></div>
+    <p>出した数字のぶん、<b>⚡エネルギーをはらいます</b>。⚡は12からスタート（いちばん多くて15）。</p>`},
+  {t:'1ラウンドの流れ',h:`<ul>
+    <li>① 台の上にカードが<b>2枚</b>出る（さいごのラウンドは3枚）。</li>
+    <li>② みんな、こっそり <b>0〜5</b> の数字をえらんで「決定」。</li>
+    <li>③ せーので公開。ロボの前に数字の柱がのびる。</li>
+    <li>④ <b>いちばん大きい数字の人から</b>、カードを1枚ずつ取る（2枚なら2位まで）。</li>
+    <li>⑤ 取った人は数字ぶん⚡をはらう。<b>取れなかった人は⚡+1</b>。</li></ul>
+    <div class="fig">${fcd('g',4)}${fcd('m',2)}${FAR}${fwho(0,'<span class="bn">4</span>')}${fwho(1,'<span class="bn">2</span>')}${fwho(2,'<span class="bn">1</span>')}${FAR}<span class="lb">赤が先にえらぶ → 青が残り → 黄は⚡+1</span></div>`},
+  {t:'ショート（かぶり）',h:`<p><b>同じ数字</b>を出した人どうしは「ショート」して、<b>なにも取れません</b>。</p>
+    <ul><li>出した数字の半分（はんぱは切りすて）の⚡が「スパーク皿」に行く。</li>
+    <li>そのラウンド（なければ次）に<b>1位でカードを取った人</b>が、皿の⚡を全部もらえる。</li>
+    <li>0はショートしない。</li></ul>
+    <div class="ex"><b>れい：</b>${fwho(0,'赤 <span class="bn sh">3</span>')}　${fwho(1,'青 <span class="bn sh">3</span>')}　${fwho(2,'黄 <span class="bn">2</span>')}　${fwho(3,'緑 <span class="bn">0</span>')}<br>
+    → 赤と青は<b>ショート</b>（⚡1ずつ皿へ）。<br>→ 黄が1位で好きなカードを取る（⚡−2）＋皿の⚡2をもらう。<br>→ 2位はいないので、もう1枚は流れる。緑は見送りで⚡+1。</div>
+    <p>ほしいカードがみんなと同じだと、数字がかぶりやすい。<b>1つずらす</b>のがコツ。</p>`},
+  {t:'0をえらぶと',h:`<p><b>0＝見送り</b>。カードは取れないけれど、⚡ははらいません。</p>
+    <div class="fig"><span class="bn">0</span>${FAR}<span>カードなし</span>${FAR}<span>⚡+1</span></div>
+    <p>⚡が少なくなったら、0で休んで⚡をためよう。⚡は<b>3つで1点</b>にもなります。</p>`},
+  {t:'カードのしゅるい',h:`<div class="fig">${fcd('f',1)}${fcd('g',2)}${fcd('m',3)}${fcd('h',4)}</div>
+    <ul><li><b>くだもの・ほうせき・きのこ・はな</b>：書いてある数字が点（1〜4）。</li></ul>
+    <div class="fig">${fcd('gold')}${fcd('junk')}${fcd('bat')}</div>
+    <ul><li><b>金のおみやげ</b>：5点。4しゅるいの<b>どれにでもなれる</b>（いちばん得なしゅるいに自動で決まる）。</li>
+    <li><b>ガラクタ</b>：<b>−2点</b>。でも取るときに⚡をはらわない。</li>
+    <li><b>電池</b>：0点。取るとすぐ<b>⚡+4</b>。</li></ul>
+    <p>右上に「まだ出ていないカード」が出ています。</p>`},
+  {t:'点のかぞえかた',h:`<ul><li>① カードの数字をたす（ガラクタは−2）。</li>
+    <li>② 4しゅるいを<b>1枚ずつそろえる</b>ごとに <b>+${SET_BONUS}</b>。</li>
+    <li>③ <b>同じしゅるいを3枚以上</b>持っていると、そのしゅるいごとに <b>+${TRIPLE_BONUS}</b>。</li>
+    <li>④ のこった<b>⚡${E_PER_PT}つで1点</b>。</li></ul>
+    <div class="ex"><b>れい：</b><div class="fig">${fcd('f',3)}${fcd('f',1)}${fcd('f',2)}${fcd('g',2)}${fcd('m',1)}${fcd('h',4)}<span>のこり⚡7</span></div>
+    <div class="calc"><span>①</span><span>数字の合計 3+1+2+2+1+4</span><b>13点</b><span>②</span><span>4しゅるいそろった（1組）</span><b>+4点</b><span>③</span><span>くだものが3枚</span><b>+3点</b><span>④</span><span>⚡7 → 7÷3＝2（あまりは0点）</span><b>+2点</b><span></span><span><b>ごうけい</b></span><b>22点</b></div></div>
+    <p>自分のパネルの右上に、いまの点がいつも出ています。</p>`},
+  {t:'画面の見かた',h:`<ul><li>自分のパネル：<b>⚡</b>のこり、<b>持っているカード</b>、いまの<b>点</b>。</li>
+    <li>入札のとき、パネルに<b>「取ると +○点」</b>が出ます。ほしいカードを考えよう。</li>
+    <li>えらんでいる数字の意味も、パネルの下に出ます。</li>
+    <li>はじめてのゲームでは<b>★おすすめ</b>の数字とカードが光ります。</li>
+    <li>まん中の上の黒い帯に「いま何をする番か」が出ます。</li>
+    <li>カードにカーソル（マウス）を止めると説明が出ます。</li></ul>`}
+];
+const help={open:false,page:0};
+function helpShow(pg){audio();if(pg!=null)help.page=Math.max(0,Math.min(HELP_PAGES.length-1,pg));help.open=true;hideInfo();renderHelp();}
+function helpHide(){help.open=false;$('help').classList.add('hidden');$('help').innerHTML='';}
+function renderHelp(){
+  const el=$('help'),n=HELP_PAGES.length,P=HELP_PAGES[help.page];
+  el.classList.remove('hidden');
+  el.innerHTML=`<div class="hp"><div class="hh"><b>？ ボルトビッドのルール</b><button class="x" data-h="x" aria-label="とじる">×</button></div>
+    <div class="tabs">${HELP_PAGES.map((p,i)=>`<button data-h="${i}" class="${i===help.page?'on':''}">${i+1}. ${p.t}</button>`).join('')}</div>
+    <div class="hb"><h3>${help.page+1}. ${P.t}</h3>${P.h}</div>
+    <div class="hf"><button class="btn" data-h="prev" ${help.page?'':'disabled'}>← まえ</button><span class="pg">${help.page+1} / ${n}</span><button class="btn primary" data-h="next">${help.page<n-1?'つぎ →':'とじる'}</button></div>
+    <div class="hk">←→ ページ　決定 つぎへ　戻る・<kbd>H</kbd>・パッドY でとじる${NET.on?'（ヘルプを見ていてもゲームは進みます）':'（見ている間はゲームが止まります）'}</div></div>`;
+}
+$('help').addEventListener('click',e=>{
+  const b=e.target.closest('[data-h]');
+  if(!b){if(e.target.id==='help')helpHide();return;}
+  const h=b.dataset.h;SFX.tick();
+  if(h==='x')helpHide();else if(h==='prev')helpPage(-1);else if(h==='next')helpPage(1,true);else{help.page=+h;renderHelp();}
+});
+function helpPage(d,closeAtEnd){const n=HELP_PAGES.length;if(closeAtEnd&&d>0&&help.page>=n-1){helpHide();return;}help.page=Math.max(0,Math.min(n-1,help.page+d));renderHelp();}
+function helpInput(dt,esc,st){
+  const yPad=[0,1,2,3].some(i=>padEdge(i,[3]));
+  const hKey=pressed.has('KeyH');
+  if(!help.open){
+    if(hKey||(yPad&&S.mode!=='lobby')){helpShow(hintCur?hintCur.page:undefined);if(hintCur)hintClose();return true;}
+    return false;
+  }
+  if(hKey||yPad||esc||st){helpHide();return true;}
+  for(const d of LOCAL_DEVS){const r=devEvents(d,dt);for(const e of r.ev){
+    if(e==='left'||e==='up'){SFX.tick();helpPage(-1);}else if(e==='right'||e==='down'){SFX.tick();helpPage(1);}
+    else if(e==='ok'){SFX.tick();helpPage(1,true);}else if(e==='back'){SFX.back();helpHide();}
+    if(!help.open)return true;
+  }}
+  return true;
+}
+/* ===== はじめて起きたことのヒント（1つずつ。この端末で1回だけ） ===== */
+const HINTS={
+  short:{ic:'⚡',page:2,t:'<b>ショート！</b> 同じ数字を出した人どうしは、なにも取れない。出した数字の半分の⚡が<b>スパーク皿</b>へ行くよ。'},
+  plate:{ic:'🍽️',page:2,t:'{n}が1位になったので、<b>スパーク皿の⚡</b>を全部もらった！'},
+  charge:{ic:'🔋',page:1,t:'カードを取れなかった人は<b>⚡+1</b>。0を出して休むのも作戦だよ。'},
+  flow:{ic:'🌀',page:2,t:'取る人がいなかったカードは<b>流れて</b>なくなる（右上の「流れたカード」）。'},
+  junk:{ic:'🗑️',page:4,t:'<b>ガラクタ</b>が出た。取ると<b>−2点</b>。でも⚡ははらわない。ほかのカードがあればそっちを取ろう。'},
+  bat:{ic:'🔋',page:4,t:'<b>電池</b>が出た。点にはならないけれど、取るとすぐ<b>⚡+4</b>。'},
+  gold:{ic:'⭐',page:4,t:'<b>金のおみやげ</b>が出た。5点で、4しゅるいの<b>どれにでもなれる</b>。セットやそろいに使える！'},
+  last:{ic:'🏁',page:1,t:'<b>さいごのラウンド</b>！ カードは3枚、3位まで取れる。のこった⚡は3つで1点になるよ。'}
+};
+const HINT_KEY='voltbid.hints.v1';
+let hintSeen={};try{hintSeen=JSON.parse(localStorage.getItem(HINT_KEY)||'{}')||{};}catch(e){}
+let hintQ=[],hintCur=null,hintT=0;
+function hint(key,name){
+  if(!Object.hasOwn(HINTS,key))return;
+  if(NET.on&&NET.host){NET.hint.push([++NET.hintId,key,name||'']);if(NET.hint.length>4)NET.hint.shift();}   /* 続けて出ても取りこぼさないよう、最近の4つを送る */
+  hintLocal(key,name);
+}
+function hintLocal(key,name){
+  if(!Object.hasOwn(HINTS,key)||hintSeen[key]||(hintCur&&hintCur.key===key)||hintQ.some(h=>h.key===key))return;
+  hintQ.push({key,name:name||''});
+}
+/* 止めて読ませるのは、この画面で人が遊んでいるときだけ（オンライン・CPUだけの観戦では自動で消える） */
+const hintAuto=()=>NET.on||!players.some(p=>p&&!p.cpu);
+const hintModal=()=>!!hintCur&&!hintAuto();
+function hintTick(dt){
+  if(!hintCur&&hintQ.length&&S.mode==='play'&&!help.open&&!(S.hide&&phase==='bid')){
+    const h=hintQ.shift();hintSeen[h.key]=1;try{localStorage.setItem(HINT_KEY,JSON.stringify(hintSeen));}catch(e){}
+    hintCur=Object.assign({},HINTS[h.key],h);hintT=0;renderHint();SFX.beep();
+  }
+  if(hintCur){hintT+=dt;if(hintAuto()&&hintT>9)hintClose();}
+  if(S.mode!=='play'&&S.mode!=='paused'&&(hintCur||hintQ.length)){hintQ=[];hintClose();}
+}
+function renderHint(){
+  const el=$('hintCard');
+  if(!hintCur){el.classList.add('hidden');return;}
+  el.classList.toggle('modal',hintModal());
+  el.innerHTML=`<div class="ic">${hintCur.ic}</div><div><div class="tt">はじめてのヒント</div><div>${hintCur.t.replace('{n}',hintCur.name||'だれか')}</div>
+    <div class="bt"><button class="btn primary" data-k="ok">OK（決定）</button><button class="btn" data-k="more">くわしく（<kbd>H</kbd>）</button>${hintAuto()?'<small>しばらくすると消えます</small>':'<small>読むあいだゲームは止まります</small>'}</div></div>`;
+  el.classList.remove('hidden');
+}
+function hintClose(){hintCur=null;renderHint();}
+$('hintCard').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!hintCur)return;audio();if(b.dataset.k==='more')helpShow(hintCur.page);hintClose();});
+function hintInput(dt){
+  if(!hintCur||hintAuto())return false;
+  for(const p of players){if(p.cpu)continue;const r=devEvents(p.dev,dt);if(r.ev.includes('ok')||r.ev.includes('back')){SFX.ok();hintClose();break;}}
+  return true;
+}
+/* ===== プレイ中のガイド（いま何をする番か・取ると何点か・おすすめ） ===== */
+let noPeek=false,guideOn=false;   /* guideOn：はじめてのゲームの3ラウンド目まで★おすすめを出す */
+const showRec=()=>guideOn&&round<=3&&!NET.on;
+function gainTxt(p,c){if(c.t==='bat')return '⚡+4';const g=handScore(p.hand.concat([c])).total-handScore(p.hand).total;return (g>=0?'+':'−')+Math.abs(g)+'点';}
+/* おすすめの数字（CPUの「ふつう」と同じ考え方。ゆらぎなし） */
+function recBid(p){
+  if(!table.length)return 0;
+  const v1=Math.max(...table.map(c=>gain(p,c))),remain=ROUNDS-round,maxB=maxBid(p);
+  if(v1<=0||maxB<=0)return 0;
+  let b=Math.round(v1*.5+(p.e-remain)/6);if(plate>=3)b++;if(round===ROUNDS&&v1>=2)b=maxB;
+  return Math.max(1,Math.min(maxB,b));
+}
+function meanTxt(p,n){
+  if(n===0)return '<b>0＝見送り</b>：カードは取れない。⚡ははらわず、⚡+1。';
+  return `<b>${n}を出す</b>：大きい順に1枚ずつ取れる（${table.length}位まで）。取れたら⚡${p.e}→${p.e-n}。<b>だれかと同じ数字だとショート</b>。`;
+}
+function pvHtml(p){
+  const rc=showRec()?cpuPick(p):null;
+  return `<div class="pv">${rc?'<span class="star">★おすすめ</span>':''}取ると：${table.map(c=>{const d=cardDef(c);return `<span class="g${c===rc?' rec':''}" style="background:${d.col};color:${d.ink}">${cardName(c).replace('のおみやげ','')} ${gainTxt(p,c)}</span>`;}).join('')}</div>`;
+}
+let guideHtml=null;
+function renderGuide(){
+  const el=$('guide');
+  if(S.mode!=='play'||!players.length){if(guideHtml!==''){guideHtml='';el.classList.add('hidden');}return;}
+  let t='',sub='';
+  const mine=players.filter(p=>!p.cpu&&(!NET.on||p.i===NET.seat));
+  if(phase==='bid'){
+    const wait=mine.filter(p=>!p.done);
+    if(lockT>0){t='全員決定！ まもなく公開…';}
+    else if(S.hide){t='いまは数字をえらぶ番：名前を呼ばれた人だけ画面を見て、数字をえらんで決定';}
+    else if(wait.length){
+      t=`いまは<span class="k">数字をえらぶ番</span>${mine.length>1?'（'+wait.map(p=>p.name).join('・')+'）':''}：▲▼で数字 → 決定。大きい数字の人から好きなカードを取れる`;
+      sub='同じ数字の人とはショートして取れない。0は見送り（⚡+1）。'+(noPeek?'ほかの人のパネルは見ないお約束。':'')+(showRec()?'★がおすすめ。':'');
+    }else if(mine.length){t='決定しました。ほかの人を待っています';sub='戻るで、えらびなおせます。';}
+  }else if(prompt){
+    const p=seatP(prompt.seat);
+    if(p&&!p.cpu&&(!NET.on||p.i===NET.seat)){t=`いまは<span class="k">カードをえらぶ番</span>：左右でえらんで決定`;sub='カードの下の数字が、取るとふえる点。'+(showRec()?'★がおすすめ。':'');}
+    else if(p)t=`${p.name}がカードをえらんでいます`;
+  }
+  const html=t?t+(sub?`<small>${sub}</small>`:''):'';
+  if(html===guideHtml)return;guideHtml=html;
+  if(!html){el.classList.add('hidden');return;}
+  el.innerHTML=html;el.classList.remove('hidden');
+}
+
 /* ===== 入札 ===== */
 let bidWait=null,curtainSeat=-1,curtainOpen=false;
 function maxBid(p){return Math.min(MAX_BID,p.e);}
@@ -716,7 +940,8 @@ function renderCurtain(){
   const p=seatP(curtainSeat);el.classList.remove('hidden');
   if(!curtainOpen){el.innerHTML=`<div><h2 style="color:${CSS[p.i]}">${p.name}の番です</h2><p>ほかの人は目をつぶって！</p><button class="btn primary" id="cOpen">ひらく（決定）</button></div>`;
     $('cOpen').onclick=()=>{if(mouseSeat()===p.i||true){curtainOpen=true;SFX.ok();renderCurtain();}};}
-  else{el.innerHTML=`<div><h2 style="color:${CSS[p.i]}">${p.name}：数字をえらんでね</h2><p>エネルギー ${p.e}（0〜${maxBid(p)}）</p><div class="num">${p.cur}</div>
+  else{el.innerHTML=`<div><h2 style="color:${CSS[p.i]}">${p.name}：数字をえらんでね</h2><p>エネルギー ${p.e}（0〜${maxBid(p)}）　▲▼で数字 → 決定</p>
+    <div class="cpv">取ると：${table.map(c=>`<span>${cardName(c)} ${gainTxt(p,c)}</span>`).join('')}</div><div class="num">${p.cur}</div><p class="cmean">${meanTxt(p,p.cur).replace(/<\/?b>/g,'')}</p>
     <div class="arrows"><button class="btn" id="cDn">▼</button><button class="btn" id="cUp">▲</button></div><button class="btn primary" id="cOk">決定</button></div>`;
     $('cUp').onclick=()=>setCur(p,p.cur+1);$('cDn').onclick=()=>setCur(p,p.cur-1);$('cOk').onclick=()=>confirmBid(p);}
 }
@@ -748,7 +973,7 @@ async function bidPhase(){
     wait(t).then(()=>{if(phase!=='bid')return;p.cur=cpuB.get(p);p.done=true;p.bid=p.cur;renderHud();updateBidStatus();}).catch(()=>{});
   }
   if(S.hide)nextCurtain();
-  $('rule1').classList.toggle('hidden',S.hide||players.filter(p=>!p.cpu).length<2);
+  noPeek=!S.hide&&players.filter(p=>!p.cpu).length>=2;
   renderHud();updateBidStatus();
   for(;;){
     if(players.some(p=>!p.done))await new Promise((res,rej)=>{bidWait={res,rej};});
@@ -758,7 +983,7 @@ async function bidPhase(){
     break;
   }
   for(const p of players){p.bid=p.cur;}
-  phase='reveal';$('rule1').classList.add('hidden');renderCurtain();renderHud();
+  phase='reveal';renderCurtain();renderHud();
 }
 /* ===== 1ラウンド ===== */
 async function playRound(){
@@ -771,6 +996,8 @@ async function playRound(){
   SFX.deal();
   await tween(.8,q=>{for(const c of table){const o=cardMeshes.get(c.id);if(o)o.m.position.y=o.home.y+(1-ease(q))*7;}});
   for(const o of cardMeshes.values())o.settled=true;
+  if(round===ROUNDS)hint('last');
+  for(const c of table)if(c.t==='junk'||c.t==='bat'||c.t==='gold')hint(c.t);
   if(tutOn()&&round===1)tutStep(1);
   else if(tutOn()&&round===2&&tut.step>=2)tutStep(3);
   await bidPhase();
@@ -787,7 +1014,7 @@ async function playRound(){
   const cnt={};for(const p of players)if(p.bid>=1)cnt[p.bid]=(cnt[p.bid]||0)+1;
   const shorts=players.filter(p=>p.bid>=1&&cnt[p.bid]>=2);
   if(shorts.length){
-    SFX.short();showBig('ショート！','#ffe066',1.1);
+    SFX.short();showBig('ショート！','#ffe066',1.1);hint('short');
     let paid=0;
     for(const p of shorts){const pay=Math.floor(p.bid/2);p.e-=pay;paid+=pay;}
     plate+=paid;
@@ -806,14 +1033,15 @@ async function playRound(){
     setStatus(`${p.name}（${r+1}位・${p.bid}）：おみやげをえらんでね`);
     let c;
     if(!p.cpu){
-      c=await ask(p.i,`${p.name}：どのおみやげを取る？（${p.bid}を払う）`,table.map(c=>({label:cardName(c),value:c,
-        sub:c.t==='junk'?'払わない・−2点':c.t==='bat'?'⚡+4':`+${handScore(p.hand.concat([c])).total-handScore(p.hand).total}点`,info:cardInfo(c,p)})),
-        {onMove:o=>highlight(o&&o.value),hint:'左右でえらんで決定'});
+      const rc=showRec()?cpuPick(p):null;
+      c=await ask(p.i,`${p.name}（${r+1}位）：どのおみやげを取る？（⚡${p.bid}をはらう）`,table.map(c=>({label:(c===rc?'★':'')+cardName(c),value:c,
+        sub:c.t==='junk'?'はらわない・−2点':c.t==='bat'?'⚡+4（0点）':`取ると ${gainTxt(p,c)}`,info:cardInfo(c,p)})),
+        {onMove:o=>highlight(o&&o.value),hint:'左右でえらんで決定。下の数字が、取るとふえる点'+(rc?'。★がおすすめ':''),idx:rc?Math.max(0,table.indexOf(rc)):0});
     }else{await wait(S.cpuFast?THINK_FAST:rnd(.6,.9));c=cpuPick(p);highlight(c);await wait(.3);highlight(null);}
     table=table.filter(x=>x!==c);
     const pay=c.t==='junk'?0:p.bid;p.e-=pay;
     let got='';
-    if(r===0&&plate>0){got=`・皿の⚡${plate}をゲット`;p.e+=plate;plate=0;SFX.coin();}
+    if(r===0&&plate>0){got=`・皿の⚡${plate}をゲット`;p.e+=plate;plate=0;SFX.coin();hint('plate',p.name);}
     if(c.t==='bat')p.e+=BATTERY;
     p.e=Math.min(MAX_E,p.e);
     p.hand.push(c);p.took=true;
@@ -823,11 +1051,11 @@ async function playRound(){
   }
   if(!takers.length)log('取り手なし（スパーク皿はそのまま）');
   /* 残ったカードは流れる */
-  if(table.length){discard.push(...table);for(const c of table){const o=cardMeshes.get(c.id);if(o){o.settled=false;const m=o.m;await tween(.3,q=>{m.position.y=o.home.y-q*3;m.scale.setScalar(1-q);});scene.remove(m);cardMeshes.delete(c.id);}}log('流れたカード：'+table.map(cardName).join('・'));table=[];}
+  if(table.length){discard.push(...table);for(const c of table){const o=cardMeshes.get(c.id);if(o){o.settled=false;const m=o.m;await tween(.3,q=>{m.position.y=o.home.y-q*3;m.scale.setScalar(1-q);});scene.remove(m);cardMeshes.delete(c.id);}}log('流れたカード：'+table.map(cardName).join('・'));table=[];hint('flow');}
   /* 充電 */
   const ch=players.filter(p=>!p.took);
   for(const p of ch){p.e=Math.min(MAX_E,p.e+CHARGE);if(p.bot)burst(p.bot.root.position.x,1.6,p.bot.root.position.z,0xffe066,8,3);}
-  if(ch.length){SFX.charge();}
+  if(ch.length){SFX.charge();hint('charge');}
   for(const p of players){p.pv=0;if(p.bot){p.bot.pillar.visible=false;p.bot.top.visible=false;}}
   renderHud();renderSide();
   await wait(.6);
@@ -880,7 +1108,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const san=s=>String(s).replace(/[<>"]/g,'');
 const LOCAL_DEVS=['kbA','kbB','pad0','pad1','pad2','pad3'];
 const NET={on:false,host:false,seat:-1,hostSeat:0,net:null,sid:'',actN:0,acts:[],ack:[0,0,0,0],sids:['','','',''],t:0,keep:0,last:'',
-  log:[0,''],logId:0,big:[0,'',''],bigId:0,res:null,seenLog:0,seenBig:0,sig:'',prSig:'',psig:'',bidRound:-1,resShown:false,hl:-1,
+  log:[0,''],logId:0,big:[0,'',''],bigId:0,res:null,seenLog:0,seenBig:0,hint:[],hintId:0,seenHint:0,sig:'',prSig:'',psig:'',bidRound:-1,resShown:false,hl:-1,
   guest(){return this.on&&!this.host;}};
 const clampInt=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v)||0));
 const TYPES=['f','g','m','h','gold','junk','bat'];
@@ -907,7 +1135,7 @@ function hostState(){
     dk:deck.map(packC).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),dc:discard.map(packC),tb:table.map(c=>[c.id].concat(packC(c))),hl:NET.hl,
     pl:players.map(p=>[p.i,p.cpu?1:0,p.e,p.hand.map(packC),p.done?1:0,open?p.bid:-1,p.taking?1:0,p.pv?1:0]),
     pr:prompt?[prompt.seat,prompt.title,prompt.opts.map(o=>[o.label,o.sub||'',o.value&&o.value.id!=null?o.value.id:-1]),prompt.idx,prompt.hint]:null,
-    st:$('statusTxt').textContent,lg:NET.log,bg:NET.big,res:S.mode==='result'?NET.res:null});
+    st:$('statusTxt').textContent,lg:NET.log,bg:NET.big,hn:NET.hint,res:S.mode==='result'?NET.res:null});
 }
 function onGuestData(seat,obj){
   if(!obj||typeof obj!=='object'||seat<0||seat>3||seat===NET.seat)return;
@@ -951,7 +1179,7 @@ function guestBuild(st){
   players=st.pl.filter(r=>Array.isArray(r)&&r[0]>=0&&r[0]<4).map(r=>{const i=r[0]|0;const p=makePlayer(i,r[1]?{cpu:true}:{net:true,nick:netNick(i)||'P'+(i+1)});attachBot(p);return p;});
   NET.prSig='';NET.resShown=false;NET.bidRound=-1;NET.tbSig='';
   S.mode='play';
-  $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('rules').classList.add('hidden');$('top').classList.remove('hidden');
+  $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('top').classList.remove('hidden');
   app.classList.add('playing');
 }
 let cid=10000;
@@ -1026,6 +1254,7 @@ function applyState(st){
   }
   if(typeof st.st==='string')$('statusTxt').textContent=st.st.slice(0,80);
   if(Array.isArray(st.lg)&&st.lg[0]!==NET.seenLog){NET.seenLog=st.lg[0];const el=$('log');el.innerHTML=san(String(st.lg[1]).slice(0,100));el.classList.remove('hidden');el.style.opacity=1;logTimer=3;}
+  if(Array.isArray(st.hn))for(const h of st.hn.slice(-4)){if(!Array.isArray(h)||(h[0]|0)<=NET.seenHint)continue;NET.seenHint=h[0]|0;hintLocal(String(h[1]),san(String(h[2]||'').slice(0,12)));}
   if(Array.isArray(st.bg)&&st.bg[0]!==NET.seenBig){NET.seenBig=st.bg[0];if(NET.seenBig>0&&st.bg[1])showBig(san(String(st.bg[1]).slice(0,30)),/^#[0-9a-f]{3,6}$/i.test(st.bg[2])?st.bg[2]:'#fff',1.2);}
   if(m==='paused'&&S.mode!=='paused'){S.mode='paused';$('pause').classList.remove('hidden');}
   if(m!=='paused'&&S.mode==='paused'){S.mode='play';$('pause').classList.add('hidden');}
@@ -1035,7 +1264,6 @@ function applyState(st){
     $('resTable').innerHTML=resTableHtml(st.res.rows.slice(0,4).map(r=>{const p=seatP(r[1]);return p?{p,rank:clampInt(r[0],1,4),s:fullScore(p)}:null;}).filter(Boolean));
     $('result').classList.remove('hidden');SFX.win();
   }
-  $('rule1').classList.add('hidden');
   renderHud();renderSide();renderTop();
 }
 function guestUi(){
@@ -1087,7 +1315,24 @@ function renderLobby(){
   sb.innerHTML=!ready&&S.wantStart?'準備ができたら始まります…':'スタート <span style="font-weight:500;font-size:14px">Enter / Start</span>';
   if(g){sb.textContent='ホストの操作を待っています…';$('needMsg').textContent='';}
 }
-function lobbyChanged(){renderLobby();syncLobbyBots();}
+function lobbyChanged(){renderLobby();syncLobbyBots();saveSeats();}
+/* 一覧に戻っても顔ぶれが残るように（ほかのゲームと共通のキー。オンライン中は使わない） */
+const SEAT_KEY='mgc-seats-v1';
+function saveSeats(){
+  if(NET.on)return;
+  try{const old=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null')||{};
+    sessionStorage.setItem(SEAT_KEY,JSON.stringify({slots:S.slots.map((s,i)=>!s||i>=S.seats?null:s.cpu?{cpu:true}:s.dev?{dev:s.dev}:null),target:old.target||1}));}catch(e){}
+}
+function loadSeats(){
+  try{
+    const d=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null');if(!d||!Array.isArray(d.slots))return;
+    const used=new Set();
+    const sl=[0,1,2,3].map(i=>{const s=d.slots[i];if(!s)return null;if(s.cpu)return {cpu:true};
+      if(typeof s.dev==='string'&&/^(kbA|kbB|pad[0-3])$/.test(s.dev)&&!used.has(s.dev)){used.add(s.dev);return {dev:s.dev};}return null;});
+    const last=sl.reduce((m,s,i)=>s?i:m,-1);if(last<0)return;
+    S.slots=sl;S.seats=Math.max(3,last+1);   /* ボルトビッドは3人から（足りない席はスタートでCPU） */
+  }catch(e){}
+}
 function join(dev){
   if(NET.on)return;
   if(S.slots.some(s=>s&&s.dev===dev))return;
@@ -1109,8 +1354,8 @@ click('lvBtn',()=>{S.cpuLv=(S.cpuLv+1)%LV.length;renderLobby();});
 click('showBtn',()=>{S.hide=!S.hide;renderLobby();});
 click('spdBtn',()=>{S.cpuFast=!S.cpuFast;renderLobby();});
 click('mouseBtn',()=>{S.mouseSeat=(S.mouseSeat+1)%4;renderLobby();});
-click('rulesBtn',()=>$('rules').classList.remove('hidden'));
-click('rulesClose',()=>$('rules').classList.add('hidden'));
+click('rulesBtn',()=>helpShow(0));
+click('helpBtn',()=>helpShow());
 click('startBtn',startMatch);click('resumeBtn',()=>pause(false));click('quitBtn',toLobby);click('againBtn',startMatch);click('lobbyBtn',toLobby);
 
 function startMatch(){
@@ -1132,17 +1377,18 @@ function startMatch(){
   players=[];S.slots.forEach((s,i)=>{if(s&&i<S.seats)players.push(makePlayer(i,s));});
   clearCards();
   S.mode='play';
-  $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('rules').classList.add('hidden');$('top').classList.remove('hidden');
+  $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('top').classList.remove('hidden');
   app.classList.add('playing');
   let seen=false;try{seen=localStorage.getItem(TUT_KEY)==='1';}catch(e){}
   const h=players.find(p=>!p.cpu);
   tut=!seen&&h&&!NET.on?{seat:h.i,step:1,done:false,visible:false}:null;tutShow();
+  guideOn=!!tut;
   runMatch().catch(e=>{if(e!==ABORT)console.error(e);});
 }
 function toLobby(){
   abortAll();S.mode='lobby';phase='';
   for(const p of players)detachBot(p);players=[];if(ready)clearCards();
-  ['result','pause','top','log','rule1'].forEach(id=>$(id).classList.add('hidden'));$('lobby').classList.remove('hidden');
+  ['result','pause','top','log','guide'].forEach(id=>$(id).classList.add('hidden'));$('lobby').classList.remove('hidden');
   app.classList.remove('playing');$('big').style.opacity=0;tut=null;tutShow();renderCurtain();NET.res=null;
   renderHud();renderSide();lobbyChanged();
 }
@@ -1155,7 +1401,8 @@ Object.defineProperty(window,'__voltbid',{get(){return {S,players,deck,table,dis
 function menuInput(dt){
   const st=pressed.has('Enter')||pressed.has('NumpadEnter')||[0,1,2,3].some(i=>padEdge(i,[9]));
   const esc=pressed.has('Escape');
-  if(!$('rules').classList.contains('hidden')){if(esc||st)$('rules').classList.add('hidden');return;}
+  if(helpInput(dt,esc,st))return;
+  if(hintInput(dt))return;
   if(NET.guest()){
     if(S.mode==='play')for(const d of LOCAL_DEVS){const r=devEvents(d,dt);for(const e of r.ev){if(prompt&&prompt.seat===NET.seat)promptInput(e);else if(phase==='bid')guestBid(e);}}
     return;
@@ -1253,7 +1500,8 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt=Math.min(.05,(now-last)/1000);last=now;
   pollPads();menuInput(dt);
-  if(S.mode==='play')stepTimers(dt);
+  if(S.mode==='play'&&!(!NET.on&&(help.open||hintModal())))stepTimers(dt);
+  hintTick(dt);renderGuide();
   netTick(dt);
   clock+=dt;
   if(ready){updateCamera(dt);updateVisuals(dt,clock);updateInfo(dt);renderer.render(scene,camera);}
@@ -1261,7 +1509,7 @@ function frame(now){
   if(logTimer>0){logTimer-=dt;if(logTimer<=0)$('log').style.opacity=0;}
   pressed.clear();
 }
-renderLobby();
+loadSeats();renderLobby();
 requestAnimationFrame(t=>{last=t;frame(t);});
 const fontReady=document.fonts&&document.fonts.load?Promise.race([document.fonts.load('800 64px "M PLUS Rounded 1c"'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
 Promise.all([window.Party.loadThree(),fontReady]).then(()=>{try{init3D();}catch(e){showErr();throw e;}}).catch(showErr);

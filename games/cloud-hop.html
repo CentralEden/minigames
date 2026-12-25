@@ -105,6 +105,52 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 #resTable td:nth-child(2){text-align:left}
 #resTable .chip{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
 #err{position:absolute;right:16px;bottom:16px;max-width:360px;padding:14px 18px;border-radius:16px;background:#fff;font-weight:800;font-size:15px}
+/* ヘルプ（いつでも開ける・自分の画面だけ） */
+.hbtn{min-height:30px;padding:0 10px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.hbtn kbd{background:rgba(255,255,255,.2);border-color:transparent;color:#fff;min-width:1.4em;font-size:11px}
+#help{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:rgba(29,27,46,.45);z-index:9}
+#help .hp{width:min(660px,100%);max-height:calc(100% - 8px);display:flex;flex-direction:column;border-radius:22px;background:var(--panel);box-shadow:0 8px 0 rgba(29,27,46,.2);overflow:hidden}
+#help .hh{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
+#help .hh b{flex:1;font-size:20px}
+#help .tabs{display:flex;gap:4px;flex-wrap:wrap;padding:0 18px 8px;border-bottom:2px solid var(--soft)}
+#help .tabs button{border:0;border-radius:999px;padding:3px 10px;background:var(--soft);font-weight:800;font-size:12px;cursor:pointer;color:var(--ink)}
+#help .tabs button.on{background:var(--ink);color:#fff}
+#help .hb{overflow:auto;padding:12px 22px;font-size:16px;line-height:1.7;text-align:left}
+#help .hb h3{margin:0 0 6px;font-size:20px}
+#help .hb p{margin:6px 0}
+#help .hb ul{margin:4px 0;padding-left:1.3em}
+#help .hb li{margin:3px 0}
+#help .hf{display:flex;gap:10px;align-items:center;padding:10px 18px 6px}
+#help .hf .pg{flex:1;text-align:center;font-weight:800;color:var(--sub)}
+#help .hk{padding:0 18px 12px;font-size:12px;color:var(--sub);text-align:center}
+.fig{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0;padding:10px;border-radius:14px;background:var(--soft);font-weight:800;font-size:14px}
+.fig .ar{font-size:20px;color:var(--sub)}
+.fig .lb{font-size:13px;color:var(--sub);font-weight:500}
+.sq{position:relative;display:inline-grid;place-items:center;min-width:50px;height:42px;padding:0 6px;border-radius:14px;background:#fff;border:2px solid #d9d1c2;font-size:13px;line-height:1.1;text-align:center}
+.sq.s{background:#5d6280;border-color:#3e4260;color:#ffe14a}
+.sq.c{background:#e2f8ff;border-color:#8fd6ee}
+.sq.u{background:#d4ffe0;border-color:#7fdc9c}
+.sq.r{background:#9be07c;border-color:#6dbb52}
+.sq.g{background:#ffe27a;border-color:#e0b93a}
+.sq.me{box-shadow:0 0 0 3px var(--accent)}
+.sq .pc{position:absolute;top:-16px;left:50%;transform:translateX(-50%);padding:0 6px;border-radius:999px;background:#3b3f57;color:#ffe14a;font-size:12px;line-height:18px;white-space:nowrap}
+.die{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#fff;border:2px solid #1d1b2e;font-size:17px}
+.die.z{background:#3b3f57;color:#ffe14a}
+.meter{display:inline-block;padding:1px 8px;border-radius:999px;background:#fff;border:2px solid #d9d1c2;letter-spacing:2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.cols>div{padding:10px 12px;border-radius:14px;background:var(--soft);font-size:14px;line-height:1.6}
+.cols b.h{display:block;font-size:15px;margin-bottom:4px}
+.cols ul{padding-left:1.1em;margin:4px 0}
+.ex{margin:8px 0;padding:10px 14px;border-radius:14px;border:2px dashed #d9d1c2;font-size:14px}
+/* はじめて起きたことのヒント */
+#hintCard{position:absolute;top:104px;left:50%;transform:translateX(-50%);width:min(500px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#fff;border:3px solid #ffd54a;box-shadow:0 6px 0 rgba(29,27,46,.2);z-index:8;font-size:15px;font-weight:800;line-height:1.55}
+#hintCard.modal{box-shadow:0 6px 0 rgba(29,27,46,.2),0 0 0 100vmax rgba(29,27,46,.3)}
+#hintCard .ic{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#fff6d6;font-size:26px}
+#hintCard .tt{font-size:12px;color:var(--accent)}
+#hintCard .bt{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+#hintCard .bt .btn{min-height:34px;font-size:13px;padding:0 12px}
+#hintCard .bt small{font-size:12px;color:var(--sub);font-weight:500}
+@media(max-width:560px){.cols{grid-template-columns:1fr}}
 @media(max-width:720px){
  #lobby{top:auto;left:0;right:0;bottom:0;width:auto;max-height:56%;border-radius:22px 22px 0 0;padding:18px}
  #lobby h1{font-size:30px}
@@ -121,7 +167,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <div id="labels"></div>
   <div id="flash"></div>
   <div id="loading" role="status"><div class="box"><div class="dots"><i></i><i></i><i></i><i></i></div><b>3Dを読み込み中…</b><small>待っている間も、左の画面で参加やCPUの追加ができます</small></div></div>
-  <div id="top" class="hidden"><span class="rd" id="roundTxt">ラウンド 1/12</span><span class="st" id="statusTxt"></span></div>
+  <div id="top" class="hidden"><span class="rd" id="roundTxt">ラウンド 1/12</span><span class="st" id="statusTxt"></span><button class="hbtn" id="helpBtn" aria-label="ルールのヘルプ">？ ルール <kbd>H</kbd></button></div>
   <div id="log" class="hidden"></div>
   <div id="hud"></div>
   <div id="prompt" class="hidden"></div>
@@ -133,7 +179,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <h1>くもわたりダイス</h1>
     <p class="lead">もう一歩？ それとも止まる？ カミナリに気をつけて雲をわたれ</p>
     <ul id="slots"></ul>
-    <div class="row"><button class="btn" id="cpuBtn">CPUを追加</button><button class="btn" id="rulesBtn">ルール</button></div>
+    <div class="row"><button class="btn" id="cpuBtn">CPUを追加</button><button class="btn" id="rulesBtn">ルール（図つき） <kbd>H</kbd></button></div>
     <div class="sets">
       <button class="btn" id="seatBtn"></button>
       <button class="btn" id="lvBtn"></button>
@@ -154,21 +200,12 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
       <span>パッド</span><span>スティック・十字 えらぶ　A・X・RB 決定　B 戻る</span>
       <span>マウス</span><span>クリックで決定（マウス担当の手番だけ）</span>
       <span>一時停止</span><span><kbd>Esc</kbd> / Start</span>
+      <span>ルール</span><span><kbd>H</kbd> / パッドY（ゲーム中もいつでも）</span>
     </div>
     <p class="note">空いている席はCPUが入ります。カーソルやマウスを止めると説明が出ます。パッドはつないだあとボタンを1回押すと認識されます。</p>
   </section>
-  <section id="rules" class="screen hidden" aria-label="ルール">
-    <div class="dlg"><h2>ルール</h2>
-      <div class="rules">
-        <p>雲のらせん階段の頂上（30マス）を目指すレース。自分の手番では何回でもダイスを振れます（面：1・1・2・2・3・⚡）。</p>
-        <h3>落雷</h3><ul><li>⚡が1手番に2つたまると落雷。旗の場所まで戻され、その手番で拾った結晶もなくなります。</li><li>「とまる」で今の場所に旗を立てれば安全。</li><li>雷雲マスや雷雲コマに止まっても⚡が1つたまります。</li></ul>
-        <h3>マス</h3><ul><li>結晶の雲：結晶+1（止まったときだけ）。</li><li>上昇気流：すぐ2マス進む。</li><li>休憩島（10・20）：ここで止まると結晶+1。</li></ul>
-        <h3>じゃまと逆転</h3><ul><li>⚡が出たら、ほかの人の1〜3マス先に雷雲コマを置けます。</li><li>人の旗と同じマスで止まると、その人を2マス押し戻せます。</li><li>結晶2つで、悪い目を振りなおせます。</li><li>旗が一番うしろの人は、手番の最初だけダイス2個から選べます（追い風）。</li></ul>
-        <h3>勝敗</h3><ul><li>誰かがゴールしたら、そのラウンドの残りの人もラストチャンス。ゴールした人のうち結晶が多い人の勝ち。</li><li>12ラウンドで誰もゴールしなければ、旗が一番先の人 → 結晶の多い人。</li></ul>
-      </div>
-      <div class="row"><button class="btn primary" id="rulesClose">とじる</button></div>
-    </div>
-  </section>
+  <div id="hintCard" class="hidden" role="status"></div>
+  <section id="help" class="hidden" aria-label="ルールのヘルプ"></section>
   <section id="pause" class="screen hidden" aria-label="一時停止">
     <div class="dlg"><h2>一時停止</h2><p class="note" id="pauseMsg"></p>
       <div class="row"><button class="btn primary" id="resumeBtn">続ける</button><button class="btn" id="quitBtn">参加画面へ</button></div>
@@ -432,7 +469,8 @@ function init3D(){
     for(let k=0;k<5;k++){const b=new THREE.Mesh(gC,mC);b.scale.set(s*(1+Math.random()*.6),s*(.6+Math.random()*.4),s*(1+Math.random()*.5));b.position.set((k-2)*s*1.1,Math.random()*s*.4,(Math.random()-.5)*s);g.add(b);}
     g.position.set(x,y,z);scene.add(g);deco.push({o:g,spd:.3+Math.random()*.6});};
   for(let k=0;k<26;k++){const a=Math.random()*Math.PI*2,r=20+Math.random()*50;cloud(Math.cos(a)*r,-12-Math.random()*6,Math.sin(a)*r,2+Math.random()*2.5);}
-  for(let k=0;k<8;k++){const a=Math.random()*Math.PI*2,r=50+Math.random()*25;cloud(Math.cos(a)*r,8+Math.random()*16,Math.sin(a)*r,2+Math.random()*2);}
+  /* 上の雲：カメラは盤のまわりを回るので、カメラより外側の輪の上だけをゆっくり回す（場の手前に入らない） */
+  for(let k=0;k<8;k++){const a=Math.random()*Math.PI*2,r=76+Math.random()*18;cloud(Math.cos(a)*r,8+Math.random()*16,Math.sin(a)*r,2+Math.random()*2);deco[deco.length-1].orb={a,r};}
   /* ダイス */
   const faceMats=FACES.map(v=>new THREE.MeshToonMaterial({map:canvasTex(256,256,(g)=>{
     g.fillStyle=zap(v)?'#ffd23a':'#ffffff';g.fillRect(0,0,256,256);
@@ -701,9 +739,143 @@ function tutEnd(){if(!tut)return;tut.done=true;try{localStorage.setItem(TUT_KEY,
 function tutStep(n,visible){if(!tut||tut.done)return;tut.step=n;tut.text=null;tut.visible=visible;tutShow();}
 $('tutSkip').addEventListener('click',()=>{audio();tutEnd();});
 let tutHold=0;
-function tutTip(text,sec){ /* 振りなおしの吹き出し（1回だけ） */
-  const el=$('tut');$('tutN').textContent='ヒント';$('tutT').innerHTML=text;el.classList.remove('hidden');
-  setTimeout(()=>{tutShow();},sec*1000);
+
+/* ===== ヘルプ（いつでも開ける。オンラインでは自分の画面だけで、ゲームは止まらない） ===== */
+const fsq=(cls,txt,pc)=>`<span class="sq ${cls||''}">${txt}${pc?`<span class="pc">${pc}</span>`:''}</span>`;
+const FAR='<span class="ar">→</span>';
+const fdie=v=>`<span class="die${v==='⚡'?' z':''}">${v}</span>`;
+const HELP_PAGES=[
+  {t:'めざすこと',h:`<p>雲のらせん階段をのぼって、<b>てっぺん（30マス）</b>をめざすレースです。</p>
+    <div class="fig">${fsq('r','0<br>スタート')}${FAR}${fsq('','1')}${FAR}${fsq('','2')}${FAR}<span class="lb">…</span>${FAR}${fsq('g','30<br>🏁')}</div>
+    <p>ゴールした人の中で、<b>💎結晶がいちばん多い人の勝ち</b>！</p>
+    <p>早くゴールするだけでなく、💎もたくさん持っておこう。</p>`},
+  {t:'じぶんの番',h:`<ul><li>① 🎲ダイスをふって、出た数だけ進む。</li><li>② <b>「つづける」</b>なら、もう一回ふれる（何回でも）。</li><li>③ <b>「とまる」</b>なら、いる場所に🚩旗を立てて番がおわる。</li></ul>
+    <div class="fig">${fdie('🎲')}${FAR}<span>進む</span>${FAR}<span class="sq">つづける<br>もう一回</span><span class="lb">または</span><span class="sq me">とまる<br>🚩旗</span></div>
+    <p>ダイスの目は <b>1・1・2・2・3・⚡</b> の6つ。</p>
+    <div class="fig">${fdie(1)}${fdie(1)}${fdie(2)}${fdie(2)}${fdie(3)}${fdie('⚡')}</div>
+    <p>🚩旗は<b>「安全な場所」</b>。失敗しても旗の場所までもどるだけ。</p>`},
+  {t:'⚡が出たら',h:`<p>⚡の目が出ると、<b>進めません</b>。頭の上の<b>⚡メーターが1つたまります</b>。</p>
+    <div class="fig"><span class="meter">○○</span>${FAR}${fdie('⚡')}${FAR}<span class="meter">⚡○</span><span class="lb">あと1つで落雷</span></div>
+    <p>同じ番で⚡が<b>2つ</b>たまると <b>「落雷」</b>！</p>
+    <div class="fig"><span class="meter">⚡⚡</span>${FAR}<span>💥落雷</span>${FAR}${fsq('me','🚩')}<span class="lb">旗の場所へもどる</span></div>
+    <ul><li>旗の場所まで、もどされる。</li><li>この番で拾った💎もなくなる。</li><li>⚡メーターは、番がおわると0にもどる。</li></ul>
+    <p>⚡が出たときのおまけ：ほかの人の前に<b>「雷雲コマ」</b>を置いて、じゃまできる（つぎのページ）。</p>`},
+  {t:'雷雲マスに着いたら',h:`<p>ダイスで進んで、<b>ぴったり着いたマスが雷雲</b>だと <b>⚡+1</b>。</p>
+    <p>（⚡の目と同じように⚡メーターがたまる。でも、ちゃんと進める。）</p>
+    <div class="fig">${fsq('','5')}${FAR}${fsq('s','6<br>⚡')}<span class="lb">とおるだけ→OK</span>${FAR}${fsq('','7')}</div>
+    <div class="fig">${fsq('','5')}${FAR}${fsq('s me','6<br>⚡')}<span class="lb">ここで着いた→⚡+1</span></div>
+    <p>とおりすぎるだけなら、なにもおきません。</p>
+    <p>雷雲には<b>2しゅるい</b>あります → つぎのページ</p>`},
+  {t:'2しゅるいの雷雲',h:`<div class="cols">
+    <div><b class="h">もとからある雷雲マス</b><div class="fig">${fsq('s','6<br>⚡')}</div><ul><li>はじめから盤にある、こい色の雲。</li><li><b>ずっと消えない</b>。着くたびに⚡+1。</li><li>だれが着いても同じ。</li></ul></div>
+    <div><b class="h">人が置いた雷雲コマ</b><div class="fig" style="padding-top:20px">${fsq('','12','⚡コマ')}</div><ul><li>⚡を出した人が、<b>ほかの人の🚩旗の1〜3マス先</b>の、ふつうの雲に置く。</li><li>だれかが着くと⚡+1して、<b>コマは消える</b>（1回だけ）。</li><li>置いた本人が着いても⚡+1。</li><li>盤にのるのは4つまで。5つ目を置くと、いちばん古いコマが消える。</li></ul></div></div>
+    <p>着いたら⚡+1なのは同じ。ちがうのは<b>「消えるかどうか」</b>と<b>「だれが置くか」</b>です。</p>`},
+  {t:'結晶 💎',h:`<ul><li>結晶の雲（水色）に<b>着く</b>と💎+1。とおりすぎるだけではもらえない。</li>
+    <li>拾った💎は、まだ<b>「かり」</b>。「とまる」で旗を立てると、自分のものになる。</li></ul>
+    <div class="fig">${fsq('c me','💎')}${FAR}<span>💎かり</span>${FAR}<span class="sq me">とまる🚩</span>${FAR}<span>💎ゲット！</span></div>
+    <div class="fig"><span>💎かり</span>${FAR}<span class="meter">⚡⚡</span>${FAR}<span>💎なくなる…</span></div>
+    <ul><li>休憩島（10・20マス、木のある島）で「とまる」と💎+1。</li>
+    <li>💎2つで、<b>わるい目（⚡や、雷雲に着く目）をふりなおせる</b>。</li>
+    <li>さいしょの💎は、順番があとの人ほど多い。</li>
+    <li>さいごは💎が多い人が勝つので、使いすぎに注意！</li></ul>`},
+  {t:'ほかのマス',h:`<ul><li><b>上昇気流</b>（緑の矢印の雲）：着くと、すぐ2マス先へ。</li></ul>
+    <div class="fig">${fsq('u','8<br>↑↑')}${FAR}${fsq('','9')}${FAR}${fsq('me','10')}<span class="lb">+2マス</span></div>
+    <ul><li><b>押し出し</b>：だれかの🚩旗と同じマスで「とまる」と、その人の旗を2マスもどせる。</li>
+    <li><b>追い風</b>：旗がいちばんうしろの人は、番のさいしょだけダイス2個から好きなほうを選べる。</li>
+    <li>CPUやマスにカーソル（マウス）を止めると、説明が出ます。</li></ul>`},
+  {t:'おわりと勝ち',h:`<ul><li>だれかがゴールしたら<b>「ラストチャンス」</b>。そのラウンドでまだ番が来ていない人も、さいごの番ができる。</li>
+    <li>ゴールした人の中で、<b>💎が多い人の勝ち</b>。</li>
+    <li>12ラウンドでだれもゴールしなかったら、旗がいちばん先の人の勝ち（同じなら💎が多い人）。</li></ul>
+    <div class="ex"><b>れい：</b>赤が先にゴール（💎3）。ラストチャンスで青もゴール（💎5）。<br>→ <b>青の勝ち！</b>（ゴールした2人で💎をくらべる）</div>`}
+];
+const help={open:false,page:0};
+function helpShow(pg){audio();if(pg!=null)help.page=Math.max(0,Math.min(HELP_PAGES.length-1,pg));help.open=true;hideInfo();renderHelp();}
+function helpHide(){help.open=false;$('help').classList.add('hidden');$('help').innerHTML='';}
+function renderHelp(){
+  const el=$('help'),n=HELP_PAGES.length,P=HELP_PAGES[help.page];
+  el.classList.remove('hidden');
+  el.innerHTML=`<div class="hp"><div class="hh"><b>？ くもわたりダイスのルール</b><button class="x" data-h="x" aria-label="とじる">×</button></div>
+    <div class="tabs">${HELP_PAGES.map((p,i)=>`<button data-h="${i}" class="${i===help.page?'on':''}">${i+1}. ${p.t}</button>`).join('')}</div>
+    <div class="hb"><h3>${help.page+1}. ${P.t}</h3>${P.h}</div>
+    <div class="hf"><button class="btn" data-h="prev" ${help.page?'':'disabled'}>← まえ</button><span class="pg">${help.page+1} / ${n}</span><button class="btn primary" data-h="next">${help.page<n-1?'つぎ →':'とじる'}</button></div>
+    <div class="hk">←→ ページ　決定 つぎへ　戻る・<kbd>H</kbd>・パッドY でとじる${NET.on?'（ヘルプを見ていてもゲームは進みます）':'（見ている間はゲームが止まります）'}</div></div>`;
+}
+$('help').addEventListener('click',e=>{
+  const b=e.target.closest('[data-h]');
+  if(!b){if(e.target.id==='help')helpHide();return;}
+  const h=b.dataset.h;SFX.tick();
+  if(h==='x')helpHide();else if(h==='prev')helpPage(-1);else if(h==='next')helpPage(1,true);else{help.page=+h;renderHelp();}
+});
+function helpPage(d,closeAtEnd){const n=HELP_PAGES.length;if(closeAtEnd&&d>0&&help.page>=n-1){helpHide();return;}help.page=Math.max(0,Math.min(n-1,help.page+d));renderHelp();}
+/* ヘルプを開く・閉じる・めくる（H キー・パッドY）。開いている間は入力をヘルプが使う */
+function helpInput(dt,esc,st){
+  const yPad=[0,1,2,3].some(i=>padEdge(i,[3]));
+  const hKey=pressed.has('KeyH');
+  if(!help.open){
+    if(hKey||(yPad&&S.mode!=='lobby')){helpShow(hintCur?hintCur.page:undefined);if(hintCur)hintClose();return true;}
+    return false;
+  }
+  if(hKey||yPad||esc||st){helpHide();return true;}
+  for(const d of LOCAL_DEVS){const r=devEvents(d,dt);for(const e of r.ev){
+    if(e==='left'||e==='up'){SFX.tick();helpPage(-1);}else if(e==='right'||e==='down'){SFX.tick();helpPage(1);}
+    else if(e==='ok'){SFX.tick();helpPage(1,true);}else if(e==='back'){SFX.back();helpHide();}
+    if(!help.open)return true;
+  }}
+  return true;
+}
+/* ===== はじめて起きたことのヒント（1つずつ。この端末で1回だけ） ===== */
+const HINTS={
+  zap:{ic:'⚡',page:2,t:'⚡が出た！ 進めないけれど、⚡メーターが1つたまったよ。同じ番でもう1つたまると<b>落雷</b>して旗の場所までもどされる。'},
+  place:{ic:'🌩️',page:4,t:'⚡を出した人は、ほかの人の旗の1〜3マス先に<b>雷雲コマ</b>を置ける。そこに着いた人は⚡+1（コマは1回で消える）。'},
+  storm:{ic:'⛈️',page:3,t:'{n}が<b>雷雲マス</b>に着いた！ ⚡+1。もとからある雷雲マスは<b>ずっと消えない</b>よ。とおりすぎるだけならだいじょうぶ。'},
+  piece:{ic:'🌩️',page:4,t:'{n}が<b>雷雲コマ</b>に着いた！ ⚡+1。人が置いたコマは、1回着くと<b>消える</b>よ。'},
+  strike:{ic:'💥',page:2,t:'{n}が落雷！ 旗の場所までもどされて、この番で拾った💎もなくなった。あぶないと思ったら「とまる」で旗を立てよう。'},
+  gem:{ic:'💎',page:5,t:'{n}が💎を拾った！ でもまだ「かり」。<b>「とまる」で旗を立てると自分のもの</b>。その前に落雷するとなくなるよ。'},
+  updraft:{ic:'🌪️',page:6,t:'上昇気流！ 着くとすぐ2マス先へ進むよ。'},
+  push:{ic:'👊',page:6,t:'押し出し！ だれかの旗と同じマスで「とまる」と、その人の旗を2マスもどせる。'},
+  tail:{ic:'🍃',page:6,t:'{n}は旗がいちばんうしろなので<b>追い風</b>。番のさいしょだけ、ダイス2個から好きなほうを選べる。'},
+  reroll:{ic:'🔁',page:5,t:'💎を2つ使うと、わるい目をなかったことにして<b>ふりなおせる</b>（何回でも）。でも💎は勝ち負けにも使うので、よく考えて。'},
+  last:{ic:'🏁',page:7,t:'ゴール！ <b>ラストチャンス</b>：このラウンドでまだ番が来ていない人が、さいごの番をする。ゴールした人の中で💎が多い人の勝ち。'}
+};
+const HINT_KEY='cloudhop.hints.v1';
+let hintSeen={};try{hintSeen=JSON.parse(localStorage.getItem(HINT_KEY)||'{}')||{};}catch(e){}
+let hintQ=[],hintCur=null,hintT=0;
+/* ホスト（ひとりプレイも）が呼ぶ。オンラインではゲストにも番号つきで送る */
+function hint(key,name){
+  if(!Object.hasOwn(HINTS,key))return;
+  if(NET.on&&NET.host){NET.hint.push([++NET.hintId,key,name||'']);if(NET.hint.length>4)NET.hint.shift();}   /* 続けて出ても取りこぼさないよう、最近の4つを送る */
+  hintLocal(key,name);
+}
+function hintLocal(key,name){
+  if(!Object.hasOwn(HINTS,key)||hintSeen[key]||(hintCur&&hintCur.key===key)||hintQ.some(h=>h.key===key))return;
+  hintQ.push({key,name:name||''});
+}
+/* 止めて読ませるのは、この画面で人が遊んでいるときだけ（オンライン・CPUだけの観戦では自動で消える） */
+const hintAuto=()=>NET.on||!players.some(p=>p&&!p.cpu);
+const hintModal=()=>!!hintCur&&!hintAuto();
+function hintTick(dt){
+  if(!hintCur&&hintQ.length&&S.mode==='play'&&!help.open){
+    const h=hintQ.shift();hintSeen[h.key]=1;try{localStorage.setItem(HINT_KEY,JSON.stringify(hintSeen));}catch(e){}
+    hintCur=Object.assign({},HINTS[h.key],h);hintT=0;renderHint();SFX.turn();
+  }
+  if(hintCur){hintT+=dt;if(hintAuto()&&hintT>9)hintClose();}
+  if(S.mode!=='play'&&S.mode!=='paused'&&(hintCur||hintQ.length)){hintQ=[];hintClose();}
+}
+function renderHint(){
+  const el=$('hintCard');
+  if(!hintCur){el.classList.add('hidden');return;}
+  el.classList.toggle('modal',hintModal());
+  el.innerHTML=`<div class="ic">${hintCur.ic}</div><div><div class="tt">はじめてのヒント</div><div>${hintCur.t.replace('{n}',hintCur.name||'だれか')}</div>
+    <div class="bt"><button class="btn primary" data-k="ok">OK（決定）</button><button class="btn" data-k="more">くわしく（<kbd>H</kbd>）</button>${hintAuto()?'<small>しばらくすると消えます</small>':'<small>読むあいだゲームは止まります</small>'}</div></div>`;
+  el.classList.remove('hidden');
+}
+function hintClose(){hintCur=null;renderHint();}
+$('hintCard').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||!hintCur)return;audio();if(b.dataset.k==='more')helpShow(hintCur.page);hintClose();});
+/* ヒントが出ている間の入力（決定・戻るで閉じる。オンラインでは入力をじゃましない） */
+function hintInput(dt){
+  if(!hintCur||hintAuto())return false;
+  for(const p of players){if(p.cpu)continue;const r=devEvents(p.dev,dt);if(r.ev.includes('ok')||r.ev.includes('back')){SFX.ok();hintClose();break;}}
+  return true;
 }
 
 /* ===== アニメーション ===== */
@@ -869,6 +1041,7 @@ async function playTurn(p){
     if(T.stage==='tail'){
       let k;
       if(human){
+        if(round>1)hint('tail',p.name);
         markDie(0);
         k=await ask(p.i,`${p.name}：追い風！ どちらの目を使う？`,T.vals.map((fi,j)=>{const v=FACES[fi];return {label:(j?'右':'左')+'：'+(zap(v)?'⚡':v),value:j,
           info:zap(v)?'⚡：カミナリ+1、ほかの人の前に雷雲を置ける':`${landing(T.pos,v)}マスへ。${CELL_INFO[board[landing(T.pos,v)]][0]}${pieceAt(landing(T.pos,v))?'（雷雲コマ）':''}`};}),
@@ -889,7 +1062,7 @@ async function playTurn(p){
       let yes;
       const bad=zap(T.v)?'⚡が出た':`${landing(T.pos,T.v)}マスは${hurts(landing(T.pos,T.v))&&board[landing(T.pos,T.v)]==='s'?'雷雲':'雷雲コマ'}`;
       if(human){
-        if(!rerollExplained){rerollExplained=true;tutTip('結晶を2つ使うと、悪い目をなかったことにして振りなおせるよ（何回でも）',5);}
+        if(!rerollExplained){rerollExplained=true;hint('reroll',p.name);}
         const ans=await ask(p.i,`${p.name}：${bad}！ 結晶2つで振りなおす？`,[
           {label:'はい',value:'yes',sub:`結晶 ${available(T)} → ${available(T)-REROLL_COST}`,info:'<b>振りなおし</b>結晶を2つ使って、もう一度ダイスを振る。'},
           {label:'いいえ',value:'no',sub:zap(T.v)?'⚡+1':'そのまま進む',info:'この目のまま進む（⚡が1つ増える）。'}],
@@ -911,17 +1084,17 @@ async function playTurn(p){
         while(board[T.pos]==='u'&&guard++<5){
           SFX.wind();const to=Math.min(T.pos+2,GOAL);
           const w=p.bot?p.bot.root.position:null;if(w)for(let j=0;j<10;j++)particle(w.x+rnd(-.5,.5),w.y-.3,w.z+rnd(-.5,.5),0x2ed39a,0,rnd(3,6),0,.6,false,1.2);
-          toast(`上昇気流！ +2`);await hopTo(p,to,.45*animSpeed(),2.5);T.pos=to;
+          toast(`上昇気流！ +2`);hint('updraft',p.name);await hopTo(p,to,.45*animSpeed(),2.5);T.pos=to;
         }
         T.D=T.pos-p.beacon;
         const t=board[T.pos];
-        if(t==='c'){T.g++;SFX.gem();const w=p.bot&&p.bot.root.position;if(w)burst(w.x,w.y+.5,w.z,0x7ee8ff,12,4);toast('結晶 +1');}
-        if(t==='s'){T.L++;SFX.zap();flash();toast('雷雲！ ⚡+1');}
+        if(t==='c'){T.g++;SFX.gem();const w=p.bot&&p.bot.root.position;if(w)burst(w.x,w.y+.5,w.z,0x7ee8ff,12,4);toast('結晶 +1');hint('gem',p.name);}
+        if(t==='s'){T.L++;SFX.zap();flash();toast('雷雲マス！ ⚡+1');hint('storm',p.name);}
         const pc=pieceAt(T.pos);
-        if(pc){T.L++;SFX.zap();flash();pieces=pieces.filter(x=>x!==pc);removePieceMesh(pc.id,true);toast('雷雲コマ！ ⚡+1');}
+        if(pc){T.L++;SFX.zap();flash();pieces=pieces.filter(x=>x!==pc);removePieceMesh(pc.id,true);toast('雷雲コマ！ ⚡+1（コマは消えた）');hint('piece',p.name);}
         hideDice();T.stage='check';
       }else{
-        T.L++;SFX.zap();flash();toast('⚡！');
+        T.L++;SFX.zap();flash();toast('⚡！');hint('zap',p.name);
         hideDice();
         const cands=pieceCands(p,T.pos);
         T.stage=cands.length?'place':'check';
@@ -930,6 +1103,7 @@ async function playTurn(p){
     }
     if(T.stage==='place'){
       const cands=pieceCands(p,T.pos);
+      hint('place',p.name);
       let c;
       if(human){
         const ans=await ask(p.i,`${p.name}：雷雲コマを置くマスをえらんでね`,cands.map(c=>({label:`${c.cell}マス`,sub:`${c.owner.name}の${c.dist}マス先`,value:c,cell:c.cell,info:cellInfoHtml(c.cell)})),
@@ -953,13 +1127,13 @@ async function playTurn(p){
       if(T.L>=STRIKE_L){
         showBig('落雷！','#ffe14a',1.1);setStatus(`${p.name}：落雷… 旗の場所へ`);
         log(`${p.name}：落雷！ ${p.beacon}マスへ戻る${T.g?`（結晶${T.g}つを失う）`:''}`);
-        T.g=0;await strikeAnim(p);T.pos=p.beacon;break;
+        T.g=0;hint('strike',p.name);await strikeAnim(p);T.pos=p.beacon;break;
       }
       if(T.pos>=GOAL){
         p.crystals+=T.g;T.g=0;await moveFlag(p,GOAL);p.goal=true;
         SFX.win();showBig(`${p.name} ゴール！`,CSS[p.i],1.6);const w=p.bot&&p.bot.root.position;if(w)for(let j=0;j<4;j++)burst(w.x,w.y+1,w.z,COL[j],14,8);
         log(`${p.name}：ゴール！ 結晶 ${p.crystals}`);
-        if(!lastChance){lastChance=true;renderTop();await wait(1.2);showBig('ラストチャンス！','#fff',1.4);}
+        if(!lastChance){lastChance=true;renderTop();await wait(1.2);showBig('ラストチャンス！','#fff',1.4);hint('last',p.name);}
         await wait(1);break;
       }
       T.stage='choose';continue;
@@ -985,7 +1159,7 @@ async function playTurn(p){
       log(`${p.name}：${T.pos}マスでとまる`+(gained+bonus?`（結晶+${gained+bonus}）`:''));
       if(tut&&!tut.done&&tut.seat===p.i&&tut.step===2){tutStep(3,false);}
       if(pushT.length){
-        SFX.push();toast(`${pushT.map(q=>q.name).join('・')} を押し出し！`);
+        SFX.push();toast(`${pushT.map(q=>q.name).join('・')} を押し出し！`);hint('push',p.name);
         await Promise.all(pushT.map(async q=>{const to=Math.max(0,q.beacon-PUSH);q.beacon=to;await Promise.all([hopTo(q,to,.45,2),moveFlag(q,to)]);}));
       }
       await wait(.3);break;
@@ -1045,7 +1219,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const san=s=>String(s).replace(/[<>"]/g,'');
 const LOCAL_DEVS=['kbA','kbB','pad0','pad1','pad2','pad3'];
 const NET={on:false,host:false,seat:-1,hostSeat:0,net:null,sid:'',actN:0,acts:[],ack:[0,0,0,0],sids:['','','',''],t:0,keep:0,last:'',
-  log:[0,''],logId:0,big:[0,'',''],bigId:0,res:null,seenLog:0,seenBig:0,dieId:-1,boardStr:'',sig:'',prSig:'',mkSig:'',resShown:false,
+  log:[0,''],logId:0,big:[0,'',''],bigId:0,res:null,seenLog:0,seenBig:0,dieId:-1,hint:[],hintId:0,seenHint:0,boardStr:'',sig:'',prSig:'',mkSig:'',resShown:false,
   guest(){return this.on&&!this.host;}};
 let DS={id:0,f:[],p:0,vis:0,sel:-1,keep:-1},MK=[[],-1];
 const CODE={start:'S',goal:'G',rest:'R',n:'n',c:'c',u:'u',s:'s'},DECODE={S:'start',G:'goal',R:'rest',n:'n',c:'c',u:'u',s:'s'};
@@ -1076,7 +1250,7 @@ function hostState(){
     tn:turn?[turn.p.i,turn.L,turn.g,turn.D,turn.pos,turn.stage==='choose'?1:0,turn.tail?1:0]:null,
     dc:[DS.id,DS.f,DS.p,DS.vis,DS.sel,DS.keep],mk:MK,
     pr:prompt?[prompt.seat,prompt.title,prompt.opts.map(o=>[o.label,o.sub||'',o.cell==null?-1:o.cell]),prompt.idx,prompt.hint]:null,
-    st:$('statusTxt').textContent,lg:NET.log,bg:NET.big,res:S.mode==='result'?NET.res:null});
+    st:$('statusTxt').textContent,lg:NET.log,bg:NET.big,hn:NET.hint,res:S.mode==='result'?NET.res:null});
 }
 /* ホスト：ゲストの行動（番号つき）を1回ずつ処理 */
 function onGuestData(seat,obj){
@@ -1118,7 +1292,7 @@ function guestBuild(st){
     p.beacon=clampInt(r[2],0,GOAL);p.at=p.tgt=clampInt(r[3],0,GOAL);return p;});
   NET.boardStr='';NET.dieId=DS.id=-1;NET.prSig='';NET.mkSig='';NET.resShown=false;
   S.mode='play';
-  $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('rules').classList.add('hidden');$('top').classList.remove('hidden');
+  $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('top').classList.remove('hidden');
   app.classList.add('playing');
 }
 function applyState(st){
@@ -1179,6 +1353,7 @@ function applyState(st){
   }
   if(typeof st.st==='string')$('statusTxt').textContent=st.st.slice(0,80);
   if(Array.isArray(st.lg)&&st.lg[0]!==NET.seenLog){NET.seenLog=st.lg[0];const el=$('log');el.innerHTML=san(String(st.lg[1]).slice(0,80));el.classList.remove('hidden');el.style.opacity=1;logTimer=3;}
+  if(Array.isArray(st.hn))for(const h of st.hn.slice(-4)){if(!Array.isArray(h)||(h[0]|0)<=NET.seenHint)continue;NET.seenHint=h[0]|0;hintLocal(String(h[1]),san(String(h[2]||'').slice(0,12)));}
   if(Array.isArray(st.bg)&&st.bg[0]!==NET.seenBig){NET.seenBig=st.bg[0];if(NET.seenBig>0&&st.bg[1])showBig(san(String(st.bg[1]).slice(0,30)),/^#[0-9a-f]{3,6}$/i.test(st.bg[2])?st.bg[2]:'#fff',1.2);}
   /* 一時停止・結果 */
   if(m==='paused'&&S.mode!=='paused'){S.mode='paused';$('pause').classList.remove('hidden');}
@@ -1233,7 +1408,24 @@ function renderLobby(){
   if(g)sb.textContent='ホストの操作を待っています…';
   else if(sb.disabled)sb.textContent='2人以上で遊べます（CPUを入れてね）';
 }
-function lobbyChanged(){renderLobby();syncLobbyBots();}
+function lobbyChanged(){renderLobby();syncLobbyBots();saveSeats();}
+/* 一覧に戻っても顔ぶれが残るように（ほかのゲームと共通のキー。オンライン中は使わない） */
+const SEAT_KEY='mgc-seats-v1';
+function saveSeats(){
+  if(NET.on)return;
+  try{const old=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null')||{};
+    sessionStorage.setItem(SEAT_KEY,JSON.stringify({slots:S.slots.map((s,i)=>!s||i>=S.seats?null:s.cpu?{cpu:true}:s.dev?{dev:s.dev}:null),target:old.target||1}));}catch(e){}
+}
+function loadSeats(){
+  try{
+    const d=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null');if(!d||!Array.isArray(d.slots))return;
+    const used=new Set();
+    const sl=[0,1,2,3].map(i=>{const s=d.slots[i];if(!s)return null;if(s.cpu)return {cpu:true};
+      if(typeof s.dev==='string'&&/^(kbA|kbB|pad[0-3])$/.test(s.dev)&&!used.has(s.dev)){used.add(s.dev);return {dev:s.dev};}return null;});
+    const last=sl.reduce((m,s,i)=>s?i:m,-1);if(last<0)return;
+    S.slots=sl;S.seats=Math.max(2,last+1);
+  }catch(e){}
+}
 function join(dev){
   if(NET.on)return;
   if(S.slots.some(s=>s&&s.dev===dev))return;
@@ -1262,8 +1454,8 @@ click('seatBtn',()=>{const humans=S.slots.filter((s,i)=>s&&!s.cpu).length;let n=
 click('lvBtn',()=>{S.cpuLv=(S.cpuLv+1)%LV.length;renderLobby();});
 click('spdBtn',()=>{S.cpuFast=!S.cpuFast;renderLobby();});
 click('mouseBtn',()=>{S.mouseSeat=(S.mouseSeat+1)%4;renderLobby();});
-click('rulesBtn',()=>{$('rules').classList.remove('hidden');});
-click('rulesClose',()=>{$('rules').classList.add('hidden');});
+click('rulesBtn',()=>helpShow(0));
+click('helpBtn',()=>helpShow());
 click('startBtn',startMatch);click('resumeBtn',()=>pause(false));click('quitBtn',toLobby);click('againBtn',startMatch);click('lobbyBtn',toLobby);
 
 function startMatch(){
@@ -1285,7 +1477,7 @@ function startMatch(){
   S.slots.forEach((s,i)=>{if(s&&i<S.seats)players[i]=makePlayer(i,s);});
   players=players.filter(Boolean);
   S.mode='play';
-  $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('rules').classList.add('hidden');$('top').classList.remove('hidden');
+  $('lobby').classList.add('hidden');$('result').classList.add('hidden');$('top').classList.remove('hidden');
   app.classList.add('playing');
   /* チュートリアル（初回だけ） */
   let seen=false;try{seen=localStorage.getItem(TUT_KEY)==='1';}catch(e){}
@@ -1312,7 +1504,8 @@ Object.defineProperty(window,'__cloudhop',{get(){return {S,players,order,board,p
 function menuInput(dt){
   const st=pressed.has('Enter')||pressed.has('NumpadEnter')||[0,1,2,3].some(i=>padEdge(i,[9]));
   const esc=pressed.has('Escape');
-  if(!$('rules').classList.contains('hidden')){if(esc||st)$('rules').classList.add('hidden');return;}
+  if(helpInput(dt,esc,st))return;
+  if(hintInput(dt))return;
   if(NET.guest()){if(S.mode==='play')for(const d of LOCAL_DEVS){const r=devEvents(d,dt);for(const e of r.ev)if(prompt&&prompt.seat===NET.seat)promptInput(e);}return;}
   if(S.mode==='lobby'){
     if(pressed.has('Space')||pressed.has('ShiftLeft'))join('kbA');
@@ -1398,7 +1591,10 @@ function updateVisuals(dt,time){
     if(q.grav)q.vy-=16*dt;q.m.position.x+=q.vx*dt;q.m.position.y+=q.vy*dt;q.m.position.z+=q.vz*dt;
     q.m.rotation.x+=dt*5;q.m.rotation.y+=dt*4;q.m.scale.setScalar(q.size*(q.life/q.max));q.m.material.opacity=Math.min(1,q.life/q.max*1.6);
   }
-  for(const d of deco){d.o.position.x+=d.spd*dt;if(d.o.position.x>75)d.o.position.x=-75;}
+  for(const d of deco){
+    if(d.orb){d.orb.a+=d.spd*dt*.006;d.o.position.x=Math.cos(d.orb.a)*d.orb.r;d.o.position.z=Math.sin(d.orb.a)*d.orb.r;}
+    else{d.o.position.x+=d.spd*dt;if(d.o.position.x>75)d.o.position.x=-75;}
+  }
 }
 
 /* ===== ループ ===== */
@@ -1408,7 +1604,8 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   pollPads();
   menuInput(dt);
-  if(S.mode==='play')stepTimers(dt);
+  if(S.mode==='play'&&!(!NET.on&&(help.open||hintModal())))stepTimers(dt);
+  hintTick(dt);
   netTick(dt);
   clock+=dt;
   if(ready){updateCamera(dt);updateVisuals(dt,clock);updateInfo(dt);renderer.render(scene,camera);}
@@ -1416,7 +1613,7 @@ function frame(now){
   if(logTimer>0){logTimer-=dt;if(logTimer<=0)$('log').style.opacity=0;}
   pressed.clear();
 }
-renderLobby();
+loadSeats();renderLobby();
 requestAnimationFrame(t=>{last=t;frame(t);});
 const fontReady=document.fonts&&document.fonts.load?Promise.race([document.fonts.load('800 64px "M PLUS Rounded 1c"'),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
 Promise.all([window.Party.loadThree(),fontReady]).then(()=>{try{init3D();}catch(e){showErr();throw e;}}).catch(showErr);
