@@ -35,6 +35,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .tag{position:absolute;left:0;top:0;padding:1px 9px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.18)}
 .tag.sw{background:#fffdf7;color:var(--ink)}
 .tag.goal{background:#ffc531;color:var(--ink)}
+.tag.solo{background:#29b6ff;color:#fff}
 #top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:6px 16px;border-radius:999px;background:rgba(255,253,247,.92);font-weight:800;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden}
 #top .t{font-variant-numeric:tabular-nums;color:#6a6478}
 #top .gem{color:#7a3fd6}
@@ -53,6 +54,8 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 #toast{position:absolute;top:100px;left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:15px;white-space:nowrap;transition:opacity .3s;opacity:0;pointer-events:none}
 #toast.on{opacity:1}
+#toast{white-space:normal;max-width:min(92vw,760px);width:max-content;text-align:center;border-radius:18px}
+#soloHint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);max-width:min(92vw,720px);width:max-content;padding:5px 14px;border-radius:14px;background:rgba(41,182,255,.92);color:#fff;font-weight:800;font-size:14px;text-align:center;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 #lobby{position:absolute;left:16px;top:16px;bottom:16px;width:min(390px,calc(100% - 32px));overflow:auto;padding:22px;border-radius:22px;background:var(--panel);box-shadow:0 8px 0 rgba(29,27,46,.16)}
 #lobby h1{margin:0;font-size:42px;line-height:1.05;font-weight:800}
 #lobby .lead{margin:8px 0 14px;color:#544e63}
@@ -121,6 +124,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <div id="load3d"><div><i></i>3Dを読み込み中…<small>このあいだに参加ボタンを押しておけます</small></div></div>
   <div id="top" class="hidden"><span id="flTxt">1F</span><span class="t" id="fTime">0:00.0</span><span class="t" id="tTime">合計 0:00</span><span class="gem" id="gemTxt">ジェム 0/5</span><span class="t" id="retryTxt">リトライ 0</span></div>
   <div id="goalMsg" class="hidden"></div>
+  <div id="soloHint" class="hidden"></div>
   <div id="hud"></div>
   <div id="big"><span></span></div>
   <div id="toast"></div>
@@ -138,8 +142,9 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <ul class="howto">
       <li>落ちても2秒でチェックポイントから復活（リトライ回数はみんなで共通）。</li>
       <li>ロボは仲間の頭の上に乗れます。高い段差は肩車で。</li>
-      <li>「2人スイッチ」は2台で乗ると開きます。1人のときは箱を押してのせよう。</li>
+      <li>「2人スイッチ」は2台で乗ると開きます。1人のときは箱をスイッチに押してのせ、自分も乗ろう。箱が端で動かせなくなったら、場外へ落とすと元の場所に戻ります。</li>
       <li>各階に5個のジェム。高いところの協力ジェムは肩車で取ろう。</li>
+      <li>1人で遊ぶときは、肩車が必要な段に水色の「1人用の足場」が出ます。協力ジェムも少し低くなり、ジャンプ中にダッシュすると届きます。</li>
       <li>ジェム全部とめやすタイムで金メダル。ジェムはショップで使えます。</li>
     </ul>
     <h2 class="joinonly">参加のしかた</h2>
@@ -239,6 +244,7 @@ const chk=(x,z,top)=>({t:'check',x,z,top:top||0});                              
 const goal=(x,z,top)=>({t:'goal',x,z,top:top||0});                              // ゴールのリフト
 const gem=(x,z,y)=>({t:'gem',x,z,y});                                           // ジェム（y=高さ）
 const tgem=(x,z,top)=>({t:'gem',x,z,y:top+RULE.teamGemH,team:1});               // 協力ジェム（肩車で届く高さ。1人だと少し下がる）
+const solo=(p,label)=>Object.assign(p,{solo:1,label});                          // 1人のときだけ出る足場（肩車のかわり）
 const gateWalls=(z,top,id)=>[wall(-5.25,z,7.5,1,top+5,5),wall(5.25,z,7.5,1,top+5,5),gate(0,z,3,top,id,5)];
 
 /* ---- 階のデータ（spawn=[x,z,上面], par=めやすタイム秒） ---- */
@@ -274,15 +280,16 @@ const FLOORS=[
    box(0,-25,3,14,5),fan(0,-25,5,12,12,4,16,0,0,[1.6,3.2]),box(0,-36,8,8,5),chk(0,-36,5),
    box(0,-44,3,3,-5),fan(0,-44,-5,3.4,3.4,13,0,46,0),box(0,-52,8,8,5),goal(0,-53,5),
    tgem(3,1,0),gem(0,-9,7.5),gem(0,-25,7.5),gem(0,-44,1),gem(3.5,-55,5.9)]},
- {name:'ふたりスイッチ',theme:6,par:90,spawn:[0,1,2],tip:'2人スイッチは2台で乗る。1人なら箱を押してのせよう',parts:[
+ {name:'ふたりスイッチ',theme:6,par:90,spawn:[0,1,2],tip:'2人スイッチは2台で乗る。高い段は箱＋肩車で（最後の1台は箱の上でジャンプ→空中ダッシュ）',
+   soloTip:'1人のとき：箱をスイッチに押して自分も乗る。高い段は、箱を水色の足場の前まで押して 箱→足場→上 の順に登ろう',parts:[
    box(0,0,12,10,0),crate(3.5,-1,0),sw(-3.5,-2,0,'A',2),...gateWalls(-5.5,0,'A'),
-   box(0,-12,12,14,0),chk(0,-9,0),crate(-3.5,-14,0),
-   box(0,-23,12,8,3.7,4.9),crate(4,-21,3.7),sw(-4,-22,3.7,'B',2),...gateWalls(-27.5,3.7,'B'),
+   box(0,-12,12,14,0),chk(0,-9,0),crate(-3.5,-14,0),solo(box(-3.5,-18.25,2.4,1.5,2.6,3.8),'1人用の足場（箱から乗ろう）'),
+   box(0,-23,12,8,3.7,4.9),crate(2.5,-22.5,3.7),sw(-4,-22,3.7,'B',2),...gateWalls(-27.5,3.7,'B'),
    box(0,-31.5,12,9,3.7),goal(0,-32,3.7),
    gem(5,4,.9),gem(-5,-17,.9),gem(-5,-25,4.6),tgem(0,-12,0),gem(4.5,-35,4.6)]},
  {name:'時限ゲート',theme:7,par:70,spawn:[0,1,2],tip:'スイッチから離れると数秒でゲートが閉まる',parts:[
-   box(0,0,10,8,0),sw(-3,-1,0,'A',1,5),box(0,-11.5,3,15,0),box(0,-24,10,10,0),...gateWalls(-20.5,0,'A'),chk(0,-25,0),
-   sw(3,-27,0,'B',1,6),box(-2,-33,3,3,.6),box(2,-37.5,3,3,1.2),box(-1,-42,3,3,1.8),
+   box(0,0,10,8,0),sw(-3,-1,0,'A',1,6),box(0,-11.5,3,15,0),box(0,-24,10,10,0),...gateWalls(-20.5,0,'A'),chk(0,-25,0),
+   sw(3,-27,0,'B',1,7),box(-2,-33,3,3,.6),box(2,-37.5,3,3,1.2),box(-1,-42,3,3,1.8),
    box(0,-50,10,12,1.8),...gateWalls(-46,1.8,'B'),goal(0,-52,1.8),
    gem(4,3,.9),gem(0,-12,2.4),tgem(-4.5,-28,0),gem(2,-37.5,2.1),gem(4,-55,2.7)]},
  {name:'空中回廊',theme:8,par:80,spawn:[0,1,1],tip:'これまでのギミックが次々に出てくる',parts:[
@@ -290,10 +297,11 @@ const FLOORS=[
    conv(0,-32,3.5,10,0,-3.5,0),box(0,-42,10,10,0),bar(0,-42,0,4.6,2.2,2),crm(0,-48.7),crm(0,-51.6),
    mov(0,-56,4,4,0,[0,3,0],3.5),box(0,-63,8,8,3),goal(0,-64,3),
    gem(0,-9,2.4),gem(3,-17,.9),tgem(-3.5,-24,0),gem(4.2,-46.2,.9),gem(0,-56,5.6)]},
- {name:'頂上',theme:9,par:110,spawn:[0,1,1],tip:'最後の試練。全部の力を合わせよう',parts:[
-   box(0,0,12,8,0),crate(4,-1,0),sw(-4,-2,0,'A',2),...gateWalls(-4.5,0,'A'),box(0,-9,12,10,0),
+ {name:'頂上',theme:9,par:110,spawn:[0,1,1],tip:'最後の試練。全部の力を合わせよう',
+   soloTip:'最後の試練。1人のときは箱をスイッチに押して自分も乗ろう。奥の時限スイッチは、動く足場が近づいてから離れよう',parts:[
+   box(0,0,12,8,0),crate(2.5,-1,0),sw(-4,-2,0,'A',2),...gateWalls(-4.5,0,'A'),box(0,-9,12,10,0),
    conv(0,-19,4,10,0,3,0),box(0,-27,8,6,0),chk(0,-27,0),
-   box(0,-33,6,6,0),fan(0,-33,0,3,3,6.5,0,44,0),box(0,-40,8,8,5),bar(0,-40,5,3.6,1.8,2),
+   box(0,-33,6,6,0),fan(0,-33,0,3,3,6.5,0,44,0),box(0,-40,8,8,5),bar(0,-40,5,3.0,1.8,2),
    box(0,-48,8,6,5),chk(-2,-47,5),sw(3,-49,5,'B',1,7),mov(-3,-55,3.5,3.5,5,[6,0,0],3),crm(0,-59,5),crm(0,-62,5),
    box(0,-70,10,12,5),...gateWalls(-65.5,5,'B'),goal(0,-72,5),
    gem(-4,3,.9),tgem(0,-27,0),gem(0,-33,7.5),gem(3,-55,5.9),gem(4,-74,5.9)]}
@@ -443,8 +451,9 @@ function init3D(){
     const g=new THREE.Group(),s=2+Math.random()*2.6;
     for(let j=0;j<5;j++){const b=new THREE.Mesh(gC,G3.m.cloud);b.scale.set(s*(1+Math.random()*.6),s*(.6+Math.random()*.4),s*(1+Math.random()*.5));b.position.set((j-2)*s*1.1,Math.random()*s*.4,(Math.random()-.5)*s);g.add(b);}
     const side=Math.random()<.5?-1:1,low=k<28;
-    g.position.set(low?(Math.random()-.5)*90:side*(30+Math.random()*30),low?-20-Math.random()*8:2+Math.random()*16,20-Math.random()*110);
-    cloudGroup.add(g);clouds.push({o:g,spd:.3+Math.random()*.6});
+    // 低い雲は足場のずっと下を流れる。高い雲は左右の遠く（|x|≥36）にだけ置き、横に流さない（カメラと足場の間に入って見えなくならないように）
+    g.position.set(low?(Math.random()-.5)*90:side*(36+Math.random()*28),low?-20-Math.random()*8:2+Math.random()*14,20-Math.random()*110);
+    cloudGroup.add(g);clouds.push({o:g,spd:low?.3+Math.random()*.6:0,x0:g.position.x,ph:Math.random()*6});
   }
   // 星
   const sp=[];for(let k=0;k<500;k++){const a=Math.random()*Math.PI*2,u=Math.random()*.9+.05,r=180;sp.push(Math.cos(a)*r*Math.sqrt(1-u*u),u*r-20,Math.sin(a)*r*Math.sqrt(1-u*u)-40);}
@@ -468,11 +477,11 @@ function clearFloor(){
   for(const t of L.tags)t.el.remove();
   L=null;
 }
-function loadFloor(fi){
+function loadFloor(fi,soloOv){
   clearFloor();
   const F=FLOORS[fi],th=THEMES[F.theme];
-  const solo=partyN()<=1;
-  L={fi,F,th,group:new THREE.Group(),mats:[],bodies:[],bars:[],fans:[],convs:[],switches:{},swList:[],gates:[],crates:[],checks:[],gems:[],tags:[],texs:[],goal:null,t:0,fallY:0};
+  const solo=soloOv!=null?!!soloOv:partyN()<=1; // 1人用の足場・協力ジェムの高さは、階を作ったときの人数で決める
+  L={fi,F,th,solo,group:new THREE.Group(),mats:[],bodies:[],bars:[],fans:[],convs:[],switches:{},swList:[],gates:[],crates:[],checks:[],gems:[],tags:[],texs:[],goal:null,t:0,fallY:0};
   scene.add(L.group);
   app.style.setProperty('--sky',th.sky);scene.fog.color.setHex(th.fog);stars.visible=!!th.stars;
   hemi.intensity=th.stars?.6:.72;
@@ -485,7 +494,7 @@ function loadFloor(fi){
     wallSide:mat(th.side,{transparent:true,opacity:.55}),
     dk:mat(0x3a3650),sw2:mat(0xff8a3d,{emissive:0xff8a3d,emissiveIntensity:.2}),swT:mat(0x29b6ff,{emissive:0x29b6ff,emissiveIntensity:.2}),
     pole:mat(0xffffff),flagOff:mat(0xb9b2c4),gold:mat(0xffc531,{emissive:0xffa000,emissiveIntensity:.25}),
-    crate:mat(0xd9a066),crateS:mat(0xb07a44)};
+    crate:mat(0xd9a066),crateS:mat(0xb07a44),solo:mat(0x7fdcff,{emissive:0x29b6ff,emissiveIntensity:.25}),soloS:mat(0x3aa6d9)};
   const beamMat=new THREE.MeshBasicMaterial({color:0xfff2a8,transparent:true,opacity:.22,depthWrite:false});L.mats.push(beamMat);
   const airMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.1,depthWrite:false,side:THREE.DoubleSide});L.mats.push(airMat);
   const add=o=>{L.group.add(o);return o;};
@@ -494,8 +503,12 @@ function loadFloor(fi){
   const tag=(cls,text)=>{const el=document.createElement('div');el.className='tag '+cls;el.textContent=text;$('labels').appendChild(el);const t={el,x:0,y:0,z:0};L.tags.push(t);return t;};
   let minTop=0,ci=0,bi=0;
   for(const p of F.parts){
+    if(p.solo&&!solo)continue;
     if(p.top!==undefined)minTop=Math.min(minTop,p.top);
-    if(p.t==='box'){
+    if(p.t==='box'&&p.solo){ // 1人用の足場：水色で、名札つき
+      const h=p.h,y=p.top-h/2,m=boxMesh(p.x,y,p.z,p.w,h,p.d,M.solo,M.soloS,M.soloS);body('static',p.x,y,p.z,p.w,h,p.d,m);
+      if(p.label){const t=tag('solo',p.label);t.x=p.x;t.y=p.top+1.3;t.z=p.z;}
+    }else if(p.t==='box'){
       const h=p.h,y=p.top-h/2;
       let top=M.wallTop;
       if(!p.wall){const t=G3.tile.clone();t.needsUpdate=true;t.repeat.set(p.w/3.2,p.d/3.2);L.texs.push(t);top=mat((bi++)&1?th.b:th.a,{map:t});}
@@ -732,7 +745,11 @@ function stepCrate(k,h){
   const ox=k.c.x,oy=k.c.y,oz=k.c.z,g=k.ground;
   if(g){k.c.x+=g.dx;k.c.y+=g.dy;k.c.z+=g.dz;if(g.conv){k.c.x+=g.conv[0]*h;k.c.z+=g.conv[1]*h;}}
   k.v.y+=PH.g*h;
-  const f=Math.exp(-(g?4:.4)*h);k.v.x*=f;k.v.z*=f;
+  // スイッチの上では箱が止まりやすく、真ん中へ少し寄る（押しすぎてスイッチを通りこし、端で動かせなくなるのを防ぐ）
+  let onSw=false;
+  if(g)for(const s of L.swList){const ex=s.x-k.c.x,ez=s.z-k.c.z;
+    if(Math.abs(k.c.y-k.h.y-s.top)<.35&&Math.hypot(ex,ez)<1.15){onSw=true;k.v.x+=ex*7*h;k.v.z+=ez*7*h;break;}}
+  const f=Math.exp(-(g?(onSw?11:4):.4)*h);k.v.x*=f;k.v.z*=f;
   k.c.x+=k.v.x*h;k.c.y+=k.v.y*h;k.c.z+=k.v.z*h;
   k.ground=null;
   for(const b of L.bodies)if(b!==k&&b.solid)boxBox(k,b);
@@ -883,7 +900,7 @@ function swTime(s){return s.time+RULE.swTimePer*(partyN()-1);}
 function swVisual(s){
   const ok=s.count>=s.need;
   s.btn.position.y=s.top+(ok||s.latched?.06:.14);
-  const t=s.latched?'ひらいた！':s.time===0?`${s.count}/${s.need} 台${partyN()<=1?'（箱もOK）':''}`:(s.timer>0?`あと ${s.timer.toFixed(1)} 秒`:'のると開く');
+  const t=s.latched?'ひらいた！':s.time===0?`${s.count}/${s.need} 台${partyN()<=1&&s.need>1?'（1人なら 箱＋自分）':''}`:(s.timer>0?`あと ${s.timer.toFixed(1)} 秒`:'のると開く');
   if(s.tag.el.textContent!==t)s.tag.el.textContent=t;
 }
 function gateGlow(g){const s=L.switches[g.id];g.mesh.material[0].emissiveIntensity=s&&s.time>0&&s.timer>0&&s.timer<1.5?.15+.5*(Math.sin(S.clock*20)>0?1:0):.15;}
@@ -936,10 +953,10 @@ function enterFloor(fi){
   for(const p of all())placeAt(p,L.spawn,true);
   S.mode='play';
   showBig(`${fi+1}F\n${L.F.name}`,'#fff',1.8);
-  setTimeout(()=>{if(S.mode==='play'&&L&&L.fi===fi)toast(L.F.tip,3.2);},1500);
+  setTimeout(()=>{if(S.mode==='play'&&L&&L.fi===fi){const st=L.solo&&L.F.soloTip;toast(st?'1人でのすすみ方を、画面の下に出しています':L.F.tip,3.2);}},1500);
 }
 function startClimb(kind){
-  if(!S.slots.some(Boolean))S.slots[0]={dev:'kbA'};
+  if(!S.slots.some(Boolean)){S.slots[0]={dev:'kbA'};saveSeats();}
   const cont=kind==='cont'&&rec.save;
   const fi=cont?rec.save.floor:0;
   if(!ready){S.wantStart={kind,floor:fi};renderLobby();return;}
@@ -1019,11 +1036,25 @@ function join(dev){
   if(NET.on)return false;
   if(S.slots.some(s=>s&&s.dev===dev))return false;
   const idx=S.slots.indexOf(null);if(idx<0)return false;
-  S.slots[idx]={dev};syncPlayers();
+  S.slots[idx]={dev};seatKeep.slots[idx]=null;syncPlayers();saveSeats();
   if(ready&&players[idx]&&S.mode==='play'){placeAt(players[idx],S.check,true);toast(`P${idx+1} が参加！`);}
   renderLobby();renderHud();SFX.join();return true;
 }
-function leave(i){if(NET.on)return;S.slots[i]=null;removePlayer(i);renderLobby();renderHud();}
+function leave(i){if(NET.on)return;S.slots[i]=null;removePlayer(i);saveSeats();renderLobby();renderHud();}
+/* 参加者を同じタブの中で引き継ぐ（一覧に戻って別のゲームを開いても同じ顔ぶれ）。CPU の席はこのゲームでは使わないが、ほかのゲームのために残す */
+const SEAT_KEY='mgc-seats-v1';let seatKeep={slots:[null,null,null,null],target:undefined};
+function saveSeats(){
+  if(NET.on)return;
+  try{const slots=S.slots.map((s,i)=>s&&s.dev?{dev:s.dev}:(seatKeep.slots[i]&&seatKeep.slots[i].cpu?{cpu:true}:null));
+    const d={slots};if(seatKeep.target!==undefined)d.target=seatKeep.target;sessionStorage.setItem(SEAT_KEY,JSON.stringify(d));}catch(e){}
+}
+function loadSeats(){
+  try{const d=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null');if(!d||!Array.isArray(d.slots))return;
+    seatKeep={slots:[0,1,2,3].map(i=>d.slots[i]&&d.slots[i].cpu?{cpu:true}:null),target:d.target};
+    for(let i=0;i<4;i++){const v=d.slots[i],dev=v&&typeof v.dev==='string'&&/^(kbA|kbB|pad[0-3])$/.test(v.dev)?v.dev:null;
+      S.slots[i]=dev&&!S.slots.some(q=>q&&q.dev===dev)?{dev}:null;}
+  }catch(e){}
+}
 $('slots').addEventListener('click',e=>{const b=e.target.closest('.x');if(b)leave(+b.dataset.i);});
 const click=(id,fn)=>$(id).addEventListener('click',e=>{audio();e.currentTarget.blur();fn();});
 click('contBtn',()=>{if(!NET.on||NET.host)startClimb('cont');});click('newBtn',()=>{if(!NET.on||NET.host)startClimb('new');});click('shopBtn',()=>openShop('lobby'));
@@ -1171,11 +1202,15 @@ function updateVisuals(dt){
     q.m.rotation.x+=dt*5;q.m.rotation.y+=dt*4;
     q.m.scale.setScalar(q.size*(q.life/q.max));q.m.material.opacity=Math.min(1,q.life/q.max*1.6);
   }
-  for(const c of clouds){c.o.position.x+=c.spd*dt;if(c.o.position.x>80)c.o.position.x=-80;}
+  for(const c of clouds){if(c.spd){c.o.position.x+=c.spd*dt;if(c.o.position.x>80)c.o.position.x=-80;}else{c.ph+=dt*.15;c.o.position.x=c.x0+Math.sin(c.ph)*2;}}
 }
 function updateText(dt){
   if(bigTimer>0){bigTimer-=dt;if(bigTimer<=0)$('big').style.opacity=0;}
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('on');}
+  { // 1人用のヒント（その階に1人用のやり方があるときだけ、プレイ中ずっと出す）
+    const h=S.mode==='play'&&L&&L.solo&&L.F.soloTip?'1人のとき：'+L.F.soloTip.replace(/^.*?1人のとき[はに]?[：、]?/,''):'';
+    const el=$('soloHint');if(el.textContent!==h){el.textContent=h;el.classList.toggle('hidden',!h);}
+  }
   if(S.mode==='play'||S.mode==='clear'||S.mode==='paused'){
     $('flTxt').textContent=`${S.floor+1}F / ${NF}F ${FLOORS[S.floor].name}`;
     $('fTime').textContent=fmt(S.floorT,1);$('tTime').textContent='合計 '+fmt(S.total);
@@ -1265,6 +1300,7 @@ function netSetup(net){
   app.classList.toggle('net',NET.on);app.classList.toggle('net-guest',NET.on&&!NET.host);
   if(!NET.on){
     for(let i=0;i<4;i++)if(S.slots[i]&&S.slots[i].net){S.slots[i]=null;removePlayer(i);}
+    if(!S.slots.some(Boolean)){loadSeats();syncPlayers();}
     for(const p of all())p.prof=null;
     NET.glid=-1;applyLooks();
     if(S.mode!=='lobby')toMenu();else{renderLobby();renderHud();}
@@ -1282,7 +1318,7 @@ function netSetup(net){
 }
 function netPublish(){
   const G=L.goal,ps=all(),ng=S.mode==='play'?ps.filter(inGoal).length:0;
-  const st={m:S.mode,fi:L.fi,lid:NET.lid,fl:S.floor,sl:S.slots.map(s=>s?1:0),
+  const st={m:S.mode,fi:L.fi,lid:NET.lid,so:L.solo?1:0,fl:S.floor,sl:S.slots.map(s=>s?1:0),
     ft:r2(S.floorT),tt:Math.floor(S.total),rt:S.retries,gg:S.gotGems,md:S.lastMedal,dlg:S.dlg?1:0,au:Math.ceil(S.autoT),
     gw:ng>0&&ng<ps.length?[ng,ps.length,Math.max(0,Math.ceil(S.goalT))]:0,
     P:players.map(p=>p?[r2(p.pos.x),r2(p.pos.y),r2(p.pos.z),r2(p.vel.x),r2(p.vel.y),r2(p.vel.z),r2(p.faceT),
@@ -1325,7 +1361,7 @@ function netApply(st){
   if(ch){syncPlayers();renderLobby();renderHud();}
   // 階（同じデータから自分で作る）
   const fi=clamp(st.fi|0,0,NF-1);
-  if(st.lid!==NET.glid||!L||L.fi!==fi){NET.glid=st.lid;loadFloor(fi);for(const p of all())p.net=null;}
+  if(st.lid!==NET.glid||!L||L.fi!==fi||L.solo!==!!st.so){NET.glid=st.lid;loadFloor(fi,!!st.so);for(const p of all())p.net=null;}
   // 画面
   const prevMode=S.mode,m=['lobby','play','clear','paused'].includes(st.m)?st.m:'lobby';
   S.floor=clamp(st.fl|0,0,NF-1);S.floorT=+st.ft||0;S.total=+st.tt||0;S.retries=st.rt|0;S.gotGems=st.gg|0;S.lastMedal=clamp(st.md|0,0,3);
@@ -1420,6 +1456,7 @@ if(window.MGCNet)MGCNet.ready.then(net=>{
   net.onSeats(()=>netSetup(net));
   net.onEnd(()=>netSetup(net));
 });
+loadSeats();
 /*@test-hook*/
 renderLobby();renderHud();
 requestAnimationFrame(t=>{last=t;frame(t);});
