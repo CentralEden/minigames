@@ -13,8 +13,12 @@
 <script>
 {
 /* 調整用の数値 */
-const C={speed0:1.1,speedUp:.045,speedMax:3.3,secondAt:14,barTop:.62,barW:.2,knock:6.5,pillarR:.95,reverseAt:24};
-let pivot,bars=[],ang=0,spd=C.speed0,dir=1,L=10,reversed=false;
+const C={speed0:1.1,speedUp:.045,speedMax:3.3,secondAt:14,barTop:.62,barW:.2,knock:6.5,pillarR:.95,reverseAt:24,rushAt:30,rushUp:.12,rushMax:6};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
+let pivot,bars=[],ang=0,spd=C.speed0,dir=1,L=10,reversed=false,rushed=false;
 
 function barOn(n,on){bars[n].visible=on;}
 let gBase=null;   // ゲスト側：最後に届いた角度・角速度と受信時刻
@@ -22,7 +26,7 @@ let gBase=null;   // ゲスト側：最後に届いた角度・角速度と受�
 Party.start({
   title:'くるくるバー',
   lead:'中心から回るバーをジャンプでよけよう。当たると吹き飛ばされる。最後まで残った人がラウンド勝ち。',
-  howto:'バーはだんだん速くなり、14秒をすぎると2本に増えます。途中で回る向きが逆になることも。ダッシュで相手をバーの前に押し出すのもあり。',
+  howto:'バーはだんだん速くなり、14秒をすぎると2本に増えます。途中で回る向きが逆になることも。30秒をすぎるとどんどん速くなります。ダッシュで相手をバーの前に押し出すのもあり。',
   mode:'survive',
   arena:{shape:'circle',size:6,walls:false,top:[0xe8fbff,0xbfeefa],side:0x3fa7c4,sky:'linear-gradient(#ff8a5c 0%,#ffc27a 45%,#ffe9c2 100%)',fog:0xffd9b0},
   init(c){
@@ -40,10 +44,12 @@ Party.start({
       pivot.add(g);bars.push(g);
     }
   },
-  round(c){ang=0;spd=C.speed0;dir=1;reversed=false;barOn(0,true);barOn(1,false);pivot.rotation.y=0;},
+  round(c){cpuTune(c);ang=0;spd=C.speed0;dir=1;reversed=false;rushed=false;barOn(0,true);barOn(1,false);pivot.rotation.y=0;},
   lobby(c,dt){spd=C.speed0*.6;},
   update(c,dt){
     spd=Math.min(C.speedMax,C.speed0+c.S.time*C.speedUp);
+    /* 決着がつかないまま長引かないよう、30秒をすぎたらさらに速くする（CPUどうしだと何分も続くことがあった） */
+    if(c.S.time>C.rushAt){spd=Math.min(C.rushMax,spd+(c.S.time-C.rushAt)*C.rushUp);if(!rushed){rushed=true;c.toast('バーがどんどん速くなる！');c.sfx.go();}}
     if(c.S.time>C.secondAt&&!bars[1].visible){barOn(1,true);c.toast('バーが2本になった！');c.sfx.go();}
     if(c.S.time>C.reverseAt&&!reversed){reversed=true;dir=-dir;c.toast('逆回転！');c.sfx.boom();}
   },
@@ -92,6 +98,7 @@ Party.start({
     }
   },
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     let jump=false;
     if(p.grounded){
       const d=Math.hypot(p.pos.x,p.pos.z);

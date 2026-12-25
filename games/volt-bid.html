@@ -391,21 +391,20 @@ function gain(p,c){
   if(c.t==='bat')return (ROUNDS-round)>=3?3:1;
   return handScore(p.hand.concat([c])).total-handScore(p.hand).total;
 }
-function cpuBid(p){
-  const gs=table.map(c=>gain(p,c)).sort((a,b)=>b-a);
-  const v1=gs[0],v2=gs[1]||0,remain=ROUNDS-round,maxB=Math.min(MAX_BID,p.e);
-  if(v1<=1||maxB<=0)return 0;
-  let b=Math.round((.7*v1+.3*v2)/2);b=Math.max(1,Math.min(5,b));
+function cpuBid(p,taken){
+  const v1=Math.max(...table.map(c=>gain(p,c))),remain=ROUNDS-round,maxB=Math.min(MAX_BID,p.e);
+  if(v1<=0||maxB<=0)return 0;
+  /* エネルギーは残しても3で1点。余っているぶんは強気に使う */
+  let b=Math.round(v1*.5+(p.e-remain)/6)+(S.cpuLv===0?ri(-2,1):ri(-1,1));
   if(plate>=3)b++;
-  if(p.e-b<remain*1.0)b=Math.max(1,b-1);
-  if(round===ROUNDS&&v1>=3)b=Math.min(5,p.e);
-  b+=S.cpuLv===0?ri(-2,2):ri(-1,1);
-  /* ショート回避：これまで他人が出した数字で一番多いもの */
-  const cnt={};for(const h of history)for(const k in h)if(+k!==p.i&&h[k]>=1)cnt[h[k]]=(cnt[h[k]]||0)+1;
-  let top=null,tc=0;for(const v in cnt)if(cnt[v]>tc){tc=cnt[v];top=+v;}
-  const prob=[0,.5,.8][S.cpuLv];
-  if(top!==null&&b===top&&Math.random()<prob){b=b+1>maxB?b-1:b+1;}
-  return Math.max(0,Math.min(maxB,b));
+  if(round===ROUNDS&&v1>=2)b=maxB;
+  b=Math.max(1,Math.min(maxB,b));
+  /* 同じ考え方のCPUどうしでショートしてばかりにならないよう、先に決めたCPUと同じ数字はときどきずらす */
+  if(taken&&taken.includes(b)&&Math.random()<[0,.3,.5][S.cpuLv]){
+    const alt=[b+1,b-1,b+2,b-2].filter(v=>v>=1&&v<=maxB&&!taken.includes(v));
+    b=alt.length?alt[0]:(v1<=2?0:b);
+  }
+  return b;
 }
 function cpuPick(p){
   let best=null,bg=-1e9;
@@ -740,7 +739,7 @@ async function bidPhase(){
   for(const p of players){p.done=false;p.nagT=0;p.cur=ri(0,maxBid(p));p.bid=0;}
   /* CPU の数字を決める */
   const cpus=players.filter(p=>p.cpu);
-  const cpuB=new Map(cpus.map(p=>[p,cpuBid(p)]));
+  const taken=[],cpuB=new Map(shuffle(cpus.slice()).map(p=>{const b=cpuBid(p,taken);taken.push(b);return [p,b];}));
   if(tutOn()&&round===1){ /* チュートリアル：CPUどうしで同じ数字を出させてショートを見せる */
     if(cpus.length>=2){let v=Math.max(1,cpuB.get(cpus[0]));v=Math.min(v,maxBid(cpus[0]),maxBid(cpus[1]));cpuB.set(cpus[0],v);cpuB.set(cpus[1],v);}
   }

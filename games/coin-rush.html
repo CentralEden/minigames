@@ -14,7 +14,11 @@
 {
 /* 調整用の数値 */
 const C={spawnEvery:.28,maxCoins:28,starChance:.07,starValue:5,dropBase:3,dropRate:.25};
-let coins=[],spawnT=0,gCoin,mGold,mStar;
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
+let coins=[],spawnT=0,maxCoins=C.maxCoins,spawnEvery=C.spawnEvery,gCoin,mGold,mStar;
 const lost=new Map();
 let coinId=0;
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
@@ -45,11 +49,13 @@ Party.start({
     mGold=new c.THREE.MeshToonMaterial({color:0xffc928,emissive:0x8a5a00,emissiveIntensity:.35});
     mStar=new c.THREE.MeshToonMaterial({color:0xff7ab8,emissive:0x8a2050,emissiveIntensity:.35});
   },
-  round(c){clearCoins(c);spawnT=0;},
+  round(c){cpuTune(c);clearCoins(c);spawnT=0;
+    /* 人数で調整：4人向けの量だと2人では拾いきれず取り合いが起きないので、人数に合わせて減らす（2人で約2/3） */
+    const k=(c.players().length+2)/6;maxCoins=Math.round(C.maxCoins*k);spawnEvery=C.spawnEvery/k;},
   update(c,dt){
     spawnT-=dt;
-    if(spawnT<=0&&coins.length<C.maxCoins){
-      spawnT=C.spawnEvery*(c.S.time>30?.6:1);
+    if(spawnT<=0&&coins.length<maxCoins){
+      spawnT=spawnEvery*(c.S.time>30?.6:1);
       const t=c.randomTile();if(t)addCoin(c,t.x+(Math.random()-.5),t.z+(Math.random()-.5),{star:Math.random()<C.starChance});
     }
     for(let n=coins.length-1;n>=0;n--){
@@ -138,6 +144,7 @@ Party.start({
     }
   },
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     let best=null,bv=0;
     for(const k of coins){
       if(k.y>3&&!k.landed&&k.vy<0&&k.y>8)continue;

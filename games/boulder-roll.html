@@ -14,6 +14,10 @@
 {
 /* 調整用の数値 */
 const C={TIME:45,WARN_T:1.2,BOULDER_R:1.5,BOULDER_SPEED:10,SPAWN0:2.0,SPAWN_MIN:.8,SPAWN_DEC:.04,DOUBLE_AT:20,ACTIVE_MAX:4,HIT_STUN:.3,LOBBY_EVERY:2.8,AIM:.35,K_MIN:-6,K_MAX:5};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 let bands=[],spawnT=0,lit=[],pool=[],bandId=0;
 const gGone=new Set();
 const r2=v=>Math.round(v*100)/100;
@@ -156,7 +160,7 @@ Party.start({
     gArrow=new T3.ShapeGeometry(sh);gArrow.rotateX(-Math.PI/2);
     mArrow=new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthWrite:false});
   },
-  round(c){clearBands();spawnT=1.0;},
+  round(c){cpuTune(c);clearBands();spawnT=1.0;},
   lobby(c,dt){
     spawnT-=dt;
     if(spawnT<=0){spawnT=C.LOBBY_EVERY;addBand(c);}
@@ -200,6 +204,7 @@ Party.start({
     for(const id of before)if(!bands.some(b=>b.id===id))gGone.add(id);
   },
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     const T=c.T,px=p.pos.x,pz=p.pos.z,lim=c.wallR-1;
     const covering=(x,z,m)=>bands.filter(b=>Math.abs(perpOf(b,x,z)-b.c)<T+m&&!passed(b,x,z,.5));
     const on=covering(px,pz,p.r*.4);

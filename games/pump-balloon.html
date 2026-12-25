@@ -14,6 +14,10 @@
 {
 /* 調整用の数値 */
 const C={TIME:40,LIMIT_MIN:8,LIMIT_MAX:20,VALUE_STEP:4,BR0:1.0,BR_STEP:.09,BR_MAX:2.6,SHAKE_MIN:1,SHAKE_MAX:3,PUMP_BOUNCE:8,POP_R:4.0,POP_PUSH:14,POP_STUN:.6,RESPAWN:1.2,CPU_BRAVE:.12,STRETCH:1.12,LIFT:.35};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 const COLORS=[0xff5fa8,0xb06cff,0xff8a3d,0x3fd8e0];
 const CONFETTI=[0xff5fa8,0xffe066,0x7fe0ff,0xffffff,0xb06cff,0x8dff8a];
 const B={pumps:0,limit:12,lead:2,on:true,t:0,r:C.BR0,grow:1,pulse:0,ci:0,id:0};
@@ -121,7 +125,7 @@ Party.start({
     B.ci=-1;newBalloon();B.grow=1;
     if(document.fonts)document.fonts.ready.then(()=>{lastLabel='';});
   },
-  round(c){newBalloon();B.grow=1;lastLabel='';},
+  round(c){cpuTune(c);newBalloon();B.grow=1;lastLabel='';},
   solid(p,c){
     if(!B.on||B.grow<.6)return;
     const d=Math.hypot(p.pos.x,p.pos.z),lim=B.r+p.r;
@@ -160,6 +164,7 @@ Party.start({
   netFrame(c,dt){if(B.on)balloonVisual(c,dt);},
   hud:p=>String(p.score),
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     let d=Math.hypot(p.pos.x,p.pos.z);
     let ux=d>.01?p.pos.x/d:Math.cos(p.i*1.7),uz=d>.01?p.pos.z/d:Math.sin(p.i*1.7);
     /* 少しずつ回り込んで、ほかのCPUと重なりにくくする */
@@ -180,7 +185,7 @@ Party.start({
       if(surf<2.5+.7&&surf>.3&&p.dashCd<=0)return {goal:[0,0],dash:Math.random()<.5+p.ai.skill*.5};
       return {goal:at(B.r+2.5)};
     }
-    const q=c.alive().find(q=>q!==p&&Math.hypot(q.pos.x,q.pos.z)-B.r<3);
+    const q=c.nearest(p,c.alive().filter(q=>q!==p&&Math.hypot(q.pos.x,q.pos.z)-B.r<3));
     if(q)return c.chase(p,q,.6);
     return {goal:at(B.r+3.5)};
   }

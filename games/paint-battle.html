@@ -14,6 +14,10 @@
 {
 /* 調整用の数値 */
 const C={stun:1.1,bucketEvery:7,bucketRadius:2.3};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 let paint=[],count=[0,0,0,0],total=1,bucket=null,bucketT=0,gBucket;
 
 function setOwner(c,t,i){
@@ -47,7 +51,7 @@ Party.start({
     total=c.tiles.length;
     gBucket=new c.THREE.CylinderGeometry(.42,.34,.7,16);
   },
-  round(c){count=[0,0,0,0];removeBucket(c);bucketT=4;},
+  round(c){cpuTune(c);count=[0,0,0,0];removeBucket(c);bucketT=4;},
   update(c,dt){
     for(const p of c.alive()){
       if(!p.grounded)continue;
@@ -93,6 +97,7 @@ Party.start({
   onHit(att,vic,c){vic.stunT=C.stun;},
   hud:p=>Math.round(count[p.i]/total*100)+'%',
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     if(bucket&&Math.hypot(bucket.x-p.pos.x,bucket.z-p.pos.z)<7)return {goal:[bucket.x,bucket.z]};
     const near=c.nearest(p);
     if(near&&near.stunT<=0&&Math.hypot(near.pos.x-p.pos.x,near.pos.z-p.pos.z)<3.2&&Math.random()<p.ai.skill*.3)return {goal:[near.pos.x,near.pos.z],dash:true,dashAt:near};

@@ -14,6 +14,10 @@
 {
 /* 調整用の数値 */
 const C={fuseMin:9,fuseMax:15,holderSpeed:1.12,passCd:.5,blast:4.5,nextWait:1.4};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 let holder=null,fuse=0,passCd=0,wait=0,tick=0,bomb,bombMat,spark;
 
 function give(c,p){
@@ -45,7 +49,7 @@ Party.start({
     spark=new T3.Mesh(new T3.SphereGeometry(.09,8,6),new T3.MeshBasicMaterial({color:0xffe066}));spark.position.set(.12,.73,0);bomb.add(spark);
     bomb.visible=false;c.scene.add(bomb);
   },
-  round(c){holder=null;wait=.01;bomb.visible=false;for(const q of c.players())q.speedMul=1;},
+  round(c){cpuTune(c);holder=null;wait=.01;bomb.visible=false;for(const q of c.players())q.speedMul=1;},
   update(c,dt){
     passCd-=dt;
     if(!holder||!holder.alive){
@@ -93,6 +97,7 @@ Party.start({
   },
   netFrame(c,dt){if(holder)fuse-=dt;this.frame(c,dt);},
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     if(!holder)return {goal:[p.pos.x*.7,p.pos.z*.7]};
     if(p===holder){const q=c.nearest(p);return c.chase(p,q,.6);}
     const h=holder,dh=Math.hypot(h.pos.x-p.pos.x,h.pos.z-p.pos.z);

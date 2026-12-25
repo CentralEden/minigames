@@ -808,8 +808,9 @@ function cpuTail(T){
 }
 function cpuReroll(T){
   if(S.cpuLv===0)return false;
-  if(T.L>=1)return true;
-  return available(T)>=4;
+  /* 結晶は最後の勝負（ゴールした人どうしの比べ合い）に効くので、落雷で失うものが大きいときだけ使う */
+  if(T.L>=1)return T.D+2*T.g>=4;
+  return false;
 }
 function cpuPlace(T,cands){
   if(S.cpuLv===0)return cands[Math.random()*cands.length|0];
@@ -820,14 +821,20 @@ function cpuPlace(T,cands){
 function cpuStop(T){
   const p=T.p,weak=S.cpuLv===0;
   const canPush=T.pos>0&&players.some(q=>q!==p&&q.beacon===T.pos);
-  if(!weak&&canPush&&T.D>=2)return true;
+  /* 押し出しのためだけに早く止まると自分も遅れる（CPUどうしで押し合って全員が遅れていた）。ある程度進んだときだけ */
+  if(!weak&&canPush&&T.D>=3&&(T.L>=1||T.D>=5))return true;
   if(lastChance&&!p.goal)return false;
   const agg=aggressive(p);
+  /* 人より8マス以上先にいるときは深追いしない（CPUが一人で走り抜けて4ラウンドで終わるのを防ぐ） */
+  const hb=players.filter(q=>!q.cpu).map(q=>q.beacon);
+  if(!weak&&hb.length&&T.L===0&&T.pos-Math.max(...hb)>=8&&T.D>=3)return true;
   if(T.L===0){
-    const th=(agg?8:5)+(weak?p.jit:0);
+    /* よわい：早めに止まりがち */
+    const th=weak?(agg?6:3)+p.jit:(agg?8:5);
     if(T.D<th)return false;
     return Math.random()<.7;
   }
+  if(weak)return Math.random()<.5;
   const pr=strikeP(T.pos),k=agg?2.5:1;
   const loss=pr*(T.D+2*T.g),gain=(1-pr)*1.5*k;
   return !(loss<gain);

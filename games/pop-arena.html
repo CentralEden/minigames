@@ -14,12 +14,16 @@
 {
 /* 調整用の数値 */
 const C={crumbleAt:14,crumbleEvery:3.4,ringStep:.8,pickEvery:6.5,bigTime:7,speedTime:6,bigR:1.15,speedMul:1.4};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 const PK=[
   {k:'big',name:'巨大化',color:0xff8a3d},
   {k:'speed',name:'加速',color:0x29d3ff},
   {k:'shock',name:'衝撃波',color:0xc45bff}
 ];
-let ring=6.5,nextCrumble=0,nextPick=0,picks=[],gPk,gGlow;
+let ring=6.5,crumbleAt=14,nextCrumble=0,nextPick=0,picks=[],gPk,gGlow;
 
 const r2=v=>Math.round(v*100)/100;
 let gPool=[];
@@ -66,11 +70,13 @@ Party.start({
     gPk={big:new T3.BoxGeometry(.62,.62,.62),speed:new T3.OctahedronGeometry(.48),shock:new T3.TorusGeometry(.36,.13,10,24)};
     gGlow=new T3.CircleGeometry(.7,28);
   },
-  round(c){ring=c.A.size;nextCrumble=C.crumbleAt;nextPick=3;clearPicks(c);},
+  round(c){cpuTune(c);ring=c.A.size;
+    /* 人数で調整：アリーナは4人向けの広さなので、少ないときは早めに崩しはじめる（2人：9秒、3人：11.5秒、4人：14秒） */
+    crumbleAt=C.crumbleAt-Math.max(0,4-c.players().length)*2.5;nextCrumble=crumbleAt;nextPick=3;clearPicks(c);},
   update(c,dt){
     const S=c.S;
     if(S.time>=nextCrumble&&ring>.6){
-      if(nextCrumble===C.crumbleAt)c.toast('床が崩れはじめた！');
+      if(nextCrumble===crumbleAt)c.toast('床が崩れはじめた！');
       nextCrumble+=C.crumbleEvery;ring=Math.max(.5,ring-C.ringStep);
       for(const t of c.tiles)if(t.d>ring)c.dropTile(t,1.3);
     }
@@ -114,6 +120,7 @@ Party.start({
   },
   netFrame(c,dt){for(const k of picks)k.life-=dt;this.frame(c,dt);},
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     const pk=picks.find(k=>Math.hypot(k.x-p.pos.x,k.z-p.pos.z)<5);
     const here=c.tileAt(p.pos.x,p.pos.z);
     if(here&&here.state!==0){

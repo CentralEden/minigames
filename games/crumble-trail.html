@@ -14,6 +14,10 @@
 {
 /* 調整用の数値 */
 const C={grace:1.5,trailDelay:.6,shrinkAt:40,shrinkEvery:2.0,spawnTiles:3};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 const DIRS=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([x,z])=>{const l=Math.hypot(x,z);return [x/l,z/l];});
 let trailMats=[],shrinkT=0,shrinking=false,graceDone=false;
 const pending=[];
@@ -45,7 +49,7 @@ Party.start({
     /* 足あとの色（プレイヤー色を少し明るく） */
     trailMats=c.COL.map(col=>new T3.MeshToonMaterial({color:new T3.Color(col).lerp(new T3.Color(0xffffff),.15)}));
   },
-  round(c){shrinkT=0;shrinking=false;graceDone=false;pending.length=0;},
+  round(c){cpuTune(c);shrinkT=0;shrinking=false;graceDone=false;pending.length=0;},
   update(c,dt){
     const S=c.S;
     if(S.time<C.grace)return;
@@ -127,6 +131,7 @@ Party.start({
     if(w)c.wave(w.pos.x,w.pos.z,c.COL[w.i],14);
   },
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     const T=c.T,x=p.pos.x,z=p.pos.z,others=c.alive().filter(q=>q!==p);
     /* 穴のふちにいる相手を突き落としにいく */
     const q=c.nearest(p,others);

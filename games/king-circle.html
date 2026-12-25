@@ -14,6 +14,10 @@
 {
 /* 調整用の数値 */
 const C={radius:2.4,moveEvery:7,warn:1.8,rate:10};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 let zone,zoneMat,ringMat,next,nextMat,zx=0,zz=0,nx=0,nz=0,moveT=0,owner=null,contested=false;
 
 function pickSpot(c){
@@ -43,7 +47,7 @@ Party.start({
     nextMat=new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false});
     next=new T3.Mesh(new T3.RingGeometry(C.radius-.1,C.radius+.05,64),nextMat);next.rotation.x=-Math.PI/2;next.position.y=.04;c.scene.add(next);
   },
-  round(c){zx=0;zz=0;moveT=C.moveEvery;[nx,nz]=pickSpot(c);owner=null;contested=false;zone.position.set(0,.03,0);nextMat.opacity=0;},
+  round(c){cpuTune(c);zx=0;zz=0;moveT=C.moveEvery;[nx,nz]=pickSpot(c);owner=null;contested=false;zone.position.set(0,.03,0);nextMat.opacity=0;},
   update(c,dt){
     moveT-=dt;
     if(moveT<=0){zx=nx;zz=nz;[nx,nz]=pickSpot(c);moveT=C.moveEvery;c.sfx.beep();}
@@ -79,11 +83,12 @@ Party.start({
   },
   netFrame(c,dt){moveT-=dt;this.frame(c,dt);},
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     const warn=moveT<C.warn*.8;
     const gx=warn?nx:zx,gz=warn?nz:zz;
     const inZone=Math.hypot(p.pos.x-zx,p.pos.z-zz)<C.radius+1;
     if(inZone){
-      const rival=c.alive().find(q=>q!==p&&Math.hypot(q.pos.x-zx,q.pos.z-zz)<C.radius+.5);
+      const rival=c.nearest(p,c.alive().filter(q=>q!==p&&Math.hypot(q.pos.x-zx,q.pos.z-zz)<C.radius+.5));
       if(rival&&Math.random()<p.ai.skill*.5)return {goal:[rival.pos.x,rival.pos.z],dash:true,dashAt:rival};
     }
     const off=(p.i-1.5)*.4;

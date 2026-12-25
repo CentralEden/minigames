@@ -14,6 +14,10 @@
 {
 /* 調整用の数値 */
 const C={TIME:40,STAR_EVERY:1.2,STAR_MAX:4,STAR_SPAWN_R:4.8,PICK_R:1.2,CARRY_SPEED:.88,DROP_DIST:2.5,REGRAB_LOCK:.6};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 /* 参加順 idx → 隅（0=左奥, 1=右手前, 2=右奥, 3=左手前） */
 const CORN=[[-1,-1],[1,1],[1,-1],[-1,1]];
 let stars=[],spawnT=0,gStar,mStar,mStarLock,baseMat=[],flags=[],stacks=[0,0,0,0],baseSig='';
@@ -62,7 +66,8 @@ function sim(c,dt,live){
   /* 星を出す */
   spawnT-=dt;
   const active=stars.filter(s=>s.state!=='stack').length;
-  if(spawnT<=0&&active<C.STAR_MAX){
+  /* 人数で調整：場に出る星は「人数+1」まで（4人で4個） */
+  if(spawnT<=0&&active<Math.min(C.STAR_MAX,c.players().length+1)){
     spawnT=C.STAR_EVERY;
     for(let k=0;k<20;k++){
       const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*C.STAR_SPAWN_R;
@@ -134,7 +139,7 @@ Party.start({
       flags.push({g,cloth,owner:null,ph:k});
     }
   },
-  round(c){
+  round(c){cpuTune(c);
     clearStars(c);spawnT=.4;stacks=[0,0,0,0];
     for(const p of c.players())p.speedMul=1;
     paintBases(c);
@@ -235,6 +240,7 @@ Party.start({
   },
   hud:p=>String(p.score),
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     const own=carrying(p);
     const others=c.alive().filter(q=>q!==p);
     const dist=q=>Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z);

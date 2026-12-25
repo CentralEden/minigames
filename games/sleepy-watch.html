@@ -14,6 +14,10 @@
 {
 /* 調整用の数値 */
 const C={TIME:40,GREEN:[1.5,3.5],YELLOW:.6,RED:[1.2,2.4],RED_GRACE:.25,MOVE_LIMIT:1.2,CATCH_STUN:.5,GOAL_ROW:-6.5};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 const LAMP={green:0x3ee86a,yellow:0xffd21f,red:0xff2e3e};
 const SIGN={green:['すすめ！','#2ec45a'],yellow:['とまる準備！','#e0a800'],red:['うごくな！','#ff2e3e']};
 let phase='green',phaseT=0,phaseAge=0,phaseId=0,W=null,mStart,mGoal,zzz=[],zT=0,elEdge=null,elSign=null,lastSign='';
@@ -176,7 +180,7 @@ Party.start({
     elEdge=document.createElement('div');elEdge.id='watchEdge';app.appendChild(elEdge);
     elSign=document.createElement('div');elSign.id='watchSign';elSign.innerHTML='<i></i><span></span>';app.appendChild(elSign);
   },
-  round(c){
+  round(c){cpuTune(c);
     for(const t of c.tiles){if(t.j===7)t.m.material[2]=mStart;else if(t.j===-7)t.m.material[2]=mGoal;}
     phase='green';phaseT=rand(C.GREEN)+.5;phaseAge=0;
   },
@@ -199,6 +203,7 @@ Party.start({
   netFrame(c,dt){watchVisual(c,dt);},
   hud:p=>String(p.score),
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     const others=c.alive().filter(q=>q!==p);
     const dist=q=>Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z);
     if(phase==='red'){

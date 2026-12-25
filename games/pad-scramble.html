@@ -14,6 +14,10 @@
 {
 /* 調整用の数値 */
 const C={waitMin:2.0,waitMax:3.5,padWarn:.7,lockT:3.0,lockFinal:4.0,stopPause:.8,padR:1.3,padMinGap:3.5,ejectPush:5,dropH:12,immune:.35,noOwn:.5,segs:28};
+/* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
+const SOLO={think:.15,skill:.75};
+function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
+function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 let phase='wait',timer=0,lockMax=C.lockT,beatT=0,beat=0,tmpCol=null;
 const pads=[];
 
@@ -167,7 +171,7 @@ Party.start({
   mode:'survive',
   arena:{shape:'circle',size:6.5,walls:true,top:[0x2a2f6b,0x4a3a8c],side:0x1d1f45,wall:0xffd84a,sky:'linear-gradient(#120c3a 0%,#4b2a8c 55%,#ff7ac8 100%)',fog:0x6a4aa0},
   init(c){tmpCol=new c.THREE.Color();for(let k=0;k<3;k++)pads.push(makePad(c));},
-  round(c){hidePads();phase='wait';timer=c.rand(C.waitMin,C.waitMax);beatT=0;beat=0;},
+  round(c){cpuTune(c);hidePads();phase='wait';timer=c.rand(C.waitMin,C.waitMax);beatT=0;beat=0;},
   update(c,dt){
     timer-=dt;
     /* 持ち主の更新 */
@@ -256,6 +260,7 @@ Party.start({
   },
   hud:p=>padOf(p)?'すわり中':'',
   ai(p,c){
+    if(soloCpu(c))p.ai.think+=SOLO.think;
     if(phase==='wait'||phase==='stop')return aiWander(p);
     const mine=padOf(p);
     if(mine){
