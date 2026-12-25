@@ -257,6 +257,17 @@ const TUNE={
   baseHearts:3, maxHearts:12,
   maxLv:20,
 };
+/* 人数による難易度（CPU の仲間はいないので、いる人の数そのまま。オンラインはホストが計算する）
+   1人が基準。人数が増えると攻撃の手数と「仲間の復活」が増えるので、そのぶん敵を硬く・多く・痛く・せっかちにする。 */
+const PARTY={
+  foeHp:  [1, 1.35, 1.65, 1.9], // ザコの体力
+  foeMore:[0, .25, .4, .5],     // ザコの群れに足す数（群れの数×これ を四捨五入）
+  bossHp: [1, 1.4, 1.75, 2.05], // ボスの体力
+  dmg:    [1, 1.15, 1.3, 1.4],  // 受けるダメージ（端数はたまって、ときどき+1になる）
+  fire:   [1, .92, .85, .8],    // 敵の弾・カミナリの間隔
+  summon: [2, 2, 3, 3],         // ボスが本気になったときに呼ぶ手下の数
+};
+const ZONE_DMG=.25;             // 地方が進むごとにザコから受けるダメージを足す割合（ハートが増えても気が抜けないように。ボス戦は別）
 const xpNeed=lv=>15+lv*12;          // 次のレベルまでの経験値
 const lvHp=lv=>Math.floor((lv-1)/3); // レベルで増えるハート
 const lvAtk=lv=>Math.floor((lv-1)/4);// レベルで増える攻撃
@@ -356,7 +367,7 @@ const ZONES={
         wait:['わた雲ヒツジ、あと{left}匹…。ふわふわの白い子たちよ。'],
         done:['みんな帰ってきた！ ありがとう！','お礼にこれをどうぞ。キラキラ光る空のかけらよ。'],
         after:['北の大きな島に、ドングリ大王が居すわっているの。','突進のあとは目を回すから、そこがチャンスよ。']}}],
-    boss:{kind:'acorn',name:'ドングリ大王',hp:28,r:2,part:'若葉のプロペラ',next:'東の「砂時計の浮島」へのポータルが開いた！'},
+    boss:{kind:'acorn',name:'ドングリ大王',hp:22,r:2,part:'若葉のプロペラ',next:'東の「砂時計の浮島」へのポータルが開いた！'},
   },
   sand:{name:'砂時計の浮島',seed:31,fric:1,lvl:1,
     pal:{top:0xf2d49b,top2:0xe9c789,side:0xd08a52,under:0xa8653a,fog:0xffe2bf,cloud:0xfff3e0,accent:0xff8a3d,deco:'sand',sky:'linear-gradient(#f08a4b 0%,#ffc27a 45%,#ffe9c2 100%)'},
@@ -379,7 +390,7 @@ const ZONES={
         wait:['あと{left}体だ。ダッシュで体当たりしてやれ！'],
         done:['見事だ！ これで調査が進む。','報酬だ。遺跡で拾った空のかけらも持っていけ。'],
         after:['砂の中を泳ぐ大きな影…スナクジラだ。','地面がゆれたら、広がる砂の輪をジャンプでかわすんだ。']}}],
-    boss:{kind:'whale',name:'スナクジラ',hp:38,r:2.4,part:'砂時計のゼンマイ',next:'南東の「白銀の浮島」へのポータルが開いた！'},
+    boss:{kind:'whale',name:'スナクジラ',hp:44,r:2.4,part:'砂時計のゼンマイ',next:'南東の「白銀の浮島」へのポータルが開いた！'},
   },
   ice:{name:'白銀の浮島',seed:41,fric:.28,lvl:2,
     pal:{top:0xeef7ff,top2:0xdcefff,side:0x9fc3dd,under:0x7b9fbd,fog:0xe6f0ff,cloud:0xffffff,accent:0x7fd6ff,deco:'ice',sky:'linear-gradient(#7aa7e8 0%,#c3dcff 50%,#f2f6ff 100%)'},
@@ -404,7 +415,7 @@ const ZONES={
         after:['ツララ騎士は氷の刃を扇のように飛ばしてくるの。','回転の前に赤い円が出たら、外へ逃げてね。']}},
       {isl:9,dx:-2,dz:-1.5,role:'mama',name:'ピピのママ',color:0x3a4466,hat:0xff8fb1,scale:.85,
       lines:{intro:['うちのピピを見ませんでしたか？ 西の島ではぐれてしまって…']}}],
-    boss:{kind:'knight',name:'ツララ騎士',hp:48,r:1.6,part:'白銀のコンパス',next:'西の「雷雲の城」へのポータルが開いた！'},
+    boss:{kind:'knight',name:'ツララ騎士',hp:56,r:1.6,part:'白銀のコンパス',next:'西の「雷雲の城」へのポータルが開いた！'},
   },
   storm:{name:'雷雲の城',seed:51,fric:1,lvl:3,castle:true,lightning:true,
     pal:{top:0x9a96b8,top2:0x8a86a8,side:0x5a5378,under:0x3e3858,fog:0x4a4068,cloud:0x8d86ad,accent:0xffe14d,deco:'storm',sky:'linear-gradient(#1c1838 0%,#3d3266 50%,#7a5f8f 100%)'},
@@ -527,6 +538,8 @@ let ZID='hub',Z=ZONES.hub;
 const players=[null,null,null,null];
 const all=()=>players.filter(Boolean);
 const active=()=>players.filter(p=>p&&!p.down);
+const partyN=()=>Math.max(1,Math.min(4,S.slots.filter(Boolean).length));
+const pm=k=>PARTY[k][partyN()-1];
 {const l=+sGet('last');if(l>=0&&l<3)S.sel=l;}
 /* オンライン（目録の部屋から開かれたとき）。ホストが世界を計算し、ゲストは入力だけを送る */
 const NET={on:false,host:false,g:false,seat:0,seats:[],hostSeat:0,sid:'',pubT:0,evq:[],evId:0,lastEv:0,
@@ -976,8 +989,9 @@ function buildZone(id){
     for(let q=1;q<n;q++){const t=q/n;addPick('coin',s.ax+s.dx*t,s.h1+(s.h2-s.h1)*t+.8,s.az+s.dz*t).fid=W.fc++;}
   }
   /* 敵 */
-  if(id!=='hub'&&!NET.g)for(const [i,kind,n] of Z.foes||[]){
-    const I=Z.isl[i];
+  W.pn=partyN();
+  if(id!=='hub'&&!NET.g)for(const [i,kind,n0] of Z.foes||[]){
+    const I=Z.isl[i],n=n0+Math.round(n0*pm('foeMore'));
     for(let q=0;q<n;q++){const an=q*2.4+i,rr=I[2]*.45;spawnFoe(kind,I[0]+Math.cos(an)*rr,I[1]+Math.sin(an)*rr,i);}
   }
   /* 背景の雲と遠くの島 */
@@ -1088,7 +1102,7 @@ function makeFoeMesh(kind,def){
 function spawnFoe(kind,x,z,isl){
   const def=FOES[kind];const lvl=Z.lvl||0;
   const g=groundAt(x,z,50);const y=(g?g.y:Z.isl[isl][3])+def.r;
-  const e={kind,def,hp:Math.round(def.hp*(1+.45*lvl)),x,y,z,vx:0,vz:0,vy:0,air:false,kb:0,hitT:0,flash:0,state:'walk',t:rand(.5,2),fireT:rand(1,def.fire||2),
+  const e={kind,def,hp:Math.max(1,Math.round(def.hp*(1+.45*lvl)*pm('foeHp'))),x,y,z,vx:0,vz:0,vy:0,air:false,kb:0,hitT:0,flash:0,state:'walk',t:rand(.5,2),fireT:rand(1,def.fire||2),
     face:rand(0,6),home:{x,z},isl,dead:false,v:makeFoeMesh(kind,def),bob:rand(0,6)};
   e.max=e.hp;e.id=++NID;W.foes.push(e);return e;
 }
@@ -1132,10 +1146,10 @@ function updateFoe(e,dt){
       else if(e.state==='tired'){if(e.t<=0){e.state='walk';e.t=1.2;}}
     }else if(e.kind==='shooter'){
       if(tgt){e.face+=angDiff(e.face,Math.atan2(tgt.pos.x-e.x,tgt.pos.z-e.z))*Math.min(1,dt*5);
-        if(e.fireT<=0){e.fireT=d.fire*rand(.8,1.2);shoot(e.x+Math.sin(e.face)*.8,e.y+.2,e.z+Math.cos(e.face)*.8,e.face,6,0xc77dff);SFX.blip();}}
+        if(e.fireT<=0){e.fireT=d.fire*rand(.8,1.2)*pm('fire');shoot(e.x+Math.sin(e.face)*.8,e.y+.2,e.z+Math.cos(e.face)*.8,e.face,6,0xc77dff);SFX.blip();}}
     }else{
       if(tgt){const dx=tgt.pos.x-e.x,dz=tgt.pos.z-e.z,l=Math.hypot(dx,dz)||1;if(l>.5){wantX=dx/l;wantZ=dz/l;}
-        if(e.kind==='elite'&&e.fireT<=0){e.fireT=d.fire*rand(.8,1.2);const a=Math.atan2(dx,dz);for(const o of[-.35,0,.35])shoot(e.x,e.y+.2,e.z,a+o,6.5,0xffe14d);SFX.blip();}}
+        if(e.kind==='elite'&&e.fireT<=0){e.fireT=d.fire*rand(.8,1.2)*pm('fire');const a=Math.atan2(dx,dz);for(const o of[-.35,0,.35])shoot(e.x,e.y+.2,e.z,a+o,6.5,0xffe14d);SFX.blip();}}
       else{const dx=e.home.x-e.x,dz=e.home.z-e.z,l=Math.hypot(dx,dz);if(l>1.5){wantX=dx/l;wantZ=dz/l;spd*=.5;}}
       const hd=Math.hypot(e.x-e.home.x,e.z-e.home.z);if(hd>12&&tgt){wantX=(e.home.x-e.x)/hd;wantZ=(e.home.z-e.z)/hd;}
     }
@@ -1243,13 +1257,20 @@ function placePlayer(p,near){
   Object.assign(p,{grounded:false,dashT:0,dashCd:0,padT:0,inv:0,down:false,downT:0,revive:0,safe:null,ground:null});
   p.hp=D?stats(p.i).hp:3;p.maxSeen=p.hp;p.root.visible=true;
 }
+/* 敵から受けるダメージ：人数で増やす（ボス戦以外は地方が進むほど増やす）。端数は p.dmgFrac にためて、たまったら+1 */
+function scaleDmg(p,d){
+  const zf=W&&W.boss?1:1+ZONE_DMG*(Z.lvl||0);
+  const t=d*zf*pm('dmg')+(p.dmgFrac||0),n=Math.max(1,Math.floor(t+1e-6));
+  p.dmgFrac=Math.max(0,t-n);return n;
+}
 function hurt(p,d,nx,nz){
   if(p.down||p.inv>0||(S.mode!=='play'&&!NET.on))return;
+  d=scaleDmg(p,d);
   p.hp-=d;p.inv=TUNE.invT;p.hitT=.4;
   p.vel.x+=(nx||0)*8;p.vel.z+=(nz||0)*8;p.vel.y=Math.max(p.vel.y,5);p.grounded=false;p.dashT=0;
   SFX.hurt();S.shake=Math.max(S.shake,.35);
   burst(p.pos.x,p.pos.y,p.pos.z,0xff4d6a,10,6);
-  if(p.hp===1&&itemCount(p.i,'candy')>0){useItem(p.i,'candy');p.hp=Math.min(stats(p.i).hp,3);toast(`P${p.i+1} げんきキャンディを使った！`);SFX.revive();}
+  if(p.hp>0&&p.hp<=1&&itemCount(p.i,'candy')>0){useItem(p.i,'candy');p.hp=Math.min(stats(p.i).hp,3);toast(`P${p.i+1} げんきキャンディを使った！`);SFX.revive();}
   if(p.hp<=0)downPlayer(p);
 }
 function downPlayer(p){
@@ -1560,7 +1581,7 @@ function makeBossMesh(B){
 }
 function startBoss(){
   const B=Z.boss,I=Z.isl[Z.gate[1]];
-  const n=all().length,hp=Math.round(B.hp*(1+.35*(n-1)));
+  const hp=Math.round(B.hp*pm('bossHp'));
   W.boss={B,kind:B.kind,hp,max:hp,x:I[0],z:I[1]-I[2]*.4,y:I[3]+B.r,gy:I[3],r:B.r,cx:I[0],cz:I[1],R:I[2],vx:0,vz:0,face:0,
     state:'intro',t:1.6,hitT:0,flash:0,dizzy:false,hidden:false,phase:1,count:0,v:makeBossMesh(B),summons:[]};
   W.boss.face=Math.atan2(0,1);
@@ -1593,7 +1614,7 @@ function updateBoss(b,dt){
   if(P2&&b.phase===1){
     b.phase=2;toast(`${b.B.name}が本気になった！`);S.shake=.5;
     if(b.kind==='acorn'||b.kind==='general'){
-      for(let k=0;k<2;k++){const an=k*Math.PI+.7;b.summons.push(spawnFoe(b.kind==='acorn'?'chaser':'shooter',b.cx+Math.cos(an)*b.R*.6,b.cz+Math.sin(an)*b.R*.6,Z.gate[1]));}
+      const ns=pm('summon');for(let k=0;k<ns;k++){const an=k*Math.PI*2/ns+.7;b.summons.push(spawnFoe(b.kind==='acorn'?'chaser':'shooter',b.cx+Math.cos(an)*b.R*.6,b.cz+Math.sin(an)*b.R*.6,Z.gate[1]));}
     }
   }
   const toT=tg?Math.atan2(tg.pos.x-b.x,tg.pos.z-b.z):b.face;
@@ -1664,9 +1685,13 @@ function updateBoss(b,dt){
         if(b.dizzy&&Math.random()<.4)toast('クリティカル！');
       }
       p.dashT=0;p.vel.x=nx*10;p.vel.z=nz*10;p.vel.y=stomp?10:6;p.grounded=false;
+      if(!stomp){p.pos.x=b.x+nx*(b.r*.95+p.r+.05);p.pos.z=b.z+nz*(b.r*.95+p.r+.05);}p.inv=Math.max(p.inv,.25);
     }else{
       p.pos.x=b.x+nx*(b.r*.95+p.r);p.pos.z=b.z+nz*(b.r*.95+p.r);
-      hurt(p,1,nx,nz);
+      // ボスの島の外へは押し出さない（突進のたびに場外へ落とされて、ぶつかり＋落下で2回痛いのを防ぐ）
+      let kx=nx,kz=nz;const ox=p.pos.x-b.cx,oz=p.pos.z-b.cz,od=Math.hypot(ox,oz)||1,om=b.R-.7;
+      if(od>om&&p.pos.y-p.r>b.gy-1){p.pos.x=b.cx+ox/od*om;p.pos.z=b.cz+oz/od*om;const tx=-oz/od,tz=ox/od,sg=(nx*tx+nz*tz)>=0?1:-1;kx=tx*sg;kz=tz*sg;}
+      hurt(p,1,kx,kz);
     }
   }
   if(b.hp<=0)bossDefeated(b);
@@ -1934,8 +1959,17 @@ function uiInput(){
 }
 
 /* ===================== 更新 ===================== */
+/* 途中で人数が変わったら（オンラインの出入りなど）、今いる敵とボスの体力を新しい人数に合わせる */
+function partyRescale(){
+  const n=partyN();if(!W||W.pn===n)return;
+  const was=W.pn||n;W.pn=n;
+  const rf=PARTY.foeHp[n-1]/PARTY.foeHp[was-1],rb=PARTY.bossHp[n-1]/PARTY.bossHp[was-1];
+  for(const e of W.foes){e.max=Math.max(1,Math.round(e.max*rf));e.hp=Math.max(1,Math.min(e.max,Math.round(e.hp*rf)));}
+  const b=W.boss;if(b){b.max=Math.max(1,Math.round(b.max*rb));b.hp=Math.max(1,Math.min(b.max,Math.round(b.hp*rb)));}
+}
 function updatePlay(dt){
   S.clock+=dt;D.time+=dt;
+  partyRescale();
   for(const p of all()){p.st=stats(p.i);p.dashCd=Math.max(0,p.dashCd-dt);p.inv-=dt;p.hitT-=dt;}
   /* 動く足場 */
   for(const m of W.movers){
@@ -2009,6 +2043,8 @@ function updatePlay(dt){
       if(p.dashT>0||stomp){
         hurtFoe(e,stomp&&p.dashT<=0?Math.max(1,Math.round(p.st.atk)-1):Math.round(p.st.atk),-nx,-nz,p);
         if(stomp){p.vel.y=10;p.grounded=false;p.airDash=true;}else{p.dashT=0;p.vel.x=nx*6;p.vel.z=nz*6;p.vel.y=4;p.dashCd=Math.min(p.dashCd,.25);}
+        // 体当たりが当たった直後に重なったままでも、ぶつかりダメージにしない
+        if(!stomp){p.pos.x=e.x+nx*(p.r+e.def.r+.05);p.pos.z=e.z+nz*(p.r+e.def.r+.05);}p.inv=Math.max(p.inv,.2);
       }else{
         p.pos.x=e.x+nx*(p.r+e.def.r);p.pos.z=e.z+nz*(p.r+e.def.r);
         hurt(p,Math.min(2,e.def.dmg*(e.state==='charge'?2:1)),nx,nz);
@@ -2048,7 +2084,7 @@ function updatePlay(dt){
   W.rings=W.rings.filter(r=>r.r<r.max);
   if(Z.lightning&&!W.boss){
     W.thunderT-=dt;
-    if(W.thunderT<=0&&act.length){W.thunderT=rand(3,4.5);const p=act[Math.random()*act.length|0];const g=groundAt(p.pos.x+p.vel.x*.5,p.pos.z+p.vel.z*.5,p.pos.y);if(g)strike(p.pos.x+p.vel.x*.5,p.pos.z+p.vel.z*.5,g.y,1.3);}
+    if(W.thunderT<=0&&act.length){W.thunderT=rand(3,4.5)*pm('fire');const p=act[Math.random()*act.length|0];const g=groundAt(p.pos.x+p.vel.x*.5,p.pos.z+p.vel.z*.5,p.pos.y);if(g)strike(p.pos.x+p.vel.x*.5,p.pos.z+p.vel.z*.5,g.y,1.3);}
   }
   for(const s of W.strikes){
     s.t-=dt;
