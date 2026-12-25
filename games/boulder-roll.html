@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゴロゴロ大玉</title>
+<meta name="claude:search" content="光った列に転がってくる大玉をよける、最大4人のローカル対戦3Dミニゲーム。壁に囲まれた四角いステージで、赤く光った2列に岩の大玉がまっすぐ転がり、当たるとペチャンコでアウト。最後に残った人がラウンド勝ち。ダッシュで相手を光った列に押し込める。よけゲー、サバイバル。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="boot" style="font:20px sans-serif;padding:24px">ゴロゴロ大玉を読み込み中…</div>
+<script src="../lib/party.js"></script>
+<script>
+{
+/* 調整用の数値 */
+const C={TIME:45,WARN_T:1.2,BOULDER_R:1.5,BOULDER_SPEED:10,SPAWN0:2.0,SPAWN_MIN:.8,SPAWN_DEC:.04,DOUBLE_AT:20,ACTIVE_MAX:4,HIT_STUN:.3,LOBBY_EVERY:2.8,AIM:.35,K_MIN:-6,K_MAX:5};
+let bands=[],spawnT=0,lit=[],pool=[],bandId=0;
+const gGone=new Set();
+const r2=v=>Math.round(v*100)/100;
+let gBall,gRing,mBall,mRing,mLitA,mLitB,gArrow,mArrow;
+
+/* 帯の中心線の座標（向きと直角の軸） */
+const perpOf=(b,x,z)=>b.dir==='x'?z:x;
+const alongOf=(b,x,z)=>b.dir==='x'?x:z;
+/* 大玉が通りすぎたあとか */
+function passed(b,x,z,m){return b.state==='roll'&&(alongOf(b,x,z)-b.pos)*b.s<-(C.BOULDER_R+(m||0));}
+/* 大玉がその地点に届くまでの秒数 */
+function eta(b,x,z,c){
+  const a=alongOf(b,x,z);
+  if(b.state==='warn')return b.t+(a*b.s+c.wallR+C.BOULDER_R)/C.BOULDER_SPEED;
+  return Math.max(0,((a-b.pos)*b.s-C.BOULDER_R)/C.BOULDER_SPEED);
+}
+
+function getObj(c){
+  let o=pool.find(q=>!q.used);
+  if(!o){
+    const T3=c.THREE;
+    const g=new T3.Group(),spin=new T3.Group();g.add(spin);
+    const ball=new T3.Mesh(gBall,mBall);ball.castShadow=true;spin.add(ball);
+    const r1=new T3.Mesh(gRing,mRing);spin.add(r1);
+    const r2=new T3.Mesh(gRing,mRing);r2.rotation.y=Math.PI/2;spin.add(r2);
+    const arrow=new T3.Mesh(gArrow,mArrow);
+    c.scene.add(g);c.scene.add(arrow);
+    o={g,spin,arrow};pool.push(o);
+  }
+  o.used=true;o.g.visible=false;o.arrow.visible=true;o.spin.rotation.set(0,0,0);
+  return o;
+}
+function freeObj(o){o.used=false;o.g.visible=false;o.arrow.visible=false;}
+function clearBands(){for(const b of bands)freeObj(b.obj);bands=[];for(const t of lit)t.m.material[2]=t.top;lit=[];}
+
+/* オンライン（ゲスト）：番号で帯を作る。見た目は stepBands がそのまま動かす */
+function makeBand(c,id,dir,k,s){
+  const b={id,dir,k,s,c:(k+.5)*c.T,state:'warn',t:C.WARN_T,pos:-s*(c.wallR+C.BOULDER_R),ph:0,obj:getObj(c)};
+  b.tiles=c.tiles.filter(t=>{const v=dir==='x'?t.j:t.i;return v===k||v===k+1;});
+  const ar=b.obj.arrow,ap=-s*(c.wallR-1.5);
+  ar.position.set(dir==='x'?ap:b.c,.06,dir==='x'?b.c:ap);
+  const dx=dir==='x'?s:0,dz=dir==='x'?0:s;
+  ar.rotation.set(0,Math.atan2(-dz,dx),0);
+  return b;
+}
+
+function addBand(c){
+  if(bands.length>=C.ACTIVE_MAX)return false;
+  const free=dir=>{const ks=[];for(let k=C.K_MIN;k<=C.K_MAX;k++)if(!bands.some(b=>b.dir===dir&&Math.abs(b.k-k)<2))ks.push(k);return ks;};
+  let dir=Math.random()<.5?'x':'z',ks=free(dir);
+  if(!ks.length){dir=dir==='x'?'z':'x';ks=free(dir);}
+  if(!ks.length)return false;
+  let k=ks[Math.random()*ks.length|0];
+  /* ときどき誰かの立っている列をねらう */
+  const al=c.alive();
+  if(al.length&&Math.random()<C.AIM){
+    const q=al[Math.random()*al.length|0];
+    const idx=Math.round((dir==='x'?q.pos.z:q.pos.x)/c.T);
+    const want=Math.max(C.K_MIN,Math.min(C.K_MAX,idx-(Math.random()<.5?1:0)));
+    if(ks.includes(want))k=want;
+  }
+  const s=Math.random()<.5?1:-1;
+  const b={id:++bandId,dir,k,s,c:(k+.5)*c.T,state:'warn',t:C.WARN_T,pos:-s*(c.wallR+C.BOULDER_R),ph:0,obj:getObj(c)};
+  b.tiles=c.tiles.filter(t=>{const v=dir==='x'?t.j:t.i;return v===k||v===k+1;});
+  const ar=b.obj.arrow,ap=-s*(c.wallR-1.5);
+  ar.position.set(dir==='x'?ap:b.c,.06,dir==='x'?b.c:ap);
+  const dx=dir==='x'?s:0,dz=dir==='x'?0:s;
+  ar.rotation.set(0,Math.atan2(-dz,dx),0);
+  bands.push(b);
+  c.sfx.tick();
+  return true;
+}
+
+function stepBands(c,dt,canHit){
+  const R=C.BOULDER_R;
+  for(let n=bands.length-1;n>=0;n--){
+    const b=bands[n];
+    if(b.state==='warn'){
+      b.t-=dt;
+      const u=1-Math.max(0,b.t)/C.WARN_T;
+      b.ph+=dt*(7+u*20);
+      b.obj.arrow.visible=Math.sin(b.ph)>-.4;
+      if(b.t<=0){
+        b.state='roll';b.obj.g.visible=true;b.obj.arrow.visible=false;
+        c.tone(70,.5,'sawtooth',.06,40);c.shake(.15);
+      }
+    }else{
+      const prev=b.pos;
+      b.pos+=b.s*C.BOULDER_SPEED*dt;
+      const roll=(b.pos-prev)/R;
+      if(b.dir==='x')b.obj.spin.rotation.z-=roll;else b.obj.spin.rotation.x+=roll;
+      if(Math.random()<dt*30&&Math.abs(b.pos)<c.wallR){
+        const bx=b.dir==='x'?b.pos-b.s*R:b.c+(Math.random()-.5)*2,bz=b.dir==='x'?b.c+(Math.random()-.5)*2:b.pos-b.s*R;
+        c.particle(bx,.2,bz,0xd9b98a,(Math.random()-.5)*2,Math.random()*2+1,(Math.random()-.5)*2,.5,true,1.6);
+      }
+      if(canHit){
+        for(const p of c.alive()){
+          if(Math.abs(perpOf(b,p.pos.x,p.pos.z)-b.c)>=c.T)continue;
+          if(Math.abs(alongOf(b,p.pos.x,p.pos.z)-b.pos)>=R+p.r*.6)continue;
+          if(p.pos.y-p.r>R*2)continue;
+          c.burst(p.pos.x,.3,p.pos.z,0xffffff,14,8);c.wave(p.pos.x,p.pos.z,c.COL[p.i],14);
+          c.sfx.boom();c.shake(.5);
+          c.eliminate(p,`${p.name} が ペチャンコ！`);
+        }
+      }
+      if(b.pos*b.s>c.wallR+R+1){freeObj(b.obj);bands.splice(n,1);continue;}
+    }
+    const o=b.obj;
+    o.g.position.set(b.dir==='x'?b.pos:b.c,R,b.dir==='x'?b.c:b.pos);
+  }
+  /* 光るタイル */
+  for(const t of lit)t.m.material[2]=t.top;
+  lit=[];
+  for(const b of bands){
+    const on=b.state==='roll'||Math.sin(b.ph)>-.4;
+    for(const t of b.tiles){
+      if(passed(b,t.x,t.z,-R*.5))continue;
+      if(t.m.material[2]===mLitA)continue;
+      t.m.material[2]=on?mLitA:mLitB;lit.push(t);
+    }
+  }
+}
+
+Party.start({
+  title:'ゴロゴロ大玉',
+  lead:'光った列に大玉が転がってくる。つぶされずに最後まで残った人がラウンド勝ち。',
+  howto:'大玉はジャンプでは越えられません。ダッシュで相手を光った列に押し込みましょう。',
+  mode:'survive',time:C.TIME,camera:'fixed',
+  arena:{shape:'square',size:6,walls:true,top:[0xf3e2bf,0xe8d1a6],side:0xb5643c,wall:0xfff2dc,sky:'linear-gradient(#ff9a5a 0%,#ffc98a 50%,#fff0cf 100%)',fog:0xffdcae},
+  init(c){
+    const T3=c.THREE,R=C.BOULDER_R;
+    gBall=new T3.IcosahedronGeometry(R,1);
+    gRing=new T3.TorusGeometry(R*1.01,.11,6,28);
+    mBall=new T3.MeshToonMaterial({color:0x8c6a52});
+    mRing=new T3.MeshToonMaterial({color:0x5b4334});
+    mLitA=new T3.MeshToonMaterial({color:0xff4a3d,emissive:0xb0140a,emissiveIntensity:.55});
+    mLitB=new T3.MeshToonMaterial({color:0xffb59e,emissive:0x6a2010,emissiveIntensity:.25});
+    const sh=new T3.Shape();
+    sh.moveTo(1.1,0);sh.lineTo(-.1,.95);sh.lineTo(-.1,.42);sh.lineTo(-1.0,.42);sh.lineTo(-1.0,-.42);sh.lineTo(-.1,-.42);sh.lineTo(-.1,-.95);sh.closePath();
+    gArrow=new T3.ShapeGeometry(sh);gArrow.rotateX(-Math.PI/2);
+    mArrow=new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthWrite:false});
+  },
+  round(c){clearBands();spawnT=1.0;},
+  lobby(c,dt){
+    spawnT-=dt;
+    if(spawnT<=0){spawnT=C.LOBBY_EVERY;addBand(c);}
+  },
+  update(c,dt){
+    spawnT-=dt;
+    if(spawnT<=0){
+      spawnT=Math.max(C.SPAWN_MIN,C.SPAWN0-C.SPAWN_DEC*c.S.time);
+      addBand(c);
+      if(c.S.time>=C.DOUBLE_AT)addBand(c);
+    }
+    if(c.S.time>=C.DOUBLE_AT&&c.S.time-dt<C.DOUBLE_AT){c.toast('大玉が2つずつ来るぞ！');c.sfx.go();}
+  },
+  frame(c,dt){
+    const m=c.S.mode;
+    if(m==='play'||m==='lobby'||m==='roundEnd'||m==='result')stepBands(c,dt,m==='play'||m==='lobby');
+  },
+  onHit(a,v,c){v.stunT=C.HIT_STUN;},
+  netPack(c){return bands.map(b=>[b.id,b.dir==='x'?0:1,b.k,b.s,b.state==='roll'?1:0,r2(b.state==='roll'?b.pos:b.t),r2(b.ph%6.2832)]);},
+  netUnpack(c,d){
+    /* 別のゲームの古い状態が届いたときは無視する */
+    if(!Array.isArray(d)||!d.every(e=>Array.isArray(e)&&e.length===7))return;
+    const seen=new Set();
+    for(const e of d){
+      const [id,dir,k,s,st,v,ph]=e;seen.add(id);
+      if(gGone.has(id))continue;
+      let b=bands.find(q=>q.id===id);
+      if(!b){b=makeBand(c,id,dir?'z':'x',k,s);bands.push(b);}
+      if(st){
+        if(b.state!=='roll'){b.state='roll';b.obj.g.visible=true;b.obj.arrow.visible=false;b.pos=v;c.tone(70,.5,'sawtooth',.06,40);c.shake(.15);}
+        else if(Math.abs(b.pos-v)>2)b.pos=v;
+        else if((v-b.pos)*b.s>0)b.pos+=(v-b.pos)*.5;
+      }else if(b.state==='warn'){b.t=v;b.ph=ph;}
+    }
+    for(let n=bands.length-1;n>=0;n--)if(!seen.has(bands[n].id)){freeObj(bands[n].obj);bands.splice(n,1);}
+    for(const id of gGone)if(!seen.has(id))gGone.delete(id);
+  },
+  netFrame(c,dt){
+    const before=bands.map(b=>b.id);
+    stepBands(c,dt,false);
+    for(const id of before)if(!bands.some(b=>b.id===id))gGone.add(id);
+  },
+  ai(p,c){
+    const T=c.T,px=p.pos.x,pz=p.pos.z,lim=c.wallR-1;
+    const covering=(x,z,m)=>bands.filter(b=>Math.abs(perpOf(b,x,z)-b.c)<T+m&&!passed(b,x,z,.5));
+    const on=covering(px,pz,p.r*.4);
+    if(on.length){
+      let b=on[0];for(const q of on)if(eta(q,px,pz,c)<eta(b,px,pz,c))b=q;
+      const v=perpOf(b,px,pz)-b.c,first=v>=0?1:-1;
+      let goal=null;
+      for(const side of[first,-first]){
+        const tv=b.c+side*(T+1.1);
+        if(Math.abs(tv)>lim)continue;
+        const gx=b.dir==='x'?px:tv,gz=b.dir==='x'?tv:pz;
+        if(covering(gx,gz,.2).some(q=>q!==b&&eta(q,gx,gz,c)<1.2))continue;
+        goal=[gx,gz];break;
+      }
+      if(!goal){const tv=b.c+first*(T+1.1);goal=b.dir==='x'?[px,tv]:[tv,pz];}
+      return {goal,dash:eta(b,px,pz,c)<.6};
+    }
+    /* 押し込める相手 */
+    for(const q of c.alive()){
+      if(q===p||Math.hypot(q.pos.x-px,q.pos.z-pz)>4)continue;
+      for(const b of bands){
+        if(passed(b,q.pos.x,q.pos.z,0))continue;
+        const qv=perpOf(b,q.pos.x,q.pos.z),pv=perpOf(b,px,pz);
+        if(Math.abs(qv-b.c)<T*3&&Math.sign(qv-pv)===Math.sign(b.c-qv)&&Math.abs(pv-b.c)>T+.6)return c.chase(p,q,.6);
+      }
+    }
+    /* 安全なタイルへ（光った帯の上や、帯の向こう側は選ばない） */
+    const cost=(x,z)=>{
+      let s=0;
+      for(const b of bands){
+        if(passed(b,x,z,.5)&&passed(b,px,pz,.5))continue;
+        const d=Math.abs(perpOf(b,x,z)-b.c);
+        if(d<T+.9)s+=100;else if(d<T+2.6)s+=3;
+        if(Math.sign(perpOf(b,x,z)-b.c)!==Math.sign(perpOf(b,px,pz)-b.c)&&Math.min(eta(b,x,z,c),eta(b,px,pz,c))<3)s+=60;
+      }
+      return s;
+    };
+    const sf=p.data.safe;
+    if(!sf||Math.random()<.3||cost(sf[0],sf[1])>=50){
+      let best=null,bs=1e9;
+      for(const t of c.tiles){
+        if(Math.abs(t.x)>lim||Math.abs(t.z)>lim)continue;
+        const s=Math.hypot(t.x,t.z)*.3+Math.hypot(t.x-px,t.z-pz)*.35+Math.random()*1.2+cost(t.x,t.z);
+        if(s<bs){bs=s;best=t;}
+      }
+      p.data.safe=best?[best.x,best.z]:[0,0];
+    }
+    return {goal:p.data.safe};
+  }
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>コインラッシュ</title>
+<meta name="claude:search" content="空から降ってくるコインを丸いロボで集める、最大4人のローカル対戦3Dミニゲーム。40秒でいちばん多く集めた人がラウンド勝ち。ダッシュで体当たりすると相手のコインをばらまける。パーティーゲーム、コイン集め。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="boot" style="font:20px sans-serif;padding:24px">コインラッシュを読み込み中…</div>
+<script src="../lib/party.js"></script>
+<script>
+{
+/* 調整用の数値 */
+const C={spawnEvery:.28,maxCoins:28,starChance:.07,starValue:5,dropBase:3,dropRate:.25};
+let coins=[],spawnT=0,gCoin,mGold,mStar;
+const lost=new Map();
+let coinId=0;
+const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
+const gMap=new Map(),gFree=[];   // ゲスト側：id -> 表示用コイン
+
+function addCoin(c,x,z,opt){
+  opt=opt||{};
+  const star=!!opt.star;
+  const m=new c.THREE.Mesh(gCoin,star?mStar:mGold);
+  m.castShadow=true;m.scale.setScalar(star?1.6:1);
+  c.scene.add(m);
+  const k={id:coinId=(coinId+1)%1000,m,x,z,y:opt.y==null?12+Math.random()*4:opt.y,vx:opt.vx||0,vy:opt.vy||0,vz:opt.vz||0,v:star?C.starValue:1,landed:false,delay:opt.delay||0,ph:Math.random()*6,life:14};
+  m.position.set(x,k.y,z);coins.push(k);
+}
+function removeCoin(c,n){c.scene.remove(coins[n].m);coins.splice(n,1);}
+function clearCoins(c){for(const k of coins)c.scene.remove(k.m);coins=[];}
+
+Party.start({
+  title:'コインラッシュ',
+  lead:'空から降ってくるコインを集めよう。40秒でいちばん多く持っていた人がラウンド勝ち。',
+  howto:'金のコインは1枚、ピンクの大きなコインは5枚ぶん。ダッシュで体当たりすると、相手のコインをばらまかせて横取りできます。',
+  mode:'score',time:40,
+  arena:{shape:'square',size:6,walls:true,top:[0xfff3c4,0xffe08a],side:0xe0a24f,wall:0xfff7e4},
+  camera:'fixed',
+  resultLabel:'合計コイン',
+  init(c){
+    gCoin=new c.THREE.CylinderGeometry(.46,.46,.13,22);gCoin.rotateX(Math.PI/2);
+    mGold=new c.THREE.MeshToonMaterial({color:0xffc928,emissive:0x8a5a00,emissiveIntensity:.35});
+    mStar=new c.THREE.MeshToonMaterial({color:0xff7ab8,emissive:0x8a2050,emissiveIntensity:.35});
+  },
+  round(c){clearCoins(c);spawnT=0;},
+  update(c,dt){
+    spawnT-=dt;
+    if(spawnT<=0&&coins.length<C.maxCoins){
+      spawnT=C.spawnEvery*(c.S.time>30?.6:1);
+      const t=c.randomTile();if(t)addCoin(c,t.x+(Math.random()-.5),t.z+(Math.random()-.5),{star:Math.random()<C.starChance});
+    }
+    for(let n=coins.length-1;n>=0;n--){
+      const k=coins[n];
+      if(k.delay>0||k.y>2.2)continue;
+      for(const p of c.alive()){
+        if(Math.hypot(p.pos.x-k.x,p.pos.z-k.z)<p.r+.45&&Math.abs(p.pos.y-k.y)<1.6){
+          p.score+=k.v;c.sfx.coin();
+          for(let q=0;q<6;q++)c.particle(k.x,k.y,k.z,k.v>1?0xff7ab8:0xffd84a,(Math.random()-.5)*5,Math.random()*5+2,(Math.random()-.5)*5,.4,true,.8);
+          removeCoin(c,n);break;
+        }
+      }
+    }
+  },
+  frame(c,dt){
+    const lim=c.wallR-.5;
+    for(let n=coins.length-1;n>=0;n--){
+      const k=coins[n];
+      k.delay-=dt;k.ph+=dt;
+      if(k.landed)k.life-=dt;
+      if(k.life<=0){removeCoin(c,n);continue;}
+      if(!k.landed){
+        k.vy+=-22*dt;k.x+=k.vx*dt;k.z+=k.vz*dt;k.y+=k.vy*dt;
+        if(Math.abs(k.x)>lim){k.x=Math.sign(k.x)*lim;k.vx*=-.6;}
+        if(Math.abs(k.z)>lim){k.z=Math.sign(k.z)*lim;k.vz*=-.6;}
+        if(k.y<=.55&&k.vy<0){if(Math.abs(k.vy)>4){k.vy*=-.35;k.vx*=.6;k.vz*=.6;}else{k.y=.55;k.landed=true;}}
+      }
+      k.m.position.set(k.x,k.landed?.55+Math.sin(k.ph*3)*.08:k.y,k.z);
+      k.m.rotation.y+=dt*(k.landed?3:9);
+      k.m.visible=k.life>2.5||Math.sin(k.life*20)>0;
+    }
+  },
+  onHit(att,vic,c){
+    const n=Math.min(vic.score,C.dropBase+Math.floor(vic.score*C.dropRate));
+    if(n<=0)return;
+    vic.score-=n;
+    for(let q=0;q<n;q++){
+      const a=Math.random()*Math.PI*2,s=3+Math.random()*4;
+      addCoin(c,vic.pos.x,vic.pos.z,{y:vic.pos.y+.6,vx:Math.cos(a)*s,vz:Math.sin(a)*s,vy:6+Math.random()*4,delay:.45});
+    }
+    c.toast(`${vic.name} のコインが ${n}枚 ちらばった！`);
+  },
+  hud:p=>p.score+'枚',
+  /* オンライン：着地したコインは [id,x,z,flags]、落下中は高さと速度も付けて配る（ゲストは重力で補間）
+     落下中：[id,x,z,flags,y,vy] または横向きの速度があれば [id,x,z,flags,y,vy,vx,vz]
+     flags: 1=星 2=着地 4=点滅中 */
+  netPack(c){
+    return coins.map(k=>{
+      const f=(k.v>1?1:0)|(k.landed?2:0)|(k.life<=2.5?4:0);
+      if(k.landed)return [k.id,r2(k.x),r2(k.z),f];
+      const a=[k.id,r2(k.x),r2(k.z),f,r1(k.y),r1(k.vy)];
+      if(k.vx||k.vz)a.push(r1(k.vx),r1(k.vz));
+      return a;
+    });
+  },
+  netUnpack(c,d){
+    if(!Array.isArray(d))return;
+    const seen=new Set();
+    for(const a of d){
+      const id=a[0],f=a[3];seen.add(id);
+      let k=gMap.get(id);
+      if(!k){
+        k=gFree.pop();
+        if(!k){k={m:new c.THREE.Mesh(gCoin,mGold)};k.m.castShadow=true;}
+        Object.assign(k,{ph:Math.random()*6});c.scene.add(k.m);gMap.set(id,k);
+      }
+      const star=!!(f&1);k.m.material=star?mStar:mGold;k.m.scale.setScalar(star?1.6:1);
+      k.x=a[1];k.z=a[2];k.landed=!!(f&2);k.blink=!!(f&4);
+      if(!k.landed){k.y=a[4];k.vy=a[5];k.vx=a[6]||0;k.vz=a[7]||0;}else k.y=.55;
+    }
+    for(const [id,k] of gMap)if(!seen.has(id)){c.scene.remove(k.m);gMap.delete(id);gFree.push(k);}
+  },
+  netFrame(c,dt){
+    const lim=c.wallR-.5;
+    for(const k of gMap.values()){
+      k.ph+=dt;
+      if(!k.landed){
+        k.vy+=-22*dt;k.x+=k.vx*dt;k.z+=k.vz*dt;k.y+=k.vy*dt;
+        if(Math.abs(k.x)>lim){k.x=Math.sign(k.x)*lim;k.vx*=-.6;}
+        if(Math.abs(k.z)>lim){k.z=Math.sign(k.z)*lim;k.vz*=-.6;}
+        if(k.y<=.55&&k.vy<0){if(Math.abs(k.vy)>4){k.vy*=-.35;k.vx*=.6;k.vz*=.6;}else{k.y=.55;k.vy=0;k.vx=0;k.vz=0;}}
+      }
+      k.m.position.set(k.x,k.landed?.55+Math.sin(k.ph*3)*.08:k.y,k.z);
+      k.m.rotation.y+=dt*(k.landed?3:9);
+      k.m.visible=!k.blink||Math.sin(k.ph*20)>0;
+    }
+  },
+  ai(p,c){
+    let best=null,bv=0;
+    for(const k of coins){
+      if(k.y>3&&!k.landed&&k.vy<0&&k.y>8)continue;
+      const d=Math.hypot(k.x-p.pos.x,k.z-p.pos.z);
+      const v=k.v/(d+1.5);
+      if(v>bv){bv=v;best=k;}
+    }
+    const rich=c.alive().filter(q=>q!==p&&q.score>=4&&Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z)<4.2);
+    if(rich.length&&Math.random()<p.ai.skill*.4){const q=rich[0];return {goal:[q.pos.x,q.pos.z],dash:true,dashAt:q};}
+    if(best)return {goal:[best.x,best.z]};
+    return {goal:[0,0]};
+  }
+});
+}
+</script>
+</body>
+</html>

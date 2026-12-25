@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あしあとガラガラ</title>
+<meta name="claude:search" content="歩いたところの床がすぐに崩れて落ちていく、最大4人のローカル対戦3Dミニゲーム。ジャンプ中は床が減らず、ダッシュで相手を穴に突き落とせる。最後まで立っていた人がラウンド勝ち。床崩し、サバイバル、パーティーゲーム。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="boot" style="font:20px sans-serif;padding:24px">あしあとガラガラを読み込み中…</div>
+<script src="../lib/party.js"></script>
+<script>
+{
+/* 調整用の数値 */
+const C={grace:1.5,trailDelay:.6,shrinkAt:40,shrinkEvery:2.0,spawnTiles:3};
+const DIRS=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(([x,z])=>{const l=Math.hypot(x,z);return [x/l,z/l];});
+let trailMats=[],shrinkT=0,shrinking=false,graceDone=false;
+const pending=[];
+/* オンライン（ゲスト）：足あとタイルの番号 → 色（プレイヤー番号） */
+const gPend=new Map();let gFlags=-1;
+
+/* 足あと：崩れるまでの間も「立てる床」なので state は 0 のまま、自前で数えて落とす */
+function okAt(c,x,z){const t=c.tileAt(x,z);return !!t&&t.state===0&&t.data.pend==null;}
+
+function ring(t){return Math.max(Math.abs(t.i),Math.abs(t.j));}
+function holesAround(c,x,z){
+  let n=0;for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;if(!okAt(c,x+di*c.T,z+dj*c.T))n++;}
+  return n;
+}
+
+Party.start({
+  title:'あしあとガラガラ',
+  lead:'歩いたところの床がすぐに崩れて落ちていく。最後まで立っていた人がラウンド勝ち。',
+  howto:'ジャンプ中は床が減りません。ダッシュで相手を穴に突き落とせます。落ちかけたら空中ダッシュで戻りましょう。',
+  mode:'survive',
+  arena:{shape:'square',size:8,walls:false,top:[0xdff7ec,0xffffff],side:0x2f7d5b,sky:'linear-gradient(#3a4a8c 0%,#f3a6b8 55%,#ffe2b8 100%)',fog:0xe8b8c8},
+  phys:{maxSpd:7},
+  spawn(idx,n,c){
+    const a=Math.PI*.75+idx*Math.PI*2/n,r=C.spawnTiles*c.T;
+    return [Math.cos(a)*r,Math.sin(a)*r];
+  },
+  init(c){
+    const T3=c.THREE;
+    /* 足あとの色（プレイヤー色を少し明るく） */
+    trailMats=c.COL.map(col=>new T3.MeshToonMaterial({color:new T3.Color(col).lerp(new T3.Color(0xffffff),.15)}));
+  },
+  round(c){shrinkT=0;shrinking=false;graceDone=false;pending.length=0;},
+  update(c,dt){
+    const S=c.S;
+    if(S.time<C.grace)return;
+    if(!graceDone){graceDone=true;c.toast('床が崩れはじめた！');c.tone(300,.25,'sawtooth',.05,180);}
+    for(const p of c.alive()){
+      if(!p.grounded)continue;
+      const t=c.tileAt(p.pos.x,p.pos.z);
+      if(t&&t.state===0&&t.data.pend==null){
+        t.data.pend=C.trailDelay;t.data.own=p.i;pending.push(t);
+        t.m.material[2]=trailMats[p.i];
+        if(Math.random()<.35)c.particle(t.x+(Math.random()-.5)*1.2,.1,t.z+(Math.random()-.5)*1.2,c.COL[p.i],(Math.random()-.5)*2,1.5+Math.random(),(Math.random()-.5)*2,.4,true,.8);
+      }
+    }
+    for(let k=pending.length-1;k>=0;k--){
+      const t=pending[k];
+      if(t.state!==0||t.data.pend==null){pending.splice(k,1);continue;}
+      t.data.pend-=dt;
+      t.m.position.x=t.x+(Math.random()-.5)*.08;t.m.position.z=t.z+(Math.random()-.5)*.08;
+      if(t.data.pend<=0){t.state=2;t.vy=0;t.m.position.x=t.x;t.m.position.z=t.z;pending.splice(k,1);}
+    }
+    /* 保険：時間がかかりすぎたら外周から崩す */
+    if(S.time>=C.shrinkAt){
+      if(!shrinking){shrinking=true;shrinkT=0;c.showBig('外から崩れるぞ！','#ffe066',1.2);c.sfx.boom();c.shake(.4);}
+      shrinkT-=dt;
+      if(shrinkT<=0){
+        shrinkT=C.shrinkEvery;
+        let mx=-1;for(const t of c.tiles)if(t.state===0&&t.data.pend==null)mx=Math.max(mx,ring(t));
+        if(mx>=0){for(const t of c.tiles)if(t.state===0&&t.data.pend==null&&ring(t)===mx)c.dropTile(t,1.0);c.tone(200,.3,'square',.05,90);c.shake(.2);}
+      }
+    }
+  },
+  solid(p,c){
+    /* CPU の踏みとどまり：歩いて穴に入りそうなら止まる（ときどき失敗する）。ダッシュ中・はじかれ中は効かない */
+    if(!p.cpu||!p.grounded||p.knockT>0||p.dashT>0||c.tileAt(p.pos.x,p.pos.z))return;
+    const now=c.S.clock;
+    if(!(p.data.guardT>now)){p.data.guardT=now+1.5;p.data.guard=Math.random()<.82+p.ai.skill*.15;}
+    if(!p.data.guard)return;
+    const h=1/120;p.pos.x-=p.vel.x*h;p.pos.z-=p.vel.z*h;p.vel.x*=-.2;p.vel.z*=-.2;
+    p.data.blocked=now;p.ai.think=Math.min(p.ai.think,.03);
+  },
+  onHit(a,v,c){
+    c.burst(v.pos.x,v.pos.y,v.pos.z,c.COL[a.i],8,6);
+  },
+  /* オンライン：崩れかけの足あと（タイル番号と色）と、合図の状態をゲストに渡す */
+  netPack(c){
+    const L=[];
+    for(const t of pending)if(t.state===0&&t.data.pend!=null)L.push(c.tiles.indexOf(t),t.data.own==null?0:t.data.own);
+    return [(graceDone?1:0)|(shrinking?2:0),L];
+  },
+  netUnpack(c,d){
+    /* 別のゲームの古い状態が届いたときは無視する */
+    if(!Array.isArray(d)||d.length!==2||!Array.isArray(d[1]))return;
+    const [f,L]=d,now=new Map();
+    for(let n=0;n+1<L.length;n+=2)now.set(L[n],L[n+1]);
+    for(const [idx,pi] of now){const t=c.tiles[idx];if(!t)continue;if(t.state===0)t.m.material[2]=trailMats[pi]||t.top;gPend.set(idx,pi);}
+    for(const [idx,pi] of gPend){
+      if(now.has(idx))continue;
+      const t=c.tiles[idx];gPend.delete(idx);if(!t)continue;
+      t.m.position.x=t.x;t.m.position.z=t.z;
+      if(t.state===0)t.m.material[2]=t.top;
+      else t.m.material[2]=trailMats[pi]||t.m.material[2];
+    }
+    if(gFlags>=0){
+      if((f&1)&&!(gFlags&1))c.tone(300,.25,'sawtooth',.05,180);
+      if((f&2)&&!(gFlags&2))c.shake(.4);
+    }
+    gFlags=f;
+  },
+  netFrame(c,dt){
+    for(const idx of gPend.keys()){
+      const t=c.tiles[idx];if(!t||t.state!==0)continue;
+      t.m.position.x=t.x+(Math.random()-.5)*.08;t.m.position.z=t.z+(Math.random()-.5)*.08;
+    }
+  },
+  roundEnd(w,c){
+    /* 勝者が決まったら崩れかけの床を止めて、勝った人が落ちないようにする */
+    for(const t of c.tiles)if(t.state===1||(t.state===0&&t.data.pend!=null)){t.state=0;t.t=0;t.data.pend=null;t.m.material[2]=t.top;t.m.position.set(t.x,-.5,t.z);}
+    pending.length=0;
+    if(w)c.wave(w.pos.x,w.pos.z,c.COL[w.i],14);
+  },
+  ai(p,c){
+    const T=c.T,x=p.pos.x,z=p.pos.z,others=c.alive().filter(q=>q!==p);
+    /* 穴のふちにいる相手を突き落としにいく */
+    const q=c.nearest(p,others);
+    if(q&&p.grounded){
+      const d=Math.hypot(q.pos.x-x,q.pos.z-z);
+      if(d<4&&d>.5&&holesAround(c,q.pos.x,q.pos.z)>=2){
+        const dx=(q.pos.x-x)/d,dz=(q.pos.z-z)/d;
+        if(okAt(c,x+dx*T,z+dz*T))return c.chase(p,q,.7);
+      }
+    }
+    const prev=p.data.dir;
+    let best=null,bv=-1e9;
+    for(const dir of DIRS){
+      /* 1〜3タイル先の安全さ（近いほど重い・途中で途切れたらそこまで） */
+      let v=0;
+      for(let k=1;k<=4;k++){if(!okAt(c,x+dir[0]*k*T,z+dir[1]*k*T))break;v+=(5-k)*1.2;}
+      /* 今の勢いのまま曲がっても、すぐ先が床かどうか */
+      if(c.safeAt(x+dir[0]*1.5+p.vel.x*.25,z+dir[1]*1.5+p.vel.z*.25))v+=3;
+      const px=x+dir[0]*2*T,pz=z+dir[1]*2*T;
+      /* その先の広さ（残っている床の多いほうへ） */
+      const ox=x+dir[0]*3.5*T,oz=z+dir[1]*3.5*T;let open=0;
+      for(let di=-2;di<=2;di++)for(let dj=-2;dj<=2;dj++)if(okAt(c,ox+di*T,oz+dj*T))open++;
+      v+=open*.18;
+      let md=12;for(const o of others)md=Math.min(md,Math.hypot(o.pos.x-px,o.pos.z-pz));
+      v+=md*.08;
+      v-=Math.hypot(px,pz)*.06;
+      if(prev&&prev===dir)v+=.6;
+      v+=Math.random()*.3;
+      if(v>bv){bv=v;best=dir;}
+    }
+    p.data.dir=best;
+    /* 1タイル先が穴で、その先2枚が床、しかも勢いがその向きに乗っているときだけ跳ぶ */
+    const along=(p.vel.x*best[0]+p.vel.z*best[1]);
+    /* ふちで止められたら、いちばん良い向きへダッシュで抜け出す */
+    if(p.grounded&&p.dashCd<=0&&c.S.clock-(p.data.blocked||-9)<.4){
+      let ok=true;for(let k=1;k<=3;k++)if(!c.tileAt(x+best[0]*k*T,z+best[1]*k*T))ok=false;
+      if(ok){p.data.blocked=-9;return {goal:[x+best[0]*3*T,z+best[1]*3*T],dash:true};}
+    }
+    const jump=p.grounded&&along>5&&!okAt(c,x+best[0]*T,z+best[1]*T)&&okAt(c,x+best[0]*2*T,z+best[1]*2*T)&&okAt(c,x+best[0]*3*T,z+best[1]*3*T);
+    return {goal:[x+best[0]*3*T,z+best[1]*3*T],jump};
+  }
+});
+}
+</script>
+</body>
+</html>

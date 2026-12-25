@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ボムタッチ</title>
+<meta name="claude:search" content="爆弾を持ったロボが他のロボに触ると爆弾が移る、最大4人のローカル対戦3Dミニゲーム。導火線が尽きたときに爆弾を持っていた人が脱落し、最後に残った人がラウンド勝ち。爆弾回し、鬼ごっこ。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="boot" style="font:20px sans-serif;padding:24px">ボムタッチを読み込み中…</div>
+<script src="../lib/party.js"></script>
+<script>
+{
+/* 調整用の数値 */
+const C={fuseMin:9,fuseMax:15,holderSpeed:1.12,passCd:.5,blast:4.5,nextWait:1.4};
+let holder=null,fuse=0,passCd=0,wait=0,tick=0,bomb,bombMat,spark;
+
+function give(c,p){
+  holder=p;passCd=C.passCd;
+  for(const q of c.players())q.speedMul=1;
+  if(p){p.speedMul=C.holderSpeed;c.sfx.pick();}
+}
+function newBomb(c){
+  const al=c.alive();
+  if(al.length<2){holder=null;return;}
+  fuse=C.fuseMin+Math.random()*(C.fuseMax-C.fuseMin);
+  give(c,al[Math.random()*al.length|0]);
+  c.toast(`${holder.name} に爆弾！`);
+}
+
+Party.start({
+  title:'ボムタッチ',
+  lead:'爆弾を持っている人が相手に触ると、爆弾が移る。爆発したときに持っていた人が脱落。最後まで残った人がラウンド勝ち。',
+  howto:'爆弾を持っていると少し速く走れます。導火線の残りは見えませんが、爆弾の点滅が速くなったら危険です。逃げる側はジャンプでかわせます。',
+  mode:'survive',
+  arena:{shape:'circle',size:6,walls:true,top:[0xeef3ff,0xd5e0ff],side:0x7d8bc4,wall:0xffd84a,sky:'linear-gradient(#5b3fb8 0%,#c56bd6 50%,#ffc2a1 100%)',fog:0xe8b8d8},
+  init(c){
+    const T3=c.THREE;
+    bomb=new T3.Group();
+    bombMat=new T3.MeshToonMaterial({color:0x2a2840});
+    const ball=new T3.Mesh(new T3.SphereGeometry(.42,24,16),bombMat);ball.castShadow=true;bomb.add(ball);
+    const cap=new T3.Mesh(new T3.CylinderGeometry(.12,.12,.14,10),new T3.MeshToonMaterial({color:0x8a8aa0}));cap.position.y=.44;bomb.add(cap);
+    const fz=new T3.Mesh(new T3.CylinderGeometry(.03,.03,.25,6),new T3.MeshToonMaterial({color:0xc8a070}));fz.position.set(.06,.6,0);fz.rotation.z=-.4;bomb.add(fz);
+    spark=new T3.Mesh(new T3.SphereGeometry(.09,8,6),new T3.MeshBasicMaterial({color:0xffe066}));spark.position.set(.12,.73,0);bomb.add(spark);
+    bomb.visible=false;c.scene.add(bomb);
+  },
+  round(c){holder=null;wait=.01;bomb.visible=false;for(const q of c.players())q.speedMul=1;},
+  update(c,dt){
+    passCd-=dt;
+    if(!holder||!holder.alive){
+      if(wait>0){wait-=dt;if(wait<=0)newBomb(c);}
+      else{wait=C.nextWait;holder=null;}
+      return;
+    }
+    fuse-=dt;
+    const rate=fuse<3?10:fuse<6?5:2.5;
+    tick-=dt;if(tick<=0){tick=1/rate;if(fuse<6)c.sfx.tick();}
+    if(fuse<=0){
+      const h=holder;holder=null;wait=C.nextWait;
+      c.sfx.boom();c.wave(h.pos.x,h.pos.z,0xff7a3d,12);c.shake(.8);
+      c.burst(h.pos.x,h.pos.y+.5,h.pos.z,0xff7a3d,26,12);c.burst(h.pos.x,h.pos.y+.5,h.pos.z,0x2a2840,12,8);
+      for(const o of c.alive()){
+        if(o===h)continue;
+        const dx=o.pos.x-h.pos.x,dz=o.pos.z-h.pos.z,d=Math.hypot(dx,dz)||.01;
+        if(d<C.blast){const k=(1-d/C.blast)*12+4;o.vel.x+=dx/d*k;o.vel.z+=dz/d*k;o.vel.y+=5;o.knockT=.6;o.hitT=.5;}
+      }
+      h.speedMul=1;
+      c.eliminate(h,`${h.name} どかーん！`);
+    }
+  },
+  frame(c,dt){
+    if(holder&&holder.alive&&(c.playing||c.S.mode==='roundEnd')){
+      bomb.visible=true;
+      bomb.position.set(holder.pos.x,holder.pos.y+holder.r+.85+Math.sin(c.S.clock*8)*.06,holder.pos.z);
+      bomb.rotation.y+=dt*2;
+      const rate=fuse<3?10:fuse<6?5:2.5;
+      bombMat.color.setHex(Math.sin(c.S.clock*rate*Math.PI)>0?0xff3b3b:0x2a2840);
+      spark.scale.setScalar(.8+Math.random()*.7);
+      if(Math.random()<.5)c.particle(bomb.position.x+.12,bomb.position.y+.75,bomb.position.z,0xffc04a,(Math.random()-.5)*2,2+Math.random()*2,(Math.random()-.5)*2,.3,true,.5);
+    }else bomb.visible=false;
+  },
+  onContact(a,b,c){
+    if(passCd>0||!holder)return;
+    if(holder===a)give(c,b);else if(holder===b)give(c,a);
+  },
+  hud:p=>p===holder?'爆弾':'',
+  /* オンライン：持ち主の番号と導火線の残り（点滅の速さ用）だけ配る */
+  netPack(c){return holder&&holder.alive?[holder.i,Math.round(fuse*10)/10]:[-1,0];},
+  netUnpack(c,d){
+    if(!Array.isArray(d))return;
+    holder=d[0]>=0?(c.players().find(p=>p.i===d[0])||null):null;fuse=d[1];
+  },
+  netFrame(c,dt){if(holder)fuse-=dt;this.frame(c,dt);},
+  ai(p,c){
+    if(!holder)return {goal:[p.pos.x*.7,p.pos.z*.7]};
+    if(p===holder){const q=c.nearest(p);return c.chase(p,q,.6);}
+    const h=holder,dh=Math.hypot(h.pos.x-p.pos.x,h.pos.z-p.pos.z);
+    const jump=dh<2.4&&h.dashT>0&&Math.random()<p.ai.skill;
+    if(dh>8)return {goal:[p.pos.x*.9,p.pos.z*.9],jump};
+    let best=null,bv=-1e9;
+    for(let k=0;k<12;k++){
+      const a=k/12*Math.PI*2,x=p.pos.x+Math.cos(a)*3,z=p.pos.z+Math.sin(a)*3;
+      if(!c.inArena(x,z,1.2))continue;
+      const v=Math.hypot(x-h.pos.x,z-h.pos.z)-Math.hypot(x,z)*.15;
+      if(v>bv){bv=v;best=[x,z];}
+    }
+    return {goal:best||[0,0],jump};
+  }
+});
+}
+</script>
+</body>
+</html>

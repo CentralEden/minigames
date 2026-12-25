@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ねむりの見張り番</title>
+<meta name="claude:search" content="眠そうな見張りロボが目を開けている間に動くとスタートに戻される、だるまさんがころんだ風の最大4人のローカル対戦3Dミニゲーム。ランプが緑の間に進み、黄色で止まる準備、赤で動いたらアウト。40秒でいちばん多くゴールした人がラウンド勝ち。パーティーゲーム、だるまさんがころんだ。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="boot" style="font:20px sans-serif;padding:24px">ねむりの見張り番を読み込み中…</div>
+<script src="../lib/party.js"></script>
+<script>
+{
+/* 調整用の数値 */
+const C={TIME:40,GREEN:[1.5,3.5],YELLOW:.6,RED:[1.2,2.4],RED_GRACE:.25,MOVE_LIMIT:1.2,CATCH_STUN:.5,GOAL_ROW:-6.5};
+const LAMP={green:0x3ee86a,yellow:0xffd21f,red:0xff2e3e};
+const SIGN={green:['すすめ！','#2ec45a'],yellow:['とまる準備！','#e0a800'],red:['うごくな！','#ff2e3e']};
+let phase='green',phaseT=0,phaseAge=0,phaseId=0,W=null,mStart,mGoal,zzz=[],zT=0,elEdge=null,elSign=null,lastSign='';
+
+function rand(r){return r[0]+Math.random()*(r[1]-r[0]);}
+function setPhase(c,ph){
+  phase=ph;phaseAge=0;phaseId++;
+  if(ph==='green'){phaseT=rand(C.GREEN);c.tone(520,.18,'sine',.06,700);}
+  else if(ph==='yellow'){phaseT=C.YELLOW;c.tone(1250,.07,'square',.06);c.tone(1250,.09,'square',.06,0,.12);}
+  else{phaseT=rand(C.RED);c.tone(180,.4,'sawtooth',.06,120);c.shake(.15);}
+}
+function startZ(c){return 7*c.T;}
+function sendBack(c,p,stun){
+  const lim=c.wallR-1;
+  const x=Math.max(-lim,Math.min(lim,p.pos.x));
+  p.pos.set(x,p.r,startZ(c));p.vel.set(0,0,0);p.dashT=0;p.knockT=0;
+  if(stun)p.stunT=C.CATCH_STUN;
+  c.wave(x,startZ(c),c.COL[p.i],7);
+}
+function sim(c,dt,live){
+  phaseT-=dt;phaseAge+=dt;
+  if(phaseT<=0)setPhase(c,phase==='green'?'yellow':phase==='yellow'?'red':'green');
+  for(const p of c.alive()){
+    if(phase==='red'&&phaseAge>=C.RED_GRACE&&Math.hypot(p.vel.x,p.vel.z)>C.MOVE_LIMIT){
+      c.burst(p.pos.x,p.pos.y,p.pos.z,0xff2e3e,14,6);
+      c.sfx.out();
+      sendBack(c,p,true);
+      c.toast(`${p.name} 見つかった！ スタートへ`);
+      W.alarm=.6;
+      continue;
+    }
+    if(p.pos.z<C.GOAL_ROW*c.T){
+      if(live)p.score++;
+      c.burst(p.pos.x,p.pos.y+.6,p.pos.z,0xffd84a,22,8);c.wave(p.pos.x,p.pos.z,0xffd84a,12);
+      c.sfx.coin();c.sfx.pick();
+      sendBack(c,p,false);
+    }
+  }
+}
+function decide(c){
+  const ps=c.players();if(!ps.length)return null;
+  const top=Math.max(...ps.map(p=>p.score));
+  const tied=ps.filter(p=>p.score===top).sort((a,b)=>a.pos.z-b.pos.z);
+  if(tied.length===1)return tied[0];
+  if(tied[1].pos.z-tied[0].pos.z<.5)return null;
+  return tied[0];
+}
+function makeWatcher(c){
+  const T3=c.THREE,g=new T3.Group();
+  const mBody=new T3.MeshToonMaterial({color:0x9a9cab}),mDark=new T3.MeshToonMaterial({color:0x4a4a5c});
+  const ped=new T3.Mesh(new T3.CylinderGeometry(2.4,2.9,2.2,20),mDark);ped.position.y=-1.1;ped.receiveShadow=true;g.add(ped);
+  const head=new T3.Group();head.position.y=2.0;g.add(head);
+  const body=new T3.Mesh(new T3.SphereGeometry(2.3,32,24),mBody);body.castShadow=true;head.add(body);
+  const face=new T3.Mesh(new T3.SphereGeometry(1.75,28,20),new T3.MeshToonMaterial({color:0x26243a}));face.scale.set(1.15,.75,.6);face.position.set(0,.25,1.45);head.add(face);
+  const eyes=[];
+  for(const x of[-.75,.75]){
+    const e=new T3.Group();e.position.set(x,.3,2.3);head.add(e);
+    const white=new T3.Mesh(new T3.SphereGeometry(.5,20,14),new T3.MeshBasicMaterial({color:0xffffff}));white.scale.z=.35;e.add(white);
+    const pupil=new T3.Mesh(new T3.SphereGeometry(.24,16,12),new T3.MeshBasicMaterial({color:0xff2e3e}));pupil.position.z=.16;pupil.scale.z=.4;e.add(pupil);
+    eyes.push({g:e,white,pupil});
+  }
+  /* 両側の柱に大きなランプ（顔をかくさない位置） */
+  const lampMat=new T3.MeshBasicMaterial({color:LAMP.green});
+  const haloMat=new T3.MeshBasicMaterial({color:LAMP.green,transparent:true,opacity:.35,depthWrite:false});
+  const halos=[];
+  for(const x of[-4.6,4.6]){
+    const post=new T3.Mesh(new T3.CylinderGeometry(.22,.3,4.4,10),mDark);post.position.set(x,2.2,.8);post.castShadow=true;g.add(post);
+    const cup=new T3.Mesh(new T3.CylinderGeometry(1.05,.8,.5,20),mDark);cup.position.set(x,4.35,.8);g.add(cup);
+    const lamp=new T3.Mesh(new T3.SphereGeometry(.95,24,16),lampMat);lamp.position.set(x,4.9,.8);g.add(lamp);
+    const halo=new T3.Mesh(new T3.SphereGeometry(1.35,24,16),haloMat);halo.position.copy(lamp.position);g.add(halo);halos.push(halo);
+  }
+  const ant=new T3.Mesh(new T3.CylinderGeometry(.09,.09,1.1,8),mDark);ant.position.set(0,2.6,-.4);ant.rotation.x=-.3;head.add(ant);
+  /* 両脇の耳ランプ */
+  const sideMat=new T3.MeshBasicMaterial({color:LAMP.green});
+  for(const x of[-2.35,2.35]){const s=new T3.Mesh(new T3.SphereGeometry(.42,16,12),sideMat);s.position.set(x,.3,.4);head.add(s);}
+  /* 床に見張りの視線（赤の間だけ光る帯） */
+  const beamMat=new T3.MeshBasicMaterial({color:0xff2e3e,transparent:true,opacity:0,depthWrite:false});
+  const beam=new T3.Mesh(new T3.PlaneGeometry(c.wallR*2,c.wallR*2),beamMat);beam.rotation.x=-Math.PI/2;beam.position.set(0,1.66,c.wallR+2.6);g.add(beam);
+  g.position.set(0,-1.6,-(c.wallR+2.6));
+  c.scene.add(g);
+  return {g,head,eyes,lampMat,haloMat,halos,sideMat,beamMat,open:0,alarm:0};
+}
+function zTexture(c){
+  const cv=document.createElement('canvas');cv.width=cv.height=64;
+  const x=cv.getContext('2d');x.font='800 52px "M PLUS Rounded 1c",sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.lineWidth=8;x.strokeStyle='#1d1b2e';x.strokeText('Z',32,34);x.fillStyle='#ffffff';x.fillText('Z',32,34);
+  return new c.THREE.CanvasTexture(cv);
+}
+
+const PH=['green','yellow','red'];let gSeen=false;
+function watchVisual(c,dt){
+    if(!W)return;
+    const show=c.S.mode==='countdown'?'green':phase;
+    const target=show==='green'?0:show==='yellow'?.45:1;
+    W.open+=(target-W.open)*Math.min(1,dt*(show==='red'?22:12));
+    const col=LAMP[show];
+    W.lampMat.color.setHex(col);W.sideMat.color.setHex(col);W.haloMat.color.setHex(col);
+    const blink=show==='yellow'?(Math.sin(c.S.clock*30)>0?1:.35):1;
+    W.haloMat.opacity=.35*blink;for(const h of W.halos)h.scale.setScalar(1+Math.sin(c.S.clock*6)*.08+(show==='red'?.2:0));
+    W.lampMat.color.multiplyScalar(show==='yellow'?(.6+.4*blink):1);
+    for(const e of W.eyes){
+      const o=Math.max(.08,W.open);
+      e.g.scale.set(1,o,1);
+      e.white.material.color.setHex(W.open<.15?0x55536a:0xffffff);
+      e.pupil.visible=W.open>.3;
+      e.pupil.scale.setScalar(show==='red'?1.15:.9);
+    }
+    W.alarm=Math.max(0,W.alarm-dt);
+    W.head.rotation.y=show==='red'?Math.sin(c.S.clock*1.6)*.18+(W.alarm>0?Math.sin(c.S.clock*40)*.05:0):Math.sin(c.S.clock*.7)*.05;
+    W.head.rotation.z=show==='green'?Math.sin(c.S.clock*1.2)*.12:0;
+    W.head.position.y=2+(show==='green'?Math.sin(c.S.clock*1.2)*.12:0);
+    W.beamMat.opacity=show==='red'?.12+.05*Math.sin(c.S.clock*8):0;
+    /* Zzz（ねむっている間だけ） */
+    zT-=dt;
+    if(show==='green'&&zT<=0){zT=.7;const z=zzz.find(q=>!q.on);if(z){z.on=true;z.t=0;z.s.visible=true;}}
+    for(const z of zzz){
+      if(!z.on)continue;
+      z.t+=dt;
+      const k=z.t/2;
+      z.s.position.set(W.g.position.x+1.8+Math.sin(z.t*3)*.4+k*1.5,W.g.position.y+4.2+k*2,W.g.position.z+1.5);
+      z.s.scale.setScalar(.9+k*1.4);z.s.material.opacity=Math.max(0,1-k)*(show==='green'?1:0);
+      if(k>=1||show!=='green'){z.on=false;z.s.visible=false;}
+    }
+    if(elEdge)elEdge.style.opacity=show!=='red'||c.S.mode==='roundEnd'||c.S.mode==='result'?0:(c.S.mode==='lobby'?.35:1);
+    if(elSign){
+      const v=c.S.mode==='result'?'':show;
+      if(v!==lastSign){
+        lastSign=v;elSign.style.display=v?'':'none';
+        if(v){elSign.firstChild.style.background=SIGN[v][1];elSign.lastChild.textContent=SIGN[v][0];elSign.lastChild.style.color=SIGN[v][1];}
+      }
+    }
+}
+
+Party.start({
+  title:'ねむりの見張り番',
+  lead:'見張りが目を開けている間に動くと、スタートに戻される。40秒でいちばん多くゴールした人がラウンド勝ち。',
+  howto:'ランプが黄色になったら止まる準備。押されて動いてもアウトです。同点のときはゴールに近い人の勝ち。',
+  note:'手前の白い列がスタート、奥の金色の列がゴールです。',
+  mode:'score',time:C.TIME,
+  arena:{shape:'square',size:7,walls:true,top:[0x8fd46a,0x7cc35a],side:0x4d8a3a,wall:0xffffff},
+  phys:{fric:7,accel:60},
+  camera:'fixed',
+  resultLabel:'合計ゴール',
+  hitLabel:'ダッシュ命中',
+  spawn(idx,n,c){return [(idx-(n-1)/2)*3.2,7*c.T];},
+  init(c){
+    const T3=c.THREE;
+    mStart=new T3.MeshToonMaterial({color:0xffffff});
+    mGoal=new T3.MeshToonMaterial({color:0xffc928,emissive:0x8a5a00,emissiveIntensity:.3});
+    W=makeWatcher(c);
+    const tex=zTexture(c);
+    for(let k=0;k<4;k++){const s=new T3.Sprite(new T3.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));s.visible=false;c.scene.add(s);zzz.push({s,t:0,on:false});}
+    const app=document.getElementById('app');
+    const st=document.createElement('style');
+    st.textContent=`#watchEdge{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 10px #ff2e3e,inset 0 0 90px 30px rgba(255,46,62,.55);opacity:0;transition:opacity .12s}
+#watchSign{position:absolute;top:12px;right:16px;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:999px;background:rgba(255,253,247,.94);font-weight:800;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.12);pointer-events:none}
+#watchSign i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+@media(max-width:720px){#watchSign{top:56px;font-size:15px}}`;
+    document.head.appendChild(st);
+    elEdge=document.createElement('div');elEdge.id='watchEdge';app.appendChild(elEdge);
+    elSign=document.createElement('div');elSign.id='watchSign';elSign.innerHTML='<i></i><span></span>';app.appendChild(elSign);
+  },
+  round(c){
+    for(const t of c.tiles){if(t.j===7)t.m.material[2]=mStart;else if(t.j===-7)t.m.material[2]=mGoal;}
+    phase='green';phaseT=rand(C.GREEN)+.5;phaseAge=0;
+  },
+  update(c,dt){
+    sim(c,dt,true);
+    if(c.S.time>=C.TIME)c.endRound(decide(c));
+  },
+  lobby(c,dt){sim(c,dt,false);},
+  frame(c,dt){watchVisual(c,dt);},
+  /* オンライン：見張りの状態（信号・目・警報）をゲストに渡す */
+  netPack(c){return [PH.indexOf(phase),phaseId,Math.round(W?W.alarm*100:0)/100];},
+  netUnpack(c,d){
+    /* 別のゲームの古い状態が届いたときは無視する */
+    if(!Array.isArray(d)||d.length!==3||typeof d[1]!=='number')return;
+    const ph=PH[d[0]]||'green';
+    if(gSeen&&d[1]!==phaseId)setPhase(c,ph);else phase=ph;
+    gSeen=true;phaseId=d[1];
+    if(W&&d[2]>W.alarm+.1)W.alarm=d[2];
+  },
+  netFrame(c,dt){watchVisual(c,dt);},
+  hud:p=>String(p.score),
+  ai(p,c){
+    const others=c.alive().filter(q=>q!==p);
+    const dist=q=>Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z);
+    if(phase==='red'){
+      const th=others.find(q=>q.dashT>0&&dist(q)<2.4);
+      return {goal:null,jump:!!th&&Math.random()<p.ai.skill};
+    }
+    if(phase==='yellow'){
+      if(p.ai.ph!==phaseId){p.ai.ph=phaseId;p.ai.react=.35-p.ai.skill*.3+(Math.random()<(1-p.ai.skill)*.9?.25+Math.random()*.3:0);}
+      if(phaseAge>=p.ai.react)return {goal:null};
+      return {goal:[p.pos.x,-12]};
+    }
+    const ahead=others.find(q=>q.pos.z<p.pos.z&&p.pos.z-q.pos.z<2.5&&Math.abs(q.pos.x-p.pos.x)<2.5&&Math.hypot(q.vel.x,q.vel.z)<1&&q.stunT<=0);
+    if(ahead)return c.chase(p,ahead,.4);
+    const late=phaseT<.5;
+    return {goal:[p.pos.x*.97,-12],dash:!late&&p.dashCd<=0&&Math.random()<p.ai.skill*.35};
+  }
+});
+}
+</script>
+</body>
+</html>

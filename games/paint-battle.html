@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ペイントバトル</title>
+<meta name="claude:search" content="走ったところの床が自分の色に塗られていく、最大4人のローカル対戦3Dミニゲーム。35秒でいちばん広く塗った人がラウンド勝ち。ダッシュで体当たりすると相手をしばらく動けなくできる。陣取り、塗りつぶしゲーム。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="boot" style="font:20px sans-serif;padding:24px">ペイントバトルを読み込み中…</div>
+<script src="../lib/party.js"></script>
+<script>
+{
+/* 調整用の数値 */
+const C={stun:1.1,bucketEvery:7,bucketRadius:2.3};
+let paint=[],count=[0,0,0,0],total=1,bucket=null,bucketT=0,gBucket;
+
+function setOwner(c,t,i){
+  const o=t.data.owner;
+  if(o===i)return false;
+  if(o!=null)count[o]--;
+  t.data.owner=i;count[i]++;
+  t.m.material[2]=paint[i];
+  return true;
+}
+const r2=v=>Math.round(v*100)/100;
+let gOwn='';   // ゲスト側：いま表示している塗り（1マス1文字）
+function makeBucket(c,x,z){
+  const g=new c.THREE.Group();
+  const body=new c.THREE.Mesh(gBucket,new c.THREE.MeshToonMaterial({color:0xffffff}));body.castShadow=true;g.add(body);
+  const top=new c.THREE.Mesh(new c.THREE.CylinderGeometry(.4,.4,.08,16),new c.THREE.MeshToonMaterial({color:0xff4d8d}));top.position.y=.36;g.add(top);
+  g.position.set(x,.6,z);c.scene.add(g);return {g,x,z,ph:0,top:top.material};
+}
+function removeBucket(c){if(bucket){c.scene.remove(bucket.g);bucket=null;}}
+
+Party.start({
+  title:'ペイントバトル',
+  lead:'走ったところが自分の色になる。35秒でいちばん広く塗った人がラウンド勝ち。',
+  howto:'相手の色の上を走れば塗り替えられます。ダッシュを当てると相手は少しのあいだ動けません。ときどき出るペンキ缶を取ると、まわりをまとめて塗れます。',
+  mode:'score',time:35,
+  arena:{shape:'square',size:7,walls:true,top:[0xf4f1ea,0xe6e1d6],side:0x9aa0b4,wall:0xffffff},
+  camera:'fixed',
+  resultLabel:'合計マス',
+  init(c){
+    paint=c.COL.map(col=>new c.THREE.MeshToonMaterial({color:new c.THREE.Color(col).multiplyScalar(.8)}));
+    total=c.tiles.length;
+    gBucket=new c.THREE.CylinderGeometry(.42,.34,.7,16);
+  },
+  round(c){count=[0,0,0,0];removeBucket(c);bucketT=4;},
+  update(c,dt){
+    for(const p of c.alive()){
+      if(!p.grounded)continue;
+      const t=c.tileAt(p.pos.x,p.pos.z);
+      if(t&&setOwner(c,t,p.i)&&Math.random()<.35)c.particle(t.x,.1,t.z,c.COL[p.i],(Math.random()-.5)*2,2.5,(Math.random()-.5)*2,.35,true,.8);
+    }
+    for(const p of c.players())p.score=count[p.i];
+    bucketT-=dt;
+    if(!bucket&&bucketT<=0){
+      const t=c.randomTile(t=>Math.abs(t.i)<6&&Math.abs(t.j)<6);
+      if(t){
+        bucket=makeBucket(c,t.x,t.z);
+      }
+    }
+    if(bucket){
+      for(const p of c.alive()){
+        if(Math.hypot(p.pos.x-bucket.x,p.pos.z-bucket.z)<p.r+.5&&p.pos.y<2.5){
+          c.sfx.pick();c.wave(p.pos.x,p.pos.z,c.COL[p.i],8);c.toast(`${p.name} ペンキ缶！`);
+          const R=C.bucketRadius*c.T;
+          for(const t of c.tiles)if(Math.hypot(t.x-p.pos.x,t.z-p.pos.z)<R)setOwner(c,t,p.i);
+          removeBucket(c);bucketT=C.bucketEvery;break;
+        }
+      }
+    }
+  },
+  frame(c,dt){
+    if(bucket){bucket.ph+=dt;bucket.g.position.y=.6+Math.sin(bucket.ph*3)*.12;bucket.g.rotation.y+=dt*1.5;bucket.top.color.setHex(c.COL[Math.floor(bucket.ph*4)%4]);}
+  },
+  /* オンライン：マスの持ち主を1マス1文字（0〜3、なしは '-'）とペンキ缶の位置を配る */
+  netPack(c){return [c.tiles.map(t=>t.data.owner==null?'-':t.data.owner).join(''),bucket?[r2(bucket.x),r2(bucket.z)]:0];},
+  netUnpack(c,d){
+    if(!Array.isArray(d))return;
+    const o=d[0]||'';
+    if(o!==gOwn){
+      c.tiles.forEach((t,k)=>{const ch=o[k]||'-';if(ch===gOwn[k])return;t.m.material[2]=ch==='-'?t.top:paint[+ch];});
+      gOwn=o;
+    }
+    const b=d[1];
+    if(b&&(!bucket||bucket.x!==b[0]||bucket.z!==b[1])){removeBucket(c);bucket=makeBucket(c,b[0],b[1]);}
+    else if(!b&&bucket)removeBucket(c);
+  },
+  netFrame(c,dt){this.frame(c,dt);},
+  onHit(att,vic,c){vic.stunT=C.stun;},
+  hud:p=>Math.round(count[p.i]/total*100)+'%',
+  ai(p,c){
+    if(bucket&&Math.hypot(bucket.x-p.pos.x,bucket.z-p.pos.z)<7)return {goal:[bucket.x,bucket.z]};
+    const near=c.nearest(p);
+    if(near&&near.stunT<=0&&Math.hypot(near.pos.x-p.pos.x,near.pos.z-p.pos.z)<3.2&&Math.random()<p.ai.skill*.3)return {goal:[near.pos.x,near.pos.z],dash:true,dashAt:near};
+    const ai=p.ai;
+    const g=ai.paintGoal;
+    const gt=g&&c.tileAt(g[0],g[1]);
+    if(!g||(gt&&gt.data.owner===p.i)||Math.hypot(g[0]-p.pos.x,g[1]-p.pos.z)<.6||Math.random()<.05){
+      let best=null,bv=-1e9;
+      for(let n=0;n<24;n++){
+        const t=c.tiles[Math.random()*c.tiles.length|0];
+        if(t.data.owner===p.i)continue;
+        const d=Math.hypot(t.x-p.pos.x,t.z-p.pos.z);
+        const v=-d+(t.data.owner!=null?2:0)+Math.random()*2;
+        if(v>bv){bv=v;best=t;}
+      }
+      ai.paintGoal=best?[best.x,best.z]:[0,0];
+    }
+    return {goal:ai.paintGoal};
+  }
+});
+}
+</script>
+</body>
+</html>

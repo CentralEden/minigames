@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ふくらめバルーン</title>
+<meta name="claude:search" content="中央の風船にダッシュで当たるたびに点が入る、最大4人のローカル対戦3Dミニゲーム。叩くほど風船は大きくなり点数も増えるが、割ってしまうと自分の点が半分になる度胸試し。40秒でいちばん点の多い人がラウンド勝ち。チキンレース、パーティーゲーム。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="boot" style="font:20px sans-serif;padding:24px">ふくらめバルーンを読み込み中…</div>
+<script src="../lib/party.js"></script>
+<script>
+{
+/* 調整用の数値 */
+const C={TIME:40,LIMIT_MIN:8,LIMIT_MAX:20,VALUE_STEP:4,BR0:1.0,BR_STEP:.09,BR_MAX:2.6,SHAKE_MIN:1,SHAKE_MAX:3,PUMP_BOUNCE:8,POP_R:4.0,POP_PUSH:14,POP_STUN:.6,RESPAWN:1.2,CPU_BRAVE:.12,STRETCH:1.12,LIFT:.35};
+const COLORS=[0xff5fa8,0xb06cff,0xff8a3d,0x3fd8e0];
+const CONFETTI=[0xff5fa8,0xffe066,0x7fe0ff,0xffffff,0xb06cff,0x8dff8a];
+const B={pumps:0,limit:12,lead:2,on:true,t:0,r:C.BR0,grow:1,pulse:0,ci:0,id:0};
+let gId=null;
+let grp,ball,ballMat,knot,shine,numSpr,numCv,numTex,lastLabel='';
+
+const valueOf=n=>1+Math.floor(n/C.VALUE_STEP);
+const radiusOf=n=>Math.min(C.BR_MAX,C.BR0+n*C.BR_STEP);
+const shaking=()=>B.on&&B.pumps>=B.limit-B.lead;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+function newBalloon(){
+  B.pumps=0;B.limit=ri(C.LIMIT_MIN,C.LIMIT_MAX);B.lead=ri(C.SHAKE_MIN,C.SHAKE_MAX);
+  B.on=true;B.t=0;B.r=C.BR0;B.grow=0;B.pulse=0;B.ci=(B.ci+1)%COLORS.length;B.id++;
+  ballMat.color.setHex(COLORS[B.ci]);knot.material.color.setHex(COLORS[B.ci]);
+  grp.visible=true;numSpr.visible=true;
+}
+function drawNum(text,hot){
+  const x=numCv.getContext('2d'),w=numCv.width,h=numCv.height;
+  x.clearRect(0,0,w,h);
+  x.font='800 104px "M PLUS Rounded 1c",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.lineJoin='round';x.lineWidth=18;x.strokeStyle=hot?'#7a0d1e':'#1d1b2e';x.strokeText(text,w/2,h/2+6);
+  x.fillStyle=hot?'#ff4d5e':'#ffffff';x.fillText(text,w/2,h/2+6);
+  numTex.needsUpdate=true;
+}
+function pump(p,c,nx,nz){
+  const val=valueOf(B.pumps);
+  B.pumps++;
+  p.vel.x=nx*C.PUMP_BOUNCE;p.vel.z=nz*C.PUMP_BOUNCE;p.vel.y=3;p.dashT=0;p.knockT=.3;p.squash=.2;
+  if(B.pumps>=B.limit){pop(p,c);return;}
+  p.score+=val;B.pulse=1;
+  const cx=nx*B.r,cz=nz*B.r,cy=C.LIFT+B.r*C.STRETCH;
+  for(let k=0;k<8;k++)c.particle(cx,cy,cz,k&1?0xffffff:c.COL[p.i],nx*4+(Math.random()-.5)*5,Math.random()*5+2,nz*4+(Math.random()-.5)*5,.45,true,1);
+  c.tone(260+B.pumps*38,.12,'triangle',.08,520+B.pumps*50);
+  if(B.pumps%C.VALUE_STEP===0)c.sfx.coin();
+}
+function pop(p,c){
+  const before=p.score;
+  p.score=Math.floor(p.score/2);
+  for(const q of c.alive()){
+    const d=Math.hypot(q.pos.x,q.pos.z);
+    if(d>=C.POP_R)continue;
+    const nx=d>1e-3?q.pos.x/d:1,nz=d>1e-3?q.pos.z/d:0;
+    q.vel.x=nx*C.POP_PUSH;q.vel.z=nz*C.POP_PUSH;q.vel.y=6;q.stunT=C.POP_STUN;q.knockT=.6;q.hitT=.5;q.dashT=0;
+  }
+  const cy=C.LIFT+B.r*C.STRETCH;
+  confetti(c);
+  c.burst(0,cy,0,COLORS[B.ci],24,10);
+  c.wave(0,0,COLORS[B.ci],22);c.wave(0,0,0xffffff,14);
+  c.sfx.boom();c.tone(1800,.08,'square',.06,200);c.shake(.6);
+  c.toast(before>0?`${p.name} が わった！ ${before}点 → ${p.score}点`:`${p.name} が わった！`);
+  B.on=false;B.t=C.RESPAWN;grp.visible=false;numSpr.visible=false;
+}
+
+/* 割れたときの紙ふぶき（ホストとゲストの両方で手元に出す） */
+function confetti(c){
+  const cy=C.LIFT+B.r*C.STRETCH;
+  for(let k=0;k<70;k++){
+    const a=Math.random()*Math.PI*2,u=Math.random()*2-1,h=Math.sqrt(1-u*u),s=6+Math.random()*9;
+    c.particle(Math.cos(a)*h*B.r,cy+u*B.r,Math.sin(a)*h*B.r,CONFETTI[k%CONFETTI.length],Math.cos(a)*h*s,Math.abs(u)*s+4,Math.sin(a)*h*s,.9+Math.random()*.7,true,1.1);
+  }
+}
+
+function balloonVisual(c,dt){
+    B.grow=Math.min(1,B.grow+dt*3);
+    B.r+=(radiusOf(B.pumps)-B.r)*Math.min(1,dt*10);
+    B.pulse=Math.max(0,B.pulse-dt*4);
+    const g=B.grow<1?1-Math.pow(1-B.grow,3):1;
+    const r=B.r*g,sh=shaking();
+    const jit=sh?.07+.05*Math.min(1,(B.pumps-(B.limit-B.lead))/2):0;
+    const t=c.S.clock;
+    grp.position.set(sh?Math.sin(t*47)*jit*2:0,0,sh?Math.cos(t*39)*jit*2:0);
+    const pl=Math.sin(B.pulse*Math.PI)*.12;
+    const sy=C.STRETCH*(1-pl*.6),sxz=1+pl+(sh?Math.sin(t*60)*jit*.5:0);
+    ball.scale.set(r*sxz,r*sy,r*sxz);
+    ball.position.y=C.LIFT+r*sy;
+    shine.position.set(-r*.42,C.LIFT+r*sy*1.45,r*.55);shine.scale.set(r*.9,r*1.4,r*.45);
+    knot.position.y=C.LIFT+.05;
+    numSpr.position.set(grp.position.x,C.LIFT+r*sy*2+1.15+Math.sin(t*4)*.08,grp.position.z);
+    const s=(1+B.pulse*.25)*(.7+.3*g);numSpr.scale.set(3.6*s,1.8*s,1);
+    const label='+'+valueOf(B.pumps)+(sh?'!':'');
+    if(label!==lastLabel){lastLabel=label;drawNum('+'+valueOf(B.pumps),sh);}
+}
+
+Party.start({
+  title:'ふくらめバルーン',
+  lead:'風船にダッシュで当たると、書いてある数字だけ点が入る。でも割ってしまったら自分の点が半分！ 40秒でいちばん多い人がラウンド勝ち。',
+  howto:'風船は叩くほど大きくなり、数字も増えます。震えだしたら割れる寸前かも。ダッシュで相手をはじいて邪魔するのもあり。',
+  mode:'score',time:C.TIME,camera:'fixed',
+  resultLabel:'合計ポイント',
+  arena:{shape:'circle',size:6,walls:true,top:[0xffe1ec,0xffffff],side:0xe58fb0,wall:0x8fe3ff,sky:'linear-gradient(#ff7a7a 0%,#ffb37a 45%,#ffe7c2 100%)',fog:0xffd6c4},
+  init(c){
+    const T3=c.THREE;
+    grp=new T3.Group();c.scene.add(grp);
+    ballMat=new T3.MeshToonMaterial({color:COLORS[0],emissive:0x331020,emissiveIntensity:.25});
+    ball=new T3.Mesh(new T3.SphereGeometry(1,32,24),ballMat);ball.castShadow=true;grp.add(ball);
+    shine=new T3.Mesh(new T3.SphereGeometry(.2,12,8),new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
+    shine.scale.set(1,1.6,.5);grp.add(shine);
+    knot=new T3.Mesh(new T3.ConeGeometry(.16,.3,10),new T3.MeshToonMaterial({color:COLORS[0]}));grp.add(knot);
+    const str=new T3.Mesh(new T3.CylinderGeometry(.025,.025,C.LIFT,5),new T3.MeshBasicMaterial({color:0x6a5a70}));str.position.y=C.LIFT/2;grp.add(str);
+    numCv=document.createElement('canvas');numCv.width=256;numCv.height=128;
+    numTex=new T3.CanvasTexture(numCv);
+    numSpr=new T3.Sprite(new T3.SpriteMaterial({map:numTex,depthTest:false,transparent:true}));
+    numSpr.scale.set(3.6,1.8,1);numSpr.renderOrder=10;c.scene.add(numSpr);
+    B.ci=-1;newBalloon();B.grow=1;
+    if(document.fonts)document.fonts.ready.then(()=>{lastLabel='';});
+  },
+  round(c){newBalloon();B.grow=1;lastLabel='';},
+  solid(p,c){
+    if(!B.on||B.grow<.6)return;
+    const d=Math.hypot(p.pos.x,p.pos.z),lim=B.r+p.r;
+    if(d>=lim||p.pos.y-p.r>C.LIFT+B.r*2*C.STRETCH)return;
+    const nx=d>1e-4?p.pos.x/d:1,nz=d>1e-4?p.pos.z/d:0;
+    p.pos.x=nx*lim;p.pos.z=nz*lim;
+    const m=c.S.mode;
+    if(p.dashT>0&&(m==='play'||m==='lobby')){pump(p,c,nx,nz);return;}
+    const vn=p.vel.x*nx+p.vel.z*nz;
+    if(vn<0){p.vel.x-=nx*vn*1.5;p.vel.z-=nz*vn*1.5;}
+  },
+  frame(c,dt){
+    if(!B.on){
+      B.t-=dt;
+      if(B.t<=0)newBalloon();
+      return;
+    }
+    balloonVisual(c,dt);
+  },
+  /* オンライン：風船の有無・回数・震え具合・色をゲストに渡す（割れる回数そのものは送らない） */
+  netPack(c){return [B.on?1:0,B.pumps,shaking()?B.pumps-(B.limit-B.lead):-1,B.ci,B.id];},
+  netUnpack(c,d){
+    /* 別のゲームの古い状態が届いたときは無視する */
+    if(!Array.isArray(d)||d.length!==5||typeof d[4]!=='number')return;
+    const [on,pumps,sk,ci,id]=d;
+    if(on){
+      if(id!==gId||!B.on){const first=gId===null;B.ci=(ci+COLORS.length-1)%COLORS.length;newBalloon();if(first)B.grow=1;lastLabel='';}
+      else if(pumps>B.pumps){B.pulse=1;c.tone(260+pumps*38,.12,'triangle',.08,520+pumps*50);}
+      B.pumps=pumps;B.lead=1;B.limit=sk>=0?pumps-sk+1:pumps+99;
+    }else if(B.on){
+      if(gId!==null){confetti(c);c.tone(1800,.08,'square',.06,200);c.shake(.6);}
+      B.on=false;grp.visible=false;numSpr.visible=false;
+    }
+    gId=id;
+  },
+  netFrame(c,dt){if(B.on)balloonVisual(c,dt);},
+  hud:p=>String(p.score),
+  ai(p,c){
+    let d=Math.hypot(p.pos.x,p.pos.z);
+    let ux=d>.01?p.pos.x/d:Math.cos(p.i*1.7),uz=d>.01?p.pos.z/d:Math.sin(p.i*1.7);
+    /* 少しずつ回り込んで、ほかのCPUと重なりにくくする */
+    const a=Math.atan2(uz,ux)+(p.i%2?.25:-.25);ux=Math.cos(a);uz=Math.sin(a);
+    const at=k=>[ux*k,uz*k];
+    if(!B.on||B.grow<.6)return {goal:at(C.BR0+3)};
+    const surf=d-B.r;
+    let attack=true;
+    if(shaking()){
+      const others=c.players().filter(q=>q!==p);
+      const lowest=others.every(q=>q.score>=p.score);
+      if(!(lowest||p.score<=3)){
+        if(c.S.clock>=(p.data.braveAt||0)){p.data.braveAt=c.S.clock+1;p.data.brave=Math.random()<C.CPU_BRAVE;}
+        attack=!!p.data.brave;
+      }
+    }
+    if(attack){
+      if(surf<2.5+.7&&surf>.3&&p.dashCd<=0)return {goal:[0,0],dash:Math.random()<.5+p.ai.skill*.5};
+      return {goal:at(B.r+2.5)};
+    }
+    const q=c.alive().find(q=>q!==p&&Math.hypot(q.pos.x,q.pos.z)-B.r<3);
+    if(q)return c.chase(p,q,.6);
+    return {goal:at(B.r+3.5)};
+  }
+});
+}
+</script>
+</body>
+</html>

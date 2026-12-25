@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>キングサークル</title>
+<meta name="claude:search" content="光る円の中にひとりだけでいる間ポイントが増える、最大4人のローカル対戦3Dミニゲーム。円は数秒ごとに移動し、2人以上入るとだれも得点できない。40秒でいちばんポイントが多い人がラウンド勝ち。陣取り、キングオブザヒル。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="boot" style="font:20px sans-serif;padding:24px">キングサークルを読み込み中…</div>
+<script src="../lib/party.js"></script>
+<script>
+{
+/* 調整用の数値 */
+const C={radius:2.4,moveEvery:7,warn:1.8,rate:10};
+let zone,zoneMat,ringMat,next,nextMat,zx=0,zz=0,nx=0,nz=0,moveT=0,owner=null,contested=false;
+
+function pickSpot(c){
+  const lim=c.wallR-C.radius-.8;
+  for(let k=0;k<30;k++){const x=(Math.random()*2-1)*lim,z=(Math.random()*2-1)*lim;if(Math.hypot(x-zx,z-zz)>5)return [x,z];}
+  return [-zx,-zz];
+}
+
+Party.start({
+  title:'キングサークル',
+  lead:'光る円の中にひとりだけでいると、ポイントが増えていく。40秒でいちばん多い人がラウンド勝ち。',
+  howto:'2人以上が円に入っていると、だれも得点できません。体当たりで追い出しましょう。円は7秒ごとに移動し、次の場所が少し前に点滅します。',
+  mode:'score',time:40,
+  arena:{shape:'square',size:6,walls:true,top:[0xeaf7de,0xcdebb6],side:0x5aa36a,wall:0xffffff,sky:'linear-gradient(#2a9df4 0%,#86d6ff 50%,#e9ffd9 100%)'},
+  camera:'fixed',
+  resultLabel:'合計ポイント',
+  init(c){
+    const T3=c.THREE;
+    zoneMat=new T3.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.55,depthWrite:false});
+    ringMat=new T3.MeshBasicMaterial({color:0xffc928,transparent:true,opacity:.95,depthWrite:false});
+    zone=new T3.Group();
+    const disc=new T3.Mesh(new T3.CircleGeometry(C.radius,48),zoneMat);disc.rotation.x=-Math.PI/2;zone.add(disc);
+    const ring=new T3.Mesh(new T3.RingGeometry(C.radius-.2,C.radius+.12,64),ringMat);ring.rotation.x=-Math.PI/2;ring.position.y=.01;zone.add(ring);
+    const crown=new T3.Mesh(new T3.CylinderGeometry(.8,.6,.8,5,1,true),new T3.MeshToonMaterial({color:0xffc928,side:T3.DoubleSide}));crown.position.y=3;zone.add(crown);
+    zone.userData.crown=crown;
+    zone.position.y=.03;c.scene.add(zone);
+    nextMat=new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false});
+    next=new T3.Mesh(new T3.RingGeometry(C.radius-.1,C.radius+.05,64),nextMat);next.rotation.x=-Math.PI/2;next.position.y=.04;c.scene.add(next);
+  },
+  round(c){zx=0;zz=0;moveT=C.moveEvery;[nx,nz]=pickSpot(c);owner=null;contested=false;zone.position.set(0,.03,0);nextMat.opacity=0;},
+  update(c,dt){
+    moveT-=dt;
+    if(moveT<=0){zx=nx;zz=nz;[nx,nz]=pickSpot(c);moveT=C.moveEvery;c.sfx.beep();}
+    const inside=c.alive().filter(p=>Math.hypot(p.pos.x-zx,p.pos.z-zz)<C.radius&&p.pos.y<2.5);
+    contested=inside.length>1;
+    owner=inside.length===1?inside[0]:null;
+    if(owner){
+      owner.score+=C.rate*dt;
+      if(Math.random()<.3)c.particle(owner.pos.x+(Math.random()-.5),owner.pos.y+.8,owner.pos.z+(Math.random()-.5),0xffe066,0,2.5,0,.5,false,.7);
+    }
+  },
+  frame(c,dt){
+    const k=1-Math.exp(-8*dt);
+    zone.position.x+=(zx-zone.position.x)*k;zone.position.z+=(zz-zone.position.z)*k;
+    const cr=zone.userData.crown;cr.rotation.y+=dt*1.5;cr.position.y=3+Math.sin(c.S.clock*2)*.2;
+    const col=owner?c.COL[owner.i]:(contested?0xff8fb0:0xffe066);
+    zoneMat.color.setHex(col);ringMat.color.setHex(contested&&Math.sin(c.S.clock*20)>0?0xff4d5e:col);
+    cr.material.color.setHex(owner?c.COL[owner.i]:0xffc928);
+    const warn=c.playing&&moveT<C.warn;
+    next.position.x=nx;next.position.z=nz;
+    nextMat.opacity=warn?(Math.sin(c.S.clock*14)>0?.9:.2):0;
+  },
+  hud:p=>Math.floor(p.score)+'pt',
+  /* オンライン：円の位置・次の位置・残り時間・持ち主・取り合い中かを配る。表示は frame をそのまま使う */
+  netPack(c){
+    const r=v=>Math.round(v*100)/100;
+    return [r(zx),r(zz),r(nx),r(nz),Math.round(moveT*10)/10,owner?owner.i:-1,contested?1:0];
+  },
+  netUnpack(c,d){
+    if(!Array.isArray(d))return;
+    [zx,zz,nx,nz,moveT]=d;
+    owner=d[5]>=0?(c.players().find(p=>p.i===d[5])||null):null;contested=!!d[6];
+  },
+  netFrame(c,dt){moveT-=dt;this.frame(c,dt);},
+  ai(p,c){
+    const warn=moveT<C.warn*.8;
+    const gx=warn?nx:zx,gz=warn?nz:zz;
+    const inZone=Math.hypot(p.pos.x-zx,p.pos.z-zz)<C.radius+1;
+    if(inZone){
+      const rival=c.alive().find(q=>q!==p&&Math.hypot(q.pos.x-zx,q.pos.z-zz)<C.radius+.5);
+      if(rival&&Math.random()<p.ai.skill*.5)return {goal:[rival.pos.x,rival.pos.z],dash:true,dashAt:rival};
+    }
+    const off=(p.i-1.5)*.4;
+    return {goal:[gx+off,gz-off]};
+  }
+});
+}
+</script>
+</body>
+</html>

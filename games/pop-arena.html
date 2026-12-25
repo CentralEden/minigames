@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ポップアリーナ</title>
+<meta name="claude:search" content="空に浮かぶタイルのアリーナで、丸いホバーロボを操作して体当たりで相手を場外に落とす、最大4人のローカル対戦3Dアクションゲーム。床は時間とともに外側から崩れ、1ラウンド数十秒で決着する。巨大化・加速・衝撃波のアイテムあり。パーティーゲーム、相撲風のバトルロイヤル。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="boot" style="font:20px sans-serif;padding:24px">ポップアリーナを読み込み中…</div>
+<script src="../lib/party.js"></script>
+<script>
+{
+/* 調整用の数値 */
+const C={crumbleAt:14,crumbleEvery:3.4,ringStep:.8,pickEvery:6.5,bigTime:7,speedTime:6,bigR:1.15,speedMul:1.4};
+const PK=[
+  {k:'big',name:'巨大化',color:0xff8a3d},
+  {k:'speed',name:'加速',color:0x29d3ff},
+  {k:'shock',name:'衝撃波',color:0xc45bff}
+];
+let ring=6.5,nextCrumble=0,nextPick=0,picks=[],gPk,gGlow;
+
+const r2=v=>Math.round(v*100)/100;
+let gPool=[];
+function makePickMesh(c,type){
+  const T3=c.THREE,g=new T3.Group();
+  const m=new T3.Mesh(gPk[type.k],new T3.MeshToonMaterial({color:type.color,emissive:type.color,emissiveIntensity:.25}));m.castShadow=true;g.add(m);
+  const glow=new T3.Mesh(gGlow,new T3.MeshBasicMaterial({color:type.color,transparent:true,opacity:.35,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.y=-.88;g.add(glow);
+  return {g,m,glow};
+}
+function clearPicks(c){for(const k of picks)c.scene.remove(k.g);picks=[];}
+function spawnPick(c){
+  if(picks.length>=2)return;
+  const t=c.randomTile(t=>t.d<ring-1.2);if(!t)return;
+  const type=PK[Math.random()*PK.length|0],T3=c.THREE;
+  const {g,m}=makePickMesh(c,type);
+  g.position.set(t.x,.9,t.z);c.scene.add(g);
+  picks.push({type,g,m,x:t.x,z:t.z,life:11,ph:Math.random()*6});
+}
+function applyPick(c,p,type){
+  c.sfx.pick();c.toast(`${p.name} ${type.name}！`);
+  if(type.k==='big')p.data.bigT=C.bigTime;
+  if(type.k==='speed')p.data.spdT=C.speedTime;
+  if(type.k==='shock'){
+    c.sfx.boom();c.wave(p.pos.x,p.pos.z,type.color);c.shake(.5);
+    for(const o of c.alive()){
+      if(o===p)continue;
+      const dx=o.pos.x-p.pos.x,dz=o.pos.z-p.pos.z,d=Math.hypot(dx,dz)||.01;
+      if(d>6.5||Math.abs(o.pos.y-p.pos.y)>3)continue;
+      const k=(1-d/6.5)*13+5;
+      o.vel.x+=dx/d*k;o.vel.z+=dz/d*k;o.vel.y+=5;o.knockT=.6;o.hitT=.5;o.lastHit={by:p,t:c.S.clock};
+    }
+  }
+}
+
+Party.start({
+  title:'ポップアリーナ',
+  lead:'体当たりで相手を場外へ。最後まで残った1台がラウンド勝ち。床は外側からどんどん崩れていきます。',
+  howto:'ダッシュは空中でも1回使えます。落ちかけたら空中ダッシュで戻りましょう。アイテムは巨大化（重くて強い）、加速、衝撃波（まわりをまとめて吹き飛ばす）の3種類。',
+  mode:'survive',
+  arena:{shape:'circle',size:6.5,walls:false},
+  hitLabel:'ダッシュ命中',
+  init(c){
+    const T3=c.THREE;
+    gPk={big:new T3.BoxGeometry(.62,.62,.62),speed:new T3.OctahedronGeometry(.48),shock:new T3.TorusGeometry(.36,.13,10,24)};
+    gGlow=new T3.CircleGeometry(.7,28);
+  },
+  round(c){ring=c.A.size;nextCrumble=C.crumbleAt;nextPick=3;clearPicks(c);},
+  update(c,dt){
+    const S=c.S;
+    if(S.time>=nextCrumble&&ring>.6){
+      if(nextCrumble===C.crumbleAt)c.toast('床が崩れはじめた！');
+      nextCrumble+=C.crumbleEvery;ring=Math.max(.5,ring-C.ringStep);
+      for(const t of c.tiles)if(t.d>ring)c.dropTile(t,1.3);
+    }
+    nextPick-=dt;if(nextPick<=0){nextPick=C.pickEvery;spawnPick(c);}
+    for(let n=picks.length-1;n>=0;n--){
+      const k=picks[n];k.life-=dt;
+      let gone=k.life<=0||!c.tileAt(k.x,k.z);
+      if(!gone)for(const p of c.alive()){
+        if(Math.hypot(p.pos.x-k.x,p.pos.z-k.z)<p.r+.55&&p.pos.y<2.6){applyPick(c,p,k.type);gone=true;break;}
+      }
+      if(gone){c.scene.remove(k.g);picks.splice(n,1);}
+    }
+    for(const p of c.players()){
+      p.data.bigT=(p.data.bigT||0)-dt;p.data.spdT=(p.data.spdT||0)-dt;
+      p.rT=p.data.bigT>0?C.bigR:c.P.r;
+      p.speedMul=p.data.spdT>0?C.speedMul:1;
+      p.trailColor=p.data.bigT>0?0xff8a3d:(p.data.spdT>0?0x29d3ff:null);
+    }
+  },
+  frame(c,dt){
+    for(const k of picks){
+      k.ph+=dt;k.m.position.y=Math.sin(k.ph*3)*.15;k.m.rotation.y+=dt*2;k.m.rotation.x+=dt*.7;
+      k.g.visible=k.life>2||Math.sin(k.life*20)>0;
+    }
+  },
+  /* オンライン：ホストはアイテムの種類・位置・残り時間を配り、ゲストは見た目だけ合わせる */
+  netPack(c){return picks.map(k=>[PK.indexOf(k.type),r2(k.x),r2(k.z),Math.round(k.life*10)/10]);},
+  netUnpack(c,d){
+    if(!Array.isArray(d))return;
+    picks.length=0;
+    d.forEach((a,n)=>{
+      const type=PK[a[0]]||PK[0];
+      let q=gPool[n];
+      if(!q){q=gPool[n]=makePickMesh(c,type);q.k=type.k;q.ph=Math.random()*6;c.scene.add(q.g);}
+      if(q.k!==type.k){q.k=type.k;q.m.geometry=gPk[type.k];q.m.material.color.setHex(type.color);q.m.material.emissive.setHex(type.color);q.glow.material.color.setHex(type.color);}
+      if(!q.g.parent)c.scene.add(q.g);
+      q.g.position.set(a[1],.9,a[2]);
+      picks.push({type,g:q.g,m:q.m,x:a[1],z:a[2],life:a[3],get ph(){return q.ph;},set ph(v){q.ph=v;}});
+    });
+    for(let n=d.length;n<gPool.length;n++){const q=gPool[n];if(q.g.parent)c.scene.remove(q.g);}
+  },
+  netFrame(c,dt){for(const k of picks)k.life-=dt;this.frame(c,dt);},
+  ai(p,c){
+    const pk=picks.find(k=>Math.hypot(k.x-p.pos.x,k.z-p.pos.z)<5);
+    const here=c.tileAt(p.pos.x,p.pos.z);
+    if(here&&here.state!==0){
+      let best=null,bd=1e9;
+      for(const t of c.tiles){if(t.state!==0)continue;const d=Math.hypot(t.x-p.pos.x,t.z-p.pos.z)+t.d*.35;if(d<bd){bd=d;best=t;}}
+      return {goal:best?[best.x,best.z]:[0,0]};
+    }
+    if(pk&&Math.random()<.7)return {goal:[pk.x,pk.z]};
+    const q=c.nearest(p);
+    const ch=c.chase(p,q,.55);
+    if(q&&ch.dash){
+      const tl=Math.hypot(q.pos.x,q.pos.z)||1,dx=q.pos.x-p.pos.x,dz=q.pos.z-p.pos.z,d=Math.hypot(dx,dz)||1;
+      const out=(dx*q.pos.x+dz*q.pos.z)/(d*tl);
+      if(!(out>-.2||tl>ring*c.T*.6))ch.dash=false;
+    }
+    for(const o of c.alive()){
+      if(o!==p&&o.dashT>0&&p.grounded&&Math.hypot(o.pos.x-p.pos.x,o.pos.z-p.pos.z)<3.6&&Math.random()<.35*p.ai.skill){ch.jump=true;break;}
+    }
+    return ch;
+  }
+});
+}
+</script>
+</body>
+</html>
