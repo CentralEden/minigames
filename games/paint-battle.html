@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ペイントバトル</title>
-<meta name="claude:search" content="走ったところの床が自分の色に塗られていく、最大4人のローカル対戦3Dミニゲーム。35秒でいちばん広く塗った人がラウンド勝ち。ダッシュで体当たりすると相手をしばらく動けなくできる。陣取り、塗りつぶしゲーム。">
+<meta name="claude:search" content="走ったところの床が自分の色に塗られていく、最大4人のローカル対戦3Dミニゲーム。30秒でいちばん広く塗った人がラウンド勝ち。ダッシュした道は太く塗れて、体当たりすると相手をしばらく動けなくできる。中央を囲む4枚の塀で道が分かれる。陣取り、塗りつぶしゲーム。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -13,14 +13,19 @@
 <script>
 {
 /* 調整用の数値 */
-const C={stun:1.1,bucketEvery:7,bucketRadius:2.3};
+const C={time:30,stun:1.1,bucketEvery:7,bucketRadius:2.3,dashPaint:1.15,wallH:.9};   // dashPaint：ダッシュ中に塗れる半径（マス）
+/* 塀：中央を囲む風車の形の4枚（[i0,j0,i1,j1] のマス範囲）。上は塗れない。ジャンプで越えられる */
+const WALLS=[[1,-3,3,-3],[3,1,3,3],[-3,3,-1,3],[-3,-3,-3,-1]];
+const wallKey=new Set();for(const [a,b,c,d] of WALLS)for(let i=a;i<=c;i++)for(let j=b;j<=d;j++)wallKey.add(i+','+j);
+const isWall=t=>wallKey.has(t.i+','+t.j);
 /* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
 const SOLO={think:.15,skill:.75};
 function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
 function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
-let paint=[],count=[0,0,0,0],total=1,bucket=null,bucketT=0,gBucket;
+let paint=[],count=[0,0,0,0],total=1,bucket=null,bucketT=0,gBucket,rects=[];   // rects：塀の当たり判定 [x0,z0,x1,z1]
 
 function setOwner(c,t,i){
+  if(isWall(t))return false;
   const o=t.data.owner;
   if(o===i)return false;
   if(o!=null)count[o]--;
@@ -37,23 +42,71 @@ function makeBucket(c,x,z){
   g.position.set(x,.6,z);c.scene.add(g);return {g,x,z,ph:0,top:top.material};
 }
 function removeBucket(c){if(bucket){c.scene.remove(bucket.g);bucket=null;}}
+/* CPU の道案内：まっすぐ行くと塀にぶつかるなら、塀の角を回る */
+function segHits(x0,z0,x1,z1,r,m){
+  const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.ceil(L/.4));
+  for(let k=1;k<=n;k++){const x=x0+(x1-x0)*k/n,z=z0+(z1-z0)*k/n;
+    if(x>r[0]-m&&x<r[2]+m&&z>r[1]-m&&z<r[3]+m)return true;}
+  return false;
+}
+function blocker(x0,z0,x1,z1){for(const r of rects)if(segHits(x0,z0,x1,z1,r,.75))return r;return null;}
+function route(p,g){
+  const r=blocker(p.pos.x,p.pos.z,g[0],g[1]);if(!r)return g;
+  const m=1.5;let best=null,bv=1e9;
+  for(const [x,z] of[[r[0]-m,r[1]-m],[r[2]+m,r[1]-m],[r[0]-m,r[3]+m],[r[2]+m,r[3]+m]]){
+    if(blocker(p.pos.x,p.pos.z,x,z))continue;
+    const v=Math.hypot(x-p.pos.x,z-p.pos.z)+Math.hypot(g[0]-x,g[1]-z);
+    if(v<bv){bv=v;best=[x,z];}
+  }
+  return best||g;
+}
 
 Party.start({
   title:'ペイントバトル',
-  lead:'走ったところが自分の色になる。35秒でいちばん広く塗った人がラウンド勝ち。',
-  howto:'相手の色の上を走れば塗り替えられます。ダッシュを当てると相手は少しのあいだ動けません。ときどき出るペンキ缶を取ると、まわりをまとめて塗れます。',
-  mode:'score',time:35,
+  lead:'走ったところが自分の色になる。30秒でいちばん広く塗った人がラウンド勝ち。',
+  howto:'相手の色の上を走れば塗り替えられます。<b>ダッシュした道は3マスの太さで塗れます</b>。ダッシュを相手に当てると、相手は少しのあいだ動けません（塗るのに使うか、じゃまに使うか）。中央は4枚の塀で囲まれていて、塀の上は塗れません。ジャンプで越えられます。ときどき出るペンキ缶を取ると、まわりをまとめて塗れます。',
+  mode:'score',time:C.time,
   arena:{shape:'square',size:7,walls:true,top:[0xf4f1ea,0xe6e1d6],side:0x9aa0b4,wall:0xffffff},
   camera:'fixed',
   resultLabel:'合計マス',
+  /* 出発点は塀の外側（ななめの4すみ寄り） */
+  spawn(idx,n){const a=Math.PI*.75+idx*Math.PI*2/n,r=9;return [Math.cos(a)*r,Math.sin(a)*r];},
   init(c){
     paint=c.COL.map(col=>new c.THREE.MeshToonMaterial({color:new c.THREE.Color(col).multiplyScalar(.8)}));
-    total=c.tiles.length;
+    total=c.tiles.filter(t=>!isWall(t)).length;
     gBucket=new c.THREE.CylinderGeometry(.42,.34,.7,16);
+    const T3=c.THREE,T=c.T,mW=new T3.MeshToonMaterial({color:0x4f5370}),mCap=new T3.MeshToonMaterial({color:0x2f3148});
+    for(const [a,b,d,e] of WALLS){
+      const x0=(a-.5)*T,z0=(b-.5)*T,x1=(d+.5)*T,z1=(e+.5)*T;
+      rects.push([x0+.08,z0+.08,x1-.08,z1-.08]);
+      const w=new T3.Mesh(new T3.BoxGeometry(x1-x0-.16,C.wallH,z1-z0-.16),mW);w.position.set((x0+x1)/2,C.wallH/2,(z0+z1)/2);w.castShadow=true;w.receiveShadow=true;c.scene.add(w);
+      const cap=new T3.Mesh(new T3.BoxGeometry(x1-x0-.06,.12,z1-z0-.06),mCap);cap.position.set((x0+x1)/2,C.wallH+.06,(z0+z1)/2);c.scene.add(cap);
+    }
+  },
+  /* 塀の当たり判定（ジャンプで上を越えているときは当たらない） */
+  solid(p,c){
+    if(p.pos.y-p.r>=C.wallH)return;
+    for(const r of rects){
+      const qx=Math.max(r[0],Math.min(r[2],p.pos.x)),qz=Math.max(r[1],Math.min(r[3],p.pos.z));
+      let dx=p.pos.x-qx,dz=p.pos.z-qz,d=Math.hypot(dx,dz);
+      if(d>=p.r)continue;
+      if(d<1e-4){ // 中に入りこんだ：いちばん近い辺へ押し出す
+        const e=[p.pos.x-r[0],r[2]-p.pos.x,p.pos.z-r[1],r[3]-p.pos.z],k=e.indexOf(Math.min(...e));
+        dx=k===0?-1:k===1?1:0;dz=k===2?-1:k===3?1:0;d=0;
+      }else{dx/=d;dz/=d;}
+      p.pos.x+=dx*(p.r-d);p.pos.z+=dz*(p.r-d);
+      const vn=p.vel.x*dx+p.vel.z*dz;if(vn<0){p.vel.x-=dx*vn*1.3;p.vel.z-=dz*vn*1.3;}
+    }
   },
   round(c){cpuTune(c);count=[0,0,0,0];removeBucket(c);bucketT=4;},
   update(c,dt){
+    const DR=C.dashPaint*c.T;
     for(const p of c.alive()){
+      if(p.dashT>0&&p.pos.y<2){ // ダッシュ中は太く塗る
+        for(const t of c.tiles)if(Math.abs(t.x-p.pos.x)<DR&&Math.abs(t.z-p.pos.z)<DR&&Math.hypot(t.x-p.pos.x,t.z-p.pos.z)<DR&&setOwner(c,t,p.i)&&Math.random()<.3)
+          c.particle(t.x,.1,t.z,c.COL[p.i],(Math.random()-.5)*3,3,(Math.random()-.5)*3,.35,true,.9);
+        continue;
+      }
       if(!p.grounded)continue;
       const t=c.tileAt(p.pos.x,p.pos.z);
       if(t&&setOwner(c,t,p.i)&&Math.random()<.35)c.particle(t.x,.1,t.z,c.COL[p.i],(Math.random()-.5)*2,2.5,(Math.random()-.5)*2,.35,true,.8);
@@ -61,7 +114,7 @@ Party.start({
     for(const p of c.players())p.score=count[p.i];
     bucketT-=dt;
     if(!bucket&&bucketT<=0){
-      const t=c.randomTile(t=>Math.abs(t.i)<6&&Math.abs(t.j)<6);
+      const t=c.randomTile(t=>Math.abs(t.i)<6&&Math.abs(t.j)<6&&!isWall(t));
       if(t){
         bucket=makeBucket(c,t.x,t.z);
       }
@@ -98,9 +151,9 @@ Party.start({
   hud:p=>Math.round(count[p.i]/total*100)+'%',
   ai(p,c){
     if(soloCpu(c))p.ai.think+=SOLO.think;
-    if(bucket&&Math.hypot(bucket.x-p.pos.x,bucket.z-p.pos.z)<7)return {goal:[bucket.x,bucket.z]};
+    if(bucket&&Math.hypot(bucket.x-p.pos.x,bucket.z-p.pos.z)<7)return {goal:route(p,[bucket.x,bucket.z])};
     const near=c.nearest(p);
-    if(near&&near.stunT<=0&&Math.hypot(near.pos.x-p.pos.x,near.pos.z-p.pos.z)<3.2&&Math.random()<p.ai.skill*.3)return {goal:[near.pos.x,near.pos.z],dash:true,dashAt:near};
+    if(near&&near.stunT<=0&&Math.hypot(near.pos.x-p.pos.x,near.pos.z-p.pos.z)<3.2&&!blocker(p.pos.x,p.pos.z,near.pos.x,near.pos.z)&&Math.random()<p.ai.skill*.3)return {goal:[near.pos.x,near.pos.z],dash:true,dashAt:near};
     const ai=p.ai;
     const g=ai.paintGoal;
     const gt=g&&c.tileAt(g[0],g[1]);
@@ -108,14 +161,21 @@ Party.start({
       let best=null,bv=-1e9;
       for(let n=0;n<24;n++){
         const t=c.tiles[Math.random()*c.tiles.length|0];
-        if(t.data.owner===p.i)continue;
+        if(t.data.owner===p.i||isWall(t))continue;
         const d=Math.hypot(t.x-p.pos.x,t.z-p.pos.z);
         const v=-d+(t.data.owner!=null?2:0)+Math.random()*2;
         if(v>bv){bv=v;best=t;}
       }
       ai.paintGoal=best?[best.x,best.z]:[0,0];
     }
-    return {goal:ai.paintGoal};
+    const goal=route(p,ai.paintGoal);
+    /* ダッシュで太く塗る：まだ塗っていない方向に、まっすぐ進めるときだけ */
+    const gd=Math.hypot(goal[0]-p.pos.x,goal[1]-p.pos.z);
+    if(gd>3&&p.dashCd<=0&&goal===ai.paintGoal&&Math.random()<p.ai.skill*.45){
+      const ux=(goal[0]-p.pos.x)/gd,uz=(goal[1]-p.pos.z)/gd,ahead=c.tileAt(p.pos.x+ux*2.5,p.pos.z+uz*2.5);
+      if(ahead&&ahead.data.owner!==p.i)return {goal,dash:true};
+    }
+    return {goal};
   }
 });
 }

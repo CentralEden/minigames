@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ボムタッチ</title>
-<meta name="claude:search" content="爆弾を持ったロボが他のロボに触ると爆弾が移る、最大4人のローカル対戦3Dミニゲーム。導火線が尽きたときに爆弾を持っていた人が脱落し、最後に残った人がラウンド勝ち。爆弾回し、鬼ごっこ。">
+<meta name="claude:search" content="爆弾を持ったロボが他のロボに触ると爆弾が移る、最大4人のローカル対戦3Dミニゲーム。導火線が尽きたときに爆弾を持っていた人が脱落し、最後に残った人がラウンド勝ち。場には柱が5本あり、柱を回りこんで逃げたり追いつめたりする。爆弾を持つとダッシュがすぐたまる。爆弾回し、鬼ごっこ。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -13,13 +13,25 @@
 <script>
 {
 /* 調整用の数値 */
-const C={fuseMin:9,fuseMax:15,holderSpeed:1.12,passCd:.5,blast:4.5,nextWait:1.4};
+const C={fuseMin:6,fuseMax:10,holderSpeed:1.12,holderDashRe:1.2,passCd:.5,blast:4.5,nextWait:1.4,pillarR:.85,pillarH:1.7};
+   // holderDashRe：爆弾を持っている人のダッシュがたまる速さの上乗せ（1.2 で約2.2倍の速さ）
+/* 柱：中央に1本と、そのまわりに4本。回りこんで逃げる・待ちぶせする場所になる */
+const PILLARS=[[0,0],[5,0],[-5,0],[0,5],[0,-5]];
 /* 人数で難易度：人が1人でCPUと遊ぶときは、CPUの反応を少しおそく・判断を少しあまくする（ホストだけで計算） */
 const SOLO={think:.15,skill:.75};
 function soloCpu(c){const ps=c.players();return ps.some(p=>p.cpu)&&ps.filter(p=>!p.cpu).length===1;}
 function cpuTune(c){const solo=soloCpu(c);for(const p of c.players()){if(p.ai.sk0==null)p.ai.sk0=p.ai.skill;p.ai.skill=p.cpu&&solo?p.ai.sk0*SOLO.skill:p.ai.sk0;}}
 let holder=null,fuse=0,passCd=0,wait=0,tick=0,bomb,bombMat,spark;
 
+/* 線分(ax,az)-(bx,bz)が柱をさえぎるか */
+function pillarBetween(ax,az,bx,bz,m){
+  for(const [x,z] of PILLARS){
+    const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/L2));
+    if(Math.hypot(ax+dx*t-x,az+dz*t-z)<C.pillarR+m)return [x,z];
+  }
+  return null;
+}
+const inPillar=(x,z,m)=>PILLARS.some(([px,pz])=>Math.hypot(x-px,z-pz)<C.pillarR+m);
 function give(c,p){
   holder=p;passCd=C.passCd;
   for(const q of c.players())q.speedMul=1;
@@ -36,7 +48,7 @@ function newBomb(c){
 Party.start({
   title:'ボムタッチ',
   lead:'爆弾を持っている人が相手に触ると、爆弾が移る。爆発したときに持っていた人が脱落。最後まで残った人がラウンド勝ち。',
-  howto:'爆弾を持っていると少し速く走れます。導火線の残りは見えませんが、爆弾の点滅が速くなったら危険です。逃げる側はジャンプでかわせます。',
+  howto:'爆弾を持っていると少し速く走れて、<b>ダッシュもすぐたまります</b>。逃げる側は<b>柱を回りこんで</b>かわそう。導火線の残りは見えませんが、爆弾の点滅が速くなったら危険です。ジャンプでもかわせます。',
   mode:'survive',
   arena:{shape:'circle',size:6,walls:true,top:[0xeef3ff,0xd5e0ff],side:0x7d8bc4,wall:0xffd84a,sky:'linear-gradient(#5b3fb8 0%,#c56bd6 50%,#ffc2a1 100%)',fog:0xe8b8d8},
   init(c){
@@ -48,6 +60,21 @@ Party.start({
     const fz=new T3.Mesh(new T3.CylinderGeometry(.03,.03,.25,6),new T3.MeshToonMaterial({color:0xc8a070}));fz.position.set(.06,.6,0);fz.rotation.z=-.4;bomb.add(fz);
     spark=new T3.Mesh(new T3.SphereGeometry(.09,8,6),new T3.MeshBasicMaterial({color:0xffe066}));spark.position.set(.12,.73,0);bomb.add(spark);
     bomb.visible=false;c.scene.add(bomb);
+    const gP=new T3.CylinderGeometry(C.pillarR,C.pillarR*1.08,C.pillarH,20),gTop=new T3.CylinderGeometry(C.pillarR*1.15,C.pillarR*1.15,.2,20);
+    const mP=new T3.MeshToonMaterial({color:0x8d7ad6}),mTop=new T3.MeshToonMaterial({color:0xffd84a});
+    for(const [x,z] of PILLARS){
+      const m=new T3.Mesh(gP,mP);m.position.set(x,C.pillarH/2,z);m.castShadow=true;m.receiveShadow=true;c.scene.add(m);
+      const t=new T3.Mesh(gTop,mTop);t.position.set(x,C.pillarH+.1,z);c.scene.add(t);
+    }
+  },
+  /* 柱の当たり判定（柱は高いので越えられない） */
+  solid(p,c){
+    for(const [x,z] of PILLARS){
+      const dx=p.pos.x-x,dz=p.pos.z-z,d=Math.hypot(dx,dz)||1e-4,min=C.pillarR+p.r;
+      if(d>=min||p.pos.y-p.r>C.pillarH)continue;
+      const nx=dx/d,nz=dz/d;p.pos.x=x+nx*min;p.pos.z=z+nz*min;
+      const vn=p.vel.x*nx+p.vel.z*nz;if(vn<0){p.vel.x-=nx*vn*1.4;p.vel.z-=nz*vn*1.4;}
+    }
   },
   round(c){cpuTune(c);holder=null;wait=.01;bomb.visible=false;for(const q of c.players())q.speedMul=1;},
   update(c,dt){
@@ -58,6 +85,7 @@ Party.start({
       return;
     }
     fuse-=dt;
+    holder.dashCd=Math.max(0,holder.dashCd-dt*C.holderDashRe);
     const rate=fuse<3?10:fuse<6?5:2.5;
     tick-=dt;if(tick<=0){tick=1/rate;if(fuse<6)c.sfx.tick();}
     if(fuse<=0){
@@ -99,15 +127,25 @@ Party.start({
   ai(p,c){
     if(soloCpu(c))p.ai.think+=SOLO.think;
     if(!holder)return {goal:[p.pos.x*.7,p.pos.z*.7]};
-    if(p===holder){const q=c.nearest(p);return c.chase(p,q,.6);}
+    if(p===holder){
+      const q=c.nearest(p);if(!q)return {goal:[0,0]};
+      const blk=pillarBetween(p.pos.x,p.pos.z,q.pos.x,q.pos.z,.5);
+      if(blk){ // 柱をはさんでいる：近い側から回りこむ
+        const dx=q.pos.x-p.pos.x,dz=q.pos.z-p.pos.z,l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l;
+        const side=((p.pos.x-blk[0])*nx+(p.pos.z-blk[1])*nz)>=0?1:-1,o=C.pillarR+1.3;
+        return {goal:[blk[0]+nx*side*o,blk[1]+nz*side*o]};
+      }
+      return c.chase(p,q,.6);
+    }
     const h=holder,dh=Math.hypot(h.pos.x-p.pos.x,h.pos.z-p.pos.z);
     const jump=dh<2.4&&h.dashT>0&&Math.random()<p.ai.skill;
     if(dh>8)return {goal:[p.pos.x*.9,p.pos.z*.9],jump};
     let best=null,bv=-1e9;
     for(let k=0;k<12;k++){
       const a=k/12*Math.PI*2,x=p.pos.x+Math.cos(a)*3,z=p.pos.z+Math.sin(a)*3;
-      if(!c.inArena(x,z,1.2))continue;
-      const v=Math.hypot(x-h.pos.x,z-h.pos.z)-Math.hypot(x,z)*.15;
+      if(!c.inArena(x,z,1.2)||inPillar(x,z,.9))continue;
+      // 鬼から遠く、外周に追いこまれない場所。柱を間にはさめる場所はさらに良い
+      const v=Math.hypot(x-h.pos.x,z-h.pos.z)-Math.hypot(x,z)*.15+(pillarBetween(h.pos.x,h.pos.z,x,z,.4)?1.6*p.ai.skill:0);
       if(v>bv){bv=v;best=[x,z];}
     }
     return {goal:best||[0,0],jump};
