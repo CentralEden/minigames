@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ロボ工房</title>
-<meta name="claude:search" content="迷路のダンジョンを最大4人で協力して探検する3Dアクション。宝箱や敵からパーツを集め、階の間の整備でボディ・アーム・アクセサリを装備・強化・合成して、ロボをその場で組み上げる。階ごとに鍵さがし・スイッチ起動・番人撃破・全滅などのクリア条件があり、最後に固定ボスのドカボが待つ。階と階の間は、ロボが横向きの道を歩いていき、分かれ道で上か下かを多数決で選ぶ（先は霧で見えず、回復・工房・闇市のマスだけ2つ先まで見える。通常マスは入るまで中身がわからない。強敵の階・宝物庫の階も）。攻撃は突進・ビームソード・ハンマー・ブラスター・ホーミング・ショットガン。パーツの色をそろえるとボーナスや属性攻撃（ほのお・こおり・かみなりなど）。持ち物はダンジョンごとにリセットされ、パーツ図鑑はずっと残る。">
+<meta name="claude:search" content="迷路のダンジョンを最大4人で協力して探検する3Dアクション。宝箱や敵からパーツを集め、階の間の整備でボディ・アーム・アクセサリと、ついてきて手伝うペット（犬・鳥・猫・亀・ウサギ・ホタルのロボ）を装備・強化・合成して、ロボをその場で組み上げる。階ごとに鍵さがし・スイッチ起動・番人撃破・全滅などのクリア条件があり、最後に固定ボスのドカボが待つ。階と階の間は、ロボが横向きの道を歩いていき、分かれ道で上か下かを多数決で選ぶ（先は霧で見えず、回復・工房・闇市のマスだけ2つ先まで見える。通常マスは入るまで中身がわからない。強敵の階・宝物庫の階も）。攻撃は突進・ビームソード・ハンマー・ブラスター・ホーミング・ショットガン。パーツの色をそろえるとボーナスや属性攻撃（ほのお・こおり・かみなりなど）、ペットもふくめて4つそろえるとさらに強い属性。持ち物はダンジョンごとにリセットされ、パーツ図鑑はずっと残る。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1d1b2e;--panel:#fffdf7;--soft:#f1ebdf;--line:#e6dccb;--accent:#ff4d8d;--sub:#6a6478}
@@ -471,7 +471,8 @@ const TIPS={
   sp:'光っているパーツは特殊合成できる！「合成」で組み合わせてみよう',
   route:'分かれ道！ 上か下か、行きたい道を選ぼう。みんなで遊ぶときは多数決',
   market:'闇市では、自分のコインでパーツや素材が買えるよ',
-  kazari:'記念パーツやかざりを手に入れた！「出発キット」と「かざり」のタブを見てみよう'
+  kazari:'記念パーツやかざりを手に入れた！「出発キット」と「かざり」のタブを見てみよう',
+  pet:'ペットを手に入れた！ 整備の「ペット」で装備すると、ついてきて手伝ってくれるよ'
 };
 const TIPK=Object.keys(TIPS);
 /* 動きと進行の基本値 */
@@ -492,8 +493,9 @@ const MATS=[
   {k:'chip',name:'回路チップ',css:'#35b6ff'},
   {k:'core',name:'エナジーコア',css:'#b36bff'}
 ];
-/* パーツの枠は3つ（ボディにブースターの役目もまとめた） */
-const SLOTS=[{k:'body',name:'ボディ'},{k:'arm',name:'アーム'},{k:'acc',name:'アクセサリ'}];
+/* パーツの枠は4つ（ボディにブースターの役目もまとめた。4つ目はペット） */
+const SLOTS=[{k:'body',name:'ボディ'},{k:'arm',name:'アーム'},{k:'acc',name:'アクセサリ'},{k:'pet',name:'ペット'}];
+const OPT_SLOT=s=>s==='acc'||s==='pet'; // はずせる枠（なしでもよい）
 /* パーツの色。0=無色（そろえボーナスなし・基本性能が少し高い）。two=2つそろい el=3つそろいの属性 */
 const PCOL=[
   {k:'none',name:'無色',hex:0x8a90a2,css:'#b3b7c4'},
@@ -510,14 +512,17 @@ const GOLD=7,NCOL=7; // NCOL=ふつうの色の数（無色をふくむ）
 const NOCOL_MUL=1.06; // 無色パーツの性能倍率
 /* 3つそろいの属性攻撃。t=効き目の秒数（ボスは bossT で、bossCd 秒に1回だけ） */
 const ELEM={
-  fire:  {name:'ほのお',hex:0xff7a2e,desc:'当てた敵が燃えて、少しずつ体力が減る',t:3,bossT:1.2},
-  ice:   {name:'こおり',hex:0x8fe3ff,desc:'当てた敵が凍えて、少しの間動きが遅くなる',t:2,bossT:.8},
-  bolt:  {name:'かみなり',hex:0xffe14d,desc:'当てた敵から、近くの敵へ電撃が飛ぶ',t:0,bossT:0},
-  leaf:  {name:'リーフ',hex:0x5fdc7a,desc:'与えたダメージの一部で、自分の体力が回復する',t:0,bossT:0},
-  poison:{name:'どく',hex:0xb05cff,desc:'当てた敵が弱って、受けるダメージが増える',t:3,bossT:1.2},
-  light: {name:'ひかり',hex:0xfff2a8,desc:'当てた敵がしびれて、少しの間攻撃してこない',t:1.6,bossT:.6}
+  fire:  {name:'ほのお',hex:0xff7a2e,desc:'当てた敵が燃えて、少しずつ体力が減る',t:3,bossT:1.2,d4:'ほのおが燃え広がり、近くの敵にも移る'},
+  ice:   {name:'こおり',hex:0x8fe3ff,desc:'当てた敵が凍えて、少しの間動きが遅くなる',t:2,bossT:.8,d4:'ときどき敵が数秒こおって止まる'},
+  bolt:  {name:'かみなり',hex:0xffe14d,desc:'当てた敵から、近くの敵へ電撃が飛ぶ',t:0,bossT:0,d4:'電撃が2体に飛ぶ'},
+  leaf:  {name:'リーフ',hex:0x5fdc7a,desc:'与えたダメージの一部で、自分の体力が回復する',t:0,bossT:0,d4:'回復量が増え、近くの仲間も少し回復する'},
+  poison:{name:'どく',hex:0xb05cff,desc:'当てた敵が弱って、受けるダメージが増える',t:3,bossT:1.2,d4:'弱りが3回まで重なり、さらにダメージが増える'},
+  light: {name:'ひかり',hex:0xfff2a8,desc:'当てた敵がしびれて、少しの間攻撃してこない',t:1.6,bossT:.6,d4:'しびれる時間が長くなり、近くの敵の弾も消す'}
 };
 const ELEM_BAL={burn:.32,slow:.5,chain:.6,chainR:4.5,leech:.1,weak:1.3,bossCd:4};
+/* 4つそろい（ペットの枠ができて4つになった）。d4=説明（ELEM） spread=ほのおが移る距離・数 frz=こおって止まる確率・秒・次まで（ボスはこおらない） chain2=電撃の数
+   leech4=リーフの回復の割合 ally/allyR=仲間の回復（自分の回復に対する割合・距離） weakN=どくが重なるたびに足す倍率（3回まで） light=しびれの時間の倍率 erase=弾を消す距離 */
+const ELEM4={spreadR:3.6,spreadN:2,frzP:.3,frzT:1.6,frzCd:3.5,chain2:2,leech4:.15,ally:.5,allyR:7,weakN:.1,weakMax:3,light:1.6,erase:4.5};
 /* 近接アーム（ソード・ハンマー・突進）の強み。guard=振っている間に受けるダメージの倍率 kb=吹き飛ばし wall=壁にぶつかったときの追加ダメージ（当てたダメージに対する割合）
    hs=ヒットストップ（当てた敵が止まる秒・とどめの一撃・プレイヤー） stun=かまえを止めたときのひるみ hitStun=ふつうに当てたときのひるみ（短くして、ずっと動けなくはしない） ram=突進のダメージ倍率 */
 const MELEE={guard:.7,kb:5,kbLast:14,kbHammer:1.35,wall:.5,wallSpd:6.5,hs:.06,hsFin:.1,hsPl:.05,stun:.35,hitStun:.12,ram:1.2};
@@ -566,6 +571,14 @@ const PARTS={
   acc_repair:{slot:'acc',name:'リペアキット',look:'repair',tier:2,fx:'repair',desc:'少しずつ体力が回復する。'},
   acc_spike: {slot:'acc',name:'トゲトゲリング',look:'spike',tier:3,fx:'spike',desc:'ふれた敵にダメージを与える。'},
   acc_shock: {slot:'acc',name:'ショックコア',look:'shock',tier:4,fx:'shock',desc:'ジャンプの着地で衝撃波が出る。'},
+  /* ペット（4つ目の枠）：攻撃を受けない小さなロボ。pk=手伝いのしかた（PETK） pc=PETK の値の上書き。
+     敵がふつうに落とすパーツには出ない（宝箱・闇市・レアドロップ・特殊合成で手に入る） */
+  pet_dog:   {slot:'pet',pk:'bite',name:'ワンボ',look:'dog',tier:1,desc:'犬のペットロボ。近くの敵にかみつく。'},
+  pet_bird:  {slot:'pet',pk:'shot',name:'ピヨボ',look:'bird',tier:1,desc:'小鳥のペットロボ。遠くの敵を小さな弾でつつく。空を飛ぶ敵にも届く。'},
+  pet_rabbit:{slot:'pet',pk:'luck',name:'ウサボ',look:'rabbit',tier:1,desc:'ウサギのペットロボ。いつも自分のドロップ率がアップする。'},
+  pet_cat:   {slot:'pet',pk:'claw',name:'ニャンボ',look:'cat',tier:2,desc:'猫のペットロボ。ひっかいて、敵をしびれさせる。'},
+  pet_turtle:{slot:'pet',pk:'heal',name:'カメボ',look:'turtle',tier:2,desc:'亀のペットロボ。ときどき、近くの仲間の体力を回復する。'},
+  pet_fly:   {slot:'pet',pk:'glow',name:'ホタボ',look:'firefly',tier:2,desc:'ホタルのペットロボ。近くの宝箱とレアドロップを光らせて、地図にも出す。'},
   /* ---- ここから下は、ふつうのドロップでは出ないパーツ ----
      src: fuse=特殊合成でしか作れない（fr=できあがりのレア度） rare=敵のレアドロップ限定（foe=落とす敵） chest=宝箱限定
      q=アクセサリの効果の倍率  ak.pierce=突進が敵をつらぬく（止まらない） */
@@ -582,6 +595,8 @@ const PARTS={
   acc_aurora:{slot:'acc',name:'オーロラシールド',look:'shield',tier:3,fx:'shield',q:1.35,src:'fuse',fr:1,desc:'ダッシュ中は無敵。ダメージを大きく減らす。'},
   acc_hole:  {slot:'acc',name:'ブラックホール',look:'magnet',tier:3,fx:'magnet',q:1.5,src:'fuse',fr:1,desc:'遠くのコインや素材まで吸いこむ。'},
   acc_thunder:{slot:'acc',name:'サンダーコア',look:'shock',tier:4,fx:'shock',q:1.3,src:'fuse',fr:2,desc:'着地で、雷のような大きな衝撃波。'},
+  pet_hawk:  {slot:'pet',pk:'shot',name:'タカボ',look:'hawk',tier:3,pc:{d:3,t:1.15,home:1},src:'fuse',fr:1,desc:'ピヨボの進化形。追いかける弾で、遠くの敵をねらう。'},
+  pet_wolf:  {slot:'pet',pk:'bite',name:'オオカミボ',look:'wolf',tier:4,pc:{d:3.6,t:.95,r:6.5},evo:[null,{t:'3回つづけてかみつく',n:2},null,null],src:'fuse',fr:3,desc:'ワンボの進化形。すばやく、何度もかみつく。'},
   acc_lucky: {slot:'acc',name:'ラッキーバッジ',look:'magnet',tier:2,fx:'magnet',q:1.25,src:'rare',foe:'grunt',col:3,desc:'ザコボがまれに落とす。コインがよく集まる。'},
   body_hayabo:{slot:'body',fam:'light',name:'ハヤボシェル',look:'egg',blook:'twin',tier:3,hp:130,spd:1.22,wt:.75,cd:.75,dd:1.1,air:1,src:'rare',foe:'runner',col:2,desc:'ハヤボがまれに落とす。とても軽くて速い。'},
   arm_utsubo:{slot:'arm',kind:'blaster',name:'ウツボカノン',look:'blaster',tier:3,pow:15,kb:.5,ak:{spd:24,m:.46,cd:.5},evo:[null,{t:'当たると小さく爆発する',boom:1}],src:'rare',foe:'shooter',col:4,desc:'ウツボがまれに落とす。重い一発を撃つ大砲。'},
@@ -598,13 +613,41 @@ const PARTS={
      ak.slam=突進の終わりに叩きつけの衝撃波（slamR=半径の倍率） lava=ダッシュの跡に溶岩 */
   arm_dokabo:{slot:'arm',kind:'ram',name:'ドカボナックル',look:'knuckle',tier:4,pow:22,kb:1.6,ak:{slam:1},evo:[null,null,{t:'叩きつけの衝撃波が大きくなる',slamR:1.35}],src:'mem',mem:'mine',col:5,desc:'ドカボの記念パーツ。突進の終わりに、ドカボのような叩きつけの衝撃波が出る。'},
   arm_kraken:{slot:'arm',kind:'sword',name:'クラーケンウィップ',look:'whip',tier:4,pow:19,kb:.9,ak:{rad:3.7,arc:1.6,gap:.3,end:.55},evo:[{t:'しなる長さがさらにのびる',rad:1.12},null,null],src:'mem',mem:'plant',col:2,desc:'アクアクラーケンの記念パーツ。触手のように長くしなる横なぎ。範囲がとても広い。'},
-  body_golem:{slot:'body',fam:'heavy',name:'ゴーレムハート',look:'golem',blook:'jet',tier:4,hp:380,spd:.9,wt:2.3,cd:1.15,dd:.85,air:1,lava:1,src:'mem',mem:'tower',col:1,desc:'ヒートゴーレムの記念パーツ。体力がとても多く、ダッシュした跡にしばらく溶岩が残って敵を焼く。'}
+  body_golem:{slot:'body',fam:'heavy',name:'ゴーレムハート',look:'golem',blook:'jet',tier:4,hp:380,spd:.9,wt:2.3,cd:1.15,dd:.85,air:1,lava:1,src:'mem',mem:'tower',col:1,desc:'ヒートゴーレムの記念パーツ。体力がとても多く、ダッシュした跡にしばらく溶岩が残って敵を焼く。'},
+  pet_core:  {slot:'pet',pk:'core',name:'ミニコア',look:'core',tier:4,src:'mem',mem:'sky',col:6,desc:'マザーコアの記念パーツ（ペット）。3つの形を順番に切りかえて、攻撃・回復・ドロップアップの手伝いをする。'}
 };
-/* 記念パーツ：ダンジョン → パーツ。ミニコアはペット（ペットの枠ができるまでは図鑑に載るだけ。データは MEM_PET） */
+/* 記念パーツ：ダンジョン → パーツ（ミニコアはペット） */
 const MEMS={mine:'arm_dokabo',plant:'arm_kraken',tower:'body_golem',sky:'pet_core'};
-const MEM_PET={pet_core:{name:'ミニコア',slot:'pet',mem:'sky',col:6,tier:4,forms:[{k:'atk',name:'こうげき'},{k:'heal',name:'かいふく'},{k:'drop',name:'ドロップアップ'}],formT:8,
-  desc:'マザーコアの記念パーツ（ペット）。3つの形を順番に切りかえて、攻撃・回復・ドロップアップの手伝いをする。'}};
-const memPart=b=>PARTS[b]||MEM_PET[b]||null;
+const memPart=b=>PARTS[b]||null;
+/* ペットの手伝いのしかた。t=間隔の秒 d=1回のダメージ（品質がかかる） r=届く距離（自分のロボから） n=回数・弾の数
+   claw：stun=しびれる秒（ボスはしびれない） heal：h=最大体力に対する回復の割合 luck：part/rare/mat/coin=ドロップの増え方
+   glow：r=光らせる距離 core：ft=形を切りかえる秒。形ごとの値は CORE_F */
+const PETK={
+  bite:{name:'かみつき',desc:'近くの敵にかみつく（空を飛ぶ敵には届かない）',t:1.1,d:2.6,r:5.5,n:1},
+  shot:{name:'つつき弾',desc:'遠くの敵を小さな弾でつつく',t:1.4,d:2.8,r:11,n:1,spd:16},
+  claw:{name:'ひっかき',desc:'ひっかいて、敵をしびれさせる（しびれた敵は動けず、攻撃してこない）',t:2.6,d:2,r:4.5,n:1,stun:.9},
+  heal:{name:'かいふく',desc:'ときどき、近くの仲間（自分もふくむ）の体力を回復する',t:7,h:.03,r:6.5},
+  luck:{name:'ラッキー',desc:'いつも、自分のドロップ率がアップ（パーツ・レアドロップ・素材）',part:.3,rare:.3,mat:.15,coin:0},
+  glow:{name:'ひかり',desc:'近くの宝箱とレアドロップを光らせて、地図にも出す',r:24,rare:0},
+  core:{name:'3つの形',desc:'8秒ごとに こうげき → かいふく → ドロップアップ と形を切りかえる',ft:8,n:1,h:1,rare:0}
+};
+/* ミニコアの形（こうげき：PETK.shot と同じ動き／かいふく：PETK.heal と同じ動き／ドロップ：PETK.luck と同じ） */
+const CORE_F=[{k:'atk',name:'こうげき',col:0xff6a7a,t:1.2,d:3.2,r:11,spd:16},{k:'heal',name:'かいふく',col:0x5fdc7a,t:3.5,h:.025,r:6.5},{k:'drop',name:'ドロップアップ',col:0xffd24a,part:.5,rare:.5,mat:.3,coin:.15}];
+/* ペットの進化（強化レベルの節目 EVO_LV で、手伝いが強くなる）。cd/stun/h/r/ft=倍率 n=回数を足す aoe=まわりもしびれる半径 pierce=弾がつらぬく
+   low=体力の少ない仲間は2倍回復 part/rare/mat/coin=ドロップの増え方を足す keys=地図に鍵とスイッチ all=階の宝箱をぜんぶ地図に */
+const PEVO={
+  bite:[{t:'かみつきが速くなる',cd:.8},{t:'2回つづけてかみつく',n:1},{t:'かみつかれた敵がひるむ',stun:.35},{t:'さらに速くなる',cd:.85}],
+  shot:[{t:'弾を撃つ間隔が短くなる',cd:.8},{t:'弾を2発撃つ',n:1},{t:'弾が敵をつらぬく',pierce:1},{t:'弾を3発撃つ',n:1}],
+  claw:[{t:'しびれる時間 +40%',stun:1.4},{t:'まわりの敵もしびれる',aoe:2.6},{t:'ひっかく間隔が短くなる',cd:.75},{t:'しびれる時間がさらに長い',stun:1.3}],
+  heal:[{t:'回復量 +30%',h:1.3},{t:'回復の間隔が短くなる',cd:.75},{t:'体力が少ない仲間は2倍回復',low:1},{t:'回復量がさらに +30%',h:1.3}],
+  luck:[{t:'素材がもっと落ちる',mat:.2},{t:'コイン +15%',coin:.15},{t:'レアドロップがさらに出やすい',rare:.4},{t:'パーツがさらに出やすい',part:.3}],
+  glow:[{t:'光らせる範囲が広い',r:1.5},{t:'地図に鍵とスイッチも出る',keys:1},{t:'階の宝箱がぜんぶ地図に出る・レアドロップ +20%',all:1,rare:.2},{t:'範囲がさらに広い',r:1.3}],
+  core:[{t:'こうげきの形：弾が3発',n:1},{t:'かいふくの形：回復量 +40%',h:1.4},{t:'ドロップの形：レアドロップがさらに出やすい',rare:.4},{t:'形の切りかえが速くなる',ft:.75}]
+};
+/* ペットのレアドロップ（敵1体・1人ごと。番人・強敵は guard）。落ちるのはレアの、ふつうのペット */
+const PET_RARE={p:.006,guard:.06};
+const PET_CHEST=.22; // 宝箱のパーツがペットになる確率
+const PET_SHOP=.35;  // 闇市のふつうの品の1つがペットになる確率
 /* 記念パーツの持ち方（プロフィールの mem[ダンジョン]：1=ふつう 2=金色版。むずかしいでたおすと両方） */
 const memBits=(prof,dk)=>prof&&prof.mem?prof.mem[dk]|0:0;
 /* かざり（見た目だけ。能力には関係しない）。t=h:頭・せなか m:胸のマーク p:塗装の柄
@@ -638,7 +681,9 @@ const RECIPES=[
   {id:'dragon', a:'arm_shotgun',b:'acc_spike',  ra:1,rb:1,out:'arm_dragon'},
   {id:'titan',  a:'body_tank',  b:'acc_shield', ra:1,rb:1,out:'body_titan'},
   {id:'zero',   a:'body_wing',  b:'acc_wing',   ra:1,rb:0,out:'body_zero'},
-  {id:'thunder',a:'acc_shock',  b:'arm_hammer', ra:0,rb:1,out:'acc_thunder'}
+  {id:'thunder',a:'acc_shock',  b:'arm_hammer', ra:0,rb:1,out:'acc_thunder'},
+  {id:'hawk',   a:'pet_bird',   b:'arm_homing', ra:0,rb:0,out:'pet_hawk'},
+  {id:'wolf',   a:'pet_dog',    b:'arm_saber',  ra:1,rb:1,out:'pet_wolf'}
 ];
 const RECIPE=Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 /* パーツ図鑑のレア度の範囲（特殊合成のパーツはできあがりのレア度から。レアドロップ限定はレアから） */
@@ -795,9 +840,10 @@ const KITS=[
 ];
 /* 記念パーツのキット（そのダンジョンのラスボスをたおすと選べる。どれもノーマルで始まる。金色版はむずかしいでたおすと） */
 const MKITS=[];
-for(const dk of['mine','plant','tower'])for(const g of[0,1]){const b=MEMS[dk],P=PARTS[b],c=g?GOLD:P.col,arm=P.slot==='arm';
-  MKITS.push({k:(g?'g_':'m_')+dk,name:(g?'金の':'')+P.name+'キット',need:0,mem:dk,gold:g,p:arm?[['body_std',0],[b,c]]:[[b,c],['arm_std',0]],
-    desc:`${g?'金色の':''}${P.name}（ノーマル）＋${arm?'まるボディ':'ショートアーム'}。${g?'ゴールドは色そろえでどの色にも数える。':''}強化や合成で育てよう`});}
+for(const dk of['mine','plant','tower','sky'])for(const g of[0,1]){const b=MEMS[dk],P=PARTS[b],c=g?GOLD:P.col,sl=P.slot;
+  const p=sl==='arm'?[['body_std',0],[b,c]]:sl==='pet'?[['body_std',0],['arm_std',0],[b,c]]:[[b,c],['arm_std',0]];
+  MKITS.push({k:(g?'g_':'m_')+dk,name:(g?'金の':'')+P.name+'キット',need:0,mem:dk,gold:g,p,
+    desc:`${g?'金色の':''}${P.name}（ノーマル）＋${sl==='arm'?'まるボディ':sl==='pet'?'まるボディ・ショートアーム':'ショートアーム'}。${g?'ゴールドは色そろえでどの色にも数える。':''}強化や合成で育てよう`});}
 const kitOpen=(prof,K)=>K.need<=bookCount(prof)&&(!K.mem||!!(memBits(prof,K.mem)&(K.gold?2:1)));
 const kitList=prof=>[...KITS,...MKITS].filter(K=>kitOpen(prof,K));
 const kitOf=(prof)=>{const k=[...KITS,...MKITS].find(x=>x.k===(prof&&prof.kit))||KITS[0];return kitOpen(prof,k)?k:KITS[0];};
@@ -1076,10 +1122,20 @@ const EVO={
   homing: [{t:'弾が1発ふえる',n:1},{t:'弾が速くなる',spd:1.35},{t:'さらに1発ふえ、当たると小さく爆発',n:1,boom:1},{t:'爆発が大きくなる',boom:2}],
   shotgun:[{t:'散弾が2発ふえる',n:2},{t:'射程 +30%',range:1.3},{t:'さらに2発ふえ、吹き飛ばしが強い',n:2,kbm:1.6},{t:'連射が速くなる',cd:.8}]
 };
-function evoOf(b){const P=PARTS[b];if(!P||P.slot!=='arm')return [];const base=EVO[P.kind]||[];return base.map((e,i)=>P.evo&&P.evo[i]?P.evo[i]:e);}
+function evoOf(b){const P=PARTS[b];if(!P||(P.slot!=='arm'&&P.slot!=='pet'))return [];const base=(P.slot==='pet'?PEVO[P.pk]:EVO[P.kind])||[];return base.map((e,i)=>P.evo&&P.evo[i]?P.evo[i]:e);}
+const hasEvo=it=>!!it&&(slotOf(it)==='arm'||slotOf(it)==='pet');
+/* ペットの手伝いの値（種類の基本値＋パーツの上書き＋進化）。ダメージ・回復の量には、べつに品質（quality）がかかる */
+function petConf(b,lvl){
+  const P=PARTS[b]&&PARTS[b].slot==='pet'?PARTS[b]:PARTS.pet_dog,A=Object.assign({pk:P.pk,low:0,aoe:0,pierce:0,keys:0,all:0},PETK[P.pk],P.pc||{});
+  for(const ev of evoOf(b).slice(0,evoCount(lvl)))for(const k in ev){const v=ev[k];if(k==='t')continue;
+    if(k==='cd'||k==='stun'||k==='h'||k==='r'||k==='ft')A[k==='cd'?'t':k]=(A[k==='cd'?'t':k]||1)*v;
+    else if(k==='n'||k==='part'||k==='rare'||k==='mat'||k==='coin')A[k]=(A[k]||0)+v;
+    else A[k]=Math.max(A[k]||0,v);}
+  return A;
+}
 const evoCount=lvl=>EVO_LV.filter(v=>(lvl|0)>=v).length;
 /* 次の節目（上限レベルまでに届くものだけ） */
-function evoNext(it){if(!it||slotOf(it)!=='arm')return null;const cap=capOf(it),k=evoCount(it.lvl),lv=EVO_LV[k];if(lv==null||lv>cap)return null;const e=evoOf(it.b)[k];return e?{lv,t:e.t,left:lv-it.lvl}:null;}
+function evoNext(it){if(!hasEvo(it))return null;const cap=capOf(it),k=evoCount(it.lvl),lv=EVO_LV[k];if(lv==null||lv>cap)return null;const e=evoOf(it.b)[k];return e?{lv,t:e.t,left:lv-it.lvl}:null;}
 function quality(it){return RAR[it.r].mul*it.roll*(1+BAL.lvStep*(it.lvl-1))*(colOf(it)?1:NOCOL_MUL);}
 /* アームの試し見のバー（射程・範囲・連射を5段階）。A=armConf の値（進化した特性も入る） */
 function armScore(A){
@@ -1099,6 +1155,7 @@ function partStats(it){
   if(P.slot==='body'){o.hp=Math.round(P.hp*Q);o.wt=P.wt;o.spd=P.spd*(1+(Q-1)*.1);o.cd=P.cd/(1+(Q-1)*.15);o.dd=P.dd;o.air=P.air;o.lava=P.lava|0;}
   if(P.slot==='arm'){o.pow=Math.round(P.pow*Q*10)/10;o.kb=P.kb;o.kind=P.kind;}
   if(P.slot==='acc'){o.fx=P.fx;o.v=Q*(P.q||1);}
+  if(P.slot==='pet'){o.pk=P.pk;o.pv=Q;}
   return o;
 }
 function fxVal(fx,v){
@@ -1130,26 +1187,45 @@ function itemLine(it){
     case 'body':return `${FAM[P.fam]}・体力 ${s.hp}・速さ ×${s.spd.toFixed(2)}・ダッシュ ${s.cd.toFixed(2)}秒`;
     case 'arm':return `${ARMK[s.kind].name}・パワー ${s.pow.toFixed(1)}`;
     case 'acc':return fxText(s.fx,s.v);
+    case 'pet':return petText(it);
   }
 }
+/* ペットの手伝いの強さにかかる品質（ほかのパーツより伸びをおさえる） */
+const petQ=Q=>1+(Q-1)*.6;
+/* ペットの性能の1行（整備画面・闇市） */
+function petText(it){
+  const A=petConf(it.b,it.lvl),Q=petQ(quality(it)),K=PETK[A.pk];
+  switch(A.pk){
+    case 'bite':case 'shot':return `${K.name}・ダメージ ${(A.d*Q).toFixed(1)}${A.n>1?'×'+A.n:''}・${A.t.toFixed(2)}秒ごと`;
+    case 'claw':return `${K.name}・しびれ ${A.stun.toFixed(1)}秒・ダメージ ${(A.d*Q).toFixed(1)}・${A.t.toFixed(1)}秒ごと`;
+    case 'heal':return `${K.name}・体力の ${(A.h*Q*100).toFixed(1)}%・${A.t.toFixed(1)}秒ごと`;
+    case 'luck':{const L=petLuckOf(A,Q);return `${K.name}・パーツ +${Math.round(L.part*100)}%・レア +${Math.round(L.rare*100)}%・素材 +${Math.round(L.mat*100)}%${L.coin?'・コイン +'+Math.round(L.coin*100)+'%':''}`;}
+    case 'glow':return `${K.name}・${Math.round(A.r*(1+(Q-1)*.3))}m の宝箱を光らせる${A.all?'・階の宝箱がぜんぶ地図に':''}`;
+    case 'core':return `${K.name}・${A.ft.toFixed(0)}秒ごとに切りかえ（こうげき・かいふく・ドロップ）`;
+  }
+  return '';
+}
+/* ドロップの増え方（ウサボ・ミニコアのドロップの形）。品質で少し伸びる */
+function petLuckOf(A,Q){const k=1+(Q-1)*.5;return {part:(A.part||0)*k,rare:(A.rare||0)*k,mat:(A.mat||0)*k,coin:(A.coin||0)*k};}
 /* 色そろえ：装備中の色を数える。2つで能力アップ、3つで属性攻撃 */
 function colorSet(items){
   const n={};let g=0;for(const it of items){const c=colOf(it);if(c===GOLD)g++;else if(c)n[c]=(n[c]||0)+1;}
   /* ゴールド（記念パーツの金色版）は、どの色にも数える：いちばん多い色に足す */
   if(g){let b=0,bn=0;for(const k in n)if(n[k]>bn){bn=n[k];b=+k;}if(b)n[b]+=g;}
-  let c2=0,c3=0;for(const k in n){if(n[k]>=2)c2=+k;if(n[k]>=3)c3=+k;}
-  return {n,c2,c3,elem:c3?PCOL[c3].el:null};
+  let c2=0,c3=0,c4=0;for(const k in n){if(n[k]>=2)c2=+k;if(n[k]>=3)c3=+k;if(n[k]>=4)c4=+k;}
+  return {n,c2,c3,c4,elem:c3?PCOL[c3].el:null};
 }
-function rating(st){return Math.round(st.hp*.2+st.pow*2.5+(st.spd-1)*80+(1.1/st.cd)*15+(st.fx?8*st.v:0)+(st.c2?6:0)+(st.elem?14:0));}
+function rating(st){return Math.round(st.hp*.2+st.pow*2.5+(st.spd-1)*80+(1.1/st.cd)*15+(st.fx?8*st.v:0)+(st.pet?6+6*st.pet.v:0)+(st.c2?6:0)+(st.elem?14:0)+(st.c4?10:0));}
 function statsFor(prof,over){
   const get=s=>over&&(s in over)?over[s]:findItem(prof,prof.equip[s]);
-  const bi=get('body')||DEFP.body,ai=get('arm')||DEFP.arm,ac=get('acc');
+  const bi=get('body')||DEFP.body,ai=get('arm')||DEFP.arm,ac=get('acc'),pt=get('pet');
   const sb=partStats(bi),sa=partStats(ai);
   const st={hp:sb.hp,wt:sb.wt,spd:sb.spd,cd:sb.cd,dd:sb.dd,air:sb.air,lava:sb.lava|0,pow:sa.pow,kb:sa.kb,kind:sa.kind,arm:ai.b,alv:ai.lvl|0,acd:1,fx:null,v:0};
 
   if(ac){const s=partStats(ac);st.fx=s.fx;st.v=s.v;}
-  const cs=colorSet([bi,ai,ac].filter(Boolean));
-  st.c2=cs.c2;st.c3=cs.c3;st.elem=cs.elem;st.cn=cs.n;
+  st.pet=pt?{b:pt.b,pk:PARTS[pt.b].pk,v:petQ(quality(pt)),lvl:pt.lvl|0,c:colOf(pt)}:null; // ペット（手伝いの強さは品質 v と強化レベル）
+  const cs=colorSet([bi,ai,ac,pt].filter(Boolean));
+  st.c2=cs.c2;st.c3=cs.c3;st.c4=cs.c4;st.elem=cs.elem;st.cn=cs.n;
   switch(PCOL[cs.c2].k){
     case 'red':st.pow=Math.round(st.pow*1.15*10)/10;break;
     case 'blue':st.spd*=1.1;break;
@@ -1212,7 +1288,7 @@ function specialPlan(prof,base,mt){
 function matBlock(p,base,mt){
   if(!mt||!isEquipped(p,mt))return '';
   const sl=slotOf(mt);
-  if(sl==='acc'||(base&&slotOf(base)===sl)||p.parts.some(q=>q!==mt&&q!==base&&slotOf(q)===sl))return '';
+  if(OPT_SLOT(sl)||(base&&slotOf(base)===sl)||p.parts.some(q=>q!==mt&&q!==base&&slotOf(q)===sl))return '';
   return '装備中で、ほかに付けかえる'+SLOTS.find(s=>s.k===sl).name+'がないので、素材にできません。';
 }
 /* 塗装（工房）：素材をはらってパーツ1つの色を変える */
@@ -1354,9 +1430,9 @@ function apply3D(){
 /* ---------- ロボの見た目（パーツで形が変わる） ---------- */
 function specOf(prof,over){
   const get=s=>over&&(s in over)?over[s]:findItem(prof,prof.equip[s]);
-  const b=get('body'),a=get('arm'),ac=get('acc'),PB=PARTS[b?b.b:'body_std'];
+  const b=get('body'),a=get('arm'),ac=get('acc'),pt=get('pet'),PB=PARTS[b?b.b:'body_std'];
   // color=プレイヤーの色（頭のランプ・軌跡） bc/ac/xc=ボディ・アーム・アクセサリの色（PCOL の番号） kz=付けているかざり（'頭.マーク.柄'）
-  return {color:COL[prof.color],body:PB.look,booster:PB.blook,rb:b?b.r:0,bc:colOf(b),arm:a?PARTS[a.b].look:'nub',ra:a?a.r:0,ac:colOf(a),acc:ac?PARTS[ac.b].look:null,rac:ac?ac.r:0,xc:colOf(ac),kz:kzStr(prof)};
+  return {color:COL[prof.color],body:PB.look,booster:PB.blook,rb:b?b.r:0,bc:colOf(b),arm:a?PARTS[a.b].look:'nub',ra:a?a.r:0,ac:colOf(a),acc:ac?PARTS[ac.b].look:null,rac:ac?ac.r:0,xc:colOf(ac),kz:kzStr(prof),pet:pt?pt.b:null,pc:colOf(pt),pl:pt?pt.lvl|0:1};
 }
 /* 付けているかざり（ラン中の持ち物ならそのプロフィール、オンラインの仲間なら送ってきた kz3） → 'h.m.p'（なしは空） */
 function kzOf(o){
@@ -1370,11 +1446,13 @@ const kzStr=o=>{const a=kzOf(o);return a.some(Boolean)?a.join('.'):'';};
 /* 送られてきたかざりの文字列を確かめる（知らないもの・枠ちがいは消す） */
 const kzClean=v=>{const a=String(v||'').slice(0,24).split('.');const r=Object.keys(KZT).map((t,i)=>{const id=a[i];return id&&HAS(KZK,id)&&KZK[id].t===t?id:'';});return r.some(Boolean)?r.join('.'):'';};
 /* ロボの見た目の要約（オンラインで送る形）と、その逆 */
-const specPack=o=>o?[o.body,o.rb|0,o.booster,o.arm,o.ra|0,o.acc||'',o.rac|0,o.bc|0,o.ac|0,o.xc|0,o.kz||'']:[];
+const specPack=o=>{if(!o)return [];const a=[o.body,o.rb|0,o.booster,o.arm,o.ra|0,o.acc||'',o.rac|0,o.bc|0,o.ac|0,o.xc|0,o.kz||''];if(o.pet)a.push(o.pet,o.pc|0,o.pl|0);return a;}; // ペットは 11〜13（ないときは送らない）
 function specUnpack(s,color){
   s=Array.isArray(s)?s:[];const S=v=>String(v||'').slice(0,10),C=v=>vInt(v,0,PCOL.length-1);
-  return {color:COL[vInt(color,0,3)],body:S(s[0])||'round',rb:vInt(s[1],0,RAR.length-1),booster:S(s[2])||'ring',arm:S(s[3])||'nub',ra:vInt(s[4],0,RAR.length-1),acc:S(s[5])||null,rac:vInt(s[6],0,RAR.length-1),bc:C(s[7]),ac:C(s[8]),xc:C(s[9]),kz:kzClean(s[10])};
+  return {color:COL[vInt(color,0,3)],body:S(s[0])||'round',rb:vInt(s[1],0,RAR.length-1),booster:S(s[2])||'ring',arm:S(s[3])||'nub',ra:vInt(s[4],0,RAR.length-1),acc:S(s[5])||null,rac:vInt(s[6],0,RAR.length-1),bc:C(s[7]),ac:C(s[8]),xc:C(s[9]),kz:kzClean(s[10]),...petSpec(s[11],s[12],s[13])};
 }
+/* 見た目の要約のペット（知らない種類・ペットでないものは なし） */
+const petSpec=(b,c,l)=>typeof b==='string'&&HAS(PARTS,b)&&PARTS[b].slot==='pet'?{pet:b,pc:vInt(c,0,PCOL.length-1),pl:vInt(l,1,12)}:{pet:null,pc:0,pl:1};
 /* ---------- かざりの見た目 ---------- */
 const texCache=new Map();
 function canvasTex(key,w,h,draw){
@@ -1554,11 +1632,14 @@ function buildRobo(o){
     for(let k=0;k<2;k++){const r=add(gm.tor,mat(0x9be7ff,.4),0,0,0,1.05+k*.18,1.05+k*.18,.6,core);r.rotation.x=k?Math.PI/2:0;r.rotation.y=k*.8;}}
   if(o.rb>=2)glows.push(...bodies);
   if(o.kz&&!o.foe)drawKz(o,L,rig,add,bodies,vy,own);
+  /* ペット（整備・並び・ルートの見た目ではロボの横にいる。階層では別に動くので noPet） */
+  let pet=null;
+  if(o.pet&&!o.noPet&&!o.foe&&HAS(PARTS,o.pet)){pet=buildPet(o.pet,o.pc);pet.root.position.set(-.9,pet.fly?.5:-.66,.62);pet.root.scale.setScalar(1.05);root.add(pet.root);own.push(...pet.own);}
   scene.add(root);
 
-  return {root,rig,eyes,bulbMat,hover,bodies,bodyMat,own,flames,arms,pulse,glows,punch:0,blink:2,prop,plate,core,coreM,form:1};
+  return {root,rig,eyes,bulbMat,hover,bodies,bodyMat,own,flames,arms,pulse,glows,punch:0,blink:2,prop,plate,core,coreM,form:1,pet};
 }
-function disposeRobo(b){if(!b)return;if(b.root.parent)b.root.parent.remove(b.root);for(const m of b.own)m.dispose();}
+function disposeRobo(b){if(!b)return;if(b.root.parent)b.root.parent.remove(b.root);if(b.pet&&b.pet.root.parent)b.pet.root.parent.remove(b.pet.root);for(const m of b.own)m.dispose();}
 function animRobo(b,dt,s){
   b.hover.rotation.z+=dt*(4+(s.spd||0));
   b.blink-=dt;if(b.blink<-.12)b.blink=1.5+Math.random()*3;
@@ -1569,6 +1650,10 @@ function animRobo(b,dt,s){
   const rz=s.raise||0;
   for(const a of b.arms){a.position.z=.08+b.punch*.5;a.rotation.x=-rz*1.25+(rz>.98?Math.sin(clock*40)*.05:0);}
   if(b.pulse){if(!b.pulse.userData.s)b.pulse.userData.s=b.pulse.scale.x;const k=b.pulse.userData.s*(1+Math.sin(clock*6)*.06);b.pulse.scale.set(k,k,1);}
+  if(b.pet){const g=b.pet,m=(s.spd||0)>.3;g.rig.position.y=g.fly?Math.sin(clock*3)*.08:m?Math.abs(Math.sin(clock*12))*.1:0;
+    for(const w of g.wings)w.rotation.z=w.userData.sx*Math.sin(clock*(g.look==='firefly'?40:18))*.6;if(g.tail)g.tail.rotation.y=Math.sin(clock*9)*.5;
+    for(let i=0;i<g.legs.length;i++)g.legs[i].rotation.x=m?Math.sin(clock*12+(i%2?Math.PI:0))*.6:0;
+    if(g.core){g.rings[0].rotation.z+=dt*2;g.rings[1].rotation.y+=dt*3;}}
 }
 
 /* ---------- エフェクト ---------- */
@@ -1597,10 +1682,10 @@ function slashFx(x,y,z,ang,rad,color,big){
   fxm.push({m,t:0,life:.2,s0:rad*.75,s1:rad});
 }
 /* かみなりの電撃（2点の間に火花） */
-function zapFx(x1,y1,z1,x2,y2,z2){
-  if(EVON)netEv('z',r1(x1),r1(y1),r1(z1),r1(x2),r1(y2),r1(z2));
+function zapFx(x1,y1,z1,x2,y2,z2,c){
+  if(EVON){if(c)netEv('z',r1(x1),r1(y1),r1(z1),r1(x2),r1(y2),r1(z2),c);else netEv('z',r1(x1),r1(y1),r1(z1),r1(x2),r1(y2),r1(z2));}
   if(!ready)return;
-  for(let k=0;k<=8;k++){const f=k/8;particle(x1+(x2-x1)*f+rand(-.15,.15),y1+(y2-y1)*f+rand(-.2,.2),z1+(z2-z1)*f+rand(-.15,.15),k&1?0xffffff:0xffe14d,0,1,0,.25,false,1.5);}
+  for(let k=0;k<=8;k++){const f=k/8;particle(x1+(x2-x1)*f+rand(-.15,.15),y1+(y2-y1)*f+rand(-.2,.2),z1+(z2-z1)*f+rand(-.15,.15),k&1?0xffffff:(c||0xffe14d),0,1,0,.25,false,1.5);}
 }
 function updateFx(dt){
   for(let n=fxm.length-1;n>=0;n--){
@@ -1734,15 +1819,15 @@ function createOk(){
 
 /* ---------- ガレージ（図鑑とプロフィール） ---------- */
 function colorLegend(){return `<div class="clegend">${PCOL.slice(1,NCOL).map((c,i)=>
-`<span>${colDot(i+1)}<b>${c.name}</b></span><span>2つ：${c.two}</span><span>3つ：<b>${ELEM[c.el].name}</b> ${ELEM[c.el].desc}</span>`).join('')}</div>`;}
+`<span>${colDot(i+1)}<b>${c.name}</b></span><span>2つ：${c.two}</span><span>3つ：<b>${ELEM[c.el].name}</b> ${ELEM[c.el].desc}<br>4つ：${ELEM[c.el].d4}</span>`).join('')}</div>`;}
 /* 入手方法のヒント（ふつうのドロップでは出ないパーツ） */
 function srcHint(P){return P.src==='fuse'?'特殊合成で作る':P.src==='rare'?`レアドロップ：${FOES[P.foe].name}`:P.src==='chest'?'宝箱でしか出ない':'';}
 /* 記念パーツ（図鑑のいちばん上）。まだのものは「？？？」 */
 function memHtml(p){
   return `<h3 style="margin-top:10px">記念パーツ ${Object.keys(MEMS).filter(dk=>memBits(p,dk)).length}/${Object.keys(MEMS).length}</h3>`+Object.keys(MEMS).map(dk=>{
-    const b=MEMS[dk],P=memPart(b),D=DUNS.find(d=>d.k===dk),v=memBits(p,dk),sl=P.slot==='pet'?'ペット':SLOTS.find(s=>s.k===P.slot).name;
+    const b=MEMS[dk],P=memPart(b),D=DUNS.find(d=>d.k===dk),v=memBits(p,dk),sl=SLOTS.find(s=>s.k===P.slot).name;
     if(!v)return `<div class="memc unk"><span class="sil">？</span><span><b>？？？</b><small>${D.name}のラスボスを はじめて たおすと載る（${sl}）</small></span></div>`;
-    const use=P.slot==='pet'?'ペットの枠ができたら使えるよ（いまは図鑑に載るだけ）':'出発キットで選べる（ノーマルから）。闇市にレジェンドで並ぶことも';
+    const use='出発キットで選べる（ノーマルから）。闇市にレジェンドで並ぶことも';
     return `<div class="memc"><span class="sil on" style="background:${v&2?'#e0a800':'#d46a00'}">${sl[0]}</span><span><b>${P.name}</b>${v&2?' <span class="gtag">金色版も！</span>':''}<small>${P.desc}</small><small><b>${use}</b>${v&2?'。金色版はゴールド（色そろえでどの色にも数える）':''}</small></span></div>`;
   }).join('');
 }
@@ -1790,7 +1875,7 @@ function renderGarage(){
     else if(ui.gaTab==='kz')h=kzHtml(p);
     else if(ui.gaTab==='bp')h=`<div class="info"><h3>合成図鑑 ${RECIPES.filter(R=>p.bp[R.id]).length}/${RECIPES.length}</h3><p>特殊合成のレシピ（設計図）。ベース＋素材で特別なパーツができます。できるパーツはベースと同じ枠・ベースの色。設計図は宝箱・撃破ミッション・強敵・ボス・図鑑ボーナスで手に入り、知らない組み合わせでも合成すれば載ります。1度載ったレシピはずっと残ります。<br><b>${nm}</b></p>${bpHtml(p)}</div>`;
     else if(ui.gaTab==='kit')h=`<div class="info"><h3>出発キット</h3><p>ダンジョンに出発するときのパーツ。パーツ図鑑の登録数が増えると、スターターキットが選べるようになります。ラスボスをたおして記念パーツが図鑑に載ると、その記念パーツのキット（ノーマルから）も選べます。</p></div><div class="mlist" style="margin-top:8px">${kitHtml(p)}</div>`;
-    else if(ui.gaTab==='color')h=`<div class="info"><h3>パーツの色</h3><p>パーツには6つの色か無色が付きます。同じ色のパーツを2つ装備すると能力アップ、3つそろえると攻撃に属性が付きます。無色はそろわない代わりに性能が少し高い。記念パーツの金色版（${colDot(GOLD)}ゴールド）は、どの色にも数えます。</p>${colorLegend()}</div>`;
+    else if(ui.gaTab==='color')h=`<div class="info"><h3>パーツの色</h3><p>パーツには6つの色か無色が付きます。同じ色のパーツを2つ装備すると能力アップ、3つそろえると攻撃に属性が付きます。ペットの色も数えるので、4つそろえると属性がもっと強くなります（ペットの攻撃にも属性が乗る）。無色はそろわない代わりに性能が少し高い。記念パーツの金色版（${colDot(GOLD)}ゴールド）は、どの色にも数えます。</p>${colorLegend()}</div>`;
     else h=`<div class="info"><h3>ダンジョンの記録</h3>${DUNS.map(d=>{const r=p.dun[d.k],open=dunOpen(p,d);
       const rh=p.dunh&&p.dunh[d.k];
       return `<p><b>${d.name}</b>（${d.floors}階）：${!open?'まだ入れません（'+d.needText+'）':r?`クリア ${r.n}回・最高 ${r.best}F${r.n?'・最速 '+fmtT(r.t):''}`:'まだ挑戦していません'}${p.hard[d.k]?`<br>　<b>むずかしい</b>：${rh?`クリア ${rh.n}回・最高 ${rh.best}F${rh.n?'・最速 '+fmtT(rh.t):''}`:'まだ挑戦していません'}`:''}</p>`;}).join('')}
@@ -1826,22 +1911,23 @@ const curRunner=()=>RUN&&RUN.runners.length?RUN.runners[clamp(ui.mr,0,RUN.runner
 function setBoxHtml(st,pv){
   const line=(s,tag)=>{
     const out=[];
-    if(s.c3){const E=ELEM[s.elem];out.push(`<span class="on">${colDot(s.c3)}${PCOL[s.c3].name}×3：${PCOL[s.c3].two}</span> <span class="el" style="background:${PCOL[s.c3].css}">${E.name}</span> <span style="font-weight:500">${E.desc}</span>`);}
+    if(s.c4){const E=ELEM[s.elem];out.push(`<span class="on">${colDot(s.c4)}${PCOL[s.c4].name}×4：${PCOL[s.c4].two}</span> <span class="el" style="background:${PCOL[s.c4].css}">${E.name}＋</span> <span style="font-weight:500">${E.desc}。さらに ${E.d4}</span>`);}
+    else if(s.c3){const E=ELEM[s.elem];out.push(`<span class="on">${colDot(s.c3)}${PCOL[s.c3].name}×3：${PCOL[s.c3].two}</span> <span class="el" style="background:${PCOL[s.c3].css}">${E.name}</span> <span style="font-weight:500">${E.desc}</span>`);}
     else if(s.c2){const E=ELEM[PCOL[s.c2].el];out.push(`<span class="on">${colDot(s.c2)}${PCOL[s.c2].name}×2：${PCOL[s.c2].two}</span> <span style="font-weight:500">（あと1つで ${E.name}）</span>`);}
     else out.push('<span style="font-weight:500">そろっている色はありません</span>');
     return `<div class="sl">${tag}${out.join('')}</div>`;
   };
   let h=line(st,'<b style="white-space:nowrap">そろえ</b>');
-  if(pv&&(pv.c2!==st.c2||pv.c3!==st.c3))h+=`<div class="sl pv">${line(pv,'<b style="white-space:nowrap">試着</b>').replace(/^<div class="sl">|<\/div>$/g,'')}</div>`;
-  return h+'<div style="font-size:12px;color:#6a6478;margin-top:2px">同じ色のパーツを2つで能力アップ、3つで属性攻撃。無色はそろわない代わりに性能が少し高い。</div>';
+  if(pv&&(pv.c2!==st.c2||pv.c3!==st.c3||pv.c4!==st.c4))h+=`<div class="sl pv">${line(pv,'<b style="white-space:nowrap">試着</b>').replace(/^<div class="sl">|<\/div>$/g,'')}</div>`;
+  return h+'<div style="font-size:12px;color:#6a6478;margin-top:2px">同じ色のパーツを2つで能力アップ、3つで属性攻撃、ペットもふくめて4つでさらに強い属性。無色はそろわない代わりに性能が少し高い。</div>';
 }
 /* アームの進化の一覧（整備画面）。届いた節目は太字、次の節目は緑 */
 function evoHtml(it){
-  if(slotOf(it)!=='arm')return '';
+  if(!hasEvo(it))return '';
   const cap=capOf(it),ev=evoOf(it.b),nx=evoNext(it),maxCap=RAR[rRange(it.b)[1]].cap;
   const li=EVO_LV.map((lv,i)=>{if(!ev[i]||lv>maxCap)return '';const on=it.lvl>=lv,next=nx&&nx.lv===lv;
     return lv>cap?`<li><b>Lv${lv}</b>${ev[i].t}（レア度を上げると）</li>`:`<li class="${on?'on':next?'nx':''}"><b>Lv${lv}</b>${on?'✔ ':''}${ev[i].t}${next?`（あと${nx.left}回）`:''}</li>`;}).join('');
-  return `<p style="margin-bottom:0"><b>進化</b>（強化レベルの節目で特性が伸びる）</p><ul class="evl">${li}</ul>`;
+  return `<p style="margin-bottom:0"><b>進化</b>（強化レベルの節目で${slotOf(it)==='pet'?'手伝いが強くなる':'特性が伸びる'}）</p><ul class="evl">${li}</ul>`;
 }
 function sortedParts(p,slot){
   return p.parts.filter(it=>slotOf(it)===slot).sort((a,b)=>(isEquipped(p,b)-isEquipped(p,a))||(b.r-a.r)||(PARTS[b.b].tier-PARTS[a.b].tier)||(b.lvl-a.lvl)||(b.roll-a.roll));
@@ -1854,7 +1940,7 @@ ${evoNext(it)&&evoNext(it).left===1?' <span class="evo">あと1回で進化</spa
 }
 function renderShop(){
   const p=curRunner();if(!p)return;
-  tip('shop');if(RUN.runners.some(anySp))tip('sp');
+  tip('shop');if(RUN.runners.some(anySp))tip('sp');if(RUN.runners.some(o=>o.parts.some(it=>slotOf(it)==='pet')))tip('pet');
   keepFocus(()=>renderShopInner(p));
   renderMaintActs();
 }
@@ -1885,7 +1971,8 @@ function renderShopInner(p){
       if(Math.abs(v2-v)>1e-6)num+=` → <span class="${better==null?'':better?'up':'down'}">${r.f(v2,pv)}</span>`;
     }
     return `<b>${r.name}</b><div class="bar">${bars}</div><span class="num">${num}</span>`;
-  }).join('')+`<b>攻撃</b><span style="grid-column:2/4;font-weight:800">${ARMK[(pv||st).kind].name}${pv&&pv.kind!==st.kind?` <span style="color:#8a6500">（いま ${ARMK[st.kind].name}）</span>`:''}</span>`;
+  }).join('')+`<b>攻撃</b><span style="grid-column:2/4;font-weight:800">${ARMK[(pv||st).kind].name}${pv&&pv.kind!==st.kind?` <span style="color:#8a6500">（いま ${ARMK[st.kind].name}）</span>`:''}</span>`
+    +(()=>{const nm=s=>s.pet?`${PARTS[s.pet.b].name}（${PETK[s.pet.pk].name}）`:'なし',a=nm(pv||st),b=nm(st);return `<b>ペット</b><span style="grid-column:2/4;font-weight:800">${a}${pv&&a!==b?` <span style="color:#8a6500">（いま ${b}）</span>`:''}</span>`;})();
   $('setBox').innerHTML=setBoxHtml(st,pv);
   const modes=[['parts','パーツ'],['fuse',anySp(p)?'合成 <span class="spm">！</span>':'合成'],['give','わたす']];
   $('modeTabs').innerHTML=modes.map(([k,n])=>`<button class="btn ${ui.shopMode===k?'sel':''}" data-k="m${k}" data-act="mode" data-m="${k}">${n}</button>`).join('');
@@ -1897,17 +1984,18 @@ function renderPartsTab(p,sel){
   const tabs=SLOTS.map(s=>{const it=findItem(p,p.equip[s.k]);return `<button class="btn ${ui.slot===s.k?'sel':''}" data-k="s${s.k}" data-act="slot" data-s="${s.k}">${s.name}<small>${it?PARTS[it.b].name:'なし'}</small></button>`;}).join('');
   const list=sortedParts(p,ui.slot);
   const eqArm=findItem(p,p.equip.arm)||DEFP.arm,dItem=ui.slot==='arm'?(sel&&slotOf(sel)==='arm'?sel:eqArm):null;
-  const demoH=dItem?armDemoHtml(dItem,eqArm):'';
+  const eqPet=findItem(p,p.equip.pet),pItem=ui.slot==='pet'?(sel&&slotOf(sel)==='pet'?sel:eqPet):null;
+  const demoH=dItem?armDemoHtml(dItem,eqArm):pItem?petDemoHtml(pItem,eqPet):'';
   let info=demoH+'<p>パーツを選ぶと、詳しい性能の比較・強化・分解ができます。強化と合成には、自分のコインと素材を使います。</p>';
   if(sel&&slotOf(sel)===ui.slot){
     const P=PARTS[sel.b],R=RAR[sel.r],eq=isEquipped(p,sel),cap=capOf(sel),c=upCost(sel),sv=sellVal(sel),sc=colOf(sel);
     const canUp=sel.lvl<cap&&p.coins>=c.coins&&hasMats(p,c.m);
-    const lastOfSlot=ui.slot!=='acc'&&list.length<=1;
+    const lastOfSlot=!OPT_SLOT(ui.slot)&&list.length<=1;
     info=demoH+`<h3 style="color:${R.css}">${P.name} <span class="badge" style="--rc:${R.css}">${R.name}</span>${P.src==='mem'?' <span class="spm">記念パーツ</span>':''}${!eq?'<span class="try">モデルに試着中</span>':''}</h3>
-      <p>${P.desc}${P.slot==='arm'?' '+ARMK[P.kind].desc+'。':''}</p><p><b>Lv${sel.lvl}/${cap}</b>・${itemLine(sel)}・品質 ${Math.round(sel.roll*100)}%</p>${evoHtml(sel)}
+      <p>${P.desc}${P.slot==='arm'?' '+ARMK[P.kind].desc+'。':P.slot==='pet'?' （'+PETK[P.pk].name+'）ペットは攻撃を受けない。':''}</p><p><b>Lv${sel.lvl}/${cap}</b>・${itemLine(sel)}・品質 ${Math.round(sel.roll*100)}%</p>${evoHtml(sel)}
       <p>${colDot(sc)}<b>${PCOL[sc].name}</b>　${colNoteTxt(sc)}</p>
       <div class="row">
-        ${eq?(ui.slot==='acc'?`<button class="btn" data-k="unequip" data-act="unequip">はずす</button>`:`<button class="btn" disabled>装備中</button>`):`<button class="btn primary" data-k="equip" data-act="equip">装備する</button>`}
+        ${eq?(OPT_SLOT(ui.slot)?`<button class="btn" data-k="unequip" data-act="unequip">はずす</button>`:`<button class="btn" disabled>装備中</button>`):`<button class="btn primary" data-k="equip" data-act="equip">装備する</button>`}
         <button class="btn" data-k="up" data-act="up" ${canUp?'':'disabled'}>${sel.lvl>=cap?'強化 上限':'強化 Lv'+(sel.lvl+1)}${c.half&&sel.lvl<cap?' <small style="color:#13a57a">半額</small>':''}${evoNext(sel)&&evoNext(sel).left===1?' <span class="evo">あと1回で進化！</span>':''}<br><span class="cost">${sel.lvl>=cap?'合成でレア度を上げると上限アップ':costTxt(c)}</span></button>
         <button class="btn ${ui.sellArm===sel.id?'danger':''}" data-k="sell" data-act="sell" ${eq||lastOfSlot?'disabled':''}>${ui.sellArm===sel.id?'本当に分解？':'分解'}<br><span class="cost">${costTxt(sv)}</span></button>
       </div>`+(RUN.lab?`<p style="margin-top:8px"><b>塗装</b>（工房だけ）：${costTxt(PAINT_COST)} で色をぬりかえる</p>
@@ -1915,7 +2003,7 @@ function renderPartsTab(p,sel){
       +(hasSp(p,sel)?'<p class="spn" style="margin-top:6px">★ このパーツは特殊合成できる相手を持っています！「合成」タブへ</p>':'');
   }
   $('shopBody').innerHTML=`<div class="tabs">${tabs}</div>
-    <div class="parts">${list.length?list.map(it=>partRow(p,it,'sel',(it.id===ui.sel?'sel ':'')+(hasSp(p,it)?'spg':''))).join(''):'<p class="note">この部位のパーツはまだありません。宝箱や敵から手に入ります。</p>'}</div>
+    <div class="parts">${list.length?list.map(it=>partRow(p,it,'sel',(it.id===ui.sel?'sel ':'')+(hasSp(p,it)?'spg':''))).join(''):ui.slot==='pet'?'<p class="note">ペットはまだいません。宝箱・闇市・レアドロップで手に入ります。</p>':'<p class="note">この部位のパーツはまだありません。宝箱や敵から手に入ります。</p>'}</div>
     <div class="info">${info}</div>`;
 }
 function renderFuseTab(p){
@@ -2262,7 +2350,8 @@ function shopGoods(o){
   const n=RUN.route&&RUN.route.nodes[RUN.node],L=n?n.L:Math.max(0,RUN.fi),who=NET.on?NET.seat:Math.max(0,RUN.runners.indexOf(o));
   const R=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+7,2654435761)^Math.imul(who+3,40503))>>>0);
   const fl=FLV[RUN.dun.k]||FLV.mine,pt=clamp((fl[clamp(L,0,fl.length-1)]||{pt:2}).pt+1,1,4),g=[];
-  for(let k=0;k<2;k++){const a=rollPart(pt,k,false,R);g.push({k:'p',a,price:Math.round((26+22*PARTS[a[0]].tier)*RAR[a[1]].cost*(1+L*.15))});}
+  const petR=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+11,2246822519)^Math.imul(who+5,3266489917))>>>0),pet=petR()<PET_SHOP; // ペットの品（ほかの品ぞろえは変えない）
+  for(let k=0;k<2;k++){const a=rollPart(pt,k,false,k===1&&pet?petR:R,false,k===1&&pet);g.push({k:'p',a,price:Math.round((26+22*PARTS[a[0]].tier)*RAR[a[1]].cost*(1+L*.15))});}
   const ms=shuffleR(SHOP_MATS.slice(),R).slice(0,2);
   for(const [m,c,pr] of ms)g.push({k:'m',m,n:c,price:Math.round(pr*(1+L*.1))});
   /* 目玉商品：レアドロップ限定（レア）か、宝箱限定・★3以上のエピック。ほかの買い物をがまんして3〜4階ぶん */
@@ -2336,12 +2425,13 @@ function shopAct(act,el){
     case 'slot':ui.slot=el.dataset.s;ui.sel=p.equip[ui.slot];ui.sellArm=-1;break;
     case 'sel':ui.sel=+el.dataset.id;ui.sellArm=-1;SFX.click();break;
     case 'equip':if(sel){const before=statsFor(p);p.equip[slotOf(sel)]=sel.id;SFX.join();popBot();const st=statsFor(p);
-      if(st.c3&&st.c3!==before.c3){toast(`${PCOL[st.c3].name}が3つそろった！ ${ELEM[st.elem].name}の攻撃！`);sparkle(PCOL[st.c3].hex);SFX.fuse();}
+      if(st.c4&&st.c4!==before.c4){toast(`${PCOL[st.c4].name}が4つそろった！ ${ELEM[st.elem].name}がもっと強くなる！`);sparkle(PCOL[st.c4].hex);SFX.fuse();}
+      else if(st.c3&&st.c3!==before.c3){toast(`${PCOL[st.c3].name}が3つそろった！ ${ELEM[st.elem].name}の攻撃！`);sparkle(PCOL[st.c3].hex);SFX.fuse();}
       else if(st.c2&&st.c2!==before.c2&&!st.c3){toast(`${PCOL[st.c2].name}が2つそろった！ ${PCOL[st.c2].two}`);sparkle(PCOL[st.c2].hex);}
       else toast(PARTS[sel.b].name+' を装備した');}break;
-    case 'unequip':if(sel&&slotOf(sel)==='acc'){p.equip.acc=null;SFX.click();popBot();}break;
+    case 'unequip':if(sel&&OPT_SLOT(slotOf(sel))){p.equip[slotOf(sel)]=null;SFX.click();popBot();}break;
     case 'up':if(sel){const c=upCost(sel);if(sel.lvl<capOf(sel)&&p.coins>=c.coins&&hasMats(p,c.m)){p.coins-=c.coins;payMats(p,c.m);sel.spent+=c.coins;sel.lvl++;
-      const ei=EVO_LV.indexOf(sel.lvl),ev=slotOf(sel)==='arm'&&ei>=0?evoOf(sel.b)[ei]:null;
+      const ei=EVO_LV.indexOf(sel.lvl),ev=hasEvo(sel)&&ei>=0?evoOf(sel.b)[ei]:null;
       if(ev){SFX.fuse();sparkle(0x2ed39a);popBot();toast(`進化！ ${PARTS[sel.b].name}：${ev.t}`,3);}
       else{SFX.up();sparkle(0xffc531);toast(`${PARTS[sel.b].name} を Lv${sel.lvl} に強化！`);}}}break;
     case 'sell':if(sel&&!isEquipped(p,sel)){
@@ -2701,6 +2791,8 @@ function refreshShowBot(){
   if(k===showKey)return;
   if(showBot&&showKey)botPop=Math.max(botPop,.6);
   showKey=k;disposeRobo(showBot);showBot=buildRobo(s);turn.add(showBot.root);showBot.root.position.y=.82;
+  /* 整備画面のペットは回る台に乗せず、台の手前（いつも見える所）にいる */
+  if(showBot.pet){const g=showBot.pet.root;showBot.root.remove(g);garage.add(g);g.position.set(-1.55,showBot.pet.fly?1.05:.02,1.25);g.rotation.y=.45;g.scale.setScalar(1.3);}
 }
 function updateGarage(dt){
   refreshShowBot();
@@ -2832,6 +2924,26 @@ function armDemoHtml(it,cmp){
   return `<div class="abox"><h4>試し見：${PARTS[it.b].name}（${ARMK[A.kind].name}）</h4><div class="abar">
     ${row('射程','rg',sub('rg'))}${row('範囲','ar',['','せまい','やや せまい','ふつう','広い','とても広い'][S.ar])}${row('連射','rt',['','おそい','ややおそい','ふつう','速い','とても速い'][S.rt])}</div>
     ${C?'<div class="note" style="margin:2px 0 0">緑＝装備中より上、ピンク＝装備中より下</div>':''}<div class="note" style="margin:2px 0 0">右のロボが、練習用の的で攻撃を見せるよ（強化の進化も入る）</div></div>`;
+}
+/* ペットの試し見の説明とバー（強さ・はやさ・範囲を5段階）。cmp=装備中のペット */
+function petScore(it){
+  const A=petConf(it.b,it.lvl),Q=petQ(quality(it)),lv=(v,th)=>1+th.filter(x=>v>=x).length;
+  switch(A.pk){
+    case 'bite':case 'shot':return {pw:lv(A.d*Q*A.n,[4,6,9,13]),sp:lv(1/A.t,[.75,.95,1.15,1.4]),rg:lv(A.r,[5,7,9.5,12])};
+    case 'claw':return {pw:lv(A.stun*(A.aoe?1.6:1),[.9,1.2,1.6,2.1]),sp:lv(1/A.t,[.38,.45,.55,.7]),rg:lv(A.r+A.aoe,[4,5,6.5,8])};
+    case 'heal':return {pw:lv(A.h*Q*(A.low?1.3:1)*100,[3,4,5.5,7.5]),sp:lv(1/A.t,[.14,.17,.22,.28]),rg:lv(A.r,[5,6,7,8])};
+    case 'luck':{const L=petLuckOf(A,Q);return {pw:lv(L.part+L.rare+L.mat+L.coin,[.8,1.1,1.5,2]),sp:0,rg:0};}
+    case 'glow':{const r=A.r*(1+(Q-1)*.3);return {pw:lv((A.rare||0)+(A.keys?.2:0)+(A.all?.3:0),[.1,.3,.5,.7]),sp:0,rg:A.all?5:lv(r,[20,26,32,40])};}
+    default:return {pw:lv(Q,[1.2,1.5,1.8,2.2]),sp:lv(8/A.ft,[.9,1.1,1.3,1.5]),rg:3};
+  }
+}
+function petDemoHtml(it,cmp){
+  const A=petConf(it.b,it.lvl),S=petScore(it),C=cmp&&cmp!==it?petScore(cmp):null,K=PETK[A.pk];
+  const row=(n,k,names)=>{const v=S[k];if(!v)return `<b>${n}</b><span class="seg">${[1,2,3,4,5].map(()=>'<i></i>').join('')}</span><span class="lv">—</span>`;
+    const w=C&&C[k]?C[k]:v;return `<b>${n}</b><span class="seg">${[1,2,3,4,5].map(i=>`<i class="${i<=v?(i>w?'up':'on'):i<=w?'was':''}"></i>`).join('')}</span><span class="lv">${names[v]}</span>`;};
+  return `<div class="abox"><h4>ペット：${PARTS[it.b].name}（${K.name}）</h4><p style="margin:0 0 4px;font-size:13px">${K.desc}</p><div class="abar">
+    ${row('強さ','pw',['','よわい','やや よわい','ふつう','強い','とても強い'])}${row('はやさ','sp',['','おそい','ややおそい','ふつう','速い','とても速い'])}${row('範囲','rg',['','せまい','やや せまい','ふつう','広い','とても広い'])}</div>
+    ${C?'<div class="note" style="margin:2px 0 0">緑＝装備中より上、ピンク＝装備中より下</div>':''}<div class="note" style="margin:2px 0 0">ペットは攻撃を受けない。ペットの攻撃にも、そろえた色の属性が乗るよ</div></div>`;
 }
 /* ---------- マルチの整備画面：全員のロボを横に並べる（自分はターンテーブルの上で手前に少し大きく） ---------- */
 const lineBots=new Map();let ownTag=null,lineSpan=null;
@@ -3201,7 +3313,7 @@ function joinWant(j){
 }
 function newRunner(j){
   const prof=j.pi>=0?save.profiles[j.pi]:null;
-  const o={name:j.name,color:j.color,pi:prof?j.pi:-1,parts:[],equip:{body:null,arm:null,acc:null},coins:0,mats:{scrap:2,chip:0,core:0},nid:1,nb:[],nbp:[],nm:[],nz:[],bpr:{},bought:{},ready:false};
+  const o={name:j.name,color:j.color,pi:prof?j.pi:-1,parts:[],equip:{body:null,arm:null,acc:null,pet:null},coins:0,mats:{scrap:2,chip:0,core:0},nid:1,nb:[],nbp:[],nm:[],nz:[],bpr:{},bought:{},ready:false};
   const kit=kitOf(prof);o.kit=kit.k;
   for(const [b,c] of kit.p){const it=makeItem(o,b,0,1,1,c);o.parts.push(it);o.equip[PARTS[b].slot]=it.id;}
   if(prof)bookBonus(o,prof); // 図鑑ボーナスのもらいそびれ（古いセーブから来たときなど）
@@ -3254,13 +3366,179 @@ function startFloor(){
   showBig(`${def.no}F`,'#fff',1.2);
 }
 const floorName=def=>`${RUN.dun.name} ${def.no}F`+(def.kind==='boss'?'・ボス':def.v!=='explore'?'・'+VARS[def.v].name:'');
+/* =====================================================================
+   ペット（4つ目の枠）：攻撃を受けない小さなロボ。自分のロボについてくる
+   ホストが手伝い（攻撃・回復）を決める。位置はどの端末でもロボの位置から決める（送らない）
+   ===================================================================== */
+let beamMat=null;
+const PET_SCALE=[1,1,1.3,1.6,1.9]; // ペットのダメージの、階の強さ（FLV の pt）ごとの倍率（敵が固くなっても少しは効くように）
+/* プレイヤーのペットの情報（ホストは装備から、ゲストは見た目の要約から）。Q=品質（ゲストの見た目では1） */
+function petOf(p){
+  if(p.pet)return p.pet;
+  const s=p.spec;if(!s||!s.pet)return null;
+  if(!p.petS||p.petS.k!==s.pet+'/'+s.pl){p.petS={k:s.pet+'/'+s.pl,b:s.pet,A:petConf(s.pet,s.pl),Q:1,c:s.pc};}
+  return p.petS;
+}
+const coreForm=A=>Math.floor(Math.max(0,M?M.t:0)/A.ft)%3;
+/* ドロップアップ（ウサボ・ミニコアのドロップの形）。M がなければ 0 */
+function petLuck(p){
+  const P=p&&p.pet;if(!P||p.down)return {part:0,rare:0,mat:0,coin:0};
+  if(P.A.pk==='luck')return petLuckOf(P.A,P.Q);
+  if(P.A.pk==='core'&&coreForm(P.A)===2){const F=CORE_F[2];return petLuckOf({part:F.part,rare:F.rare+(P.A.rare||0),mat:F.mat,coin:F.coin},P.Q);}
+  if(P.A.pk==='glow'&&P.A.rare)return {part:0,rare:P.A.rare,mat:0,coin:0};
+  return {part:0,rare:0,mat:0,coin:0};
+}
+/* 壁ごしでないか（ペットの攻撃は、壁の向こうの敵にはしない） */
+function seeLine(x1,z1,x2,z2){for(let k=1;k<6;k++){const f=k/6;if(inWall(x1+(x2-x1)*f,z1+(z2-z1)*f))return false;}return true;}
+function petTargets(p,r,fly){
+  const out=[];
+  for(const e of M.foes){if(e.dead||e.state==='form'||(e.air&&e.pos.y>3))continue;if(!fly&&e.d.fly&&e.pos.y>1.6)continue;
+    const d=Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z);if(d<r+e.r&&seeLine(p.pos.x,p.pos.z,e.pos.x,e.pos.z))out.push([d,e]);}
+  return out.sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+}
+/* ペットの手伝い（ホストだけ。固定ステップ） */
+function petStep(p,h){
+  const P=p.pet;if(!P||p.left)return;
+  P.t-=h;if(p.down||M.state!=='play'||P.t>0)return;
+  const A=P.A,Q=P.Q,sc=PET_SCALE[clamp(M.def.lv.pt|0,1,4)];
+  let pk=A.pk,F=null;
+  if(pk==='core'){const i=coreForm(A);F=CORE_F[i];pk=['shot','heal','luck'][i];}
+  if(pk==='luck'||pk==='glow'){P.t=1;return;}
+  const pv=p.pv,ox=pv?pv.x:p.pos.x,oz=pv?pv.z:p.pos.z,oy=pv?pv.y+.4:p.pos.y+.6;
+  if(pk==='heal'){
+    const hh=(F?F.h*A.h:A.h)*Q,r=F?F.r:A.r;P.t=F?F.t:A.t;let any=false;
+    for(const q of M.players){if(q.down||q.left||q.hp>=q.maxHp||Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z)>r)continue;
+      const v=Math.max(1,Math.round(q.maxHp*hh*(A.low&&q.hp<q.maxHp*.4?2:1)));q.hp=Math.min(q.maxHp,q.hp+v);any=true;
+      floater(q.pos.x,q.pos.y+1.7,q.pos.z,'+'+v,'#7dffb5');burst(q.pos.x,q.pos.y+.6,q.pos.z,0x5fdc7a,8,3);}
+    if(!any)P.t=.5; // だれも減っていなければ、少し待ってからまた見る
+    else SFX.up();
+    return;
+  }
+  if(pk==='shot'){
+    const r=F?F.r:A.r,T=petTargets(p,r,true);if(!T.length){P.t=.25;return;}
+    P.t=F?F.t:A.t;const e=T[0],n=Math.min(4,A.n|0||1),dmg=(F?F.d:A.d)*Q*sc,spd=F?F.spd:A.spd;
+    const t0=(Math.hypot(e.pos.x-ox,e.pos.z-oz)||1)/spd,tx=e.pos.x+e.vel.x*t0*.8,tz=e.pos.z+e.vel.z*t0*.8; // 動く敵には少し先をねらう
+    const a=Math.atan2(tx-ox,tz-oz),d=Math.hypot(tx-ox,tz-oz)||1,vy=(e.pos.y-oy)/(d/spd);
+    volley(A.home?'h':'s',ox,oy,oz,a,vy,n,n>1?.35:0,spd,Math.min(2,r/spd+.4),F?F.col:petHex(P.c),{p,dmg,kb:-.1,tgt:e,turn:4,pierce:!!A.pierce});
+    if(pv)pv.face=a;
+    return;
+  }
+  /* かみつき・ひっかき：近くの敵に飛びかかる */
+  const T=petTargets(p,A.r,false);if(!T.length){P.t=.25;return;}
+  P.t=A.t;const e=T[0];
+  const hits=pk==='claw'&&A.aoe?T.filter(q=>Math.hypot(q.pos.x-e.pos.x,q.pos.z-e.pos.z)<A.aoe+q.r):[e];
+  petLunge(p,e.pos.x,e.pos.z);
+  const src={x:p.pos.x,z:p.pos.z};
+  for(const q of hits){
+    if(q.dead)continue;
+    const k=pk==='bite'?Math.max(1,A.n|0):1;
+    for(let i=0;i<k&&!q.dead;i++)hurtFoe(q,A.d*Q*sc*(i?.6:1),p,false,false,src);
+    if(q.dead)continue;
+    const st=pk==='claw'?A.stun:A.stun&&A.stun<1?A.stun:0; // かみつきの「ひるむ」は進化だけ
+    if(st&&!q.boss){q.stun=Math.max(q.stun,st);if(pk==='claw')floater(q.pos.x,q.pos.y+q.r+1.1,q.pos.z,'しびれた！','#fff2a8');}
+  }
+  burst(e.pos.x,e.pos.y+.3,e.pos.z,pk==='claw'?0xfff2a8:0xffffff,pk==='claw'?10:6,4);SFX.hit(.5);
+}
+function petLunge(p,x,z){p.pvL={x,z,t:.3};if(EVON)netEv('pt',p.seat|0,r1(x),r1(z));}
+const petHex=c=>c===GOLD?0xffc531:c?PCOL[c].hex:0xc4c8d4;
+/* ペットの見た目。b=ペットの種類 c=色 */
+function buildPet(b,c){
+  const P=PARTS[b]&&PARTS[b].slot==='pet'?PARTS[b]:PARTS.pet_dog,lk=P.look;
+  const root=new THREE.Group(),rig=new THREE.Group();root.add(rig);
+  const bm=new THREE.MeshToonMaterial({color:petHex(c)});if(c===GOLD){bm.emissive=new THREE.Color(0xffc531);bm.emissiveIntensity=.25;}
+  const own=[bm],dk=mat(0x3a3650),wh=mat(0xffffff),ey=bmat(0x1d1b2e),O={root,rig,own,fly:false,wings:[],legs:[],tail:null,look:lk,core:null,coreM:null,glow:null};
+  const eyes=(y,z,sp,s)=>{for(const sx of[-1,1]){mesh(gm.sphL,wh,sx*sp,y,z,s,s,s*.6,rig);mesh(gm.sphL,ey,sx*sp,y,z+s*.45,s*.55,s*.55,s*.4,rig);}};
+  if(lk==='dog'||lk==='wolf'||lk==='cat'){
+    const L=lk==='wolf'?1.15:lk==='cat'?.9:1;
+    mesh(gm.box,bm,0,.3*L,0,.36*L,.26*L,.52*L,rig);
+    mesh(gm.box,bm,0,.52*L,.3*L,.32*L,.28*L,.28*L,rig);
+    mesh(gm.box,dk,0,.47*L,.46*L,.14*L,.1*L,.08*L,rig);
+    eyes(.56*L,.44*L,.08*L,.05*L);
+    for(const sx of[-1,1]){const e=mesh(lk==='dog'?gm.box:gm.cone,lk==='dog'?dk:bm,sx*.11*L,.72*L,.28*L,lk==='dog'?.07*L:.07*L,lk==='dog'?.16*L:.16*L,lk==='dog'?.12*L:.07*L,rig);if(lk==='dog')e.rotation.z=sx*.35;}
+    for(const sx of[-1,1])for(const sz of[-1,1])O.legs.push(mesh(gm.box,dk,sx*.12*L,.1*L,sz*.17*L,.08*L,.2*L,.08*L,rig));
+    O.tail=mesh(gm.box,bm,0,.42*L,-.3*L,.06*L,.06*L,lk==='cat'?.34*L:.2*L,rig);O.tail.rotation.x=lk==='cat'?-.9:-.5;
+  }else if(lk==='rabbit'){
+    mesh(gm.sph,bm,0,.26,0,.24,.22,.28,rig);mesh(gm.sph,bm,0,.5,.16,.18,.17,.17,rig);eyes(.53,.3,.07,.045);
+    for(const sx of[-1,1]){const e=mesh(gm.box,bm,sx*.07,.78,.12,.06,.26,.04,rig);e.rotation.z=sx*.15;mesh(gm.box,mat(0xff9fb2),sx*.07,.78,.145,.03,.2,.01,rig).rotation.z=sx*.15;}
+    mesh(gm.sphL,wh,0,.28,-.27,.08,.08,.08,rig);
+  }else if(lk==='turtle'){
+    const sh=mesh(gm.sph,bm,0,.22,0,.34,.22,.4,rig);sh.scale.y=.24;mesh(gm.cyl,dk,0,.1,0,.36,.06,.42,rig);
+    mesh(gm.sph,mat(0x9ad28a),0,.24,.42,.13,.12,.14,rig);eyes(.28,.5,.06,.035);
+    for(const sx of[-1,1])for(const sz of[-1,1])O.legs.push(mesh(gm.box,mat(0x9ad28a),sx*.22,.06,sz*.22,.1,.1,.12,rig));
+  }else if(lk==='bird'||lk==='hawk'){
+    O.fly=true;const L=lk==='hawk'?1.2:1;
+    mesh(gm.sph,bm,0,0,0,.2*L,.19*L,.24*L,rig);mesh(gm.sph,bm,0,.16*L,.14*L,.14*L,.13*L,.13*L,rig);eyes(.19*L,.24*L,.06*L,.035*L);
+    const bk=mesh(gm.cone,mat(0xffa53d),0,.15*L,.3*L,.05*L,.12*L,.05*L,rig);bk.rotation.x=Math.PI/2;
+    for(const sx of[-1,1]){const w=new THREE.Group();w.position.set(sx*.17*L,.04,0);rig.add(w);mesh(gm.box,lk==='hawk'?dk:bm,sx*.17*L,0,0,.34*L,.03,.18*L,w);w.userData.sx=sx;O.wings.push(w);}
+    mesh(gm.box,bm,0,.02,-.26*L,.12*L,.03,.14*L,rig);
+  }else if(lk==='firefly'){
+    O.fly=true;mesh(gm.sph,dk,0,0,.06,.13,.12,.15,rig);eyes(.04,.18,.05,.03);
+    O.glow=mesh(gm.sph,bmat(0xfff27a),0,-.02,-.16,.13,.12,.15,rig);
+    for(const sx of[-1,1]){const w=new THREE.Group();w.position.set(sx*.08,.09,0);rig.add(w);const m=mesh(gm.box,wmat(0xdff6ff),sx*.12,0,0,.24,.01,.12,w);m.castShadow=false;w.userData.sx=sx;O.wings.push(w);}
+    for(const sx of[-1,1]){const a=mesh(gm.box,dk,sx*.04,.14,.16,.015,.12,.015,rig);a.rotation.x=-.5;}
+    const ring=mesh(gm.box,bm,0,0,.06,.27,.04,.04,rig);ring.castShadow=false;
+  }else{ // core（ミニコア）
+    O.fly=true;O.coreM=new THREE.MeshToonMaterial({color:0x7be0ff,emissive:new THREE.Color(0x7be0ff),emissiveIntensity:.6});own.push(O.coreM);
+    O.core=mesh(gm.sph,O.coreM,0,0,0,.22,.22,.22,rig);
+    const r1g=mesh(gm.tor,bm,0,0,0,.34,.34,.34,rig);r1g.rotation.x=Math.PI/2;const r2g=mesh(gm.tor,bm,0,0,0,.29,.29,.29,rig);O.rings=[r1g,r2g];eyes(.04,.2,.075,.045);
+  }
+  return O;
+}
+function disposePet(o){if(!o)return;if(o.root.parent)o.root.parent.remove(o.root);for(const m of o.own)m.dispose();}
+/* ペットの動き（見た目）。p.pv={g,x,y,z,face}。ロボの斜めうしろについていく */
+function petVisual(p,dt){
+  const s=p.spec,key=s&&s.pet?s.pet+'/'+s.pc:'';
+  if(!p.pv||p.pv.key!==key){if(p.pv)disposePet(p.pv.g);p.pv=null;if(!key)return;
+    const g=buildPet(s.pet,s.pc);g.root.scale.setScalar(1.3);scene.add(g.root);p.pv={g,key,x:p.pos.x-.8,y:0,z:p.pos.z-.8,face:p.face,hop:0};}
+  const v=p.pv,g=v.g;g.root.visible=!p.left&&p.pos.y<9;if(!g.root.visible)return;
+  const side=(p.seat|0)%2?-1:1,fx=Math.sin(p.face),fz=Math.cos(p.face);
+  let tx=p.pos.x-fx*.9+fz*1.05*side,tz=p.pos.z-fz*.9-fx*1.05*side;
+  if(seeLine(p.pos.x,p.pos.z,tx,tz)===false){tx=p.pos.x-fx*.6;tz=p.pos.z-fz*.6;}
+  const gy=Math.max(0,p.pos.y-.7),ty=g.fly?gy+1.25+Math.sin(clock*3+side)*.12:gy;
+  const L=p.pvL;
+  if(L&&L.t>0){L.t-=dt;const f=Math.sin(Math.min(1,(.3-L.t)/.3)*Math.PI);tx+= (L.x-tx)*f*.85;tz+=(L.z-tz)*f*.85;v.face=Math.atan2(L.x-v.x,L.z-v.z);}
+  const d=Math.hypot(tx-v.x,tz-v.z);
+  if(d>9){v.x=tx;v.z=tz;v.y=ty;} // 階段・ワープのあとは、すぐそばへ
+  const k=1-Math.exp(-(L&&L.t>0?14:5)*dt);
+  if(!p.down){v.x+=(tx-v.x)*k;v.z+=(tz-v.z)*k;}
+  v.y+=(ty-v.y)*Math.min(1,dt*6);
+  const mv=Math.hypot(tx-v.x,tz-v.z);
+  if(!(L&&L.t>0)){if(mv>.15)v.face+=angDiff(v.face,Math.atan2(tx-v.x,tz-v.z))*Math.min(1,dt*8);else v.face+=angDiff(v.face,p.face)*Math.min(1,dt*3);}
+  g.root.position.set(v.x,v.y,v.z);g.root.rotation.y=v.face;
+  v.hop+=dt*(mv>.15?14:4);
+  if(!g.fly){g.rig.position.y=mv>.15?Math.abs(Math.sin(v.hop))*.12:0;for(let i=0;i<g.legs.length;i++)g.legs[i].rotation.x=mv>.15?Math.sin(v.hop+(i%2?Math.PI:0))*.6:0;}
+  else g.rig.rotation.x=Math.min(.4,mv*.15);
+  for(const w of g.wings)w.rotation.z=w.userData.sx*Math.sin(clock*(g.look==='firefly'?40:18))*.6;
+  if(g.tail)g.tail.rotation.y=Math.sin(clock*9)*.5;
+  if(g.glow){const b=.6+.4*Math.sin(clock*4);g.glow.scale.setScalar(.12+.03*b);if(Math.random()<dt*6)particle(v.x+rand(-.2,.2),v.y+rand(0,.2),v.z+rand(-.2,.2),0xfff27a,0,.6,0,.5,false,1);}
+  if(g.core){const P=petOf(p),f=P?coreForm(P.A):0,c=CORE_F[f].col;if(g.cf!==f){g.cf=f;g.coreM.color.setHex(c);g.coreM.emissive.setHex(c);}
+    g.rings[0].rotation.z+=dt*2;g.rings[1].rotation.y+=dt*3;g.core.scale.setScalar(.21+.02*Math.sin(clock*5));}
+}
+/* ホタボ：光らせる範囲（この階の、だれかのホタボ）。{list:[[x,z,r]],all,keys} */
+function glowInfo(){
+  const o={list:[],all:false,keys:false};
+  for(const p of M.players){if(p.left)continue;const P=petOf(p);if(!P||P.A.pk!=='glow')continue;
+    o.list.push([p.pos.x,p.pos.z,P.A.r*(1+(P.Q-1)*.3)]);if(P.A.all)o.all=true;if(P.A.keys)o.keys=true;}
+  return o;
+}
+const glowSees=(G,x,z)=>G.all||G.list.some(([a,b,r])=>Math.hypot(x-a,z-b)<r);
+/* ホタボの光（宝箱の上に光の柱、レアドロップのまわりに光） */
+function glowVisuals(dt){
+  const G=M.glow=glowInfo(),L=M.lay;if(!L||!L.chests)return;
+  for(const ch of L.chests){
+    const on=!ch.open&&G.list.length&&glowSees(G,ch.x,ch.z);
+    if(on&&!ch.beam){const m=new THREE.Mesh(gm.cyl,beamMat||(beamMat=new THREE.MeshBasicMaterial({color:0xfff27a,transparent:true,opacity:.28,depthWrite:false})));m.scale.set(.45,7,.45);m.position.set(ch.x,3.5,ch.z);arenaG.add(m);ch.beam=m;}
+    if(ch.beam){ch.beam.visible=!!on;if(on){beamMat.opacity=.2+.1*Math.sin(clock*3);if(Math.random()<dt*5)particle(ch.x+rand(-.4,.4),.6,ch.z+rand(-.4,.4),0xfff27a,0,3,0,.9,false,1.2);}}
+  }
+  if(G.list.length)for(const it of M.items)if(it.kind==='rare'&&glowSees(G,it.pos.x,it.pos.z)&&Math.random()<dt*10)particle(it.pos.x+rand(-.4,.4),it.pos.y,it.pos.z+rand(-.4,.4),0xe2b6ff,0,3,0,.7,false,1.3);
+}
 function makePlayer(k,j){
   // j.run=この端末の持ち物 j.rp=オンラインのゲストが送ってきた装備の要約
   const src=j.remote?j.rp:j.run;
   const st=statsFor(src),fxv=st.fx?fxVal(st.fx,st.v):{};
   const color=j.color;
   const spec=Object.assign(specOf(src),{color:COL[color]});
-  const bot=buildRobo(spec);
+  const bot=buildRobo(Object.assign({},spec,{noPet:true}));
   const ring=new THREE.Mesh(gm.ring,new THREE.MeshBasicMaterial({color:COL[color],transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
   const tag=document.createElement('div');tag.className='tag';tag.style.background=CSS[color];tag.style.color=TXT[color];tag.textContent=j.name;$('labels').appendChild(tag);
   const a=Math.PI*.75+k*Math.PI/2,S=M.lay.start;
@@ -3270,6 +3548,7 @@ function makePlayer(k,j){
     pos:new THREE.Vector3(S.x+Math.cos(a)*1.8,3,S.z+Math.sin(a)*1.8),vel:new THREE.Vector3(),face:Math.PI,faceT:Math.PI,r:BAL.r,hp:Math.max(1,Math.round(st.hp*(j.hpf||1))),maxHp:st.hp,
     dashT:0,dashCd:0,inv:0,grounded:false,airDash:true,airJumps:0,jumped:false,down:false,downT:0,kills:0,
     squash:0,trail:0,shockCd:0,stun:0,wantDash:false,wantJump:false,inp:{x:0,z:0,held:false},prevBottom:0,regen:0};
+  if(st.pet)p.pet={b:st.pet.b,A:petConf(st.pet.b,st.pet.lvl),Q:st.pet.v,c:st.pet.c,t:1.5}; // ペット（手伝いはホストが決める）
   return p;
 }
 function spawnFoe(k,x,z,fromSky,room,opt){
@@ -3358,18 +3637,21 @@ function dropLoot(e){
   const lv=M.def.no,R=e.room||(e.boss?null:roomAt(e.pos.x,e.pos.z,0));
   for(const p of M.players){
     if(p.left||(R&&!inRect(p.pos,R,4))||(!R&&!e.boss&&Math.hypot(p.pos.x-e.pos.x,p.pos.z-e.pos.z)>14))continue;
-    const at=(k,v)=>dropItem(k,e.pos.x,e.pos.y+.4,e.pos.z,v,p,R);
+    const at=(k,v)=>dropItem(k,e.pos.x,e.pos.y+.4,e.pos.z,v,p,R),lk=petLuck(p); // lk=ペットのドロップアップ
     const tot=e.d.coin*(e.boss?3:1),n=Math.min(e.boss?6:2,tot);
-    for(let k=0;k<n;k++)at('coin',Math.max(1,Math.round(tot/n))*M.coinVal);
-    for(const m of MATS){const [a,b]=MAT_DROP[m.k];let c=(a+b*(lv-1))*(e.boss?6:e.k==='guard'||e.k==='elite'?3:1)*(e.d.mass>2?1.5:1);while(c>0){if(Math.random()<Math.min(1,c))at(m.k,1);c-=1;}}
+    for(let k=0;k<n;k++)at('coin',Math.max(1,Math.round(tot/n*(1+lk.coin)))*M.coinVal);
+    for(const m of MATS){const [a,b]=MAT_DROP[m.k];let c=(a+b*(lv-1))*(e.boss?6:e.k==='guard'||e.k==='elite'?3:1)*(e.d.mass>2?1.5:1)*(1+lk.mat);while(c>0){if(Math.random()<Math.min(1,c))at(m.k,1);c-=1;}}
     if(!e.boss&&Math.random()<.12)at('heal',1);
-    const pc=e.boss?1:e.k==='guard'?.6:e.key?.35:.035;
+    const pc=(e.boss?1:e.k==='guard'?.6:e.key?.35:.035)*(1+lk.part);
     if(e.k==='elite'){const a=rollPart(Math.min(4,M.def.lv.pt+1),1,true);gain(p,['p',...a]);gain(p,['b']);if(!p.remote)quiet(()=>floater(p.pos.x,p.pos.y+2,p.pos.z,PARTS[a[0]].name,'#e2b6ff'));}
     else if(Math.random()<pc)at('part',e.boss||e.k==='guard'?2:1);
     if(e.boss)gain(p,['b']); // ボス：近くにいた人それぞれに設計図
     /* レアドロップ：敵の種類ごとに決まったパーツ。判定は1人ずつ（運がよかった人だけ） */
     const rk=RARE_OF[e.k];
-    if(rk&&Math.random()<(RARE_P[e.k]||0)*(M.def.rareMul||1)){const it=at('rare',1);it.spec=rarePart(rk);it.life=99;}
+    const rm=(M.def.rareMul||1)*(1+lk.rare);
+    if(rk&&Math.random()<(RARE_P[e.k]||0)*rm){const it=at('rare',1);it.spec=rarePart(rk);it.life=99;}
+    /* ペットのレアドロップ（ふつうのペットがレアで落ちる） */
+    if(!e.boss&&Math.random()<(e.k==='guard'||e.k==='elite'?PET_RARE.guard:PET_RARE.p)*rm){const a=rollPart(Math.max(2,M.def.lv.pt),1,false,null,false,true);const it=at('rare',1);it.spec=a;it.life=99;}
   }
 }
 /* R=乱数（省略で Math.random。闇市はシードつきで、人ごとに決まった品ぞろえにする） */
@@ -3382,10 +3664,11 @@ function rollColor(no,R){
 }
 /* パーツを1つ決める（★pt までの種類。rare=宝箱・強い敵でレア度が上がりやすい）→ [種類, レア度, 品質, 色]
    ふつうは src のない（どこでも出る）パーツだけ。chest=宝箱：ときどき宝箱限定のパーツ */
-function rollPart(pt,minR,rare,R,chest){
+function rollPart(pt,minR,rare,R,chest,pet){
   R=R||Math.random;pt=clamp(pt|0,1,4);
-  let pool=Object.keys(PARTS).filter(k=>!PARTS[k].src&&PARTS[k].tier<=pt);
-  if(chest&&pt>=2&&R()<.08)pool=Object.keys(PARTS).filter(k=>PARTS[k].src==='chest');
+  let pool=Object.keys(PARTS).filter(k=>!PARTS[k].src&&PARTS[k].tier<=pt&&PARTS[k].slot!=='pet');
+  if(pet)pool=Object.keys(PARTS).filter(k=>!PARTS[k].src&&PARTS[k].slot==='pet'&&PARTS[k].tier<=Math.max(1,pt));
+  else if(chest&&pt>=2&&R()<.08)pool=Object.keys(PARTS).filter(k=>PARTS[k].src==='chest');
   const w=pool.map(k=>PARTS[k].tier===pt?1.4:1);
   let x=R()*w.reduce((a,b)=>a+b,0),b=pool[0];
   for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0){b=pool[i];break;}}
@@ -3421,6 +3704,7 @@ function applyGain(o,g){
     if(o.parts.length>=BAL.invMax){const v=sellVal(it);o.coins+=v.coins;payMats(o,v.m,-1);quiet(()=>toast(`${PARTS[it.b].name} は持ちきれないので分解した`));}
     else{o.parts.push(it);quiet(()=>{toast(`${o.name}：${RAR[it.r].name}の${PARTS[it.b].name}（${PCOL[it.c].name}）を手に入れた！${nw}`,2.6);SFX.gear();});}
     if(PARTS[it.b].src==='mem')popBot();
+    if(PARTS[it.b].slot==='pet'&&o.pi>=0)tip('pet');
   }
 }
 /* ラスボスの報酬：たおしたとき近くにいた人それぞれに、記念パーツ（図鑑へ）とかざり1つ。どれを選ぶかは受け取る人の端末で決める */
@@ -3451,7 +3735,7 @@ function openChest(ch,p){
   burst(ch.x,1,ch.z,0xffc531,20,7);SFX.fuse();
   const pt=Math.min(4,M.def.lv.pt+(Math.random()<.45?1:0));
   if(Math.random()<.14){gain(p,['b']);gain(p,['c',Math.round(rand(8,14)*M.coinVal)]);floater(ch.x,1.9,ch.z,'設計図！','#9be7ff');} // ときどき設計図
-  else if(Math.random()<.78){const a=rollPart(pt,0,true,null,true);gain(p,['p',...a]);floater(ch.x,1.9,ch.z,PARTS[a[0]].name,'#ffe066');}
+  else if(Math.random()<.78){const a=rollPart(pt,0,true,null,true,Math.random()<PET_CHEST);gain(p,['p',...a]);floater(ch.x,1.9,ch.z,PARTS[a[0]].name,'#ffe066');}
   else{const c=Math.round(rand(18,30)*M.coinVal);gain(p,['c',c]);gain(p,['m','scrap',2+(Math.random()*3|0)]);if(M.def.no>=2)gain(p,['m','chip',1+(Math.random()*2|0)]);if(M.def.no>=3&&Math.random()<.5)gain(p,['m','core',1]);floater(ch.x,1.9,ch.z,'コインと素材','#ffe066');}
   toast(`${p.name} が宝箱をあけた！`);
 }
@@ -3474,11 +3758,11 @@ function hurtFoe(e,dmg,by,silent,noElem,src){
     if(e.gHit%4===0){e.guardT=2.2;e.stun=Math.max(e.stun,.6);floater(e.pos.x,e.pos.y+e.r+1.4,e.pos.z,'盾がぐらついた！','#ffe066');}} // 4回防ぐと、少しのあいだ盾がさがる
   else if(gd==='break'){e.guardT=3.5;e.stun=Math.max(e.stun,1.1);showBig('ガードブレイク！','#ffe066',.9);SFX.boom();burst(e.pos.x,e.pos.y+.4,e.pos.z,0xdfe6f0,16,8);}
   if(e.boss&&e.state==='stun')dmg*=1.5;
-  if(e.weakT>0)dmg*=ELEM_BAL.weak;
+  if(e.weakT>0)dmg*=weakMul(e);
   dmg=Math.max(1,Math.round(dmg));
   e.hp-=dmg;e.flash=.1;
   if(!silent)floater(e.pos.x,e.pos.y+e.r+.6,e.pos.z,String(dmg),e.boss&&e.state==='stun'?'#ffc531':e.weakT>0?'#e2b6ff':'#fff');
-  if(by&&by.elem&&!noElem&&by.prof)applyElem(e,by,dmg);
+  if(by&&typeof by==='object'&&by.elem&&!noElem&&by.st)applyElem(e,by,dmg); // （以前は by.prof を見ていて、属性が付かなかった）
   if(e.bar){e.bar.visible=true;}
   if(e.hp<=0){
     e.dead=true;if(by)by.kills++;
@@ -3493,24 +3777,40 @@ function hurtFoe(e,dmg,by,silent,noElem,src){
     if(e.boss){showBig('撃破！','#ffe066',1.2);clearHz(true);M.cur=null;if(e.tel)e.tel.visible=false;if(M.def.final)bossReward(e);}
   }
 }
-/* 属性攻撃（3つそろい）。ボスは効き目が短く、bossCd 秒に1回だけ */
+/* 属性攻撃（3つそろい）。ボスは効き目が短く、bossCd 秒に1回だけ。4つそろい（ELEM4）だと、さらに強い効き目 */
 function applyElem(e,p,dmg){
-  const k=p.elem,E=ELEM[k];
-  if(k==='leaf'){if(!p.down&&p.hp<p.maxHp)p.hp=Math.min(p.maxHp,p.hp+dmg*ELEM_BAL.leech);return;}
+  const k=p.elem,E=ELEM[k],f4=!!(p.st&&p.st.c4),Z=ELEM4;
+  if(k==='leaf'){
+    const hl=dmg*(f4?Z.leech4:ELEM_BAL.leech);if(!p.down&&p.hp<p.maxHp)p.hp=Math.min(p.maxHp,p.hp+hl);
+    if(f4)for(const q of M.players)if(q!==p&&!q.down&&!q.left&&q.hp<q.maxHp&&Math.hypot(q.pos.x-p.pos.x,q.pos.z-p.pos.z)<Z.allyR){
+      q.hp=Math.min(q.maxHp,q.hp+hl*Z.ally);if(!(q.leafFx>clock)){q.leafFx=clock+.8;burst(q.pos.x,q.pos.y+1,q.pos.z,0x5fdc7a,6,3);}}
+    return;
+  }
   if(k==='bolt'){
     if(p.zapCd>0)return;
-    let o=null,bd=ELEM_BAL.chainR;
-    for(const q of M.foes){if(q===e||q.dead||q.air)continue;const d=Math.hypot(q.pos.x-e.pos.x,q.pos.z-e.pos.z);if(d<bd){bd=d;o=q;}}
-    if(o){p.zapCd=.3;zapFx(e.pos.x,e.pos.y+.3,e.pos.z,o.pos.x,o.pos.y+.3,o.pos.z);hurtFoe(o,dmg*ELEM_BAL.chain,p,false,true);}
+    const near=M.foes.filter(q=>q!==e&&!q.dead&&!q.air&&Math.hypot(q.pos.x-e.pos.x,q.pos.z-e.pos.z)<ELEM_BAL.chainR)
+      .sort((a,b)=>Math.hypot(a.pos.x-e.pos.x,a.pos.z-e.pos.z)-Math.hypot(b.pos.x-e.pos.x,b.pos.z-e.pos.z)).slice(0,f4?Z.chain2:1);
+    if(near.length)p.zapCd=.3;
+    for(const o of near){zapFx(e.pos.x,e.pos.y+.3,e.pos.z,o.pos.x,o.pos.y+.3,o.pos.z);hurtFoe(o,dmg*ELEM_BAL.chain,p,false,true);}
     return;
   }
   let t=E.t;
   if(e.boss){if(e.elemCd>0)return;e.elemCd=ELEM_BAL.bossCd;t=E.bossT;}
-  if(k==='fire'){e.burnT=Math.max(e.burnT,t);e.burnD=Math.max(e.burnD,p.st.pow*ELEM_BAL.burn*.5);e.burnBy=p;}
-  else if(k==='ice')e.slowT=Math.max(e.slowT,t);
-  else if(k==='poison')e.weakT=Math.max(e.weakT,t);
-  else if(k==='light'){e.muteT=Math.max(e.muteT,t);if(!e.boss&&(e.state==='wind'||e.state==='dash')){e.state='move';e.t=.6;}}
+  if(k==='fire'){e.burnT=Math.max(e.burnT,t);e.burnD=Math.max(e.burnD,p.st.pow*ELEM_BAL.burn*.5);e.burnBy=p;
+    if(f4&&!(p.spreadT>clock)){ // 燃え広がる：近くの、まだ燃えていない敵へ
+      let n=0;for(const q of M.foes){if(n>=Z.spreadN)break;if(q===e||q.dead||q.burnT>0||Math.hypot(q.pos.x-e.pos.x,q.pos.z-e.pos.z)>Z.spreadR)continue;
+        if(q.boss&&q.elemCd>0)continue;if(q.boss)q.elemCd=ELEM_BAL.bossCd;
+        q.burnT=q.boss?E.bossT:E.t;q.burnD=Math.max(q.burnD,e.burnD);q.burnBy=p;n++;zapFx(e.pos.x,e.pos.y+.3,e.pos.z,q.pos.x,q.pos.y+.3,q.pos.z,0xff7a2e);}
+      if(n)p.spreadT=clock+.4;}
+  }
+  else if(k==='ice'){e.slowT=Math.max(e.slowT,t);
+    if(f4&&!e.boss&&!(e.frzCd>0)&&Math.random()<Z.frzP){e.frzCd=Z.frzCd;e.stun=Math.max(e.stun,Z.frzT);e.frzT=Z.frzT;floater(e.pos.x,e.pos.y+e.r+1.1,e.pos.z,'こおった！','#8fe3ff');burst(e.pos.x,e.pos.y+.3,e.pos.z,0xcff4ff,12,5);}}
+  else if(k==='poison'){e.weakN=f4?Math.min(Z.weakMax,(e.weakT>0?(e.weakN|0):0)+1):Math.max(1,e.weakT>0?(e.weakN|0):1);e.weakT=Math.max(e.weakT,t);}
+  else if(k==='light'){if(f4)t*=Z.light;e.muteT=Math.max(e.muteT,t);if(!e.boss&&(e.state==='wind'||e.state==='dash')){e.state='move';e.t=.6;}
+    if(f4){let n=0;for(let i=M.shots.length-1;i>=0;i--){const s=M.shots[i];if(Math.hypot(s.pos.x-e.pos.x,s.pos.z-e.pos.z)<Z.erase){burst(s.pos.x,s.pos.y,s.pos.z,0xfff2a8,4,3);scene.remove(s.m);M.shots.splice(i,1);n++;}}}}
 }
+/* 毒の弱り（4つそろいで重なる） */
+const weakMul=e=>ELEM_BAL.weak+Math.max(0,(e.weakN|0)-1)*ELEM4.weakN;
 function hurtPlayer(p,dmg,nx,nz,kb){
   if(p.down||p.inv>0||M.state!=='play')return false;
   if(p.dashT>0&&p.fx==='shield')return false;
@@ -3628,7 +3928,7 @@ function moveFoe(e,h){
   e.kbT-=h;
   e.slowT-=h;e.weakT-=h;e.muteT-=h;e.elemCd-=h;
   if(e.slowT>0)h*=ELEM_BAL.slow; // こおり：動きも構えもゆっくりになる
-  e.touchCd-=h;e.hitCd-=h;e.spikeCd-=h;e.stun-=h;e.flash-=h;e.guardT-=h;e.openT-=h;
+  e.touchCd-=h;e.hitCd-=h;e.spikeCd-=h;e.stun-=h;e.flash-=h;e.guardT-=h;e.openT-=h;if(e.frzT>0)e.frzT-=h;if(e.frzCd>0)e.frzCd-=h;
   if(e.air){
     e.vel.y+=BAL.g*h*.7;e.pos.addScaledVector(e.vel,h);
     if(e.d.fly&&e.pos.y<=e.d.fly&&e.vel.y<=0){e.air=false;e.vel.y=0;}
@@ -4057,6 +4357,7 @@ function step(h){
     p.dashCd=Math.max(0,p.dashCd-h);p.inv-=h;p.stun-=h;p.shockCd-=h;p.d2T-=h;
     if(!p.down)movePlayer(p,h);
     armStep(p,h);
+    if(p.pet)petStep(p,h);
     /* ゴーレムハート：ダッシュした跡に溶岩 */
     if(p.st.lava&&p.dashT>0&&!p.down&&p.pos.y<1.6&&play){p.lvT=(p.lvT||0)-h;if(p.lvT<=0){p.lvT=.05;addPLava(p.pos.x,p.pos.z,p);}}
   }
@@ -4783,7 +5084,7 @@ function suspTick(dt){
 /* 保存した持ち物を、使える形にもどす（数値は範囲チェック） */
 function normRunner(o,j){
   if(!o||typeof o!=='object'||!Array.isArray(o.parts))return null;
-  const r={name:j.name,color:j.color,pi:j.pi,parts:[],equip:{body:null,arm:null,acc:null},coins:vInt(o.coins,0,1e6),mats:{},nid:1,nb:[],nbp:[],bpr:{},bought:{},ready:false,kit:String(o.kit||'std'),labFree:0};
+  const r={name:j.name,color:j.color,pi:j.pi,parts:[],equip:{body:null,arm:null,acc:null,pet:null},coins:vInt(o.coins,0,1e6),mats:{},nid:1,nb:[],nbp:[],bpr:{},bought:{},ready:false,kit:String(o.kit||'std'),labFree:0};
   for(const m of MATS)r.mats[m.k]=vInt(o.mats&&o.mats[m.k],0,9999);
   for(const it of o.parts.slice(0,BAL.invMax)){if(!it||typeof it.b!=='string'||!HAS(PARTS,it.b))continue;const rr=vInt(it.r,0,RAR.length-1),id=vInt(it.id,1,1e6);if(r.parts.some(q=>q.id===id))continue;
     r.parts.push({id,b:it.b,r:rr,roll:clamp(+it.roll||1,.8,1.25),lvl:vInt(it.lvl,1,RAR[rr].cap),spent:vInt(it.spent,0,1e6),c:vInt(it.c,0,PCOL.length-1)});}
@@ -4840,7 +5141,7 @@ function pause(on){
 function foeGone(e){disposeRobo(e.bot);if(e.stRing){scene.remove(e.stRing);e.stRing.material.dispose();e.stRing=null;}if(e.bar)scene.remove(e.bar);if(e.shadow){scene.remove(e.shadow);e.shadow.material.dispose();e.shadow=null;}if(e.tel){scene.remove(e.tel);e.tel.material.dispose();e.tel=null;}}
 function cleanupFloor(){
   if(!M)return;
-  for(const p of M.players){disposeRobo(p.bot);scene.remove(p.ring);p.ring.material.dispose();p.tag.remove();}
+  for(const p of M.players){disposeRobo(p.bot);if(p.pv)disposePet(p.pv.g);p.pv=null;scene.remove(p.ring);p.ring.material.dispose();p.tag.remove();}
   for(const e of M.foes)foeGone(e);
   if(M.gf)for(const e of M.gf.values())foeGone(e);
   for(const o of[...(M.hz||[])])hzRemove(o);
@@ -4953,7 +5254,9 @@ function floorVisuals(dt){
     if(!p.down&&!p.left){tmpV.set(p.pos.x,p.pos.y+p.r+.75,p.pos.z).project(camera);p.tag.style.display=tmpV.z<1?'':'none';
       p.tag.style.transform=`translate(${((tmpV.x+1)/2*w).toFixed(1)}px,${((1-tmpV.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`;}
     else p.tag.style.display='none';
+    petVisual(p,dt);
   }
+  glowVisuals(dt);
   for(const e of M.foes){
     if(e.dead)continue;
     const b=e.bot;
@@ -4966,9 +5269,9 @@ function floorVisuals(dt){
     if(b.core){b.core.rotation.y+=dt*(1.5+e.form);b.core.rotation.x=Math.sin(clock*.7)*.4;if(b.form!==e.form){b.form=e.form;b.bodyMat.color.setHex([0x2a3a6a,0x2a3a6a,0x6a2a5a,0x7a1a2a][e.form]||0x2a3a6a);b.coreM.color.setHex([0x7be0ff,0x7be0ff,0xff7ae0,0xff4d5e][e.form]||0x7be0ff);}
       b.rig.position.y=Math.sin(clock*2)*.15+.25;if(e.state==='form'&&Math.random()<dt*30)particle(e.pos.x+rand(-2,2),e.pos.y+rand(0,2),e.pos.z+rand(-2,2),0x9be7ff,0,3,0,.5,false,1.6);}
     b.rig.rotation.x=Math.min(.4,hs*.03);
-    b.rig.rotation.z=e.stun>0||e.state==='stun'?Math.sin(clock*30)*.2:wind?Math.sin(clock*50)*.08:0;
+    b.rig.rotation.z=e.frzT>0?0:e.stun>0||e.state==='stun'?Math.sin(clock*30)*.2:wind?Math.sin(clock*50)*.08:0;
     for(const m of b.bodies)m.material=e.flash>0?bmat(0xffffff):b.bodyMat;
-    b.bodyMat.emissive=b.bodyMat.emissive||new THREE.Color();b.bodyMat.emissive.setHex(wind?(Math.sin(clock*24)>0?0xb01818:0x701010):e.state==='form'?0x3a6a8a:e.slowT>0?0x1a5a80:e.weakT>0?0x4a1870:e.burnT>0?0x602000:0);
+    b.bodyMat.emissive=b.bodyMat.emissive||new THREE.Color();b.bodyMat.emissive.setHex(wind?(Math.sin(clock*24)>0?0xb01818:0x701010):e.state==='form'?0x3a6a8a:e.frzT>0?0x6ac8f0:e.slowT>0?0x1a5a80:e.weakT>0?0x4a1870:e.burnT>0?0x602000:0);
     e.fxT-=dt;if(e.fxT<=0&&(e.burnT>0||e.slowT>0||e.weakT>0||e.muteT>0)){e.fxT=.07;
       const c=e.burnT>0?(Math.random()<.5?0xff7a2e:0xffc531):e.muteT>0?0xfff2a8:e.slowT>0?0x8fe3ff:0xb05cff;
       particle(e.pos.x+rand(-e.r,e.r)*.7,e.pos.y+rand(0,e.r),e.pos.z+rand(-e.r,e.r)*.7,c,0,e.burnT>0?2.5:1,0,.4,false,1.2);}
@@ -5015,9 +5318,11 @@ function drawMap(){
     else if(known(r)){g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5;g.setLineDash([3,3]);g.strokeRect(x+1,z+1,w-2,h-2);g.setLineDash([]);}
   }
   const dot=(x,z,rad,c,ring)=>{g.beginPath();g.arc(X(x),Z(z),rad,0,Math.PI*2);g.fillStyle=c;g.fill();if(ring){g.lineWidth=2;g.strokeStyle=ring;g.stroke();}};
-  for(const ch of L.chests)if(!ch.open&&L.rooms[ch.room].vis){g.fillStyle='#ffc531';g.fillRect(X(ch.x)-3.5,Z(ch.z)-3,7,6);}
-  for(const sw of L.switches)if(L.rooms[sw.room].vis)dot(sw.x,sw.z,4,sw.on?'#2ed39a':'#ff4d5e','#fff');
-  if(L.key&&L.key.st===1&&L.rooms[L.key.room].vis)dot(L.key.x,L.key.z,4.5,'#ffe066','#7a5a00');
+  const G=M.glow||{list:[]},gl=(x,z)=>G.list.length&&glowSees(G,x,z); // ホタボ：近くの宝箱・レアドロップ（進化で鍵・スイッチ）も地図に
+  for(const ch of L.chests)if(!ch.open&&(L.rooms[ch.room].vis||gl(ch.x,ch.z))){const vis=L.rooms[ch.room].vis;g.fillStyle='#ffc531';g.fillRect(X(ch.x)-3.5,Z(ch.z)-3,7,6);if(!vis){g.strokeStyle='#fff27a';g.lineWidth=1.5;g.strokeRect(X(ch.x)-5,Z(ch.z)-4.5,10,9);}}
+  if(G.list.length)for(const it of M.items)if(it.kind==='rare'&&gl(it.pos.x,it.pos.z)){const x=X(it.pos.x),z=Z(it.pos.z);g.fillStyle='#c77dff';g.beginPath();g.moveTo(x,z-5);g.lineTo(x+4,z);g.lineTo(x,z+5);g.lineTo(x-4,z);g.closePath();g.fill();g.strokeStyle='#fff';g.lineWidth=1;g.stroke();}
+  for(const sw of L.switches)if(L.rooms[sw.room].vis||(G.keys&&gl(sw.x,sw.z)))dot(sw.x,sw.z,4,sw.on?'#2ed39a':'#ff4d5e','#fff');
+  if(L.key&&L.key.st===1&&(L.rooms[L.key.room].vis||(G.keys&&gl(L.key.x,L.key.z))))dot(L.key.x,L.key.z,4.5,'#ffe066','#7a5a00');
   if(L.elite&&L.rooms[L.elite.room].vis&&L.rooms[L.elite.room].st!==2)dot(L.rooms[L.elite.room].x,L.rooms[L.elite.room].z,6,'#c77dff','#fff');
   if(L.guard&&!M.open&&L.rooms[L.guard.room].vis)dot(L.rooms[L.guard.room].x,L.rooms[L.guard.room].z,5,'#ff9a3d','#fff');
   if(L.door&&L.rooms[L.door.room].vis){ /* 下り階段のマーク（段3つ） */
@@ -5107,7 +5412,7 @@ function pfPack(){
 }
 /* 届いた要約を、階層で使える形にする（数値は範囲チェック）。ランがちがえば出発パーツ */
 function rpFrom(pf,rid){
-  const o={g:1,name:'ゲスト',color:0,coins:0,parts:[],equip:{body:null,arm:null,acc:null},nid:9};
+  const o={g:1,name:'ゲスト',color:0,coins:0,parts:[],equip:{body:null,arm:null,acc:null,pet:null},nid:9};
   if(pf&&typeof pf==='object'&&!pf.g){o.g=0;o.name=String(pf.name||'ロボ').slice(0,12);o.color=vInt(pf.color,0,3);o.kz3=kzClean(pf.kz).split('.').concat(['','','']).slice(0,3);}
   if(pf&&typeof pf==='object'&&rid&&pf.rid===rid){
     o.coins=vInt(pf.coins,0,1e6);
@@ -5189,7 +5494,7 @@ function netPublish(){
   let fl=M.foes.filter(e=>!e.dead);
   if(fl.length>26){const dd=e=>{let b=1e9;for(const p of M.players)if(!p.left)b=Math.min(b,Math.abs(p.pos.x-e.pos.x)+Math.abs(p.pos.z-e.pos.z));return e.boss?-1:b;};fl=fl.map(e=>[dd(e),e]).sort((a,b)=>a[0]-b[0]).slice(0,26).map(a=>a[1]);} // 多いときは、だれかの近くにいる敵から送る
   st.F=fl.map(e=>[e.id,FOEK.indexOf(e.k),r1(e.pos.x),r1(e.pos.y),r1(e.pos.z),r1(e.vel.x),r1(e.vel.z),r2(e.faceT),
-    Math.max(0,FST.indexOf(e.state))|(e.stun>0?32:0)|(e.flash>0?64:0)|(e.burnT>0?128:0)|(e.slowT>0?256:0)|(e.weakT>0?512:0)|(e.muteT>0?1024:0)|(e.key?2048:0)|(e.guardT>0||e.openT>0?4096:0)|(e.sw?8192:0),
+    Math.max(0,FST.indexOf(e.state))|(e.stun>0?32:0)|(e.flash>0?64:0)|(e.burnT>0?128:0)|(e.slowT>0?256:0)|(e.weakT>0?512:0)|(e.muteT>0?1024:0)|(e.key?2048:0)|(e.guardT>0||e.openT>0?4096:0)|(e.sw?8192:0)|(e.frzT>0?16384:0),
     e.boss?Math.ceil(e.hp):Math.round(e.hp/e.maxHp*100),e.boss?Math.ceil(e.maxHp):0,e.form|0]);
   const b=M.boss;st.tel=b&&!b.dead&&b.tel&&b.tel.visible?[r1(b.tel.position.x),r1(b.tel.position.z),r2(b.tel.rotation.z),r1(b.tel.scale.x),r1(b.tel.scale.y)]:0;
   st.S=M.shots.slice(0,28).map(s=>[r1(s.pos.x),r1(s.pos.y),r1(s.pos.z),r1(s.vx),r1(s.vz),s.c|0]);
@@ -5239,12 +5544,13 @@ function netEvents(E){
     else if(t==='P'&&inM){const k=PSK[e[2]|0];if(k)volley(k,vNum(e[3],99),vNum(e[4],99),vNum(e[5],99),vNum(e[6],10),vNum(e[7],20),vInt(e[8],1,9),clamp(+e[9]||0,0,3),clamp(+e[10]||10,1,40),clamp(+e[11]||1,.05,4),e[12]|0,e[13]?{pierce:true}:null);}
     else if(t==='sl'&&inM)slashFx(vNum(e[2],99),vNum(e[3],99),vNum(e[4],99),vNum(e[5],10),clamp(+e[6]||2,.5,6),e[7]|0,!!e[8]);
     else if(t==='lv'&&inM)addPLava(vNum(e[2],99),vNum(e[3],99),null);
-    else if(t==='z'&&inM)zapFx(vNum(e[2],99),vNum(e[3],99),vNum(e[4],99),vNum(e[5],99),vNum(e[6],99),vNum(e[7],99));
+    else if(t==='z'&&inM)zapFx(vNum(e[2],99),vNum(e[3],99),vNum(e[4],99),vNum(e[5],99),vNum(e[6],99),vNum(e[7],99),e[8]|0);
+    else if(t==='pt'&&inM){const q=M.players.find(o=>o.seat===(e[2]|0));if(q)q.pvL={x:vNum(e[3],99),z:vNum(e[4],99),t:.3};}
   }
 }
 function guestPlayer(k,a){
   const color=vInt(a[1],0,3),spec=specUnpack(a[2],color);
-  const bot=buildRobo(spec);
+  const bot=buildRobo(Object.assign({},spec,{noPet:true}));
   const ring=new THREE.Mesh(gm.ring,new THREE.MeshBasicMaterial({color:COL[color],transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
   const name=String(a[0]||'ロボ').slice(0,12);
   const tag=document.createElement('div');tag.className='tag';tag.style.background=CSS[color];tag.style.color=TXT[color];tag.textContent=name;$('labels').appendChild(tag);
@@ -5376,7 +5682,7 @@ function netApply(st){
         $('bossName').textContent=M.def.bname||FOES[kind].name;$('bossBar').classList.remove('hidden');}
     }
     e.nt={x,y,z,vx:vNum(a[5],60),vy:0,vz:vNum(a[6],60),t:now};e.vel.set(e.nt.vx,0,e.nt.vz);e.faceT=vNum(a[7],10);
-    e.state=FST[f&31]||'move';e.stun=f&32?.1:0;e.flash=f&64?.1:0;e.burnT=f&128?.2:0;e.slowT=f&256?.2:0;e.weakT=f&512?.2:0;e.muteT=f&1024?.2:0;e.openT=f&4096?.2:0;e.sw=!!(f&8192);e.form=vInt(a[11],1,3);
+    e.state=FST[f&31]||'move';e.stun=f&32?.1:0;e.flash=f&64?.1:0;e.burnT=f&128?.2:0;e.slowT=f&256?.2:0;e.weakT=f&512?.2:0;e.muteT=f&1024?.2:0;e.openT=f&4096?.2:0;e.sw=!!(f&8192);e.frzT=f&16384?.2:0;e.form=vInt(a[11],1,3);
     if(e.boss){e.maxHp=Math.max(1,+a[10]||1);e.hp=clamp(+a[9]||0,0,e.maxHp);}else{e.maxHp=100;e.hp=clamp(+a[9]||0,0,100);if(e.bar&&e.hp<100)e.bar.visible=true;}
   }
   for(const [id,e] of M.gf)if(!seen.has(id)){e.dead=true;foeGone(e);M.gf.delete(id);}
