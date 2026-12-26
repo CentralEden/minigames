@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ロボ工房</title>
-<meta name="claude:search" content="迷路のダンジョンを最大4人で協力して探検する3Dアクション。宝箱や敵からパーツを集め、階の間の整備でボディ・アーム・アクセサリを装備・強化・合成して、ロボをその場で組み上げる。階ごとに鍵さがし・スイッチ起動・番人撃破・全滅などのクリア条件があり、最後に固定ボスのドカボが待つ。階と階の間は分かれ道のルートマップで、次に進む道を多数決で選ぶ（通常マスは入るまで中身がわからない。強敵の階・宝物庫の階、回復・工房のマスも）。攻撃は突進・ビームソード・ハンマー・ブラスター・ホーミング・ショットガン。パーツの色をそろえるとボーナスや属性攻撃（ほのお・こおり・かみなりなど）。持ち物はダンジョンごとにリセットされ、パーツ図鑑はずっと残る。">
+<meta name="claude:search" content="迷路のダンジョンを最大4人で協力して探検する3Dアクション。宝箱や敵からパーツを集め、階の間の整備でボディ・アーム・アクセサリを装備・強化・合成して、ロボをその場で組み上げる。階ごとに鍵さがし・スイッチ起動・番人撃破・全滅などのクリア条件があり、最後に固定ボスのドカボが待つ。階と階の間は、ロボが横向きの道を歩いていき、分かれ道で上か下かを多数決で選ぶ（先は霧で見えず、回復・工房・闇市のマスだけ2つ先まで見える。通常マスは入るまで中身がわからない。強敵の階・宝物庫の階も）。攻撃は突進・ビームソード・ハンマー・ブラスター・ホーミング・ショットガン。パーツの色をそろえるとボーナスや属性攻撃（ほのお・こおり・かみなりなど）。持ち物はダンジョンごとにリセットされ、パーツ図鑑はずっと残る。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1d1b2e;--panel:#fffdf7;--soft:#f1ebdf;--line:#e6dccb;--accent:#ff4d8d;--sub:#6a6478}
@@ -173,38 +173,45 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .rlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;width:100%}.rl{padding:4px 10px;border-radius:999px;background:rgba(255,253,247,.95);font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.12);white-space:nowrap}.rl.ok{color:#13a57a}.rl.t{background:var(--ink);color:#fff}
 .mcard.lock{opacity:.62;cursor:default}
 #mmap{position:absolute;right:12px;top:62px;width:180px;height:180px;pointer-events:none}
-/* ルートマップ */
-.rscr{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(29,27,46,.45)}
-.rbox{width:min(900px,100%);max-height:100%;overflow:auto;padding:18px 20px;border-radius:22px;background:var(--panel);box-shadow:0 8px 0 rgba(29,27,46,.2);display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:8px 20px;align-items:start}
-.rbox .rhead{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.rbox .rhead h1{margin:0;font-size:28px;line-height:1.1}
+/* ルート選び（横スクロールの道。3D の上に、上の帯・行き先のカード・下の帯をのせる） */
+.rscr{position:absolute;inset:0;pointer-events:none}
+.rscr>*{pointer-events:auto}
+.rtop{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-radius:18px;background:var(--panel);box-shadow:0 5px 0 rgba(29,27,46,.2)}
+.rtop h1{margin:0;font-size:24px;line-height:1.1}
+.rtop .sub{font-weight:800;color:#13a57a}
+.rboss{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:#ff4d5e;color:#fff;font-weight:800;font-size:16px}
+.rboss small{font-size:12px;opacity:.9;font-weight:800}
+.rboss.mid{background:#ffe0e3;color:#c4283a}
 .rtime{margin-left:auto;padding:4px 14px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
 .rtime.low{background:#e0344b}
-.rmap{width:100%;height:auto;max-height:calc(100vh - 150px);display:block;background:#efe7d8;border-radius:16px}
-.rmap text{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;pointer-events:none}
-.rmap .opt{animation:rpulse 1s ease-in-out infinite}
-@keyframes rpulse{50%{opacity:.45}}
-.rleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;margin-top:6px}
-.rleg span{display:inline-flex;align-items:center;gap:4px}
-.rleg i{display:inline-block;width:14px;height:14px;border-radius:50%}
-.ropts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ropts.one{grid-template-columns:minmax(0,1fr)}
-.rcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:190px;padding:14px 10px;border:4px solid transparent;border-radius:18px;background:var(--soft);cursor:pointer;text-align:center}
-.rcard .rsd{font-size:13px;font-weight:800;color:var(--sub)}
-.rcard .ric{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:26px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
-.rcard b{font-size:20px;line-height:1.2}
-.rcard .d{font-size:13px;color:#544e63;line-height:1.35}
+.ropts{position:absolute;inset:0;pointer-events:none}
+.rcard{position:absolute;left:0;top:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:212px;padding:7px 10px 8px;border:4px solid transparent;border-radius:16px;background:var(--panel);box-shadow:0 5px 0 rgba(29,27,46,.22);cursor:pointer;text-align:center;font:inherit;color:inherit}
+.rcard .rsd{font-size:13px;font-weight:800;color:#fff;background:var(--ink);border-radius:999px;padding:0 10px}
+.rcard .rnm{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:800;line-height:1.2}
+.rcard .ric{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px}
+.rcard .d{font-size:12px;color:#544e63;line-height:1.3}
+.rcard .rnx{font-size:12px;font-weight:800;color:#3a3650;display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center}
+.rcard .rnx i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:10px}
+#app.inroute #hint{left:12px;transform:none;bottom:84px;max-width:min(430px,calc(100% - 24px))}
 .rcard.cur{border-color:#b9ad97}
 .rcard.mine{border-color:var(--accent)}
 .rcard.rou{border-color:#ffc531;background:#fff4d6}
 .rcard.win{border-color:#2ed39a;background:#e3fbef}
-.rcard.lose{opacity:.45}
-.rvotes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:26px;margin-top:auto}
+.rcard.lose{opacity:.5}
+.rvotes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:20px}
 .rv{display:inline-flex;align-items:center;gap:3px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
 .rv.c{background:transparent!important;border:2px dashed currentColor;color:var(--sub)}
+.rbot{position:absolute;left:12px;right:12px;bottom:10px;padding:8px 14px;border-radius:18px;background:var(--panel);box-shadow:0 5px 0 rgba(29,27,46,.2);display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
+.rbot .rinfo{margin:0}
+.rbot #rtHelp{flex:1 1 0;min-width:0}
+.rbot #rtInfo{flex:0 1 auto;max-width:300px}
+.rbot .rsusp{flex:none}
+@media(max-width:1100px){.rbot #rtHelp{font-size:12px}.rbot #suspNote{display:none}}
 .rinfo{font-size:13px;color:#544e63;margin:8px 0 0}
-.rwait{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
-@media(max-width:720px){.rbox{grid-template-columns:minmax(0,1fr);padding:14px}.rmap{max-height:38vh}.rcard{min-height:150px}.rcard .ric{width:48px;height:48px;font-size:20px}}
+#app.inframe .rtop{right:196px} /* 目録の「目録にもどる」ボタンと重ならないように */
+.tag.peek{font-size:12px;opacity:.95;border:2px solid #fff}
+@media(max-height:600px){.rtop{top:6px;padding:5px 12px}.rtop h1{font-size:20px}.rcard{width:190px;padding:5px 8px 6px}.rcard .rnm{font-size:16px}.rcard .d{display:none}.rbot{bottom:6px;padding:6px 12px}}
+@media(max-width:720px){.rcard{width:160px}.rcard .d{display:none}.rtop h1{font-size:18px}}
 .nodebig{display:grid;place-items:center;width:84px;height:84px;margin:6px auto 10px;border-radius:50%;font-weight:800;font-size:38px;color:#fff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}
 
 .screen{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(29,27,46,.4)}
@@ -368,13 +375,11 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     </div>
   </section>
 
-  <section id="scrRoute" class="rscr hidden" aria-label="ルートマップ">
-    <div class="rbox">
-      <div class="rhead"><h1 id="rtTitle">ルートマップ</h1><span class="sub" id="rtSub" style="font-weight:800;color:#13a57a"></span><span class="rtime hidden" id="rtTime"></span></div>
-      <div><svg id="rtMap" class="rmap" aria-label="ルートマップ"></svg><div class="rleg" id="rtLeg"></div></div>
-      <div><div id="rtOpts" class="ropts"></div><p class="rinfo" id="rtHelp"></p><p class="rinfo" id="rtInfo"></p>
-        <p class="rinfo rsusp"><button class="btn" id="suspBtn" data-k="susp">中断してセーブ <small>Esc</small></button><span id="suspNote"></span></p></div>
-    </div>
+  <section id="scrRoute" class="rscr hidden" aria-label="分かれ道">
+    <div class="rtop"><h1 id="rtTitle">分かれ道</h1><span class="sub" id="rtSub"></span><span class="rboss" id="rtBoss"></span><span class="rboss mid hidden" id="rtMid"></span><span class="rtime hidden" id="rtTime"></span></div>
+    <div id="rtOpts" class="ropts"></div>
+    <div class="rbot"><p class="rinfo" id="rtHelp"></p><p class="rinfo" id="rtInfo"></p>
+      <p class="rinfo rsusp"><button class="btn" id="suspBtn" data-k="susp">中断してセーブ <small>Esc</small></button><span id="suspNote"></span></p></div>
   </section>
 
   <section id="scrNode" class="side hasacts hidden" aria-label="休けい">
@@ -464,7 +469,7 @@ const TIPS={
   down:'ダウンしても、仲間が生きていれば5秒で復帰。みんなダウンしたら予備電池をつかうよ',
   shop:'整備の時間！ パーツの付けかえ・強化・合成でロボを強くしよう。終わったら「準備OK」',
   sp:'光っているパーツは特殊合成できる！「合成」で組み合わせてみよう',
-  route:'分かれ道！ 行きたい道を選ぼう。みんなで遊ぶときは多数決',
+  route:'分かれ道！ 上か下か、行きたい道を選ぼう。みんなで遊ぶときは多数決',
   market:'闇市では、自分のコインでパーツや素材が買えるよ',
   kazari:'記念パーツやかざりを手に入れた！「出発キット」と「かざり」のタブを見てみよう'
 };
@@ -820,6 +825,7 @@ const BOOK_N=()=>Object.keys(PARTS).filter(b=>PARTS[b].src!=='mem').reduce((a,b)
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const app=$('app');
+try{if(window.parent&&window.parent!==window)app.classList.add('inframe');}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -1331,15 +1337,18 @@ function buildDeco(){
   }
 }
 function apply3D(){
-  const arena=scr==='play'||(scr==='result'&&!!M);
-  mode3D=arena?'arena':'garage';
-  const th=(RUN&&RUN.dun&&RUN.dun.theme)||DUNS[0].theme;
-  app.style.setProperty('--sky',arena?th.sky:'linear-gradient(#ff9e6b 0%,#ffc98f 42%,#ffeccc 100%)');
+  const arena=scr==='play'||(scr==='result'&&!!M),route=!arena&&scr==='route'&&!!RUN;
+  const was=mode3D;mode3D=arena?'arena':route?'route':'garage';
+  const th=(RUN&&RUN.dun&&RUN.dun.theme)||DUNS[0].theme,dk=arena||route;
+  app.style.setProperty('--sky',dk?th.sky:'linear-gradient(#ff9e6b 0%,#ffc98f 42%,#ffeccc 100%)');
   if(!ready)return;
-  garage.visible=!arena;decoG.visible=false;arenaG.visible=arena;lamp.intensity=arena?0:.45;
-  scene.fog.color.setHex(arena?th.fog:0xffe0bd);scene.fog.near=arena?32:45;scene.fog.far=arena?95:115;
-  const hm=arena&&th.hemi||[0xffffff,0x9cc6e6,.72];hemi.color.setHex(hm[0]);hemi.groundColor.setHex(hm[1]);hemi.intensity=hm[2];sun.intensity=arena&&th.sun||.75;
-  if(arena){camPos.set(0,30,26);camLook.set(0,0,0);}else{camPos.set(0,2.8,7);camLook.set(0,1,0);sun.position.set(9,20,12);sun.target.position.set(0,0,0);}
+  garage.visible=mode3D==='garage';decoG.visible=false;arenaG.visible=arena;lamp.intensity=dk?0:.45;
+  scene.fog.color.setHex(dk?th.fog:0xffe0bd);scene.fog.near=arena?32:route?80:45;scene.fog.far=arena?95:route?220:115;
+  const hm=dk&&th.hemi||[0xffffff,0x9cc6e6,.72];hemi.color.setHex(hm[0]);hemi.groundColor.setHex(hm[1]);hemi.intensity=hm[2];sun.intensity=dk&&th.sun||.75;
+  if(route){const lt=new THREE.Color(th.ground).getHSL({}).l>.45;hemi.intensity=lt?.55:.8;sun.intensity=lt?.5:.75;} // 明るいダンジョン（空）は白くとばないように
+  if(arena){camPos.set(0,30,26);camLook.set(0,0,0);}
+  else if(route){if(was!=='route'){camLook.set(7,0,.4);camPos.set(7,9,10.5);}}
+  else{camPos.set(0,2.8,7);camLook.set(0,1,0);sun.position.set(9,20,12);sun.target.position.set(0,0,0);}
 }
 
 /* ---------- ロボの見た目（パーツで形が変わる） ---------- */
@@ -1652,7 +1661,8 @@ function show(s){
   if(s==='shop')renderShop();
   if(s==='missions')renderDungeons();
   if(s==='join')renderJoin();
-  if(s==='route'){ui.rkey='';renderRoute();}
+  if(s==='route'){ui.rkey='';ui.rcards='';renderRoute();}
+  app.classList.toggle('inroute',s==='route');
   if(s==='node')renderNode();
   apply3D();updateOffset();netDecor();
   const side=document.querySelector('.side:not(.hidden)');if(side)side.scrollTop=0;
@@ -2004,110 +2014,99 @@ function toggleReady(){
   if(o.ready){const k=RUN.runners.findIndex(r=>!r.ready);if(k>=0){ui.mr=k;ui.sel=RUN.runners[k].equip[ui.slot];}}
   renderShop();
 }
-/* ---------- ルートマップの画面（ホストもゲストも同じ表示。ゲストは RUN.vote をホストの送信から作る） ---------- */
+/* ---------- ルート選びの画面（ホストもゲストも同じ表示。ゲストは RUN.vote をホストの送信から作る） ----------
+   横向きの道を、みんなのロボが歩いていく。分かれ道では「上の道（選べるマスの0番）」と「下の道（1番）」。
+   genRoute はどのマスからも次のマスが2つまでなので、いつも上か下かの2択（合流のときは1本道）になる。
+   見えるのは次の分かれ道の行き先まで。その先は霧（回復・工房・闇市だけ、2つ先まで霧ごしに見える） */
 const nodeLabel=(rt,id)=>{const o=rt&&rt.nodes[id];if(!o)return '';return o.t==='normal'?'？？？':NODES[o.t].name;};
 /* ボスのマスの名前（中ボスか最後のボスか） */
 const bossLabel=L=>{const bs=bossSpec(RUN.dun,L),fin=RUN.dun.boss&&L===RUN.dun.boss.floor-1;return (fin?'':'中ボス ')+(bs.name||FOES[bs.k||'boss'].name);};
+const sideName=(n,i)=>n<2?'つぎのマス':i===0?'▲ 上の道':'▼ 下の道';
 function nextHtml(){
   if(!RUN||!RUN.route)return '';
   const op=routeOpts(RUN.route,RUN.node);if(!op.length)return '';
   const L=RUN.route.nodes[op[0]].L+1;
   if(op.length===1)return `<b>つぎは ${L}F：${nodeLabel(RUN.route,op[0])}${RUN.route.nodes[op[0]].t==='boss'?' '+bossLabel(L-1)+'！':''}</b>`;
-  return `<b>つぎは ${L}F</b>：左 ${nodeLabel(RUN.route,op[0])} ／ 右 ${nodeLabel(RUN.route,op[1])}（多数決で決める）`;
+  return `<b>つぎは ${L}F</b>：上 ${nodeLabel(RUN.route,op[0])} ／ 下 ${nodeLabel(RUN.route,op[1])}（多数決で決める）`;
 }
 function rouIdx(v){if(!v||v.res<0)return -1;if(v.rou>0&&v.tied.length>1){const k=Math.floor(v.rou*6+v.rou*v.rou*4);return v.tied[(v.tied.indexOf(v.res)+k)%v.tied.length];}return v.res;}
-function routeSvg(rt,node,path,opts,hl){
-  const n=rt.n,W=300,rowH=n>7?46:58,H=rowH*(n+1)+30;
-  const X=x=>34+x*(W-52),Y=L=>H-36-(L+1)*rowH;
-  const pos=id=>id<0?[X(.5),Y(-1)]:[X(rt.nodes[id].x),Y(rt.nodes[id].L)];
-  const chain=[-1,...path],past=new Set(chain.slice(1).map((b,k)=>chain[k]+'>'+b)),onPath=new Set(path);
-  const curL=node<0?-1:rt.nodes[node].L;
-  let g='';
-  for(let L=0;L<n;L++)g+=`<text x="6" y="${Y(L)+4}" font-size="11" fill="#8a8296">${L+1}F</text>`;
-  const line=(a,b,st)=>{const [x1,y1]=pos(a),[x2,y2]=pos(b);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${st}/>`;};
-  let lo='',hi='';
-  for(const b of rt.layers[0])(past.has('-1>'+b)?(hi+=line(-1,b,'stroke="#1d1b2e" stroke-width="5" stroke-linecap="round"')):lo+=line(-1,b,'stroke="#cbbfa9" stroke-width="2.5"'));
-  for(const o of rt.nodes)for(const b of o.nx){
-    if(past.has(o.id+'>'+b))hi+=line(o.id,b,'stroke="#1d1b2e" stroke-width="5" stroke-linecap="round"');
-    else lo+=line(o.id,b,`stroke="#cbbfa9" stroke-width="2.5"${o.L<curL||(o.L===curL&&o.id!==node)?' opacity=".4"':''}`);
-  }
-  for(const b of opts)hi+=line(node,b,'class="opt" stroke="#ff4d8d" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"');
-  g+=lo+hi;
-  /* 出発 */
-  {const [x,y]=pos(-1);g+=`<circle cx="${x}" cy="${y}" r="10" fill="${node<0?'#ff4d8d':'#1d1b2e'}"/><text x="${x}" y="${y+25}" font-size="11" text-anchor="middle" fill="#544e63">出発</text>`;}
-  for(const o of rt.nodes){
-    const [x,y]=pos(o.id),vis=onPath.has(o.id),N=NODES[o.t],r=o.t==='boss'?18:14;
-    const gone=!vis&&(o.L<curL||(o.L===curL&&o.id!==node));
-    const fill=o.t==='normal'?(vis?'#e8dcc4':N.css):N.css,ink=o.t==='normal'?'#1d1b2e':N.ink;
-    const ic=o.t==='normal'?(vis?VARS[o.v].ic:'？'):N.ic;
-    if(o.id===node)g+=`<circle cx="${x}" cy="${y}" r="${r+7}" fill="none" stroke="#ff4d8d" stroke-width="3"/>`;
-    const oi=opts.indexOf(o.id);
-    if(oi>=0&&oi===hl)g+=`<circle cx="${x}" cy="${y}" r="${r+8}" fill="#ffe066" opacity=".9"/>`;
-    g+=`<g opacity="${gone?.35:1}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${vis?'#1d1b2e':'rgba(29,27,46,.25)'}" stroke-width="${vis?3:1.5}"/>`+
-      `<text x="${x}" y="${y+(ic.length>1?4:5)}" font-size="${ic.length>1?11:14}" text-anchor="middle" fill="${ink}">${ic}</text></g>`;
-    if(oi>=0&&opts.length>1){const t=oi===0?'左':'右';g+=`<rect x="${x-12}" y="${y-r-19}" width="24" height="15" rx="7" fill="#ff4d8d"/><text x="${x}" y="${y-r-8}" font-size="10" text-anchor="middle" fill="#fff">${t}</text>`;}
-  }
-  return {vb:`0 0 ${W} ${H}`,g};
+/* ボスまであと何階か（いまのマスの階から数える。1=つぎがボス）。とちゅうに中ボスがいれば mid にも */
+function bossLeft(){
+  const rt=RUN.route,cur=RUN.node<0||!rt.nodes[RUN.node]?-1:rt.nodes[RUN.node].L,fin=RUN.dun.boss?RUN.dun.boss.floor-1:rt.n-1;
+  let mid=0;for(let L=cur+1;L<fin;L++){const ly=rt.layers[L];if(ly&&ly.length===1&&rt.nodes[ly[0]].t==='boss'){mid=L-cur;break;}}
+  return {fin:fin-cur,mid};
 }
 function myVoteKey(){return NET.on?'s'+NET.seat:null;}
+/* 2つ先の回復・工房・闇市（霧の中でも見える）：「その先に ○○」 */
+function aheadHtml(o){
+  const ts=[];for(const b of o.nx){const t=RUN.route.nodes[b].t;if(t!=='normal'&&t!=='boss'&&!ts.includes(t))ts.push(t);}
+  return ts.length?`<span class="rnx">その先に ${ts.map(t=>`<i style="background:${NODES[t].css};color:${NODES[t].ink}">${NODES[t].ic}</i>${NODES[t].name}`).join(' ')}</span>`:'';
+}
+/* その人がいま選んでいる道：投票ずみなら投票（done）、まだならカーソル。-1=まだ選んでいない */
+function vSel(V,v){
+  const me=NET.g&&V.key===myVoteKey(),vote=me&&v.res<0?RUN.myVote:V.vote;
+  if(vote>=0)return {i:vote,done:true};
+  const c=me?RUN.myCur:V.cur;return {i:c==null?-1:c,done:false};
+}
 function renderRoute(){
   if(!RUN||!RUN.route||scr!=='route')return;
-  const v=RUN.vote||{opts:routeOpts(RUN.route,RUN.node),V:[],t:0,res:-1,tied:[],rou:0,solo:true},rt=RUN.route,hl=rouIdx(v);
-  const L=v.opts.length?rt.nodes[v.opts[0]].L+1:0;
-  const sv=routeSvg(rt,RUN.node,RUN.path,v.opts,hl),svk=sv.vb+sv.g;
-  if(ui.rsvg!==svk){ui.rsvg=svk;const m=$('rtMap');m.setAttribute('viewBox',sv.vb);m.innerHTML=sv.g;}
-  $('rtTitle').textContent=RUN.node<0?'ルートマップ：出発！':'ルートマップ';
+  const v=RUN.vote||{opts:rw?rw.opts:routeOpts(RUN.route,RUN.node),V:[],t:0,res:-1,tied:[],rou:0,solo:true},rt=RUN.route,hl=rouIdx(v);
+  const n=v.opts.length,one=n<2,L=n?rt.nodes[v.opts[0]].L+1:0;
+  $('rtTitle').textContent=RUN.node<0?'出発！':one?'つぎのマスへ':'分かれ道';
   $('rtSub').textContent=`${RUN.dun.name}・つぎは ${L}F`;
-  const tm=$('rtTime'),showT=!v.solo&&v.res<0&&v.opts.length>1;
+  const B=bossLeft(),bt=B.fin<=1?'つぎは ボス！':`ボスまで あと${B.fin}階`,me=$('rtMid'),mt=B.mid?(B.mid<=1?'つぎは 中ボス！':`中ボスまで あと${B.mid}階`):'';
+  if($('rtBoss').textContent!==bt)$('rtBoss').textContent=bt;
+  me.classList.toggle('hidden',!mt);if(me.textContent!==mt)me.textContent=mt;
+  const tm=$('rtTime'),showT=!v.solo&&v.res<0&&n>1;
   tm.classList.toggle('hidden',!showT);if(showT){tm.textContent=`のこり ${Math.max(0,Math.ceil(v.t))}秒`;tm.classList.toggle('low',v.t<=3);}
-  if(!$('rtLeg').innerHTML)$('rtLeg').innerHTML=Object.keys(NODES).map(k=>`<span><i style="background:${NODES[k].css}"></i>${NODES[k].name}</span>`).join('')+'<span style="color:#6a6478">通常マスは入るまで中身がわからない</span>';
-  if(RUN.vote&&v.opts.length>1&&v.res<0)tip('route');
-  const mk=myVoteKey(),one=v.opts.length===1;
+  if(RUN.vote&&n>1&&v.res<0)tip('route');
+  const mk=myVoteKey(),meV=NET.g?null:v.V.find(V=>V.dev==='any');
+  const myV=NET.g?RUN.myVote:meV?meV.vote:-1,myCur=NET.g?RUN.myCur:meV?meV.cur:-1;
   const cards=v.opts.map((id,i)=>{
     const o=rt.nodes[id],N=NODES[o.t],normal=o.t==='normal';
-    const chips=v.V.map(V=>{const vote=V.key===mk&&NET.g&&v.res<0?RUN.myVote:V.vote;
-      if(vote===i)return `<span class="rv" style="background:${CSS[V.color]};color:${TXT[V.color]}">${esc(V.name)}</span>`;
-      if(vote<0&&V.dev&&V.dev!=='any'&&V.cur===i&&v.res<0)return `<span class="rv c">${esc(V.name)}…</span>`;return '';}).join('');
-    const myCur=NET.g?RUN.myCur:(v.V.find(V=>V.dev==='any')||{}).cur;
-    const myV=NET.g?RUN.myVote:(v.V.find(V=>V.dev==='any')||{vote:-1}).vote;
+    const chips=v.V.map(V=>{const s=vSel(V,v);if(s.i!==i)return '';
+      if(s.done)return `<span class="rv" style="background:${CSS[V.color]};color:${TXT[V.color]}">${esc(V.name)}</span>`;
+      if(v.res<0&&!one&&V!==meV&&!(NET.g&&V.key===mk))return `<span class="rv c">${esc(V.name)}…</span>`;return '';}).join('');
     const cls=[hl===i&&v.rou>0?'rou':'',v.res>=0&&v.rou<=0?(v.res===i?'win':'lose'):'',v.res<0&&myV===i?'mine':'',v.res<0&&myV<0&&myCur===i&&!one?'cur':''].filter(Boolean).join(' ');
-    return `<button class="rcard ${cls}" data-k="rv${i}" data-act="rvote" data-i="${i}"><span class="rsd">${one?'つぎのマス':i===0?'◀ 左の道':'右の道 ▶'}</span>
-      <span class="ric" style="background:${N.css};color:${N.ink};${o.t==='boss'?'font-size:20px':''}">${normal?'？':N.ic}</span>
-      <b>${normal?'？？？':N.name}${o.t==='boss'?' '+bossLabel(o.L):''}</b><span class="d">${normal?'通常マス：'+N.desc:N.desc}</span>
-      <span class="rvotes">${chips}</span></button>`;
+    return `<button class="rcard ${cls}" data-k="rv${i}" data-act="rvote" data-i="${i}"><span class="rsd">${sideName(n,i)}</span>`+
+      `<span class="rnm"><span class="ric" style="background:${N.css};color:${N.ink};${o.t==='boss'?'font-size:10px':''}">${normal?'？':N.ic}</span>${normal?'？？？':o.t==='boss'?esc(bossLabel(o.L)):N.name}</span>`+
+      `<span class="d">${normal?'迷路の階。中身は入るまでひみつ':N.desc}</span>${aheadHtml(o)}<span class="rvotes">${chips}</span></button>`;
   }).join('');
-  const oe=$('rtOpts');oe.classList.toggle('one',one);
-  if(oe.innerHTML!==cards)oe.innerHTML=cards;
+  const oe=$('rtOpts');
+  if(ui.rcards!==cards){ui.rcards=cards;oe.innerHTML=cards;rwCards();}
   const lm=!NET.on&&!v.solo;
-  $('rtHelp').innerHTML=one?(v.opts.length&&rt.nodes[v.opts[0]].t==='boss'?'<b>どの道からも、ボスの部屋へ！</b>':'<b>つぎのマスへ進みます…</b>'):
-    v.res>=0?(v.rou>0?'<b>ルーレット中…</b>':`<b>決定！ ${v.res===0?'左':'右'}の道へ進む</b>`):
-    v.solo?'<kbd>←</kbd><kbd>→</kbd>（<kbd>A</kbd><kbd>D</kbd>）で道を選んで、<kbd>Space</kbd> か <kbd>Enter</kbd>（パッドは A）で決定。カードをクリックしてもOK。':
-    lm?'それぞれ自分のキーで左右を選んで、攻撃ボタン（パッドは A）で投票。全員が投票するか10秒で決まります。同じ数ならルーレット！':
-    '<kbd>←</kbd><kbd>→</kbd>で選んで <kbd>Space</kbd> / <kbd>Enter</kbd>（パッドは A）で投票。全員が投票するか10秒で多数決。同じ数ならルーレット！';
-  const wait=v.res<0&&!v.solo?v.V.filter(V=>(V.key===mk&&NET.g?RUN.myVote:V.vote)<0).map(V=>esc(V.name)):[];
-  $('rtInfo').innerHTML=`予備電池 ×${RUN.batt}${RUN.hard?'　<b style="color:#e0344b">むずかしい</b>':''}　${wait.length?'<br>まだ選んでいない人：'+wait.join('、'):''}`;
+  $('rtHelp').innerHTML=one?(n&&rt.nodes[v.opts[0]].t==='boss'?'<b>どの道からも、ボスの部屋へ！</b>':'<b>つぎのマスへ進むよ…</b>'):
+    v.res>=0?(v.rou>0?'<b>ルーレット中…</b>':`<b>決定！ ${v.res===0?'上':'下'}の道へ進む</b>`):
+    v.solo?'<kbd>↑</kbd><kbd>↓</kbd>（<kbd>W</kbd><kbd>S</kbd>）で道を選んで、<kbd>Space</kbd> か <kbd>Enter</kbd>（パッドは スティック上下と A）で決定。カードをクリックしてもOK。':
+    lm?'それぞれ自分のキーで上下を選んで（<kbd>W</kbd><kbd>S</kbd> ／ <kbd>↑</kbd><kbd>↓</kbd> ／ スティック）、攻撃ボタン（パッドは A）で投票。全員が投票するか10秒で決まるよ。同じ数ならルーレット！':
+    '<kbd>↑</kbd><kbd>↓</kbd>（<kbd>W</kbd><kbd>S</kbd>）で選んで <kbd>Space</kbd> / <kbd>Enter</kbd>（パッドは A）で投票。カードをクリックしてもOK。全員が投票するか10秒で多数決。同じ数ならルーレット！';
+  const wait=v.res<0&&!v.solo?v.V.filter(V=>!vSel(V,v).done).map(V=>esc(V.name)):[];
+  $('rtInfo').innerHTML=`予備電池 ×${RUN.batt}${RUN.hard?'　<b style="color:#e0344b">むずかしい</b>':''}${wait.length?'　まだ選んでいない人：'+wait.join('、'):''}`;
   /* 中断してセーブ（ホストだけ。2回押すと中断） */
   const sb=$('suspBtn'),ok=canSusp(),sbt=ui.suspArm?'本当に中断する？（もう一度）':'中断してセーブ <small>Esc</small>';
   sb.classList.toggle('hidden',!!NET.g||!ok);sb.classList.toggle('danger',!!ui.suspArm);if(sb.innerHTML!==sbt)sb.innerHTML=sbt;
   const sn=NET.g?'':ok?(ui.suspArm?'つづきは、ダンジョン選択の「つづきから」で遊べます':'ここでやめて、あとでつづきから遊べます'):'';
   if($('suspNote').textContent!==sn)$('suspNote').textContent=sn;
 }
-/* ルート画面のキー・パッド（だれがどちらを選んだか） */
+/* ルート画面のキー・パッド（だれがどちらを選んだか）。上下で選ぶ（dy=-1 上・+1 下） */
 function voteInput(dev){
-  let dx=0,ok=false;const P=k=>pressed.has(k);
-  if(dev==='any'||dev==='kbA'){if(P('KeyA'))dx=-1;if(P('KeyD'))dx=1;if(P('Space')||P('KeyE')||P('ShiftLeft')||P('Enter'))ok=true;}
-  if(dev==='any'||dev==='kbB'){if(P('ArrowLeft'))dx=-1;if(P('ArrowRight'))dx=1;if(P('Period')||P('Comma')||P('Slash')||P('NumpadEnter')||(dev==='any'&&P('Enter')))ok=true;}
-  for(let i=0;i<4;i++)if(dev==='any'||dev==='pad'+i){const d=padDirEdge(i);if(d.x)dx=d.x;if(padEdge(i,[0,2]))ok=true;}
-  return {dx,ok};
+  let dy=0,ok=false;const P=k=>pressed.has(k);
+  if(dev==='any'||dev==='kbA'){if(P('KeyW'))dy=-1;if(P('KeyS'))dy=1;if(P('Space')||P('KeyE')||P('ShiftLeft')||P('Enter'))ok=true;}
+  if(dev==='any'||dev==='kbB'){if(P('ArrowUp'))dy=-1;if(P('ArrowDown'))dy=1;if(P('Period')||P('Comma')||P('Slash')||P('NumpadEnter')||(dev==='any'&&P('Enter')))ok=true;}
+  for(let i=0;i<4;i++)if(dev==='any'||dev==='pad'+i){const d=padDirEdge(i);if(d.z)dy=d.z;if(padEdge(i,[0,2]))ok=true;}
+  return {dy,ok};
 }
+const pickSide=(dy,n)=>dy<0?0:n-1;
 function routeFrame(){
   const v=RUN&&RUN.vote;if(!v||v.res>=0||v.opts.length<2)return;
   const n=v.opts.length;
-  if(NET.g){const {dx,ok}=voteInput('any');if(dx){RUN.myCur=clamp((RUN.myCur|0)+dx,0,n-1);SFX.click();renderRoute();}if(ok)guestVote(RUN.myCur|0);return;}
-  for(const V of v.V){if(!V.dev)continue;const {dx,ok}=voteInput(V.dev);
-    if(dx){V.cur=clamp(V.cur+dx,0,n-1);SFX.click();}
-    if(ok)castVote(V,V.cur);
-    if(dx||ok)renderRoute();}
+  if(NET.g){const {dy,ok}=voteInput('any');
+    if(dy){const c=pickSide(dy,n);if(RUN.myCur!==c){RUN.myCur=c;SFX.click();}renderRoute();}
+    if(ok){if(RUN.myCur>=0)guestVote(RUN.myCur);else toast('上か下か、道を選んでから決定してね',1.6);}return;}
+  for(const V of v.V){if(!V.dev)continue;const {dy,ok}=voteInput(V.dev);
+    if(dy){const c=pickSide(dy,n);if(V.cur!==c){V.cur=c;SFX.click();}}
+    if(ok){if(V.cur>=0)castVote(V,V.cur);else toast('上か下か、道を選んでから決定してね',1.6);}
+    if(dy||ok)renderRoute();}
 }
 function guestVote(i){if(!RUN||!RUN.vote||RUN.vote.res>=0)return;RUN.myCur=i;if(RUN.myVote!==i){RUN.myVote=i;SFX.click();}renderRoute();}
 function clickVote(i){
@@ -2115,6 +2114,145 @@ function clickVote(i){
   if(NET.g){guestVote(i);return;}
   const V=v.V.find(x=>x.dev==='any')||v.V.find(x=>x.dev&&x.vote<0)||v.V.find(x=>x.dev);
   if(V){castVote(V,i);renderRoute();}
+}
+/* ---------- ルート選びの3D：横向きの道を、みんなのロボが歩く ----------
+   いまのマス x=0 → 分かれ道 x=RW.fx → 行き先のマス x=RW.nx（上の道 z=-RW.dz・下の道 z=+RW.dz。1本道なら z=0）。
+   その先（x>RW.fog）は霧で、道の端だけが霧に消えていく。回復・工房・闇市のマスだけ、2つ先が霧ごしに見える。
+   ロボの動きは各端末の時計で作る（ホストから来るのは投票・結果・ルーレットだけ）。歩く速さは、決まってから次の画面に
+   切りかわるまで（decideVote の hold・1本道の hold）に行き先へ着くように合わせてある */
+const RW={fx:5,nx:10.6,dz:2.6,fog:12.9,far:15.9,spd:3.2,go:3.6};
+let rw=null;
+const hexOf=c=>typeof c==='number'?c:parseInt(String(c).slice(1),16);
+function mixHex(a,b,t){const A=new THREE.Color(a),B=new THREE.Color(b);return A.lerp(B,t).getHex();}
+function rwIcon(txt,bg,ink){return canvasTex('rwic|'+txt+'|'+bg,128,128,g=>{
+  g.fillStyle='#fff';g.beginPath();g.arc(64,64,62,0,Math.PI*2);g.fill();g.fillStyle=bg;g.beginPath();g.arc(64,64,53,0,Math.PI*2);g.fill();
+  g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.font=`800 ${txt.length>1?44:64}px 'M PLUS Rounded 1c',sans-serif`;g.fillText(txt,64,68);});}
+function rwPuffTex(){return canvasTex('rwpuff',128,128,g=>{const gr=g.createRadialGradient(64,64,4,64,64,63);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);});}
+/* 道の形：[x,z] の点の列と、その点までの長さ */
+function rwLine(pts){const P=[];let d=0;pts.forEach((p,k)=>{if(k)d+=Math.hypot(p[0]-pts[k-1][0],p[1]-pts[k-1][1]);P.push({x:p[0],z:p[1],d});});return P;}
+/* (x0,z0) から (x1,z1) へ、なめらかに横へずれる道 */
+function rwBend(x0,z0,x1,z1){const pts=[];for(let k=0;k<=24;k++){const t=k/24,u=Math.min(1,t/.65),e=u*u*(3-2*u);pts.push([x0+(x1-x0)*t,z0+(z1-z0)*e]);}return pts;}
+const rwZ=(n,i)=>n<2?0:i===0?-RW.dz:RW.dz;
+function rwPath(i,n){return rwLine([[0,0],...rwBend(RW.fx,0,RW.nx,rwZ(n,i))]);}
+/* 道の上の s の位置（s<0 は、いまのマスより後ろの通ってきた道）。a=進む向き（ロボの rotation.y） */
+function rwAt(P,s){
+  if(s<=0)return {x:s,z:0,a:Math.PI/2};
+  for(let k=1;k<P.length;k++)if(P[k].d>=s){const a=P[k-1],b=P[k],f=(s-a.d)/Math.max(1e-6,b.d-a.d);return {x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,a:Math.atan2(b.x-a.x,b.z-a.z)};}
+  const b=P[P.length-1];return {x:b.x,z:b.z,a:Math.PI/2};
+}
+function rwClear(){
+  if(!rw)return;
+  for(const b of rw.bots.values()){disposeRobo(b.bot);b.tag.remove();}
+  for(const t of rw.tags)t.remove();
+  scene.remove(rw.g);for(const m of rw.own)m.dispose();
+  rw=null;ui.rcards='';
+}
+function rwBuild(key,opts){
+  rwClear();
+  const rt=RUN.route,th=RUN.dun.theme,g=new THREE.Group();scene.add(g);
+  const R=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+11,2654435761))>>>0),n=opts.length;
+  rw={key,g,own:[],tags:[],opts:opts.slice(),bots:new Map(),t0:clock,goT:null,go:-1,rings:[],icons:[],puffs:[],peeks:[],cardAt:[],camX:7,paths:opts.map((_,i)=>rwPath(i,n)),lastV:[]};
+  const add=(geo,c,x,y,z,sx,sy,sz,sh)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=!!sh;m.receiveShadow=true;g.add(m);return m;};
+  const sprite=(tex,s,top)=>{const m=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:!top});rw.own.push(m);const o=new THREE.Sprite(m);o.scale.set(s,s,1);if(top)o.renderOrder=20;g.add(o);return o;};
+  /* 地面と、道のわきの岩（ダンジョンの色） */
+  add(gm.box,mixHex(th.ground,th.wall,.5),2,-.25,-2,58,.5,30); // 地面は床と壁のあいだの色（明るいダンジョンでも道のタイルが見えるように）
+  for(let k=0;k<30;k++){const x=-16+R()*(RW.fog+14),side=R()<.5?-1:1,z=side*(4.7+R()*4.2),s=.35+R()*.8,c=R()<.5?th.wall:th.wallTop;
+    const m=k%3?add(gm.box,c,x,s*.4,z,s,s*.8,s*1.1,true):add(gm.cone,c,x,s*.7,z,s*.55,s*1.4,s*.55,true);m.rotation.y=R()*3;}
+  /* 道（タイルを並べる） */
+  const f0=th.floor[0],f1=th.floor[1];let tn=0;
+  const tile=(x,z,a,y)=>{const m=add(gm.box,(tn++&1)?f0:f1,x,y||.03,z,.86,.12,.86);m.rotation.y=a;};
+  const tiles=(P,from,to,y)=>{for(let s=from;s<=to+.01;s+=.9){const p=rwAt(P,s);tile(p.x,p.z,p.a,y);}};
+  for(let x=-18;x<-.9;x+=.9)tile(x,0,0);
+  rw.paths.forEach((P,i)=>tiles(P,i?RW.fx+.3:1.2,P[P.length-1].d-1.2,.03+i*.012));
+  /* いまのマス（出発のときは旗） */
+  const cur=RUN.node>=0?rt.nodes[RUN.node]:null,cc=cur?hexOf(NODES[cur.t].css):0xff4d8d;
+  add(gm.cyl,0x3a3650,0,.1,0,1.15,.2,1.15,true);add(gm.cyl,cc,0,.24,0,1,.12,1);
+  if(!cur){add(gm.cyl,0x5a5672,-1.3,1.2,-.9,.06,2.4,.06,true);const fl=add(gm.box,0xff4d8d,-.85,2.1,-.9,.9,.55,.04,true);fl.rotation.y=.1;}
+  /* 行き先のマス：台と、上に浮かぶアイコン。足もとの輪（選んでいる道・ルーレット・決まった道を光らせる） */
+  opts.forEach((id,i)=>{
+    const o=rt.nodes[id],N=NODES[o.t],P=rw.paths[i],e=P[P.length-1],big=o.t==='boss',r=big?1.4:1.1;
+    add(gm.cyl,0x3a3650,e.x,.1,e.z,r+.1,.2,r+.1,true);add(gm.cyl,hexOf(N.css),e.x,.24,e.z,r-.05,.12,r-.05);
+    if(big)for(let k=0;k<8;k++){const a=k/8*Math.PI*2;add(gm.cone,0xff4d5e,e.x+Math.cos(a)*(r+.05),.55,e.z+Math.sin(a)*(r+.05),.2,.7,.2,true);} // ボスのマスはトゲで囲む
+    const ring=new THREE.Mesh(gm.ring,new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;ring.position.set(e.x,.32,e.z);ring.scale.setScalar(r+.35);g.add(ring);rw.own.push(ring.material);rw.rings.push(ring);
+    const sp=sprite(rwIcon(o.t==='normal'?'？':N.ic,N.css,N.ink),big?1.8:1.45);sp.position.set(e.x,big?2.1:1.9,e.z);rw.icons.push({sp,y:big?2.1:1.9});
+    /* カードの位置：1本道はマスの上。分かれ道は、上の道のカードは道の上側・下の道のカードは道の下側（アイコンにかぶらない） */
+    rw.cardAt.push(n<2?{x:e.x,y:big?3.3:2.85,z:e.z,ax:.5,ay:1}:i===0?{x:e.x-2.7,y:0,z:e.z-1.7,ax:.5,ay:.5}:{x:e.x-2.7,y:0,z:e.z+2,ax:.5,ay:.5});
+  });
+  /* 2つ先：道の端は霧に消える。回復・工房・闇市だけ、霧ごしにアイコンが見える */
+  const nx2=[];for(const id of opts)for(const b of rt.nodes[id].nx)if(!nx2.includes(b))nx2.push(b);
+  nx2.sort((a,b)=>rt.nodes[a].x-rt.nodes[b].x);
+  const z2=k=>nx2.length<2?0:(k/(nx2.length-1)*2-1)*3.1;
+  opts.forEach((id,i)=>{const e=rw.paths[i][rw.paths[i].length-1];rt.nodes[id].nx.forEach((b,j)=>{const P=rwLine(rwBend(e.x+1.25,e.z,RW.far+1.5,z2(nx2.indexOf(b))));tiles(P,0,P[P.length-1].d,.03+(i*2+j)*.012);});});
+  nx2.forEach((b,k)=>{const o=rt.nodes[b];if(!NODES[o.t].ahead||o.t==='boss')return;const N=NODES[o.t];
+    const sp=sprite(rwIcon(N.ic,N.css,N.ink),1.25,true);const px=RW.fog+1.5-z2(k)*.25;sp.position.set(px,1.75,z2(k));sp.material.opacity=.9; /* 手前（z+）ほど画面の端に寄るので、少し内側に */
+    const t=lineTag('2つ先：'+N.name,0);t.classList.add('peek');t.style.background=N.css;t.style.color=N.ink;rw.tags.push(t);rw.peeks.push({t,x:px,z:z2(k)});});
+  /* 霧（ふわふわの雲を重ねる） */
+  const pm=new THREE.SpriteMaterial({map:rwPuffTex(),color:0xf4f2ee,transparent:true,opacity:.93,depthWrite:false});rw.own.push(pm);
+  for(let k=0;k<90;k++){const o=new THREE.Sprite(pm),s=3+R()*3.4,x=RW.fog+.8+Math.pow(R(),1.4)*20,z=-12+R()*19,y=.3+R()*3.6;
+    o.position.set(x,y,z);o.scale.set(s,s*.8,1);o.renderOrder=10;g.add(o);rw.puffs.push({o,x,y,ph:R()*6});}
+}
+/* 歩くロボ（投票する人ごと）。見た目はホストが送る specPack（ゲスト）か、その人の装備（ホスト・同じ画面） */
+function rwSpec(V){return V.spec||{color:COL[V.color|0],body:'round',rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0};}
+function rwTick(dt){
+  if(scr!=='route'||!RUN||!RUN.route||!ready){if(rw)rwClear();return;}
+  const v=RUN.vote,opts=v?v.opts:rw?rw.opts:routeOpts(RUN.route,RUN.node);
+  if(!opts.length)return;
+  const key=[RUN.rid,RUN.ph,RUN.node,opts.join(',')].join('/');
+  if(!rw||rw.key!==key)rwBuild(key,opts);
+  const n=opts.length,W=v?v.V:rw.lastV;if(v)rw.lastV=v.V;
+  if(v&&v.res>=0&&v.rou<=0&&rw.goT==null){rw.goT=clock;rw.go=clamp(v.res,0,n-1);}
+  /* 先頭のロボが道のどこにいるか */
+  const t=clock-rw.t0,sw=RW.fx-.8;let P,s0;
+  if(n<2){P=rw.paths[0];const end=P[P.length-1].d-.3;s0=Math.min(end,-.4+Math.max(0,t-.2)*(end+.4)/2.3);}
+  else if(rw.goT!=null){P=rw.paths[rw.go];s0=Math.min(P[P.length-1].d-.3,sw+(clock-rw.goT)*RW.go);}
+  else{P=rw.paths[0];s0=Math.min(sw,-.4+t*RW.spd);}
+  const waiting=n>1&&rw.goT==null&&s0>=sw-.05,k1=1-Math.exp(-12*dt);
+  /* ロボをそろえる（増えた・へった・見た目が変わった） */
+  const keep=new Set(W.map(V=>V.key)),many=W.length>1;
+  for(const [k,b] of rw.bots)if(!keep.has(k)){disposeRobo(b.bot);b.tag.remove();rw.bots.delete(k);}
+  let lead=0;
+  W.forEach((V,k)=>{
+    const spec=rwSpec(V),sk=JSON.stringify(spec);let b=rw.bots.get(V.key);
+    if(!b||b.sk!==sk){const old=b;b={bot:buildRobo(spec),sk,tag:old?old.tag:lineTag(V.name,V.color),x:old?old.x:-.4-k*1.1,z:old?old.z:0,a:Math.PI/2};if(old)disposeRobo(old.bot);rw.g.add(b.bot.root);b.bot.root.scale.setScalar(.82);rw.bots.set(V.key,b);}
+    const lat=[0,.6,-.6,0][k]||0;let tx,tz;
+    if(waiting){const s=vSel(V,v);tx=sw-k*1.2;tz=lat*.6+(s.i<0?0:(s.i===0?-1:1)*(s.done?1.05:.5));}
+    else{const p=rwAt(P,s0-k*1.1);tx=p.x+Math.cos(p.a)*lat;tz=p.z-Math.sin(p.a)*lat;}
+    const ox=b.x,oz=b.z;b.x+=(tx-b.x)*k1;b.z+=(tz-b.z)*k1;
+    const sp=Math.hypot(b.x-ox,b.z-oz)/Math.max(dt,1e-3),moving=sp>.4;
+    const ta=moving?Math.atan2(b.x-ox,b.z-oz):Math.PI/2;let da=ta-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));b.a+=da*(1-Math.exp(-10*dt));
+    const R=b.bot.root;R.position.set(b.x,.68,b.z);R.rotation.y=b.a;
+    b.bot.rig.position.y=Math.sin(clock*(moving?11:2)+k*1.7)*(moving?.07:.05);b.bot.rig.rotation.x+=((moving?.14:0)-b.bot.rig.rotation.x)*k1;
+    animRobo(b.bot,dt,{spd:moving?8:0});
+    if(V.name!==b.tag.textContent)b.tag.textContent=V.name;
+    if(many)placeTag(b.tag,b.x,2.15+(k&1)*.5,b.z);else b.tag.style.display='none'; // 名前の札は1人おきに高さを変えて重ならないように
+    if(!k)lead=b.x;
+  });
+  /* 行き先の輪とアイコン */
+  const hl=v?rouIdx(v):-1,meV=NET.g?null:v&&v.V.find(V=>V.dev==='any'),mine=v?(NET.g?(RUN.myVote>=0?RUN.myVote:RUN.myCur):meV?(meV.vote>=0?meV.vote:meV.cur):-1):-1;
+  rw.rings.forEach((r,i)=>{let c=0,o=0;
+    if(v&&v.res>=0&&v.rou<=0){if(i===v.res){c=0x2ed39a;o=.95;}}
+    else if(v&&v.rou>0){if(i===hl){c=0xffc531;o=.95;}}
+    else if(n>1&&mine===i){c=0xff4d8d;o=.55+Math.sin(clock*6)*.3;}
+    r.material.opacity=o;if(o)r.material.color.setHex(c);});
+  rw.icons.forEach((q,i)=>{q.sp.position.y=q.y+Math.sin(clock*2.2+i*1.3)*.09;});
+  for(const q of rw.puffs)q.o.position.set(q.x+Math.sin(clock*.25+q.ph)*.5,q.y+Math.sin(clock*.4+q.ph)*.12,q.o.position.z);
+  for(const q of rw.peeks)placeTag(q.t,q.x,.85,q.z);
+  rw.camX=7+Math.max(0,lead-6)*.55;
+  rwCards();
+}
+/* 行き先のカードを、そのマスの上（下の道は下）に置く。上の帯・下の帯にかからないように */
+function rwCards(){
+  const cs=$('rtOpts').children;if(!cs.length)return;
+  const H=app.clientHeight,W=app.clientWidth,tb=$('scrRoute').querySelector('.rtop').getBoundingClientRect(),bb=$('scrRoute').querySelector('.rbot').getBoundingClientRect(),ar=app.getBoundingClientRect();
+  const lo=tb.bottom-ar.top+6,hi=bb.top-ar.top-6;
+  for(let i=0;i<cs.length;i++){
+    const el=cs[i],c=rw&&rw.cardAt[i],w=el.offsetWidth,h=el.offsetHeight;let x,y;
+    if(c&&camera){tmpV.set(c.x,c.y,c.z).project(camera);x=(tmpV.x+1)/2*W-w*c.ax;y=(1-tmpV.y)/2*H-h*c.ay;}
+    else{x=W-w-24;y=lo+i*(h+10);}
+    x=clamp(x,6,W-w-6);y=clamp(y,lo,Math.max(lo,hi-h));
+    el.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;
+  }
 }
 /* ---------- 回復・闇市のマス ---------- */
 /* 闇市の品ぞろえ：ランのシード・マス・人（オンラインは席、同じ画面は何人目か）で決まる。だれにも同じ物は見えない
@@ -4467,14 +4605,19 @@ function maintTick(dt){
 /* ---------- ルートマップと多数決（ホスト） ----------
    RUN.vote = {opts:[マス…], V:[{key,name,color,dev|seat,cur,vote}], t:のこり秒, res:決まった番号(-1), tied:[…], rou:ルーレットの秒, hold:決定後の秒} */
 function voters(){
-  return RUN.joins.filter(j=>!j.left).map((j,k)=>({key:NET.on?'s'+(j.seat|0):'l'+k,name:j.name,color:j.color,dev:NET.on?(j.me?'any':null):RUN.joins.filter(q=>!q.left).length>1?j.dev:'any',seat:j.remote?j.seat|0:-1,cur:0,vote:-1,j}));
+  return RUN.joins.filter(j=>!j.left).map((j,k)=>({key:NET.on?'s'+(j.seat|0):'l'+k,name:j.name,color:j.color,dev:NET.on?(j.me?'any':null):RUN.joins.filter(q=>!q.left).length>1?j.dev:'any',seat:j.remote?j.seat|0:-1,cur:-1,vote:-1,j,spec:voterSpec(j)}));
+}
+/* 道を歩くロボの見た目（その人のいまの装備。オンラインの仲間は送ってきた装備の要約から） */
+function voterSpec(j){
+  try{const src=j.remote?rpFrom((MGCNet.get(j.seat)||{}).pf,RUN.rid):j.run;if(src)return Object.assign(specOf(src),{color:COL[j.color]});}catch(e){}
+  return null;
 }
 function toRoute(){
   if(M)cleanupFloor();
   const opts=routeOpts(RUN.route,RUN.node);
   if(!opts.length){finishRun0(true);return;}
   RUN.phase='route';RUN.ph++;ui.suspArm=false;
-  RUN.vote={opts,V:voters(),t:opts.length>1?VOTE_T:2.6,res:opts.length>1?-1:0,tied:[],rou:0,hold:opts.length>1?0:2.6,solo:RUN.joins.filter(j=>!j.left).length<=1};
+  RUN.vote={opts,V:voters(),t:opts.length>1?VOTE_T:3,res:opts.length>1?-1:0,tied:[],rou:0,hold:opts.length>1?0:3,solo:RUN.joins.filter(j=>!j.left).length<=1};
   setOverlay(null);show('route');
   if(opts.length>1)toast(RUN.vote.solo?'つぎに進む道を選ぼう':'つぎの道を多数決で決めよう！',2.4);
 }
@@ -4491,12 +4634,15 @@ function decideVote(){
   v.res=tied[Math.floor(Math.random()*tied.length)];
   if(tied.length>1){v.tied=tied;v.rou=1.8;SFX.beep();toast(mx>0?'同じ数！ ルーレットで決めるよ':'だれも選ばなかったので、ルーレット！',2);}
   else{SFX.up();}
-  v.hold=1.1;
+  v.hold=2.1; // ロボが選んだ道を歩いて、行き先のマスに着くまで
 }
 function routeTick(dt){
   const v=RUN.vote;if(!v)return;
   if(NET.on)for(const V of v.V){if(V.seat<0)continue;const d=MGCNet.get(V.seat);
-    if(d&&d.rid===RUN.rid&&Array.isArray(d.vt)&&d.vt[0]===RUN.ph){const c=vInt(d.vt[1],-1,v.opts.length-1);if(c!==V.vote&&v.res<0){V.vote=c;if(c>=0)SFX.click();}}}
+    if(d&&d.rid===RUN.rid&&Array.isArray(d.vt)&&d.vt[0]===RUN.ph){const c=vInt(d.vt[1],-1,v.opts.length-1);if(c!==V.vote&&v.res<0){V.vote=c;if(c>=0)SFX.click();}
+      if(v.res<0&&d.vt.length>2)V.cur=vInt(d.vt[2],-1,v.opts.length-1);}}
+  /* 仲間の見た目（あとから届いた装備の要約も反映） */
+  if(NET.on){v.sT=(v.sT||0)-dt;if(v.sT<=0){v.sT=.5;for(const V of v.V)if(V.j&&V.j.remote){const s=voterSpec(V.j);if(s)V.spec=s;}}}
   if(v.res<0){
     if(!v.solo&&!ui.suspArm)v.t-=dt;
     if(v.V.every(x=>x.vote>=0||x.j.left)||v.t<=0)decideVote();
@@ -4890,6 +5036,12 @@ function updateCamera(dt){
     if(need){const f=narrow?1:Math.max(.3,(w-2*offT.x)/w),hw=Math.tan(camera.fov*Math.PI/360)*(w/h)*f;dist=clamp(need/Math.max(.05,hw)+1.2,dist,narrow?17:16);}
     tmpV.set(cx+Math.sin(clock*.2)*(need?.25:.7),(narrow?3.1:2.7)*dist/(narrow?9.4:8),dist);camPos.lerp(tmpV,k);
     tmpV.set(cx,.95,0);camLook.lerp(tmpV,k);
+  }else if(mode3D==='route'){
+    /* ルート選び：道の横から少し見下ろす。いまのマスから霧の手前（2つ先のアイコン）までが横に入る距離 */
+    const cx=rw?rw.camX:7,hw=Math.tan(camera.fov*Math.PI/360)*(w/h),dist=clamp(10/Math.max(.05,hw)+.6,11,40),p=.68;
+    tmpV.set(cx,0,.4);camLook.lerp(tmpV,k);
+    tmpV.set(cx,Math.sin(p)*dist,.4+Math.cos(p)*dist);camPos.lerp(tmpV,k);
+    sun.position.set(camLook.x+8,22,14);sun.target.position.set(camLook.x,0,0);
 
 
   }else if(M){
@@ -5022,7 +5174,7 @@ function netPublish(){
   if(gn)st.G=G;
   if(RUN.phase==='maint'){st.s='m';st.lab=RUN.lab?1:0;st.mt=Math.max(0,Math.ceil(RUN.mt));st.mp=RUN.mp.map(m=>[m.seat,m.name,m.color,m.ready?1:0,specPack(m.spec)]);MGCNet.publish(out);return;}
   /* ルートの多数決：選べるマス・だれがどこに投票したか・のこり時間・結果とルーレット */
-  if(RUN.phase==='route'&&RUN.vote){const v=RUN.vote;st.s='v';st.rt=[v.opts,v.V.map(x=>[x.key,x.name,x.color,x.vote,x.cur]),r1(Math.max(0,v.t)),v.res,v.tied,r2(v.rou),v.solo?1:0];MGCNet.publish(out);return;}
+  if(RUN.phase==='route'&&RUN.vote){const v=RUN.vote;st.s='v';st.rt=[v.opts,v.V.map(x=>[x.key,x.name,x.color,x.vote,x.cur,specPack(x.spec)]),r1(Math.max(0,v.t)),v.res,v.tied,r2(v.rou),v.solo?1:0];MGCNet.publish(out);return;}
   if(RUN.phase==='node'&&RUN.nd){st.s='n';st.nd=[RUN.nd.t,r1(Math.max(0,RUN.nd.T)),RUN.nd.msg];st.mp=(RUN.mp||[]).map(m=>[m.seat,m.name,m.color,m.ready?1:0]);MGCNet.publish(out);return;}
   if(RUN.phase==='result'){st.s='r';st.R=[RUN.clear?1:0,RUN.reached,r1(RUN.t)];MGCNet.publish(out);return;}
   if(!M){st.s='w';MGCNet.publish(out);return;}
@@ -5060,7 +5212,7 @@ function netGuestInput(dt){
   if(v.dash)NET.dc++;if(v.jump)NET.jc++;if(v.atk)NET.ac++;
   const msg={in:[r2(v.x),r2(v.z),NET.dc,NET.jc,NET.ac,v.held?1:0],pf:pfPack()};
   if(RUN&&RUN.g){const o=RUN.runners[0];msg.rid=RUN.rid;msg.ak=NET.gSeq|0;msg.rdy=o&&o.ready&&(RUN.phase==='maint'||RUN.phase==='node')?RUN.ph:0;msg.gf=RUN.gifts;
-    if(RUN.phase==='route')msg.vt=[RUN.ph,RUN.myVote==null?-1:RUN.myVote];}
+    if(RUN.phase==='route')msg.vt=[RUN.ph,RUN.myVote==null?-1:RUN.myVote,RUN.myCur==null?-1:RUN.myCur];}
   const key=JSON.stringify(msg);NET.inT-=dt;
   if(key!==NET.inKey||NET.inT<=0){NET.inKey=key;NET.inT=.25;MGCNet.publish(msg);}
 }
@@ -5121,7 +5273,7 @@ function guestRun(run){
   RUN.hard=!!run[9];
   RUN.fi=vInt(run[2],0,30);RUN.batt=vInt(run[3],0,9);RUN.nf=vInt(run[4],1,30);RUN.ph=vInt(run[5],0,1e6);
   const seed=vInt(run[6],0,4294967295);
-  if(!RUN.route||RUN.seed!==seed){RUN.seed=seed;RUN.route=genRoute(RUN.dun,seed);RUN.myVote=-1;RUN.myCur=0;}
+  if(!RUN.route||RUN.seed!==seed){RUN.seed=seed;RUN.route=genRoute(RUN.dun,seed);RUN.myVote=-1;RUN.myCur=-1;}
   const nn=RUN.route.nodes.length;RUN.node=vInt(run[7],-1,nn-1);
   RUN.path=String(run[8]||'').split('.').filter(x=>x!=='').map(x=>vInt(x,0,nn-1)).slice(0,40);
   if(RUN.floors.length!==RUN.nf)RUN.floors=Array.from({length:RUN.nf},(_,i)=>({no:i+1,kind:(RUN.dun.boss&&i+1===RUN.dun.boss.floor)||(RUN.dun.mid||[]).some(m=>m.floor===i+1)?'boss':'maze'}));
@@ -5178,10 +5330,10 @@ function netApply(st){
   if(st.s==='v'&&Array.isArray(st.rt)){
     if(M&&M.g)cleanupFloor();
     const a=st.rt,nn=RUN.route.nodes.length,opts=(Array.isArray(a[0])?a[0]:[]).slice(0,4).map(x=>vInt(x,0,nn-1));
-    const V=(Array.isArray(a[1])?a[1]:[]).filter(Array.isArray).slice(0,4).map(x=>({key:String(x[0]).slice(0,4),name:String(x[1]||'').slice(0,12),color:vInt(x[2],0,3),vote:vInt(x[3],-1,3),cur:vInt(x[4],0,3),dev:null}));
+    const V=(Array.isArray(a[1])?a[1]:[]).filter(Array.isArray).slice(0,4).map(x=>({key:String(x[0]).slice(0,4),name:String(x[1]||'').slice(0,12),color:vInt(x[2],0,3),vote:vInt(x[3],-1,3),cur:vInt(x[4],-1,3),dev:null,spec:Array.isArray(x[5])&&x[5].length?specUnpack(x[5],x[2]):null}));
     {const mv=V.find(x=>x.key==='s'+NET.seat);if(mv)gMine(mv.color);}
     const res=vInt(a[3],-1,opts.length-1),tied=(Array.isArray(a[4])?a[4]:[]).slice(0,4).map(x=>vInt(x,0,3)),prev=RUN.vote;
-    if(RUN.phase!=='route'||RUN.vph!==RUN.ph){RUN.phase='route';RUN.vph=RUN.ph;RUN.lab=false;RUN.myVote=-1;RUN.myCur=0;RUN.vote=null;setOverlay(null);show('route');}
+    if(RUN.phase!=='route'||RUN.vph!==RUN.ph){RUN.phase='route';RUN.vph=RUN.ph;RUN.lab=false;RUN.myVote=-1;RUN.myCur=-1;RUN.vote=null;setOverlay(null);show('route');}
     const keep=RUN.vote&&RUN.vote.res>=0&&RUN.vote.res===res;
     RUN.vote={opts,V,t:clamp(+a[2]||0,0,99),res,tied,rou:keep?prev.rou:clamp(+a[5]||0,0,5),solo:!!a[6],hold:0};
     renderRoute();netEvents(st.E);return;
@@ -5325,6 +5477,7 @@ function frame(now){
     if(NET.g)netGuestFrame(dt);
     if(M){if(M.g)netGuestMission(dt);else{EVON=NET.on&&NET.host;try{updateFloor(dt);}finally{EVON=false;}}if(M){floorVisuals(dt);updateHud();}}
     else updateGarage(dt);
+    rwTick(dt);
     if(RUN&&!RUN.g){if(RUN.phase==='maint')maintTick(dt);else if(RUN.phase==='route')routeTick(dt);else if(RUN.phase==='node')nodeTick(dt);else if(RUN.phase==='susp')suspTick(dt);}
     if(NET.on&&NET.host){if(RUN&&!RUN.g)netGifts();NET.pubT-=dt;if(NET.pubT<=0){NET.pubT=M&&M.state!=='done'?.055:.2;netPublish();}
       if(scr==='join'&&!M){NET.joinT-=dt;if(NET.joinT<=0){NET.joinT=1;renderJoin();}}}
