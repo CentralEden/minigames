@@ -130,9 +130,26 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .book .bc{height:22px;border-radius:6px;background:#e6dfd1}
 .book .bc.on{background:var(--rc)}
 .book .bh{font-size:10px;color:var(--sub);text-align:center;white-space:nowrap;letter-spacing:-.5px}
-.acts{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 480px)}
-.acts .btn{box-shadow:0 4px 0 rgba(29,27,46,.18)}
-.acts .big{min-height:58px;font-size:20px;padding:0 24px}
+/* 画面のボタンは左のメニューの下に固定（スクロールしても見える） */
+.side.hasacts{scroll-padding-bottom:150px}
+.acts{position:sticky;bottom:-20px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px -20px -20px;padding:12px 20px 16px;background:var(--panel);border-top:2px solid var(--line);border-radius:0 0 22px 22px}
+.acts .btn{flex:1 1 auto}
+.acts .big{flex:1 1 100%;min-height:56px;font-size:20px;padding:0 20px;order:9}
+.acts .rlist{justify-content:flex-start;order:-1}
+.acts .rlist:empty{display:none}
+@media(max-height:620px){.side.hasacts{scroll-padding-bottom:90px}.acts{padding:8px 20px 12px;margin-top:10px}.acts .big{flex:2 1 auto;order:0;min-height:48px;font-size:17px}.acts .btn{min-height:44px}}
+/* 名前の入力 */
+.namerow{display:flex;gap:8px}
+.namerow input{flex:1;min-height:48px;padding:0 14px;border:3px solid var(--line);border-radius:12px;background:#fff;font:800 20px/1 'M PLUS Rounded 1c',system-ui,sans-serif;color:var(--ink)}
+.namerow input:focus{outline:none;border-color:var(--accent)}
+/* あそびかた（短く） */
+.howto{margin:0;padding:0 0 0 1.3em;font-size:14px;line-height:1.6}
+.howto li::marker{color:var(--accent);font-weight:800}
+/* プレイ中のヒント（初めての場面で1回だけ） */
+#hint{position:absolute;left:calc(50% + var(--offx,0px));bottom:96px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:min(600px,calc(100% - 32px));padding:9px 16px;border-radius:16px;background:rgba(29,27,46,.9);color:#fff;font-weight:800;font-size:15px;line-height:1.45;box-shadow:0 4px 0 rgba(0,0,0,.18);opacity:0;transition:opacity .35s;pointer-events:none;z-index:5}
+#hint.on{opacity:1}
+#hint b{flex:none;padding:1px 9px;border-radius:999px;background:#ffe066;color:#1d1b2e;font-size:12px}
+.cnote{display:block;font-size:12px;color:#c2410c;font-weight:800}
 .mlist{display:grid;gap:8px}
 .mcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;padding:12px;border:2px solid transparent;border-radius:16px;background:var(--soft);cursor:pointer;text-align:left}
 .mcard:hover{border-color:#d8ccb5}
@@ -241,8 +258,9 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 @media(max-width:720px){
  .side,.side.wide{top:auto;left:0;right:0;bottom:0;width:auto;max-height:58%;border-radius:22px 22px 0 0;padding:16px}
  .side h1{font-size:30px}
- .acts{top:12px;bottom:auto;right:12px;max-width:calc(100% - 24px)}
- .acts .big{min-height:46px;font-size:16px}
+ .acts{bottom:-16px;margin:12px -16px -16px;padding:10px 16px 12px;border-radius:0}
+ .acts .big{min-height:46px;font-size:17px}
+ #hint{bottom:auto;top:110px;left:50%;font-size:13px}
  .card{min-width:0}.card .hp,.card .cd{width:70px}
 }
 @media(prefers-reduced-motion:reduce){#big.pop span{animation:none}#loading i{animation:none}}
@@ -268,6 +286,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <canvas id="mmap" class="hidden" width="190" height="190" aria-label="地図"></canvas>
   <div id="big"><span></span></div>
   <div id="toast"></div>
+  <div id="hint" role="status" aria-live="polite"><b>ヒント</b><span></span></div>
   <div id="warn" class="hidden"></div>
 
   <section id="scrProfiles" class="side" aria-label="ロボを選ぶ">
@@ -276,7 +295,13 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div id="profList" class="plist"></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="saveBtn1" data-k="save1">セーブコード</button></div>
     <h2>あそびかた</h2>
-    <p style="margin:0;font-size:14px">ダンジョンは何階もある迷路。階と階の間はルートマップで、次に進む道を選びます（みんなで遊ぶときは多数決）。回復・工房・闇市のマスは先まで見えますが、通常マスは入ってからのお楽しみ。階ごとに「鍵さがし」「スイッチ起動」などのクリア条件があり、満たすと下り階段のシャッターが開きます。宝箱や敵からパーツを集め、階の間の「整備」で装備・強化・合成。最後のボスをたおせばクリア！ パーツ・素材・コインはダンジョンが終わるとリセットされますが、パーツ図鑑はずっと残ります。攻撃ボタンでアームの攻撃（突進・ビームソード・ブラスターなど）。パーツの色を2つそろえると能力アップ、3つで属性攻撃。</p>
+    <ol class="howto">
+      <li>ダンジョンを選んで、仲間と迷路を探検しよう。</li>
+      <li>敵や宝箱から手に入れたパーツで、その場でロボを強くする。</li>
+      <li>分かれ道は多数決。最後のボスを倒せばクリア！</li>
+      <li>持ち物はダンジョンごとにリセット。図鑑はずっと残る。</li>
+    </ol>
+    <p class="note" style="margin-top:6px">くわしいことは、遊んでいるときに初めての場面で教えるよ。</p>
     <h2>操作</h2>
     <div class="keys" id="keysHelp"></div>
     <p class="note" id="storeNote"></p>
@@ -284,25 +309,25 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 
   <section id="scrCreate" class="side hidden" aria-label="新しいロボ">
     <h1 class="s">新しいロボ</h1>
-    <h2>パイロットの名前</h2>
-    <div id="nameGrid" class="grid4"></div>
+    <h2>パイロットの名前 <small style="font-weight:500;color:#6a6478">（8文字まで）</small></h2>
+    <div class="namerow"><input id="nameIn" type="text" autocomplete="off" spellcheck="false" aria-label="パイロットの名前"><button class="btn" id="nameRnd" data-k="nrnd">ランダム</button></div>
     <h2>プレイヤーの色 <small style="font-weight:500;color:#6a6478">（足元のリングと名前の色。ロボの色はパーツで変わります）</small></h2>
     <div id="colorRow" class="row colors"></div>
     <div class="row" style="margin-top:22px"><button class="btn" id="createBack" data-k="cback">もどる</button><button class="btn primary" id="createOk" data-k="cok">このロボで始める <small>Enter</small></button></div>
   </section>
 
-  <section id="scrGarage" class="side wide hidden" aria-label="ガレージ">
+  <section id="scrGarage" class="side wide hasacts hidden" aria-label="ガレージ">
     <div class="phead"><span class="chip" id="gaChip"></span><div><b id="gaName"></b><div class="sub" id="gaSub"></div></div></div>
     <div class="tabs" id="gaTabs"></div>
     <div id="gaBody"></div>
+    <div id="garageActs" class="acts hidden">
+      <button class="btn primary big" id="toMissions" data-k="tomis">ダンジョンへ <small>Enter</small></button>
+      <button class="btn" id="toProfiles" data-k="toprof">ロボ切替</button>
+      <button class="btn" id="saveBtn2" data-k="save2">セーブコード</button>
+    </div>
   </section>
-  <div id="garageActs" class="acts hidden">
-    <button class="btn" id="toProfiles" data-k="toprof">ロボ切替</button>
-    <button class="btn" id="saveBtn2" data-k="save2">セーブコード</button>
-    <button class="btn primary big" id="toMissions" data-k="tomis">ダンジョンへ <small>Enter</small></button>
-  </div>
 
-  <section id="scrShop" class="side hidden" aria-label="整備">
+  <section id="scrShop" class="side hasacts hidden" aria-label="整備">
     <div class="titlebar"><h1 class="s">整備</h1><span class="sub" id="mtFloor" style="font-weight:800;color:#13a57a"></span></div>
     <div class="tabs" id="whoTabs"></div>
     <div class="phead"><span class="chip" id="shChip"></span><div><b id="shName"></b><div class="sub" id="shSub"></div></div><div class="wallet" id="shWallet"></div></div>
@@ -312,12 +337,12 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div id="setBox" class="setbox"></div>
     <div class="tabs" id="modeTabs"></div>
     <div id="shopBody"></div>
+    <div id="shopActs" class="acts hidden">
+      <div id="readyList" class="rlist"></div>
+      <button class="btn primary big" id="readyBtn" data-k="ready">準備OK！ <small>Enter</small></button>
+      <button class="btn" id="giveUp" data-k="giveup">あきらめる</button>
+    </div>
   </section>
-  <div id="shopActs" class="acts hidden">
-    <div id="readyList" class="rlist"></div>
-    <button class="btn" id="giveUp" data-k="giveup">あきらめる</button>
-    <button class="btn primary big" id="readyBtn" data-k="ready">準備OK！ <small>Enter</small></button>
-  </div>
 
   <section id="scrRoute" class="rscr hidden" aria-label="ルートマップ">
     <div class="rbox">
@@ -328,19 +353,19 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     </div>
   </section>
 
-  <section id="scrNode" class="side hidden" aria-label="休けい">
+  <section id="scrNode" class="side hasacts hidden" aria-label="休けい">
     <div class="titlebar"><h1 class="s" id="ndTitle"></h1><span class="sub" id="ndFloor" style="font-weight:800;color:#13a57a"></span></div>
     <div class="nodebig" id="ndIc"></div>
     <p class="lead" id="ndMsg" style="text-align:center;font-weight:800"></p>
     <p class="note" id="ndDesc"></p>
     <div id="ndShop"></div>
     <div class="nextu" id="ndNext"></div>
+    <div id="nodeActs" class="acts hidden">
+      <div id="ndList" class="rlist"></div>
+      <button class="btn primary big" id="nodeReady" data-k="nready">つぎへ <small>Enter</small></button>
+      <button class="btn" id="giveUp2" data-k="giveup2">あきらめる</button>
+    </div>
   </section>
-  <div id="nodeActs" class="acts hidden">
-    <div id="ndList" class="rlist"></div>
-    <button class="btn" id="giveUp2" data-k="giveup2">あきらめる</button>
-    <button class="btn primary big" id="nodeReady" data-k="nready">つぎへ <small>Enter</small></button>
-  </div>
 
   <section id="scrMissions" class="side wide hidden" aria-label="ダンジョン">
     <div class="titlebar"><h1 class="s">ダンジョン</h1><button class="btn" id="misBack" data-k="misback">ガレージへ</button></div>
@@ -403,6 +428,22 @@ const CNAME=['レッド','ブルー','イエロー','グリーン'];
 const KEY='mgc:robo-lab:';
 /* パイロット名の候補 */
 const NAMES=['ボルト','ギア','ナット','スパーク','ピコ','ミント','ココア','レオ','ソラ','ハル','モモ','ジン','ポポ','リク','ネオ','ルル'];
+const NAME_MAX=8; // 自分で入力する名前の長さ（文字数）
+/* プレイ中のヒント。初めての場面で1回だけ出す（プロフィールの tips に記録） */
+const TIPS={
+  move:'',
+  chest:'宝箱にさわると開くよ。中身は新しいパーツ！',
+  key:'鍵が落ちている！ 拾うと下り階段のシャッターが開くよ',
+  switch:'床のスイッチに乗るとオン。ぜんぶオンにすると階段が開くよ',
+  stairs:'これが下り階段。クリア条件を満たすとシャッターが開くよ',
+  open:'シャッターが開いた！ 階段に入ると次の階へ。仲間もいっしょに来るよ',
+  down:'ダウンしても、仲間が生きていれば5秒で復帰。みんなダウンしたら予備電池をつかうよ',
+  shop:'整備の時間！ パーツの付けかえ・強化・合成でロボを強くしよう。終わったら「準備OK」',
+  sp:'光っているパーツは特殊合成できる！「合成」で組み合わせてみよう',
+  route:'分かれ道！ 行きたい道を選ぼう。みんなで遊ぶときは多数決',
+  market:'闇市では、自分のコインでパーツや素材が買えるよ'
+};
+const TIPK=Object.keys(TIPS);
 /* 動きと進行の基本値 */
 const BAL={g:-26,accel:34,fric:2.9,spd:7.6,dashSpd:18,dashT:.22,jumpV:9.8,r:.7,
   hitInv:.9,respawn:5,invMax:40,lvStep:.1,coinVal:2};
@@ -845,7 +886,7 @@ function learnBp(o,id){
   return id;
 }
 /* プロフィール：図鑑・ダンジョンの記録・解放だけがずっと残る（持ち物はダンジョンごとにリセット） */
-function newProfile(name,color){return {name,color,book:{},bp:{},bpm:0,kit:'std',dun:{},dunh:{},unlock:{},hard:{},runs:0};} // dunh=むずかしいの記録
+function newProfile(name,color){return {name,color,book:{},bp:{},bpm:0,kit:'std',dun:{},dunh:{},unlock:{},hard:{},runs:0,tips:{}};} // dunh=むずかしいの記録 tips=見たヒント
 function normProfile(p,old){
   if(!p||typeof p!=='object')return null;
   if((p.lv|0)>1)MIG.lv=true;
@@ -865,6 +906,8 @@ function normProfile(p,old){
   if(p.bp&&typeof p.bp==='object')for(const k in p.bp)if(HAS(RECIPE,k))o.bp[k]=1;
   o.bpm=clamp(p.bpm|0,0,BP_MS.length);
   if(typeof p.kit==='string'&&KITS.some(x=>x.k===p.kit))o.kit=p.kit;
+  // v2.1：見たヒント（古いセーブにはないので、最初から出る）
+  if(p.tips&&typeof p.tips==='object')for(const k of TIPK)if(p.tips[k])o.tips[k]=1;
   return o;
 }
 function normSave(d){
@@ -1366,7 +1409,7 @@ function floater(x,y,z,text,color){
    画面（メニュー）
    ===================================================================== */
 let scr='profiles',overlay=null;
-const ui={hover:-1,createName:0,createColor:0,editIdx:0,delArm:-1,shopMode:'parts',slot:'body',sel:null,sellArm:-1,fuse:[null,null],dun:'mine',joins:[],loadArm:false,mr:0,gaTab:'book',giveTo:null,giveArm:false};
+const ui={hover:-1,createName:'',createColor:0,editIdx:0,delArm:-1,shopMode:'parts',slot:'body',sel:null,sellArm:-1,fuse:[null,null],dun:'mine',joins:[],loadArm:false,mr:0,gaTab:'book',giveTo:null,giveArm:false};
 let lastDev='kbA',bigTimer=0,toastTimer=0;
 function toast(t,hold){if(EVON)netEv('t',t);const el=$('toast');el.textContent=t;el.classList.add('on');toastTimer=hold||2;}
 function showBig(text,color,hold){
@@ -1383,6 +1426,7 @@ function show(s){
   $('hudTop').classList.toggle('hidden',!playing);$('hud').classList.toggle('hidden',!playing);$('mmap').classList.toggle('hidden',!playing);
   if(!playing)$('bossBar').classList.add('hidden');
   ui.delArm=-1;ui.sellArm=-1;ui.giveArm=false;
+  if(!RUN&&tipQ.length+tipT>0){tipQ.length=0;tipT=0;$('hint').classList.remove('on');} // ダンジョンの外では、残ったヒントを片づける
   if(s==='profiles')renderProfiles();
   if(s==='create')renderCreate();
   if(s==='garage')renderGarage();
@@ -1431,21 +1475,30 @@ function renderProfiles(){
   });
   if(!storageOk)$('storeNote').textContent='自動セーブが使えないため、セーブコードで保存してください。';
 }
+/* 名前：制御文字を消して、NAME_MAX 文字まで（絵文字なども1文字に数える） */
+const cutName=t=>Array.from(String(t==null?'':t).replace(/[\u0000-\u001f\u007f]/g,'')).slice(0,NAME_MAX).join('');
+const cleanName=t=>cutName(String(t==null?'':t).replace(/\s+/g,' ').trim()).trim();
+/* 候補からランダム（ほかのロボと同じ名前・いまの名前はなるべくさける） */
+function randName(cur){
+  const used=new Set(save.profiles.filter((p,i)=>p&&i!==ui.editIdx).map(p=>p.name));
+  let L=NAMES.filter(n=>!used.has(n)&&n!==cur);if(!L.length)L=NAMES.filter(n=>n!==cur);
+  return L[Math.floor(Math.random()*L.length)];
+}
 function renderCreate(){
+  const ni=$('nameIn');if(ni.value!==ui.createName&&document.activeElement!==ni)ni.value=ui.createName;
   keepFocus(()=>{
-    $('nameGrid').innerHTML=NAMES.map((n,i)=>`<button class="btn ${i===ui.createName?'sel':''}" data-k="nm${i}" data-act="name" data-i="${i}">${n}</button>`).join('');
     $('colorRow').innerHTML=CSS.map((c,i)=>`<button class="cb ${i===ui.createColor?'sel':''}" style="background:${c}" data-k="cl${i}" data-act="color" data-i="${i}" aria-label="${CNAME[i]}"></button>`).join('');
   });
 }
 function openCreate(i){
   ui.editIdx=i;
-  const used=new Set(save.profiles.filter(Boolean).map(p=>p.name)),usedC=new Set(save.profiles.filter(Boolean).map(p=>p.color));
-  ui.createName=Math.max(0,NAMES.findIndex(n=>!used.has(n)));
+  const usedC=new Set(save.profiles.filter(Boolean).map(p=>p.color));$('nameIn').value='';
+  ui.createName=randName('');
   ui.createColor=Math.max(0,[0,1,2,3].find(c=>!usedC.has(c))??0);
   show('create');
 }
 function createOk(){
-  const p=newProfile(NAMES[ui.createName],ui.createColor);
+  const p=newProfile(cleanName(ui.createName)||randName(''),ui.createColor);
   save.profiles[ui.editIdx]=p;save.cur=ui.editIdx;persist();ui.gaTab='book';
   SFX.up();show('garage');toast(`ようこそ、${p.name}！ まずはスクラップ坑道へ`);
 }
@@ -1545,6 +1598,7 @@ function partRow(p,it,act,extra){
 }
 function renderShop(){
   const p=curRunner();if(!p)return;
+  tip('shop');if(RUN.runners.some(anySp))tip('sp');
   keepFocus(()=>renderShopInner(p));
   renderMaintActs();
 }
@@ -1759,6 +1813,7 @@ function renderRoute(){
   const tm=$('rtTime'),showT=!v.solo&&v.res<0&&v.opts.length>1;
   tm.classList.toggle('hidden',!showT);if(showT){tm.textContent=`のこり ${Math.max(0,Math.ceil(v.t))}秒`;tm.classList.toggle('low',v.t<=3);}
   if(!$('rtLeg').innerHTML)$('rtLeg').innerHTML=Object.keys(NODES).map(k=>`<span><i style="background:${NODES[k].css}"></i>${NODES[k].name}</span>`).join('')+'<span style="color:#6a6478">通常マスは入るまで中身がわからない</span>';
+  if(RUN.vote&&v.opts.length>1&&v.res<0)tip('route');
   const mk=myVoteKey(),one=v.opts.length===1;
   const cards=v.opts.map((id,i)=>{
     const o=rt.nodes[id],N=NODES[o.t],normal=o.t==='normal';
@@ -1868,6 +1923,7 @@ function renderNode(){
   if(shop){const o=curRunner(),h=o?shopHtml(o):'';if(ui.shopH!==h){ui.shopH=h;keepFocus(()=>{$('ndShop').innerHTML=h;});}}
   else if($('ndShop').innerHTML){$('ndShop').innerHTML='';ui.shopH='';}
   $('ndNext').innerHTML=`${nextHtml()}・予備電池 ×${RUN.batt}`;
+  if(shop)tip('market');
   const Lr=maintList(),me=NET.on?RUN.runners[0]:null,rd=NET.on?!!(me&&me.ready):RUN.runners.every(r=>r.ready);
   const h=(Lr.length>1?Lr.map(m=>`<span class="rl ${m.ready?'ok':''}"><span class="cdot" style="background:${CSS[m.color]}"></span>${esc(m.name)} ${m.ready?'OK':'…'}</span>`).join(''):'')+(nd.T<999?`<span class="rl t">のこり ${Math.max(0,Math.ceil(nd.T))}秒</span>`:'');
   if($('ndList').innerHTML!==h)$('ndList').innerHTML=h;
@@ -1964,12 +2020,38 @@ function renderDungeons(){
     $('misList').innerHTML=h;
   });
 }
-function openJoin(k,hard){
+/* 参加者の入力（キーボード左右・パッド）を、目録の共通の席 mgc-seats-v1 で引きつぐ（タブの中だけ・sessionStorage） */
+const SEAT_KEY='mgc-seats-v1',DEV_RE=/^(kbA|kbB|pad[0-3])$/;
+function saveSeats(){
+  if(NET.on)return;
+  try{
+    let tg;try{tg=(JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null')||{}).target;}catch(e){}
+    const L=ui.joins.length?ui.joins:[{dev:lastDev}];
+    const o={slots:[0,1,2,3].map(i=>{const j=L[i];return j&&DEV_RE.test(j.dev||'')?{dev:j.dev}:null;})};
+    if([1,2,3,5].includes(tg))o.target=tg;
+    sessionStorage.setItem(SEAT_KEY,JSON.stringify(o));
+  }catch(e){}
+}
+function loadSeats(){
+  try{
+    const d=JSON.parse(sessionStorage.getItem(SEAT_KEY)||'null');if(!d||!Array.isArray(d.slots))return [];
+    const seen=new Set();
+    return d.slots.slice(0,4).map(s=>s&&typeof s.dev==='string'&&DEV_RE.test(s.dev)?s.dev:null).filter(v=>v&&!seen.has(v)&&seen.add(v));
+  }catch(e){return [];}
+}
+/* by=参加画面を開いた入力（マウスなら null）。その入力は「使っている」とみなす */
+function openJoin(k,hard,by){
   ui.dun=k;ui.hard=!!hard;
   const p=curProf();
   ui.joins=ui.joins.filter(j=>j.pi<0||save.profiles[j.pi]);
-  if(!ui.joins.length)ui.joins=[{dev:lastDev,pi:save.cur}];
+  if(!ui.joins.length){
+    const devs=ui.seatDevs&&ui.seatDevs.length?ui.seatDevs:[lastDev];ui.seatDevs=null;
+    devs.forEach((dev,i)=>{ui.joins.push({dev,pi:i?null:save.cur});if(i)ui.joins[i].pi=joinOptions(i)[0];});
+    if(ui.joins.length===1)ui.joins[0].auto=true; // 1人だけなら、ほかの入力のボタンが押されたら、その入力に乗りかえる
+  }
   else if(!ui.joins.some(j=>j.pi===save.cur)&&p)ui.joins[0].pi=save.cur;
+  if(by&&DEV_RE.test(by)&&ui.joins.length===1&&ui.joins[0].auto)ui.joins[0].dev=by; // 1人のときは、いま使った入力で
+  ui.joinAct=new Set(by?[by]:[]);
   show('join');
 }
 /* ---------- 参加画面 ---------- */
@@ -1977,39 +2059,46 @@ function devName(d){if(d==='kbA')return 'キーボード左';if(d==='kbB')return
 function joinOptions(k){const used=new Set(ui.joins.filter((j,i)=>i!==k&&j.pi>=0).map(j=>j.pi));return [...save.profiles.map((p,i)=>p&&!used.has(i)?i:null).filter(v=>v!=null),-1];}
 function cycleJoin(k,d){const o=joinOptions(k),j=ui.joins[k];let i=o.indexOf(j.pi);i=(i+d+o.length)%o.length;j.pi=o[i];SFX.click();renderJoin();}
 function joinDev(dev){
-  if(ui.joins.some(j=>j.dev===dev)||ui.joins.length>=4)return;
-  ui.joins.push({dev,pi:null});const k=ui.joins.length-1;ui.joins[k].pi=joinOptions(k)[0];SFX.join();renderJoin();
+  if(ui.joins.some(j=>j.dev===dev))return;
+  const a=ui.joins.length===1&&ui.joins[0].auto&&!(ui.joinAct&&ui.joinAct.has(ui.joins[0].dev))?ui.joins[0]:null;
+  if(a){a.dev=dev;a.auto=false;SFX.join();toast(`${devName(dev)}で参加するよ`);saveSeats();renderJoin();return;}
+  if(ui.joins.length>=4)return;
+  ui.joins.push({dev,pi:null});const k=ui.joins.length-1;ui.joins[k].pi=joinOptions(k)[0];SFX.join();saveSeats();renderJoin();
 }
-function leaveJoin(k){ui.joins.splice(k,1);renderJoin();}
+function leaveJoin(k){ui.joins.splice(k,1);saveSeats();renderJoin();}
 /* 出発キットの切りかえ（そのロボのプロフィールに記録） */
 function cycleKit(k,d){
   const j=ui.joins[k],p=j&&j.pi>=0?save.profiles[j.pi]:null;if(!p)return;
   const L=KITS.filter(K=>K.need<=bookCount(p));if(L.length<2)return;
   const i=L.findIndex(K=>K.k===kitOf(p).k);p.kit=L[(i+d+L.length)%L.length].k;persist();SFX.click();renderJoin();
 }
+/* 色がかぶったときのお知らせ（参加画面） */
+const colNote=(w,c)=>w>=0&&w!==c?`<span class="cnote">色がかぶったので、今回は${CNAME[c]}</span>`:'';
 function renderJoin(){
   const d=DUNS.find(x=>x.k===ui.dun);if(!d)return;
   $('joinMis').innerHTML=`<b>${d.name}（${d.floors}階）${ui.hard?'<span style="color:#e0344b">：むずかしい</span>':''}</b><br>${d.desc}<br>出発パーツ：それぞれの出発キット（図鑑が増えると選べる）`;
   const goTxt=!ready&&wantStart?'3Dの準備ができたら出発します…':'出発！ <small>Enter / Start</small>';
   if(NET.on){
     keepFocus(()=>{
-      $('joinSlots').innerHTML=netJoins().map(j=>{
+      const NJ=netJoins(),W=NJ.map(joinWant),C=pickColors(W);
+      $('joinSlots').innerHTML=NJ.map((j,k)=>{
         const nm=j.me?(curProf()?curProf().name:'ゲスト'):(j.rp&&!j.rp.g?j.rp.name:'ゲスト');
-        return `<li><span class="chip" style="background:${CSS[j.me?(curProf()?curProf().color:0):(j.rp?j.rp.color:0)]}"></span><span class="pn"><b>${esc(nm)}</b><small>${esc(j.nick||'')}${j.me?'・'+kitOf(curProf()).name:''}</small></span></li>`;
+        return `<li><span class="chip" style="background:${CSS[C[k]]}"></span><span class="pn"><b>${esc(nm)}</b><small>${esc(j.nick||'')}${j.me?'・'+kitOf(curProf()).name:''}</small>${colNote(W[k],C[k])}</span></li>`;
       }).join('');
       const g=$('goBtn');g.classList.toggle('wait',!ready&&wantStart);g.innerHTML=goTxt;
     });
     return;
   }
   keepFocus(()=>{
+    const W=ui.joins.map(joinWant),C=pickColors(W);
     $('joinSlots').innerHTML=[0,1,2,3].map(k=>{
       const j=ui.joins[k];
       if(!j)return `<li class="empty"><span class="chip" style="background:#ddd3c0"></span>空き：ボタンを押して参加</li>`;
       const p=j.pi>=0?save.profiles[j.pi]:null;
-      return `<li><span class="chip" style="background:${p?CSS[p.color]:'#b9b1a2'}"></span>
+      return `<li><span class="chip" style="background:${CSS[C[k]]}"></span>
         <button class="x" data-k="jl${k}" data-act="jprev" data-i="${k}" aria-label="前のロボ">◀</button>
         <span class="pn"><b>${p?esc(p.name):'ゲスト'}</b><small>${devName(j.dev)}・${p?'図鑑 '+bookCount(p):'図鑑に記録されません'}</small>
-          <button class="kitb" data-k="jk${k}" data-act="jkit" data-i="${k}" ${p&&KITS.filter(K=>K.need<=bookCount(p)).length>1?'':'disabled'}>キット：${kitOf(p).name}</button></span>
+          ${colNote(W[k],C[k])}<button class="kitb" data-k="jk${k}" data-act="jkit" data-i="${k}" ${p&&KITS.filter(K=>K.need<=bookCount(p)).length>1?'':'disabled'}>キット：${kitOf(p).name}</button></span>
         <button class="x" data-k="jr${k}" data-act="jnext" data-i="${k}" aria-label="次のロボ">▶</button>
         <button class="x" data-k="jx${k}" data-act="jdel" data-i="${k}" aria-label="外す">×</button></li>`;
     }).join('');
@@ -2050,6 +2139,7 @@ function onClick(e){
     case 'saveBtn1':case 'saveBtn2':openSave();return;
     case 'createBack':show('profiles');return;
     case 'createOk':createOk();return;
+    case 'nameRnd':ui.createName=randName(cleanName(ui.createName));$('nameIn').value=ui.createName;SFX.click();popBot();return;
     case 'toProfiles':show('profiles');return;
     case 'toMissions':if(NET.g)return;ui.suspDel=false;show('missions');return;
     case 'suspBtn':suspendRun();return;
@@ -2074,7 +2164,7 @@ function onClick(e){
     if(act==='pick'){save.cur=i;persist();ui.gaTab='book';show('garage');SFX.join();}
     if(act==='del'){if(ui.delArm===i){save.profiles[i]=null;if(save.cur===i)save.cur=-1;ui.joins=[];persist();ui.delArm=-1;}else ui.delArm=i;renderProfiles();}
   }else if(scr==='create'){
-    if(act==='name')ui.createName=i;if(act==='color')ui.createColor=i;SFX.click();renderCreate();
+    if(act==='color')ui.createColor=i;SFX.click();renderCreate();
   }else if(scr==='garage'){
     if(act==='gatab'){ui.gaTab=b.dataset.m;SFX.click();renderGarage();}
     if(act==='kit'){const p=curProf(),K=KITS.find(x=>x.k===b.dataset.m);if(p&&K&&bookCount(p)>=K.need){p.kit=K.k;persist();SFX.join();toast(`${K.name}で出発するよ`);renderGarage();}}
@@ -2085,7 +2175,7 @@ function onClick(e){
     if(act==='buy'){const o=curRunner();if(o){buyGood(o,i);renderNode();}}
   }
   else if(scr==='missions'){
-    if((act==='dun'||act==='dunh')&&!NET.g){lastDev=e.detail>0?'kbA':lastDev;openJoin(b.dataset.d,act==='dunh');}
+    if((act==='dun'||act==='dunh')&&!NET.g)openJoin(b.dataset.d,act==='dunh',e.detail>0?null:lastDev);
     if(act==='sres'&&!NET.g)resumeRun();
     if(act==='sdel'){if(ui.suspDel){dropSusp();ui.suspDel=false;toast('中断データをすてました');}else ui.suspDel=true;renderDungeons();}
   }else if(scr==='join'&&!NET.on){
@@ -2093,6 +2183,16 @@ function onClick(e){
   }
 }
 app.addEventListener('click',onClick);
+/* 名前の入力（日本語入力の変換中は切らない。Enter で決定） */
+{
+  const ni=$('nameIn');let comp=false;
+  const fix=()=>{const v=cutName(ni.value);if(v!==ni.value)ni.value=v;ui.createName=ni.value;};
+  ni.addEventListener('compositionstart',()=>{comp=true;});
+  ni.addEventListener('compositionend',()=>{comp=false;fix();});
+  ni.addEventListener('input',()=>{if(comp)ui.createName=ni.value;else fix();});
+  ni.addEventListener('blur',()=>{if(!comp)fix();});
+  ni.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!comp){e.preventDefault();fix();ni.blur();if(scr==='create')createOk();}});
+}
 $('profList').addEventListener('pointerover',e=>{const c=e.target.closest('[data-i]');ui.hover=c&&save.profiles[+c.dataset.i]?+c.dataset.i:-1;});
 $('profList').addEventListener('pointerleave',()=>{ui.hover=-1;});
 $('profList').addEventListener('focusin',e=>{const c=e.target.closest('[data-i]');if(c&&save.profiles[+c.dataset.i])ui.hover=+c.dataset.i;});
@@ -2100,7 +2200,7 @@ $('profList').addEventListener('focusin',e=>{const c=e.target.closest('[data-i]'
 /* ---------- メニューのキー・パッド操作 ---------- */
 function navMove(dx,dy){
   app.classList.add('nav');
-  const roots=overlay?[$({save:'scrSave',pause:'scrPause',result:'scrResult'}[overlay])]:[...document.querySelectorAll('.side:not(.hidden),.acts:not(.hidden)')];
+  const roots=overlay?[$({save:'scrSave',pause:'scrPause',result:'scrResult'}[overlay])]:[...document.querySelectorAll('.side:not(.hidden)')];
   const els=roots.flatMap(r=>[...r.querySelectorAll('button:not([disabled])')]).filter(el=>el.offsetParent);
   if(!els.length)return;
   const cur=document.activeElement;
@@ -2119,7 +2219,7 @@ function primary(){
   if(scr==='profiles'){if(curProf())show('garage');else{const i=save.profiles.indexOf(null);if(i>=0)openCreate(i);}}
   else if(scr==='create')createOk();
   else if(scr==='garage'){if(!NET.g)show('missions');}
-  else if(scr==='missions'){if(!NET.g)openJoin('mine');}
+  else if(scr==='missions'){if(!NET.g)openJoin('mine',false,lastDev);}
   else if(scr==='shop')toggleReady();
   else if(scr==='node')nodeReady();
 }
@@ -2142,8 +2242,10 @@ function menuFrame(){
   if(scr==='join'&&!overlay){joinFrame(start,escK);return;}
   if(scr==='route'&&!overlay){if((escK||padStart>=0)&&!NET.g)suspendRun();routeFrame();return;}
   if(overlay==='pause'&&(escK||padStart>=0)){pause(false);return;}
-  if(document.activeElement&&document.activeElement.tagName==='TEXTAREA'){if(escK){document.activeElement.blur();}return;}
+  const ae=document.activeElement;
+  if(ae&&ae.tagName==='TEXTAREA'){if(escK){ae.blur();}return;}
   let dx=0,dy=0,ok=false,bk=escK;
+  if(ae&&ae.tagName==='INPUT'){if(escK){ae.blur();bk=false;}} // 入力中のキーは pressed に入らない。パッドはそのまま動く
   if(pressed.has('ArrowLeft'))dx=-1;if(pressed.has('ArrowRight'))dx=1;if(pressed.has('ArrowUp'))dy=-1;if(pressed.has('ArrowDown'))dy=1;
   for(let i=0;i<4;i++){
     const d=padDirEdge(i);if(d.x||d.z){dx=d.x;dy=d.z;lastDev='pad'+i;}
@@ -2159,12 +2261,18 @@ function menuFrame(){
 }
 function joinFrame(start,escK){
   if(NET.on){if(start&&NET.host)startRun();else if(escK)show('missions');return;}
-  if(pressed.has('Space')||pressed.has('ShiftLeft')||pressed.has('KeyE'))joinDev('kbA');
-  if(pressed.has('Period')||pressed.has('Slash')||pressed.has('Comma'))joinDev('kbB');
+  const act=[];
+  if(pressed.has('Space')||pressed.has('ShiftLeft')||pressed.has('KeyE')){joinDev('kbA');act.push('kbA');}
+  if(pressed.has('Period')||pressed.has('Slash')||pressed.has('Comma')){joinDev('kbB');act.push('kbB');}
   for(let i=0;i<4;i++){
-    if(padEdge(i,[0,1,2,3]))joinDev('pad'+i);
+    if(padEdge(i,[0,1,2,3])){joinDev('pad'+i);act.push('pad'+i);}
     if(padEdge(i,[8])){const k=ui.joins.findIndex(j=>j.dev==='pad'+i);if(k>=0)leaveJoin(k);}
+    const pd=padDirEdge(i);if(pd.x||pd.z)act.push('pad'+i);
   }
+  if(['KeyA','KeyD','KeyW','KeyS'].some(k=>pressed.has(k)))act.push('kbA');
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].some(k=>pressed.has(k)))act.push('kbB');
+  if(start||escK)act.push(lastDev);
+  ui.joinAct=ui.joinAct||new Set();for(const d of act)ui.joinAct.add(d);
   ui.joins.forEach((j,k)=>{
     let d=0;
     if(j.dev==='kbA'){if(pressed.has('KeyA'))d=-1;if(pressed.has('KeyD'))d=1;}
@@ -2518,6 +2626,20 @@ function floorDeco(L,th,box){
 }
 
 /* ---------- ランの開始 ---------- */
+/* プレイヤー色は重ならないようにする。ロボの色を持つ人から順に、かぶったら空いている色へ（その回だけ。ロボの設定は変えない）。
+   want=-1（ゲスト）は最後に空いている色 */
+function pickColors(wants){
+  const used=new Set(),out=wants.map(()=>-1);
+  wants.forEach((w,k)=>{if(w>=0&&w<4&&!used.has(w)){out[k]=w;used.add(w);}});
+  out.forEach((c,k)=>{if(c<0){c=[0,1,2,3].find(x=>!used.has(x))??k%4;out[k]=c;used.add(c);}});
+  return out;
+}
+/* 参加者（ui.joins / netJoins の1件）がほしい色 */
+function joinWant(j){
+  if(j.me){const p=curProf();return p?p.color:-1;}
+  if(j.remote)return j.rp&&!j.rp.g?j.rp.color:-1;
+  const p=j.pi>=0?save.profiles[j.pi]:null;return p?p.color:-1;
+}
 function newRunner(j){
   const prof=j.pi>=0?save.profiles[j.pi]:null;
   const o={name:j.name,color:j.color,pi:prof?j.pi:-1,parts:[],equip:{body:null,arm:null,acc:null},coins:0,mats:{scrap:2,chip:0,core:0},nid:1,nb:[],nbp:[],bpr:{},bought:{},ready:false};
@@ -2535,19 +2657,20 @@ function startRun(){
   const seed=1+Math.floor(Math.random()*2e9),n=ui.joins.length,hp=curProf();
   RUN={rid:Math.random().toString(36).slice(2,8),dun,hard:!!(ui.hard&&hp&&hp.hard[dun.k]),seed,route:genRoute(dun,seed),node:-1,path:[],ph:0,floors:[],fi:-1,batt:PT('batt',n),n,t:0,joins:[],runners:[],phase:'route',clear:false,reached:1,
     ledger:{},gifts:[],giftId:0,mt:0,mp:[],lab:false};
-  const used=new Set();
+  const cols=pickColors(ui.joins.map(joinWant)),moved=[];
   ui.joins.forEach((j0,k)=>{
     const j=Object.assign({},j0,{k});
     const prof=!j.remote&&j.pi>=0?save.profiles[j.pi]:null,rp=j.remote&&j.rp&&!j.rp.g?j.rp:null;
-    let color=prof?prof.color:rp?rp.color:-1;
-    if(color<0||used.has(color))color=[0,1,2,3].find(c=>!used.has(c))??k%4;used.add(color);
+    const color=cols[k];
     j.color=color;
     j.name=prof?prof.name:rp?rp.name:(j.nick?String(j.nick).slice(0,12):'ゲスト'+(k+1));
     if(!j.remote){j.run=newRunner(j);RUN.runners.push(j.run);if(prof)prof.runs++;}
+    if(prof&&prof.color!==color)moved.push(`${j.name}を${CNAME[color]}`);
     RUN.joins.push(j);
   });
-  persist();ui.mr=0;
+  persist();ui.mr=0;if(!NET.on)saveSeats();
   toRoute();
+  if(moved.length)setTimeout(()=>toast(`色がかぶったので、今回だけ ${moved.join('・')} にしたよ`,3),2500);
 }
 function startFloor(){
   if(M)cleanupFloor();
@@ -4055,14 +4178,13 @@ function resumeRun(){
     if(d.online&&J.length)J=[Object.assign(J[0],{dev:lastDev||'kbA'})];
     if(!J.length)J=[{dev:'kbA',pi:save.cur}];
   }
-  const used=new Set();let lost=0;
+  let lost=0;
+  const cols=pickColors(J.map(j=>{const pi=vInt(j.pi,-1,3),pr=!j.remote&&pi>=0?save.profiles[pi]:null,rp=j.remote&&j.rp&&!j.rp.g?j.rp:null;return pr?pr.color:rp?rp.color:vInt(j.color,0,3);}));
   J.forEach((j0,k)=>{
     const j=Object.assign({},j0,{k});
     let pi=vInt(j.pi,-1,3);const prof=!j.remote&&pi>=0?save.profiles[pi]:null;if(!prof)pi=-1;
     const rp=j.remote&&j.rp&&!j.rp.g?j.rp:null;
-    let color=prof?prof.color:rp?rp.color:vInt(j.color,0,3);
-    if(used.has(color))color=[0,1,2,3].find(c=>!used.has(c))??k%4;used.add(color);
-    j.color=color;j.pi=pi;j.hpf=clamp(+j0.hpf||1,.4,1);
+    j.color=cols[k];j.pi=pi;j.hpf=clamp(+j0.hpf||1,.4,1);
     j.name=prof?prof.name:rp?rp.name:(j.nick?String(j.nick).slice(0,12):String(j.name||'ゲスト'+(k+1)).slice(0,12));
     if(!j.remote){let o=normRunner(j0.run,j);if(!o){o=newRunner(j);lost++;}j.run=o;RUN.runners.push(o);}
     RUN.joins.push(j);
@@ -4096,6 +4218,43 @@ function cleanupFloor(){
   for(const g of arenaDisp)g.dispose();arenaDisp=[];
   $('labels').innerHTML='';$('hud').innerHTML='';$('bossBar').classList.add('hidden');$('big').style.opacity=0;
   M=null;
+}
+/* ---------- プレイ中のヒント（初めての場面で1回だけ。画面の下に出て、数秒で消える。遊びは止めない） ---------- */
+const tipSeen=new Set(),tipQ=[]; // tipSeen=ロボなし（ゲスト）の人の分。このタブの間だけ覚える
+let tipT=0,tipGap=0;
+function tipProfs(){if(RUN&&RUN.runners.length)return RUN.runners.map(o=>o.pi>=0&&save.profiles[o.pi]||null);return [curProf()];}
+const tipNew=(P,k)=>P.some(p=>p?!(p.tips&&p.tips[k]):!tipSeen.has(k));
+function tip(k,text){
+  if(!HAS(TIPS,k)||tipQ.some(q=>q.k===k)||!tipNew(tipProfs(),k))return;
+  tipQ.push({k,text:text||TIPS[k],s:scr}); // s=出した画面。画面が変わったら出さない（次の機会に出る）
+}
+function tipFrame(dt){
+  if(tipT>0){tipT-=dt;if(tipT<=0){$('hint').classList.remove('on');tipGap=.7;}return;}
+  if(tipGap>0){tipGap-=dt;return;}
+  const q=tipQ.shift();if(!q)return;
+  const P=tipProfs();if(q.s!==scr||!tipNew(P,q.k))return;
+  for(const p of P)if(p){p.tips=p.tips||{};p.tips[q.k]=1;}
+  tipSeen.add(q.k);persist();
+  const el=$('hint');el.lastElementChild.textContent=q.text;el.classList.add('on');tipT=clamp(q.text.length*.14,4.5,7);
+}
+function moveTip(me){
+  if(me.length>1)return '攻撃・ダッシュ・ジャンプで戦おう！ 操作は Esc / Start の一時停止画面で見られるよ';
+  const d=!NET.on&&me[0].dev?me[0].dev:lastDev;
+  if(/^pad/.test(d))return 'スティックで移動、X で攻撃、B でダッシュ、A でジャンプ！';
+  if(d==='kbB')return '矢印キーで移動、. で攻撃、, でダッシュ、/ でジャンプ！';
+  return 'W A S D で移動、Space で攻撃、E でダッシュ、Shift でジャンプ！';
+}
+/* 迷路の中の初めての場面（ホストもゲストも、自分のロボのまわりを見る） */
+function tipTick(){
+  if(!M||!M.lay||M.state!=='play'||M.paused||overlay)return;
+  const L=M.lay,me=M.players.filter(p=>!p.left&&(M.g?p.seat===NET.seat:!p.remote));if(!me.length)return;
+  if(!M.tipMv){M.tipMv=true;tip('move',moveTip(me));}
+  const near=(x,z,r)=>me.some(p=>!p.down&&Math.hypot(p.pos.x-x,p.pos.z-z)<r);
+  for(const ch of L.chests)if(!ch.open&&near(ch.x,ch.z,6.5)){tip('chest');break;}
+  if(L.key&&L.key.st===1&&near(L.key.x,L.key.z,8))tip('key');
+  for(const sw of L.switches)if(!sw.on&&near(sw.x,sw.z,6.5)){tip('switch');break;}
+  const D=L.door;if(D){if(!M.open&&near(D.x,D.z,8))tip('stairs');if(M.open)tip('open');}
+  if(me.some(p=>p.down))tip('down');
 }
 /* ---------- HUD と見た目 ---------- */
 let hudRefs=[];
@@ -4469,6 +4628,12 @@ function guestRun(run){
   if(RUN.floors.length!==RUN.nf)RUN.floors=Array.from({length:RUN.nf},(_,i)=>({no:i+1,kind:(RUN.dun.boss&&i+1===RUN.dun.boss.floor)||(RUN.dun.mid||[]).some(m=>m.floor===i+1)?'boss':'maze'}));
 }
 function guestGainFx(g){if(!Array.isArray(g))return;if(g[0]==='c')SFX.coin();else if(g[0]==='m')SFX.mat();}
+/* ホストが決めた自分の色（かぶったら、その回だけ変わる）を、この端末の持ち物にも反映 */
+function gMine(c){
+  const o=RUN&&RUN.runners[0];if(!o||!(c>=0&&c<4))return;
+  if(o.color!==c)o.color=c;
+  const p=curProf();if(p&&p.color!==c&&!RUN.cTold){RUN.cTold=true;setTimeout(()=>toast(`色がかぶったので、今回だけ ${CNAME[c]} にしたよ`,3),1200);}
+}
 function guestStartFloor(st){
   if(M)cleanupFloor();
   const f=st.fl,def=makeFloorDef(String(f[0]),vInt(f[1],0,30),String(f[2]),String(f[3]),(+f[4])>>>0,String(f[5]||'explore'),!!f[6],!!f[7]);
@@ -4476,7 +4641,7 @@ function guestStartFloor(st){
     boss:null,clear:false,open:false,hpMul:1,dmgMul:1,coinVal:1,gf:new Map(),gi:new Map(),gs:[],gq:[],gw:[],gp:[],pshots:[],hz:[],cur:null,hzId:0};
   buildFloor(M.lay,RUN.dun);
   st.pl.slice(0,4).forEach((a,k)=>{if(Array.isArray(a))M.players.push(guestPlayer(k,a));});
-  const mine=M.players.find(p=>p.seat===NET.seat);if(mine&&RUN.runners[0])RUN.runners[0].color=mine.color;
+  const mine=M.players.find(p=>p.seat===NET.seat);if(mine)gMine(mine.color);
   RUN.phase='floor';setOverlay(null);show('play');
   camLook.set(M.lay.start.x,-.5,M.lay.start.z);camPos.set(M.lay.start.x,18,M.lay.start.z+14);
   $('mName').textContent=floorName(def);
@@ -4504,7 +4669,7 @@ function netApply(st){
   if(st.s==='m'){
     if(M&&M.g)cleanupFloor();
     RUN.mt=Math.max(0,vNum(st.mt,999));
-    RUN.mp=parseMp(st.mp);
+    RUN.mp=parseMp(st.mp);{const m=RUN.mp.find(x=>x.seat===NET.seat);if(m)gMine(m.color);}
     if(RUN.phase!=='maint'||RUN.mph!==RUN.ph){
       RUN.phase='maint';RUN.mph=RUN.ph;RUN.lab=!!st.lab;const o=RUN.runners[0];o.ready=false;o.labFree=RUN.lab?1:0;ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.sel=o.equip.body;ui.giveArm=false;
       setOverlay(null);show('shop');toast(RUN.lab?'工房：合成1回が無料・強化が半額・塗装ができる！':anySp(o)?'階層クリア！ 特殊合成できる組み合わせがあります！':'階層クリア！ 整備して「準備OK」を押そう',3);
@@ -4515,6 +4680,7 @@ function netApply(st){
     if(M&&M.g)cleanupFloor();
     const a=st.rt,nn=RUN.route.nodes.length,opts=(Array.isArray(a[0])?a[0]:[]).slice(0,4).map(x=>vInt(x,0,nn-1));
     const V=(Array.isArray(a[1])?a[1]:[]).filter(Array.isArray).slice(0,4).map(x=>({key:String(x[0]).slice(0,4),name:String(x[1]||'').slice(0,12),color:vInt(x[2],0,3),vote:vInt(x[3],-1,3),cur:vInt(x[4],0,3),dev:null}));
+    {const mv=V.find(x=>x.key==='s'+NET.seat);if(mv)gMine(mv.color);}
     const res=vInt(a[3],-1,opts.length-1),tied=(Array.isArray(a[4])?a[4]:[]).slice(0,4).map(x=>vInt(x,0,3)),prev=RUN.vote;
     if(RUN.phase!=='route'||RUN.vph!==RUN.ph){RUN.phase='route';RUN.vph=RUN.ph;RUN.lab=false;RUN.myVote=-1;RUN.myCur=0;RUN.vote=null;setOverlay(null);show('route');}
     const keep=RUN.vote&&RUN.vote.res>=0&&RUN.vote.res===res;
@@ -4523,7 +4689,7 @@ function netApply(st){
   }
   if(st.s==='n'&&Array.isArray(st.nd)){
     if(M&&M.g)cleanupFloor();
-    RUN.mp=parseMp(st.mp);
+    RUN.mp=parseMp(st.mp);{const m=RUN.mp.find(x=>x.seat===NET.seat);if(m)gMine(m.color);}
     const a=st.nd;RUN.nd={t:HAS(NODES,a[0])?String(a[0]):'heal',T:clamp(+a[1]||0,0,99),msg:String(a[2]||'').slice(0,80)};
     if(RUN.phase!=='node'||RUN.nph!==RUN.ph){RUN.phase='node';RUN.nph=RUN.ph;RUN.runners[0].ready=false;ui.giveArm=false;setOverlay(null);show('node');}
     renderNode();netEvents(st.E);return;
@@ -4654,6 +4820,7 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
   pollPads();
   menuFrame();
+  if(lastDev!==ui.ld){ui.ld=lastDev;if(!ui.joins.length&&!(ui.seatDevs&&ui.seatDevs.length))saveSeats();} // メニューだけ触ったときも、使った入力を覚える
   if(ready){
     if(NET.g)netGuestFrame(dt);
     if(M){if(M.g)netGuestMission(dt);else{EVON=NET.on&&NET.host;try{updateFloor(dt);}finally{EVON=false;}}if(M){floorVisuals(dt);updateHud();}}
@@ -4663,12 +4830,15 @@ function frame(now){
       if(scr==='join'&&!M){NET.joinT-=dt;if(NET.joinT<=0){NET.joinT=1;renderJoin();}}}
     updateFx(dt);updateCamera(dt);renderer.render(scene,camera);
   }
+  if(M)tipTick();
+  tipFrame(dt);
   if(bigTimer>0){bigTimer-=dt;if(bigTimer<=0)$('big').style.opacity=0;}
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('on');}
   pressed.clear();
 }
 $('keysHelp').innerHTML=KEYS_HELP;$('keysHelp2').innerHTML=KEYS_HELP;
 loadSave();
+ui.seatDevs=loadSeats();if(ui.seatDevs.length)lastDev=ui.seatDevs[0];ui.ld=lastDev;
 if(!storageOk)softWarn();
 show('profiles');
 addEventListener('resize',updateOffset);
