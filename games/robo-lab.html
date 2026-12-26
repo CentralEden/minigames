@@ -273,6 +273,30 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .mcard .tip{color:#13805e}
 .rsusp{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .rsusp span{font-size:12px;color:#6a6478}
+/* アームの試し見（射程・範囲・連射の5段階） */
+.abox{margin:0 0 8px;padding:8px 12px;border-radius:14px;background:#fff8ec;border:2px solid #ffd7a8}
+.abox h4{margin:0 0 4px;font-size:14px}
+.abar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 10px;font-size:13px;align-items:center}
+.abar b{font-weight:800;white-space:nowrap}
+.seg{display:flex;gap:3px}.seg i{flex:1;height:11px;border-radius:3px;background:#e6dfd1}
+.seg i.on{background:#ff8a3d}.seg i.up{background:#2ed39a}.seg i.was{background:#ffc2c8}
+.abar .lv{font-size:12px;color:var(--sub);white-space:nowrap}
+/* ゴールド（記念パーツの金色版：色そろえでどの色にも数える） */
+.cdot.gold{background:linear-gradient(135deg,#fff3b0,#ffc531 45%,#c98a00)!important}
+.gtag{display:inline-block;padding:0 7px;border-radius:999px;background:linear-gradient(90deg,#ffd75a,#e8a300);color:#3a2a00;font-size:11px;font-weight:800;white-space:nowrap}
+/* 記念パーツとかざり */
+.memc{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:#fff4d6;font-size:13px;line-height:1.35;margin-top:6px}
+.memc small{display:block;color:#544e63}.memc.unk{background:var(--soft);opacity:.75}.memc .sil{background:#d46a00}.memc.unk .sil{background:#9a94a6}
+.kzg{margin-top:10px}
+.kzh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
+.kzh span{font-size:13px;font-weight:800;color:var(--sub);white-space:nowrap}
+.cmp{display:inline-block;padding:0 8px;border-radius:999px;background:#2ed39a;color:#fff;font-size:12px}
+.kzl{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.kzb{min-height:40px;padding:2px 10px;border:2px solid transparent;border-radius:12px;background:var(--soft);font-weight:800;font-size:13px;cursor:pointer;line-height:1.2;text-align:left}
+.kzb .kt{display:block;font-size:10px;font-weight:800;color:var(--sub)}
+.kzb.sel{background:#fff;border-color:var(--ink)}
+.kzb.unk{opacity:.55;cursor:default}
+.kzb.hd{background:#ffe9ec}.kzb.hd.sel{background:#fff}
 </style>
 </head>
 <body>
@@ -441,7 +465,8 @@ const TIPS={
   shop:'整備の時間！ パーツの付けかえ・強化・合成でロボを強くしよう。終わったら「準備OK」',
   sp:'光っているパーツは特殊合成できる！「合成」で組み合わせてみよう',
   route:'分かれ道！ 行きたい道を選ぼう。みんなで遊ぶときは多数決',
-  market:'闇市では、自分のコインでパーツや素材が買えるよ'
+  market:'闇市では、自分のコインでパーツや素材が買えるよ',
+  kazari:'記念パーツやかざりを手に入れた！「出発キット」と「かざり」のタブを見てみよう'
 };
 const TIPK=Object.keys(TIPS);
 /* 動きと進行の基本値 */
@@ -472,8 +497,11 @@ const PCOL=[
   {k:'yellow',name:'黄',hex:0xffc531,css:'#f0b000',two:'攻撃の間隔 -15%',el:'bolt'},
   {k:'green',name:'緑',hex:0x2ed39a,css:'#1fbf86',two:'体力 +20%',el:'leaf'},
   {k:'purple',name:'紫',hex:0x9b5cff,css:'#9b5cff',two:'吹き飛ばし +20%',el:'poison'},
-  {k:'white',name:'白',hex:0xf4f4f8,css:'#d8d8e4',two:'ダッシュ回復 +15%',el:'light'}
+  {k:'white',name:'白',hex:0xf4f4f8,css:'#d8d8e4',two:'ダッシュ回復 +15%',el:'light'},
+  /* ゴールド：記念パーツの金色版だけの色。色そろえでは、どの色にも数える（ドロップ・塗装・図鑑のマスには出ない） */
+  {k:'gold',name:'ゴールド',hex:0xffc531,css:'#e8b400'}
 ];
+const GOLD=7,NCOL=7; // NCOL=ふつうの色の数（無色をふくむ）
 const NOCOL_MUL=1.06; // 無色パーツの性能倍率
 /* 3つそろいの属性攻撃。t=効き目の秒数（ボスは bossT で、bossCd 秒に1回だけ） */
 const ELEM={
@@ -559,8 +587,38 @@ const PARTS={
   acc_tate:  {slot:'acc',name:'タテボシールド',look:'shield',tier:3,fx:'shield',q:1.5,src:'rare',foe:'shield',col:6,desc:'タテボがまれに落とす。とても固い盾。'},
   arm_mushi: {slot:'arm',kind:'homing',name:'ムシボスウォーム',look:'pod',tier:3,pow:15,kb:.25,ak:{n:6,m:.15,spd:12,turn:6,life:2},src:'rare',foe:'mite',col:4,desc:'ムシボがまれに落とす。6匹の小さなミサイルが群れで追いかける。'},
   arm_spark: {slot:'arm',kind:'blaster',name:'スパークロッド',look:'laser',tier:3,pow:15,kb:.4,ak:{n:2,spread:.22,m:.3},src:'chest',desc:'宝箱でしか見つからない。2本のビームを同時に撃つ。'},
-  acc_boots: {slot:'acc',name:'ロケットブーツ',look:'wings',tier:3,fx:'jump',q:1.6,src:'chest',desc:'宝箱でしか見つからない。高く跳べる2段ジャンプ。'}
+  acc_boots: {slot:'acc',name:'ロケットブーツ',look:'wings',tier:3,fx:'jump',q:1.6,src:'chest',desc:'宝箱でしか見つからない。高く跳べる2段ジャンプ。'},
+  /* 記念パーツ（src:'mem'）：ダンジョンのラスボスを初めてたおすと図鑑に載る。ふつうのドロップ・宝箱・合成では出ない。
+     出発キット（ノーマル）と闇市の目玉商品（レジェンド）で使える。col=ふつうの色（むずかしいでたおすと金色版＝GOLD も）
+     ak.slam=突進の終わりに叩きつけの衝撃波（slamR=半径の倍率） lava=ダッシュの跡に溶岩 */
+  arm_dokabo:{slot:'arm',kind:'ram',name:'ドカボナックル',look:'knuckle',tier:4,pow:22,kb:1.6,ak:{slam:1},evo:[null,null,{t:'叩きつけの衝撃波が大きくなる',slamR:1.35}],src:'mem',mem:'mine',col:5,desc:'ドカボの記念パーツ。突進の終わりに、ドカボのような叩きつけの衝撃波が出る。'},
+  arm_kraken:{slot:'arm',kind:'sword',name:'クラーケンウィップ',look:'whip',tier:4,pow:19,kb:.9,ak:{rad:3.7,arc:1.6,gap:.3,end:.55},evo:[{t:'しなる長さがさらにのびる',rad:1.12},null,null],src:'mem',mem:'plant',col:2,desc:'アクアクラーケンの記念パーツ。触手のように長くしなる横なぎ。範囲がとても広い。'},
+  body_golem:{slot:'body',fam:'heavy',name:'ゴーレムハート',look:'golem',blook:'jet',tier:4,hp:380,spd:.9,wt:2.3,cd:1.15,dd:.85,air:1,lava:1,src:'mem',mem:'tower',col:1,desc:'ヒートゴーレムの記念パーツ。体力がとても多く、ダッシュした跡にしばらく溶岩が残って敵を焼く。'}
 };
+/* 記念パーツ：ダンジョン → パーツ。ミニコアはペット（ペットの枠ができるまでは図鑑に載るだけ。データは MEM_PET） */
+const MEMS={mine:'arm_dokabo',plant:'arm_kraken',tower:'body_golem',sky:'pet_core'};
+const MEM_PET={pet_core:{name:'ミニコア',slot:'pet',mem:'sky',col:6,tier:4,forms:[{k:'atk',name:'こうげき'},{k:'heal',name:'かいふく'},{k:'drop',name:'ドロップアップ'}],formT:8,
+  desc:'マザーコアの記念パーツ（ペット）。3つの形を順番に切りかえて、攻撃・回復・ドロップアップの手伝いをする。'}};
+const memPart=b=>PARTS[b]||MEM_PET[b]||null;
+/* 記念パーツの持ち方（プロフィールの mem[ダンジョン]：1=ふつう 2=金色版。むずかしいでたおすと両方） */
+const memBits=(prof,dk)=>prof&&prof.mem?prof.mem[dk]|0:0;
+/* かざり（見た目だけ。能力には関係しない）。t=h:頭・せなか m:胸のマーク p:塗装の柄
+   d=もらえるダンジョン（base=図鑑の登録数の節目でもらえる地味めの基本） hd=むずかしいだけのラインナップ */
+const KZT={h:'頭',m:'マーク',p:'柄'};
+const KZ=[
+  {id:'b1',t:'h',d:'base',n:'ヘッドライト'},{id:'b2',t:'h',d:'base',n:'ネコ耳アンテナ'},{id:'b3',t:'m',d:'base',n:'ハートマーク'},{id:'b4',t:'m',d:'base',n:'ドクロマーク'},{id:'b5',t:'p',d:'base',n:'水玉の柄'},
+  {id:'m1',t:'h',d:'mine',n:'ボルト角'},{id:'m2',t:'h',d:'mine',n:'作業ヘルメット'},{id:'m3',t:'m',d:'mine',n:'歯車マーク'},{id:'m4',t:'m',d:'mine',n:'ドカボマーク'},{id:'m5',t:'p',d:'mine',n:'しま柄'},
+  {id:'mh1',t:'p',d:'mine',hd:1,n:'さびメタリック'},{id:'mh2',t:'h',d:'mine',hd:1,n:'ドカボ角'},
+  {id:'p1',t:'h',d:'plant',n:'ヒレ'},{id:'p2',t:'h',d:'plant',n:'シュノーケル'},{id:'p3',t:'m',d:'plant',n:'しずくマーク'},{id:'p4',t:'m',d:'plant',n:'クラーケンマーク'},{id:'p5',t:'p',d:'plant',n:'波の柄'},
+  {id:'ph1',t:'p',d:'plant',hd:1,n:'アクアメタリック'},{id:'ph2',t:'h',d:'plant',hd:1,n:'真珠の王冠'},
+  {id:'t1',t:'h',d:'tower',n:'ツノ2本'},{id:'t2',t:'h',d:'tower',n:'溶接マスク'},{id:'t3',t:'m',d:'tower',n:'ほのおマーク'},{id:'t4',t:'m',d:'tower',n:'ゴーレムマーク'},{id:'t5',t:'p',d:'tower',n:'迷彩柄'},
+  {id:'th1',t:'p',d:'tower',hd:1,n:'溶岩メタリック'},{id:'th2',t:'h',d:'tower',hd:1,n:'炎のたてがみ'},
+  {id:'s1',t:'h',d:'sky',n:'天使の輪'},{id:'s2',t:'h',d:'sky',n:'レーダー'},{id:'s3',t:'m',d:'sky',n:'星マーク'},{id:'s4',t:'m',d:'sky',n:'コアマーク'},{id:'s5',t:'p',d:'sky',n:'ほし柄'},
+  {id:'sh1',t:'h',d:'sky',hd:1,n:'金の王冠'},{id:'sh2',t:'p',d:'sky',hd:1,n:'虹メタリック'},{id:'sh3',t:'h',d:'sky',hd:1,n:'光の翼'}
+];
+const KZK=Object.fromEntries(KZ.map(z=>[z.id,z]));
+const KZ_BASIC_MS=[10,25,45,70,100]; // 図鑑の登録数がここに届くたびに、基本のかざりを1つ（KZ の base の順）
+const kzLine=(d,hd)=>KZ.filter(z=>z.d===d&&!!z.hd===!!hd);
 /* 特殊合成のレシピ（合成図鑑）。a=ベース b=素材 ra/rb=必要なレア度 out=できるパーツ（ベースと同じ枠・色はベースの色） */
 const RECIPES=[
   {id:'neo',    a:'body_std',   b:'acc_repair', ra:0,rb:0,out:'body_neo'},
@@ -579,11 +637,11 @@ const RECIPES=[
 ];
 const RECIPE=Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 /* パーツ図鑑のレア度の範囲（特殊合成のパーツはできあがりのレア度から。レアドロップ限定はレアから） */
-const rRange=b=>{const P=PARTS[b];return P.src==='fuse'?[P.fr,Math.max(P.fr,MAXR_FUSE)]:P.src==='rare'?[1,MAXR_FUSE]:[0,MAXR_FUSE];};
+const rRange=b=>{const P=PARTS[b];return P.src==='mem'?[0,RAR.length-1]:P.src==='fuse'?[P.fr,Math.max(P.fr,MAXR_FUSE)]:P.src==='rare'?[1,MAXR_FUSE]:[0,MAXR_FUSE];};
 /* 図鑑の登録数でもらえるもの：設計図（BP_MS の数に届くたび）とスターターキット */
 const BP_MS=[8,20,35,55,80,110];
 /* ロボの胴体ごとの寸法（bw=横幅 fz=顔の前後位置 top=頭の高さ） */
-const LOOK={round:{bw:.7,fz:.5,top:.7},egg:{bw:.6,fz:.42,top:.82},box:{bw:.6,fz:.5,top:.56},tank:{bw:.84,fz:.68,top:.62},dome:{bw:.68,fz:.52,top:.76}};
+const LOOK={round:{bw:.7,fz:.5,top:.7},egg:{bw:.6,fz:.42,top:.82},box:{bw:.6,fz:.5,top:.56},tank:{bw:.84,fz:.68,top:.62},dome:{bw:.68,fz:.52,top:.76},golem:{bw:.64,fz:.54,top:.6}};
 /* 敵：hp/dmgは1Fの値。階層ごとに倍率がかかる */
 const FOES={
   grunt:  {name:'ザコボ',hp:24,dmg:10,spd:4.6,r:.62,mass:1,coin:3,color:0x6c6880,every:2.4,look:{body:'round',booster:'ring',arm:'nub'}},
@@ -730,7 +788,14 @@ const KITS=[
   {k:'blue',name:'青のホバーキット',need:25,p:[['body_hover',2],['arm_blaster',2]],desc:'青いふわりポッド＋青いブラスター。長く浮けてスピード +10%'},
   {k:'green',name:'緑のガードキット',need:40,p:[['body_box',4],['arm_std',4]],desc:'緑のブロックボディ＋緑のショートアーム。体力 +20%'}
 ];
-const kitOf=(prof)=>{const k=KITS.find(x=>x.k===(prof&&prof.kit))||KITS[0];return k.need<=bookCount(prof)?k:KITS[0];};
+/* 記念パーツのキット（そのダンジョンのラスボスをたおすと選べる。どれもノーマルで始まる。金色版はむずかしいでたおすと） */
+const MKITS=[];
+for(const dk of['mine','plant','tower'])for(const g of[0,1]){const b=MEMS[dk],P=PARTS[b],c=g?GOLD:P.col,arm=P.slot==='arm';
+  MKITS.push({k:(g?'g_':'m_')+dk,name:(g?'金の':'')+P.name+'キット',need:0,mem:dk,gold:g,p:arm?[['body_std',0],[b,c]]:[[b,c],['arm_std',0]],
+    desc:`${g?'金色の':''}${P.name}（ノーマル）＋${arm?'まるボディ':'ショートアーム'}。${g?'ゴールドは色そろえでどの色にも数える。':''}強化や合成で育てよう`});}
+const kitOpen=(prof,K)=>K.need<=bookCount(prof)&&(!K.mem||!!(memBits(prof,K.mem)&(K.gold?2:1)));
+const kitList=prof=>[...KITS,...MKITS].filter(K=>kitOpen(prof,K));
+const kitOf=(prof)=>{const k=[...KITS,...MKITS].find(x=>x.k===(prof&&prof.kit))||KITS[0];return kitOpen(prof,k)?k:KITS[0];};
 /* 人数による難易度（ホストが「出発した人数」から計算）。並びは [1人, 2人, 3人, 4人]
    ザコは「数」で増やし、1体の固さは少しだけ。1体しかいないボスは固さで増やす。CPUの仲間はいないので、1人のときは本当に1人。 */
 const PARTY={
@@ -748,7 +813,7 @@ const COLOR_DROP=[.4,.48,.55,.6,.65];
 const BST_MAP={bst_std:'body_std',bst_twin:'body_light',bst_wing:'body_wing',bst_jet:'body_jet'};
 /* 迷路の寸法。P=部屋の間隔 hw=ふつうの部屋の半分の広さ small=宝箱の小部屋 D=通路の半分の幅 wt=壁の厚さ wh=壁の高さ */
 const MZ={P:24,hw:9,small:5.5,start:7,boss:13,D:2.3,wt:.6,wh:1.6,leash:8.5};
-const BOOK_N=()=>Object.keys(PARTS).reduce((a,b)=>{const r=rRange(b);return a+(r[1]-r[0]+1)*PCOL.length;},0);
+const BOOK_N=()=>Object.keys(PARTS).filter(b=>PARTS[b].src!=='mem').reduce((a,b)=>{const r=rRange(b);return a+(r[1]-r[0]+1)*NCOL;},0);
 
 /* =====================================================================
    便利関数・音・入力
@@ -857,16 +922,24 @@ const MIG={bst:0,drop:0,lv:false,v3:0,old:false}; // 古いセーブを読んだ
 const HAS=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const bookKey=(b,r,c)=>b+'/'+r+'/'+c;
 /* パーツを作る。o=持ち主（ラン中の持ち物。pi があればそのプロフィールの図鑑に登録） */
-function makeItem(o,b,r,roll,lvl,c){const it={id:o.nid++,b,r,roll:+(+roll).toFixed(3),lvl:lvl||1,spent:0,c:clamp(c|0,0,PCOL.length-1)};discover(o,it);return it;}
+function makeItem(o,b,r,roll,lvl,c){const it={id:o.nid++,b,r,roll:+(+roll).toFixed(3),lvl:lvl||1,spent:0,c:clamp(c|0,0,PCOL.length-1)};if(it.c===GOLD&&PARTS[b].src!=='mem')it.c=0;discover(o,it);return it;}
 /* パーツ図鑑（パーツ×レア度×色）。新しく載ったものは o.nb に記録して結果画面で見せる */
 function discover(o,it){
   const prof=o&&o.pi>=0?save.profiles[o.pi]:null;if(!prof)return;
-  const k=bookKey(it.b,it.r,clamp(it.c|0,0,PCOL.length-1));
+  if(PARTS[it.b].src==='mem')return; // 記念パーツは図鑑の「記念パーツ」に別に載る
+  const k=bookKey(it.b,it.r,clamp(it.c|0,0,NCOL-1));
   if(!prof.book[k]){prof.book[k]=1;if(o.nb)o.nb.push(k);bookBonus(o,prof);persist();}
+}
+/* 図鑑の登録数の節目（KZ_BASIC_MS）で、基本のかざりをもらう。silent=お知らせなし（古いセーブを読んだとき） */
+function kzBasic(prof,o,silent){
+  const n=Object.keys(prof.book).length,B=KZ.filter(z=>z.d==='base');let got=null;
+  KZ_BASIC_MS.forEach((m,i)=>{const z=B[i];if(z&&n>=m&&!prof.kz[z.id]){prof.kz[z.id]=1;got=z;if(o&&o.nz)o.nz.push([z.id,0]);}});
+  if(got&&!silent){persist();quiet(()=>toast(`図鑑${n}種類ボーナス！ かざり「${got.n}」を手に入れた！`,3));}
 }
 /* 図鑑の登録数のボーナス：BP_MS に届くたびに設計図を1枚（ラン中ならすぐ合成図鑑へ） */
 function bookBonus(o,prof){
   const n=Object.keys(prof.book).length;
+  kzBasic(prof,o);
   while((prof.bpm|0)<BP_MS.length&&n>=BP_MS[prof.bpm|0]){
     prof.bpm=(prof.bpm|0)+1;
     const id=learnBp(o,null);
@@ -886,13 +959,13 @@ function learnBp(o,id){
   return id;
 }
 /* プロフィール：図鑑・ダンジョンの記録・解放だけがずっと残る（持ち物はダンジョンごとにリセット） */
-function newProfile(name,color){return {name,color,book:{},bp:{},bpm:0,kit:'std',dun:{},dunh:{},unlock:{},hard:{},runs:0,tips:{}};} // dunh=むずかしいの記録 tips=見たヒント
+function newProfile(name,color){return {name,color,book:{},bp:{},bpm:0,kit:'std',dun:{},dunh:{},unlock:{},hard:{},runs:0,tips:{},mem:{},kz:{},ke:{h:'',m:'',p:''}};} // dunh=むずかしいの記録 tips=見たヒント mem=記念パーツ kz=持っているかざり ke=付けているかざり
 function normProfile(p,old){
   if(!p||typeof p!=='object')return null;
   if((p.lv|0)>1)MIG.lv=true;
   const o=newProfile(String(p.name||'ロボ').slice(0,12),clamp(p.color|0,0,3));
   o.runs=Math.max(0,p.runs|0);
-  const reg=(b,r,c)=>{if(HAS(BST_MAP,b))b=BST_MAP[b];if(!HAS(PARTS,b))return false;r=clamp(r|0,0,RAR.length-1);c=clamp(c|0,0,PCOL.length-1);const k=bookKey(b,r,c);if(o.book[k])return false;o.book[k]=1;return true;};
+  const reg=(b,r,c)=>{if(HAS(BST_MAP,b))b=BST_MAP[b];if(!HAS(PARTS,b)||PARTS[b].src==='mem')return false;r=clamp(r|0,0,RAR.length-1);c=clamp(c|0,0,NCOL-1);const k=bookKey(b,r,c);if(o.book[k])return false;o.book[k]=1;return true;};
   if(p.book&&typeof p.book==='object')for(const k in p.book){const a=k.split('/');if(a.length>=2&&/^\d$/.test(a[1]))reg(a[0],+a[1],a.length>2?+a[2]:0);}
   if(old){
     // v2 まで：持っていたパーツは全部図鑑に登録して、持ち物はなくす
@@ -905,10 +978,16 @@ function normProfile(p,old){
   // v4：合成図鑑（設計図）・図鑑ボーナスの回数・出発キット。v3 までのセーブはここで空から始まる
   if(p.bp&&typeof p.bp==='object')for(const k in p.bp)if(HAS(RECIPE,k))o.bp[k]=1;
   o.bpm=clamp(p.bpm|0,0,BP_MS.length);
-  if(typeof p.kit==='string'&&KITS.some(x=>x.k===p.kit))o.kit=p.kit;
+  if(typeof p.kit==='string'&&[...KITS,...MKITS].some(x=>x.k===p.kit))o.kit=p.kit;
   // v2.1：見たヒント（古いセーブにはないので、最初から出る）
   if(p.tips&&typeof p.tips==='object')for(const k of TIPK)if(p.tips[k])o.tips[k]=1;
+  // v2.1：記念パーツ・かざり（古いセーブにはないので、空から。基本のかざりは図鑑の数でもらう）
+  if(p.mem&&typeof p.mem==='object')for(const dk in MEMS){const v=clamp(p.mem[dk]|0,0,3);if(v)o.mem[dk]=v;}
+  if(p.kz&&typeof p.kz==='object')for(const id in p.kz)if(HAS(KZK,id))o.kz[id]=1;
+  if(p.ke&&typeof p.ke==='object')for(const t in KZT){const id=p.ke[t];if(typeof id==='string'&&o.kz[id]&&KZK[id].t===t)o.ke[t]=id;}
+  kzBasic(o,null,true);
   return o;
+
 }
 function normSave(d){
   if(!d||typeof d!=='object'||!Array.isArray(d.profiles))return null;
@@ -960,7 +1039,9 @@ const DEFP={body:{b:'body_std',r:0,roll:1,lvl:1,c:0},arm:{b:'arm_std',r:0,roll:1
 const capOf=it=>RAR[it.r].cap;
 const colOf=it=>it?clamp(it.c|0,0,PCOL.length-1):0;
 const colHex=it=>PCOL[colOf(it)].hex;
-const colDot=c=>`<span class="cdot ${c?'':'none'}" style="background:${PCOL[c].css}" title="${PCOL[c].name}"></span>`;
+const colDot=c=>`<span class="cdot ${c===GOLD?'gold':c?'':'none'}" style="background:${PCOL[c].css}" title="${PCOL[c].name}"></span>`;
+/* 色の説明（ゴールドはどの色にも数える） */
+const colNoteTxt=sc=>sc===GOLD?'色そろえでは、どの色にも数える':sc?`2つで ${PCOL[sc].two}・3つで ${ELEM[PCOL[sc].el].name}`:'そろえボーナスなし・性能 +6%';
 /* アームの攻撃の値（種類の基本値＋パーツの上書き） */
 function armConf(b,lvl){
   const P=PARTS[b]&&PARTS[b].slot==='arm'?PARTS[b]:PARTS.arm_std,A=Object.assign({kind:P.kind},ARMK[P.kind],P.ak||{});
@@ -994,9 +1075,22 @@ const evoCount=lvl=>EVO_LV.filter(v=>(lvl|0)>=v).length;
 /* 次の節目（上限レベルまでに届くものだけ） */
 function evoNext(it){if(!it||slotOf(it)!=='arm')return null;const cap=capOf(it),k=evoCount(it.lvl),lv=EVO_LV[k];if(lv==null||lv>cap)return null;const e=evoOf(it.b)[k];return e?{lv,t:e.t,left:lv-it.lvl}:null;}
 function quality(it){return RAR[it.r].mul*it.roll*(1+BAL.lvStep*(it.lvl-1))*(colOf(it)?1:NOCOL_MUL);}
+/* アームの試し見のバー（射程・範囲・連射を5段階）。A=armConf の値（進化した特性も入る） */
+function armScore(A){
+  const lv=(v,th)=>1+th.filter(x=>v>=x).length;
+  let rg,ar,rt;
+  switch(A.kind){
+    case 'ram':rg=lv(3.96*(A.dd||1)+(A.slam?1.2*(A.slamR||1):0),[3.2,4.8,8,12]);ar=Math.min(5,1+(A.trail?1:0)+(A.slam?2:0)+(A.pierce?1:0));rt=lv((A.dash2?1.6:1)/(1.1*(A.dcd||1)),[.8,1.3,2.2,3.5]);break;
+    case 'sword':{const n=A.combo||3;rg=lv(Math.max(A.rad,A.wave?7.5:0),[3.2,4.8,8,12]);ar=lv(A.rad*Math.min(1.6,A.arc),[3.2,3.9,4.8,5.6]);rt=lv(n/(A.gap*(n-1)+A.end),[.8,1.3,2.2,3.5]);break;}
+    case 'hammer':rg=lv(A.r1*(A.dbl?1.2:1),[3.2,4.8,8,12]);ar=Math.min(5,1+lv(A.r1*(A.dbl?1.15:1),[4,5.5,6.5]));rt=lv((A.tap?1.5:1)/(A.full+A.cd),[.8,1.3,2.2,3.5]);break;
+    default:rg=lv(A.kind==='shotgun'?A.range*.8:A.range,[3.2,4.8,8,12]);
+      ar=lv((A.kind==='homing'?(A.n||1)*.5:(A.n||1)*.6+(A.spread||0)*1.5)+(A.pierce?1.5:0)+(A.boom?1:0),[1.2,2.2,3.4,4.6]);rt=lv(1/A.cd,[.8,1.3,2.2,3.5]);
+  }
+  return {rg,ar,rt};
+}
 function partStats(it){
   const P=PARTS[it.b],Q=quality(it),o={};
-  if(P.slot==='body'){o.hp=Math.round(P.hp*Q);o.wt=P.wt;o.spd=P.spd*(1+(Q-1)*.1);o.cd=P.cd/(1+(Q-1)*.15);o.dd=P.dd;o.air=P.air;}
+  if(P.slot==='body'){o.hp=Math.round(P.hp*Q);o.wt=P.wt;o.spd=P.spd*(1+(Q-1)*.1);o.cd=P.cd/(1+(Q-1)*.15);o.dd=P.dd;o.air=P.air;o.lava=P.lava|0;}
   if(P.slot==='arm'){o.pow=Math.round(P.pow*Q*10)/10;o.kb=P.kb;o.kind=P.kind;}
   if(P.slot==='acc'){o.fx=P.fx;o.v=Q*(P.q||1);}
   return o;
@@ -1034,7 +1128,9 @@ function itemLine(it){
 }
 /* 色そろえ：装備中の色を数える。2つで能力アップ、3つで属性攻撃 */
 function colorSet(items){
-  const n={};for(const it of items){const c=colOf(it);if(c)n[c]=(n[c]||0)+1;}
+  const n={};let g=0;for(const it of items){const c=colOf(it);if(c===GOLD)g++;else if(c)n[c]=(n[c]||0)+1;}
+  /* ゴールド（記念パーツの金色版）は、どの色にも数える：いちばん多い色に足す */
+  if(g){let b=0,bn=0;for(const k in n)if(n[k]>bn){bn=n[k];b=+k;}if(b)n[b]+=g;}
   let c2=0,c3=0;for(const k in n){if(n[k]>=2)c2=+k;if(n[k]>=3)c3=+k;}
   return {n,c2,c3,elem:c3?PCOL[c3].el:null};
 }
@@ -1043,7 +1139,8 @@ function statsFor(prof,over){
   const get=s=>over&&(s in over)?over[s]:findItem(prof,prof.equip[s]);
   const bi=get('body')||DEFP.body,ai=get('arm')||DEFP.arm,ac=get('acc');
   const sb=partStats(bi),sa=partStats(ai);
-  const st={hp:sb.hp,wt:sb.wt,spd:sb.spd,cd:sb.cd,dd:sb.dd,air:sb.air,pow:sa.pow,kb:sa.kb,kind:sa.kind,arm:ai.b,alv:ai.lvl|0,acd:1,fx:null,v:0};
+  const st={hp:sb.hp,wt:sb.wt,spd:sb.spd,cd:sb.cd,dd:sb.dd,air:sb.air,lava:sb.lava|0,pow:sa.pow,kb:sa.kb,kind:sa.kind,arm:ai.b,alv:ai.lvl|0,acd:1,fx:null,v:0};
+
   if(ac){const s=partStats(ac);st.fx=s.fx;st.v=s.v;}
   const cs=colorSet([bi,ai,ac].filter(Boolean));
   st.c2=cs.c2;st.c3=cs.c3;st.elem=cs.elem;st.cn=cs.n;
@@ -1119,7 +1216,7 @@ const PAINT_COST={coins:0,m:{scrap:4,chip:1}};
 /* =====================================================================
    3D（three.js が届いてから作る）
    ===================================================================== */
-let THREE,renderer,scene,camera,sun,lamp,hemi,garage,turn,arenaG,decoG,gm,camLook,camPos,tmpV,showBot=null,showKey='',ready=false,wantStart=false;
+let THREE,renderer,scene,camera,sun,lamp,hemi,garage,turn,arenaG,decoG,gm,camLook,camPos,tmpV,showBot=null,showKey='',ready=false,wantStart=false,dummy=null,lineG=null;
 let mode3D='garage',wallR=10,arenaDisp=[],shake=0,off={x:0,y:0},offT={x:0,y:0},clock=0;
 const mats=new Map(),bmats=new Map(),particles=[],waves=[],deco=[],fxm=[];
 function mat(c,e){const k=c+'|'+(e||0);let m=mats.get(k);if(!m){m=new THREE.MeshToonMaterial({color:c});if(e){m.emissive=new THREE.Color(c);m.emissiveIntensity=e;}mats.set(k,m);}return m;}
@@ -1146,7 +1243,8 @@ function init3D(){
     cone:new THREE.ConeGeometry(1,1,18),tor:new THREE.TorusGeometry(1,.12,10,36),half:new THREE.TorusGeometry(1,.3,10,18,Math.PI),tire:new THREE.TorusGeometry(.5,.2,10,24),
     ring:new THREE.RingGeometry(.82,1.02,40),wave:new THREE.RingGeometry(.86,1,56),part:new THREE.BoxGeometry(.18,.18,.18),plane:new THREE.PlaneGeometry(1,1),
     tile:new THREE.BoxGeometry(T*.94,1,T*.94),circle:new THREE.CircleGeometry(1,40),gear:new THREE.TorusGeometry(.26,.1,6,8),
-    slash:new THREE.RingGeometry(.3,1,22,1,-1.31,2.62),slash2:new THREE.RingGeometry(.3,1,22,1,-1.57,3.14),wslash:new THREE.RingGeometry(.6,1,16,1,-.95,1.9)};
+    slash:new THREE.RingGeometry(.3,1,22,1,-1.31,2.62),slash2:new THREE.RingGeometry(.3,1,22,1,-1.57,3.14),wslash:new THREE.RingGeometry(.6,1,16,1,-.95,1.9),
+    hex:new THREE.CylinderGeometry(1,1,1,6),dome:new THREE.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2)};
   camLook=new THREE.Vector3(0,1,0);camPos=new THREE.Vector3(0,3,8);tmpV=new THREE.Vector3();
   buildGarage();buildDeco();
   arenaG=new THREE.Group();scene.add(arenaG);
@@ -1202,7 +1300,17 @@ function buildGarage(){
   /* つり下げランプ */
   add(gm.cyl,0x3a3650,0,5.6,0,.02,2.4,.02);add(gm.cone,0xffc531,0,4.3,0,.55,.45,.55);
   const bulb=new THREE.Mesh(gm.sphL,bmat(0xfff2c4));bulb.position.set(0,4.08,0);bulb.scale.setScalar(.16);garage.add(bulb);
+  /* 練習用の的（整備画面でアームを試すときだけ出る）。pv=ゆれる部分。赤と白の的は -x（ロボのほう）を向く */
+  dummy=new THREE.Group();dummy.position.set(DEMO.x,0,0);dummy.scale.setScalar(1.15);dummy.visible=false;garage.add(dummy);
+  add(gm.cyl,0x5a5672,0,.05,0,.5,.1,.5,true,dummy);
+  const pv=new THREE.Group();pv.position.y=.1;dummy.add(pv);dummy.pv=pv;
+  add(gm.cyl,0x9b6a43,0,.55,0,.07,1.1,.07,true,pv);
+  add(gm.sph,0xe8c97a,0,1.12,0,.42,.56,.42,true,pv);
+  add(gm.box,0xc9a55a,0,1.12,0,.86,.06,.06,true,pv);
+  for(const [r,c,x] of[[.34,0xff4d5e,-.36],[.24,0xffffff,-.385],[.12,0xff4d5e,-.405]]){const d=add(gm.cyl,c,x,1.14,0,r,.03,r,false,pv);d.rotation.z=Math.PI/2;}
+  lineG=new THREE.Group();garage.add(lineG);
 }
+
 function buildDeco(){
   decoG=new THREE.Group();scene.add(decoG);
   const mCloud=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x333333});
@@ -1238,17 +1346,117 @@ function apply3D(){
 function specOf(prof,over){
   const get=s=>over&&(s in over)?over[s]:findItem(prof,prof.equip[s]);
   const b=get('body'),a=get('arm'),ac=get('acc'),PB=PARTS[b?b.b:'body_std'];
-  // color=プレイヤーの色（頭のランプ・軌跡） bc/ac/xc=ボディ・アーム・アクセサリの色（PCOL の番号）
-  return {color:COL[prof.color],body:PB.look,booster:PB.blook,rb:b?b.r:0,bc:colOf(b),arm:a?PARTS[a.b].look:'nub',ra:a?a.r:0,ac:colOf(a),acc:ac?PARTS[ac.b].look:null,rac:ac?ac.r:0,xc:colOf(ac)};
+  // color=プレイヤーの色（頭のランプ・軌跡） bc/ac/xc=ボディ・アーム・アクセサリの色（PCOL の番号） kz=付けているかざり（'頭.マーク.柄'）
+  return {color:COL[prof.color],body:PB.look,booster:PB.blook,rb:b?b.r:0,bc:colOf(b),arm:a?PARTS[a.b].look:'nub',ra:a?a.r:0,ac:colOf(a),acc:ac?PARTS[ac.b].look:null,rac:ac?ac.r:0,xc:colOf(ac),kz:kzStr(prof)};
+}
+/* 付けているかざり（ラン中の持ち物ならそのプロフィール、オンラインの仲間なら送ってきた kz3） → 'h.m.p'（なしは空） */
+function kzOf(o){
+  if(!o)return ['','',''];
+  if(Array.isArray(o.kz3))return o.kz3;
+  const prof=o.book&&o.ke?o:o.pi>=0?save.profiles[o.pi]:null;
+  if(!prof||!prof.ke)return ['','',''];
+  return Object.keys(KZT).map(t=>{const id=prof.ke[t];return id&&prof.kz[id]&&KZK[id]&&KZK[id].t===t?id:'';});
+}
+const kzStr=o=>{const a=kzOf(o);return a.some(Boolean)?a.join('.'):'';};
+/* 送られてきたかざりの文字列を確かめる（知らないもの・枠ちがいは消す） */
+const kzClean=v=>{const a=String(v||'').slice(0,24).split('.');const r=Object.keys(KZT).map((t,i)=>{const id=a[i];return id&&HAS(KZK,id)&&KZK[id].t===t?id:'';});return r.some(Boolean)?r.join('.'):'';};
+/* ロボの見た目の要約（オンラインで送る形）と、その逆 */
+const specPack=o=>o?[o.body,o.rb|0,o.booster,o.arm,o.ra|0,o.acc||'',o.rac|0,o.bc|0,o.ac|0,o.xc|0,o.kz||'']:[];
+function specUnpack(s,color){
+  s=Array.isArray(s)?s:[];const S=v=>String(v||'').slice(0,10),C=v=>vInt(v,0,PCOL.length-1);
+  return {color:COL[vInt(color,0,3)],body:S(s[0])||'round',rb:vInt(s[1],0,RAR.length-1),booster:S(s[2])||'ring',arm:S(s[3])||'nub',ra:vInt(s[4],0,RAR.length-1),acc:S(s[5])||null,rac:vInt(s[6],0,RAR.length-1),bc:C(s[7]),ac:C(s[8]),xc:C(s[9]),kz:kzClean(s[10])};
+}
+/* ---------- かざりの見た目 ---------- */
+const texCache=new Map();
+function canvasTex(key,w,h,draw){
+  let t=texCache.get(key);
+  if(!t){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);t=new THREE.CanvasTexture(c);texCache.set(key,t);}
+  return t;
+}
+/* 星の形（2D） */
+function star2d(g,x,y,r,n,k){g.beginPath();for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,rr=i&1?r*(k||.45):r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();}
+/* 胸のマーク（丸いバッジ）。bg=地の色 */
+const MARKS={
+  b3:{bg:'#fff',draw:g=>{g.fillStyle='#ff4d8d';g.beginPath();g.moveTo(64,100);g.bezierCurveTo(10,62,30,18,64,44);g.bezierCurveTo(98,18,118,62,64,100);g.fill();}},
+  b4:{bg:'#26243a',draw:g=>{g.fillStyle='#fff';g.beginPath();g.arc(64,56,30,0,Math.PI*2);g.fill();g.fillRect(46,74,36,22);g.fillStyle='#26243a';g.beginPath();g.arc(52,56,9,0,7);g.arc(76,56,9,0,7);g.fill();g.fillRect(54,82,4,14);g.fillRect(62,82,4,14);g.fillRect(70,82,4,14);}},
+  m3:{bg:'#ffc531',draw:g=>{g.fillStyle='#6c7385';for(let i=0;i<8;i++){g.save();g.translate(64,64);g.rotate(i*Math.PI/4);g.fillRect(-9,-44,18,20);g.restore();}g.beginPath();g.arc(64,64,30,0,7);g.fill();g.fillStyle='#ffc531';g.beginPath();g.arc(64,64,12,0,7);g.fill();}},
+  m4:{bg:'#ff9a3d',draw:g=>{g.fillStyle='#3d3a52';g.beginPath();g.arc(64,70,32,0,7);g.fill();g.fillStyle='#ffc531';for(const s of[-1,1]){g.beginPath();g.moveTo(64+s*20,48);g.lineTo(64+s*40,14);g.lineTo(64+s*32,52);g.fill();}g.fillStyle='#ff5a4a';g.fillRect(44,62,14,8);g.fillRect(70,62,14,8);}},
+  p3:{bg:'#e8f7ff',draw:g=>{g.fillStyle='#3d9bff';g.beginPath();g.moveTo(64,14);g.bezierCurveTo(90,52,100,70,100,82);g.arc(64,82,36,0,Math.PI);g.bezierCurveTo(28,70,38,52,64,14);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(52,80,8,0,7);g.fill();}},
+  p4:{bg:'#2a3a6a',draw:g=>{g.fillStyle='#9b7bff';g.beginPath();g.arc(64,50,28,Math.PI,0);g.lineTo(92,62);g.lineTo(36,62);g.fill();g.strokeStyle='#9b7bff';g.lineWidth=8;g.lineCap='round';for(let i=0;i<5;i++){const x=40+i*12;g.beginPath();g.moveTo(x,62);g.quadraticCurveTo(x+(i%2?10:-10),86,x,106);g.stroke();}g.fillStyle='#fff';g.beginPath();g.arc(54,48,5,0,7);g.arc(74,48,5,0,7);g.fill();}},
+  t3:{bg:'#7a1a10',draw:g=>{g.fillStyle='#ff7a2e';g.beginPath();g.moveTo(64,10);g.bezierCurveTo(100,50,106,82,64,110);g.bezierCurveTo(22,82,30,50,50,30);g.bezierCurveTo(52,50,58,56,64,10);g.fill();g.fillStyle='#ffe14d';g.beginPath();g.moveTo(64,52);g.bezierCurveTo(84,74,82,92,64,104);g.bezierCurveTo(46,92,46,74,64,52);g.fill();}},
+  t4:{bg:'#ff6a1e',draw:g=>{g.fillStyle='#5a4038';g.fillRect(30,30,68,68);g.fillStyle='#3a2a24';g.fillRect(30,30,24,20);g.fillRect(78,74,20,24);g.fillStyle='#ffe14d';g.fillRect(42,56,14,10);g.fillRect(72,56,14,10);g.fillStyle='#ff6a1e';g.fillRect(48,82,32,6);}},
+  s3:{bg:'#3d7bff',draw:g=>{g.fillStyle='#ffe14d';star2d(g,64,66,46,5,.45);}},
+  s4:{bg:'#14204a',draw:g=>{g.strokeStyle='#9be7ff';g.lineWidth=6;g.beginPath();g.ellipse(64,64,46,18,.5,0,7);g.stroke();g.beginPath();g.ellipse(64,64,46,18,-.5,0,7);g.stroke();g.fillStyle='#7be0ff';g.beginPath();g.arc(64,64,20,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(58,58,7,0,7);g.fill();}}
+};
+function markTex(id){const M0=MARKS[id];return canvasTex('mk'+id,128,128,g=>{g.fillStyle='#1d1b2e';g.beginPath();g.arc(64,64,64,0,7);g.fill();g.fillStyle=M0.bg;g.beginPath();g.arc(64,64,58,0,7);g.fill();g.save();g.beginPath();g.arc(64,64,58,0,7);g.clip();M0.draw(g);g.restore();});}
+/* 塗装の柄（ボディに重ねる透明な絵）。metal=光る塗装（tint=色み e=光る強さ） */
+const PAINTS={
+  b5:{draw:(g,w,h)=>{g.fillStyle='rgba(255,255,255,.9)';for(let y=0;y<4;y++)for(let x=0;x<8;x++){g.beginPath();g.arc(16+x*32+(y&1)*16,16+y*32,7,0,7);g.fill();}}},
+  m5:{draw:(g,w,h)=>{g.fillStyle='rgba(29,27,46,.55)';for(let y=8;y<h;y+=26)g.fillRect(0,y,w,11);}},
+  p5:{draw:(g,w,h)=>{g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=6;for(let y=14;y<h;y+=28){g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,y+Math.sin(x/w*Math.PI*8)*6);g.stroke();}}},
+  t5:{draw:(g,w,h)=>{const R=rngOf(77);const cs=['rgba(70,90,50,.75)','rgba(40,50,30,.7)','rgba(130,110,70,.7)'];for(let i=0;i<46;i++){g.fillStyle=cs[i%3];g.beginPath();g.ellipse(R()*w,R()*h,10+R()*18,6+R()*10,R()*3,0,7);g.fill();}}},
+  s5:{draw:(g,w,h)=>{const R=rngOf(31);for(let i=0;i<26;i++){g.fillStyle=i%3?'rgba(255,240,140,.95)':'rgba(255,255,255,.95)';star2d(g,R()*w,8+R()*(h-16),5+R()*5,5,.45);}}},
+  mh1:{metal:true,tint:0xc8642a,e:.08,draw:(g,w,h)=>{const R=rngOf(9);for(let i=0;i<60;i++){g.fillStyle=`rgba(${150+R()*60|0},${70+R()*30|0},20,${.35+R()*.4})`;g.beginPath();g.ellipse(R()*w,R()*h,3+R()*9,2+R()*6,R()*3,0,7);g.fill();}}},
+  ph1:{metal:true,tint:0x38e0ff,e:.18,draw:(g,w,h)=>{g.fillStyle='rgba(255,255,255,.55)';const R=rngOf(5);for(let i=0;i<30;i++){g.beginPath();g.arc(R()*w,R()*h,2+R()*4,0,7);g.fill();}}},
+  th1:{metal:true,tint:0x3a1a10,e:.05,glow:true,draw:(g,w,h)=>{g.strokeStyle='rgba(255,120,30,.95)';g.lineWidth=4;const R=rngOf(13);for(let i=0;i<16;i++){g.beginPath();let x=R()*w,y=R()*h;g.moveTo(x,y);for(let k=0;k<5;k++){x+=(R()-.5)*40;y+=(R()-.5)*26;g.lineTo(x,y);}g.stroke();}}},
+  sh2:{metal:true,tint:0xffffff,e:.2,draw:(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);['#ff4d5e','#ffc531','#2ed39a','#3d7bff','#9b5cff','#ff4d5e'].forEach((c,i)=>gr.addColorStop(i/5,c));g.globalAlpha=.72;g.fillStyle=gr;g.fillRect(0,0,w,h);}}
+};
+const kzMats=new Map();
+function kzMat(key,make){let m=kzMats.get(key);if(!m){m=make();kzMats.set(key,m);}return m;}
+/* かざりをロボに付ける（buildRobo の中から）。o=見た目の要約 L=胴体の寸法 */
+function drawKz(o,L,rig,add,bodies,vy,own){
+  const [h,mk,pt]=String(o.kz||'').split('.');
+  /* 塗装の柄：ボディと同じ形を少し大きくして、透明な絵を重ねる。メタリックはボディを光る材質にする */
+  if(pt&&PAINTS[pt]){
+    const P=PAINTS[pt],tex=canvasTex('pt'+pt,256,128,P.draw);
+    if(P.metal){const base=new THREE.Color(PCOL[o.bc|0].hex).lerp(new THREE.Color(P.tint),.45);
+      const mm=new THREE.MeshPhongMaterial({color:base,specular:0xffffff,shininess:110,emissive:new THREE.Color(P.tint),emissiveIntensity:P.e});own.push(mm);
+      for(const b of bodies)b.material=mm;}
+    const sm=kzMat('pt'+pt,()=>P.glow?new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}):new THREE.MeshToonMaterial({map:tex,transparent:true,depthWrite:false}));
+    for(const b of bodies){const s=new THREE.Mesh(b.geometry,sm);s.position.copy(b.position);s.rotation.copy(b.rotation);s.scale.copy(b.scale).multiplyScalar(1.025);rig.add(s);}
+  }
+  /* 胸のマーク */
+  if(mk&&MARKS[mk]){
+    const m=kzMat('mk'+mk,()=>new THREE.MeshBasicMaterial({map:markTex(mk),transparent:true}));
+    const e=new THREE.Mesh(gm.circle,m);e.scale.setScalar(.2);
+    const ELL={round:[.7,.7,0],egg:[.6,.78,.06],tank:[.82,.68,0],dome:[.68,.72,.08]}[o.body];
+    if(ELL){const y=-.2+ELL[2],k=(y-ELL[2])/ELL[1];e.position.set(0,y,ELL[0]*Math.sqrt(Math.max(0,1-k*k))+.015);e.rotation.x=Math.asin(clamp(-k*.9,-1,1));}
+    else e.position.set(0,-.2,o.body==='golem'?.565:.535);
+    rig.add(e);
+  }
+  if(!h)return;
+  const T=L.top,gold=mat(0xffc531,.35),dk=mat(0x3a3650);
+  switch(h){
+    case 'b1':{const c=add(gm.cyl,mat(0x8f97a8),0,T-.1,L.fz*.6+.12,.15,.14,.15);c.rotation.x=1.1;const l=add(gm.cyl,bmat(0xfff36a),0,T-.14,L.fz*.6+.2,.12,.03,.12);l.rotation.x=1.1;break;}
+    case 'b2':for(const s of[-1,1]){const e=add(gm.cone,mat(0x6c6880),s*.26,T+.02,0,.12,.28,.08);e.rotation.z=-s*.35;const i=add(gm.cone,mat(0xff9fc0),s*.25,T+.0,.04,.07,.18,.03);i.rotation.z=-s*.35;}break;
+    case 'm1':for(const s of[-1,1]){const g=new THREE.Group();g.position.set(s*.3,T-.05,0);g.rotation.z=-s*.45;rig.add(g);
+      mesh(gm.cyl,mat(0x6c7385),0,.2,0,.07,.4,.07,g);const hx=mesh(gm.hex,mat(0xa9b1c2,.1),0,.43,0,.16,.12,.16,g);hx.rotation.y=.3;}break;
+    case 'm2':{add(gm.dome,mat(0xffc531),0,T-.3,0,.64,.44,.64);add(gm.cyl,mat(0xf0b000),0,T-.3,.08,.72,.04,.72);add(gm.cyl,bmat(0xfff6c0),0,T-.05,.48,.09,.04,.09).rotation.x=Math.PI/2;break;}
+    case 'mh2':for(const s of[-1,1]){const c=add(gm.cone,gold,s*.44,T+.06,.08,.15,.6,.15);c.rotation.z=-s*.55;}break;
+    case 'p1':{const f=add(gm.cone,mat(0x38b6d8,.1),0,T+.12,-.12,.04,.5,.34);f.rotation.x=-.35;break;}
+    case 'p2':{const sm=mat(0xff9a3d);add(gm.cyl,sm,.34,T-.05,-.05,.05,.6,.05);const t=add(gm.cyl,sm,.34,T+.27,.05,.05,.22,.05);t.rotation.x=Math.PI/2;add(gm.cyl,mat(0x3a3650),.34,T+.27,.17,.07,.03,.07).rotation.x=Math.PI/2;break;}
+    case 'ph2':{const r=add(gm.tor,mat(0xe8e4f0,.2),0,T+.02,0,.27,.27,.8);r.rotation.x=Math.PI/2;for(let k=0;k<7;k++){const a=k/7*Math.PI*2;add(gm.sphL,mat(0xffffff,.35),Math.sin(a)*.27,T+.06,Math.cos(a)*.27,.055,.055,.055);}add(gm.sphL,mat(0xfff0f8,.5),0,T+.16,.27,.085,.085,.085);break;}
+    case 't1':for(const s of[-1,1]){const c=add(gm.cone,mat(0xff4d5e),s*.28,T+.05,.12,.1,.38,.1);c.rotation.z=-s*.35;}break;
+    case 't2':{const g=new THREE.Group();g.position.set(0,T-.12,L.fz*.55);g.rotation.x=-.75;rig.add(g); // 上にはね上げた溶接マスク
+      mesh(gm.box,mat(0x4a4660),0,0,.18,.7,.4,.07,g);mesh(gm.box,bmat(0x38c8ff),0,.02,.22,.5,.12,.02,g);for(const s of[-1,1])mesh(gm.cyl,mat(0x8f97a8),s*.36,0,0,.06,.06,.06,g).rotation.z=Math.PI/2;break;}
+    case 'th2':for(let k=0;k<5;k++){const z=.3-k*.2,c=add(gm.cone,mat(k&1?0xffe14d:0xff6a1e,.7),0,T+.12-k*.06,z,.15,.6-k*.04,.15);c.rotation.x=-.45-k*.18;c.castShadow=false;}break;
+    case 's1':{const r=add(gm.tor,bmat(0xfff2a8),0,T+.55,0,.26,.26,.7);r.rotation.x=Math.PI/2-.45;r.castShadow=false;break;}
+    case 's2':{add(gm.cyl,mat(0xdfe3ea),-.3,T+.05,-.05,.04,.4,.04);const d=add(gm.cone,mat(0x8fb0d8,.1),-.3,T+.32,-.05,.3,.14,.3);d.rotation.set(Math.PI+.6,0,.35);add(gm.sphL,bmat(0xff4d5e),-.36,T+.42,.06,.06,.06,.06);break;}
+    case 'sh1':{add(gm.cyl,gold,0,T+.05,0,.3,.16,.3);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;add(gm.cone,gold,Math.sin(a)*.27,T+.2,Math.cos(a)*.27,.05,.14,.05);}add(gm.sphL,bmat(0xff4d5e),0,T+.06,.3,.05,.05,.05);break;}
+    case 'sh3':for(const s of[-1,1])for(let k=0;k<3;k++){const w=add(gm.box,wmat(k?0xfff6c8:0xfff2a8),s*(L.bw*.7+.4),.32+k*.16,-L.bw*.7,.85-k*.16,.06,.22);w.rotation.set(0,s*.3,s*(.25+k*.32));w.castShadow=false;}break;
+
+  }
 }
 function buildRobo(o){
   const root=new THREE.Group(),rig=new THREE.Group();root.add(rig);
   const L=LOOK[o.body]||LOOK.round,own=[],flames=[],glows=[];
   let bodyMat;
-  if(o.foe){bodyMat=new THREE.MeshToonMaterial({color:o.color});own.push(bodyMat);}else bodyMat=mat(PCOL[o.bc|0].hex,o.rb>=2?.12*(o.rb-1):0);
+  // ゴールド（記念パーツの金色版）は少し光る
+  if(o.foe){bodyMat=new THREE.MeshToonMaterial({color:o.color});own.push(bodyMat);}else bodyMat=(o.bc|0)===GOLD?mat(PCOL[GOLD].hex,.3):mat(PCOL[o.bc|0].hex,o.rb>=2?.12*(o.rb-1):0);
   const dark=mat(0x22203a),tr=k=>mat(RAR[k||0].trim,k>=2?.35:0),fire=bmat(0xffa040);
   // パーツの色で塗る。無色はレア度の色（ふち取りと同じ）
-  const armM=o.ac?mat(PCOL[o.ac].hex,o.ra>=2?.25:0):tr(o.ra),accM=o.xc?mat(PCOL[o.xc].hex,o.rac>=2?.25:0):tr(o.rac);
+  const pm=(c,r)=>c===GOLD?mat(PCOL[GOLD].hex,.4):mat(PCOL[c].hex,r>=2?.25:0);
+  const armM=o.ac?pm(o.ac,o.ra):tr(o.ra),accM=o.xc?pm(o.xc,o.rac):tr(o.rac);
   const glowC=o.ac?PCOL[o.ac].hex:0x7be0ff;
   const add=(geo,m,x,y,z,sx,sy,sz,p)=>mesh(geo,m,x,y,z,sx,sy,sz,p||rig);
   const bodies=[];
@@ -1258,9 +1466,12 @@ function buildRobo(o){
     case 'box':B(gm.box,0,0,0,1.18,1.06,1.04);add(gm.box,tr(o.rb),0,-.24,0,1.24,.14,1.1);add(gm.box,tr(o.rb),0,.56,-.05,.6,.08,.5);break;
     case 'tank':B(gm.sph,0,0,0,.84,.68,.82);add(gm.tor,tr(o.rb),0,-.3,0,.74,.74,.8).rotation.x=Math.PI/2;add(gm.box,tr(o.rb),0,.12,-.72,.7,.46,.2);break;
     case 'dome':B(gm.sph,0,.08,0,.68,.72,.68);add(gm.cyl,tr(o.rb),0,-.34,0,.6,.24,.6);{const f=add(gm.box,tr(o.rb),0,.62,-.3,.06,.36,.44);f.rotation.x=-.5;}break;
+    case 'golem':B(gm.box,0,0,0,1.26,1.08,1.1);add(gm.box,tr(o.rb),0,-.26,0,1.32,.14,1.16); // ゴーレムハート：岩のかたまりと、光る溶岩のひび
+      for(const [x,y,z,sz] of[[-.5,.48,-.2,.3],[.48,.44,.05,.26],[.05,.56,-.4,.28],[-.42,-.05,.5,.2],[.5,-.08,-.45,.22]])add(gm.box,mat(0x3a2a24),x,y,z,sz,sz*.8,sz).rotation.set(.4,.7,.2);
+      for(const [x,z] of[[-.34,.56],[.34,.56],[0,-.56],[.64,0],[-.64,0]]){const c=add(gm.box,mat(0xff6a1e,.85),x,.02,z,Math.abs(x)>.6?.04:.06,.5,Math.abs(x)>.6?.06:.04);c.castShadow=false;}break;
     default:B(gm.sph,0,0,0,.7,.7,.7);if(!o.foe)add(gm.tor,tr(o.rb),0,-.12,0,.7,.7,.5).rotation.x=Math.PI/2;
   }
-  const vy=o.body==='egg'?.1:o.body==='box'?.05:0;
+  const vy=o.body==='egg'?.1:o.body==='box'||o.body==='golem'?.05:0;
   add(gm.sph,dark,0,.14+vy,L.fz,.45,.28,.25);
   const eyes=new THREE.Group();eyes.position.set(0,.16+vy,L.fz+.235);rig.add(eyes);
   for(const s of[-1,1]){const e=mesh(gm.sphL,o.foe?bmat(0xff5a4a):bmat(0xffffff),s*.16,0,0,.056,.1,.04,eyes);if(o.foe)e.rotation.z=s*.6;}
@@ -1282,6 +1493,12 @@ function buildRobo(o){
     const g=new THREE.Group();g.position.set(s*(L.bw+.06),-.06,.08);rig.add(g);arms.push(g);
     switch(o.arm){
       case 'glove':{const st=add(gm.cyl,dark,s*.1,0,0,.05,.26,.05,g);st.rotation.z=Math.PI/2;add(gm.sph,armM,s*.26,0,.1,.24,.22,.26,g);add(gm.tor,o.ac?tr(o.ra):mat(0xff4d5e),s*.26,0,-.06,.17,.17,.6,g);break;}
+      /* ドカボナックル：大きなこぶしに金のトゲ */
+      case 'knuckle':{const st=add(gm.cyl,dark,s*.1,0,0,.06,.26,.06,g);st.rotation.z=Math.PI/2;add(gm.sph,armM,s*.3,0,.12,.31,.28,.33,g);
+        for(const q of[-1,0,1]){const c=add(gm.cone,mat(0xffc531,.25),s*.3+q*.12,.12,.36,.05,.16,.05,g);c.rotation.x=1.1;}add(gm.tor,tr(o.ra),s*.3,0,-.1,.22,.22,.7,g);break;}
+      /* クラーケンウィップ：しなる触手 */
+      case 'whip':{add(gm.sph,armM,s*.06,0,0,.15,.15,.15,g);for(let q=0;q<6;q++){const r=.1-q*.012;add(gm.sph,armM,s*(.08+q*.03),Math.sin(q*1.1)*.06,.2+q*.15,r,r,r*1.35,g);}
+        const tip=add(gm.sphL,bmat(glowC),s*.26,Math.sin(6.6)*.06,1.1,.055,.055,.055,g);tip.castShadow=false;break;}
       case 'drill':{add(gm.sph,dark,s*.05,0,0,.14,.14,.14,g);const c=add(gm.cone,armM,s*.07,0,.34,.16,.56,.16,g);c.rotation.x=Math.PI/2;
         for(const zz of[.2,.34])add(gm.tor,dark,s*.07,0,zz,.12-(zz-.2)*.4,.12-(zz-.2)*.4,.4,g);break;}
       case 'hammer':case 'hammer2':{const big=o.arm==='hammer2'?1.3:1;const st=add(gm.cyl,dark,s*.08,0,.18,.05,.46,.05,g);st.rotation.x=Math.PI/2;const hd=add(gm.cyl,armM,s*.08,0,.46,.2*big,.44*big,.2*big,g);hd.rotation.z=Math.PI/2;
@@ -1327,7 +1544,9 @@ function buildRobo(o){
     const orb=new THREE.Mesh(gm.sphL,coreM);orb.scale.setScalar(.36);orb.position.set(0,.1,L.fz-.05);rig.add(orb);
     for(let k=0;k<2;k++){const r=add(gm.tor,mat(0x9be7ff,.4),0,0,0,1.05+k*.18,1.05+k*.18,.6,core);r.rotation.x=k?Math.PI/2:0;r.rotation.y=k*.8;}}
   if(o.rb>=2)glows.push(...bodies);
+  if(o.kz&&!o.foe)drawKz(o,L,rig,add,bodies,vy,own);
   scene.add(root);
+
   return {root,rig,eyes,bulbMat,hover,bodies,bodyMat,own,flames,arms,pulse,glows,punch:0,blink:2,prop,plate,core,coreM,form:1};
 }
 function disposeRobo(b){if(!b)return;if(b.root.parent)b.root.parent.remove(b.root);for(const m of b.own)m.dispose();}
@@ -1504,15 +1723,25 @@ function createOk(){
 }
 
 /* ---------- ガレージ（図鑑とプロフィール） ---------- */
-function colorLegend(){return `<div class="clegend">${PCOL.slice(1).map((c,i)=>`<span>${colDot(i+1)}<b>${c.name}</b></span><span>2つ：${c.two}</span><span>3つ：<b>${ELEM[c.el].name}</b> ${ELEM[c.el].desc}</span>`).join('')}</div>`;}
+function colorLegend(){return `<div class="clegend">${PCOL.slice(1,NCOL).map((c,i)=>
+`<span>${colDot(i+1)}<b>${c.name}</b></span><span>2つ：${c.two}</span><span>3つ：<b>${ELEM[c.el].name}</b> ${ELEM[c.el].desc}</span>`).join('')}</div>`;}
 /* 入手方法のヒント（ふつうのドロップでは出ないパーツ） */
 function srcHint(P){return P.src==='fuse'?'特殊合成で作る':P.src==='rare'?`レアドロップ：${FOES[P.foe].name}`:P.src==='chest'?'宝箱でしか出ない':'';}
+/* 記念パーツ（図鑑のいちばん上）。まだのものは「？？？」 */
+function memHtml(p){
+  return `<h3 style="margin-top:10px">記念パーツ ${Object.keys(MEMS).filter(dk=>memBits(p,dk)).length}/${Object.keys(MEMS).length}</h3>`+Object.keys(MEMS).map(dk=>{
+    const b=MEMS[dk],P=memPart(b),D=DUNS.find(d=>d.k===dk),v=memBits(p,dk),sl=P.slot==='pet'?'ペット':SLOTS.find(s=>s.k===P.slot).name;
+    if(!v)return `<div class="memc unk"><span class="sil">？</span><span><b>？？？</b><small>${D.name}のラスボスを はじめて たおすと載る（${sl}）</small></span></div>`;
+    const use=P.slot==='pet'?'ペットの枠ができたら使えるよ（いまは図鑑に載るだけ）':'出発キットで選べる（ノーマルから）。闇市にレジェンドで並ぶことも';
+    return `<div class="memc"><span class="sil on" style="background:${v&2?'#e0a800':'#d46a00'}">${sl[0]}</span><span><b>${P.name}</b>${v&2?' <span class="gtag">金色版も！</span>':''}<small>${P.desc}</small><small><b>${use}</b>${v&2?'。金色版はゴールド（色そろえでどの色にも数える）':''}</small></span></div>`;
+  }).join('');
+}
 function bookHtml(p){
   let rows='';
   for(const s of SLOTS){
     rows+=`<b style="grid-column:1/-1;margin-top:6px">${s.name}</b>`;
-    for(const k of Object.keys(PARTS).filter(k=>PARTS[k].slot===s.k)){
-      const P=PARTS[k],rg=rRange(k),got=RAR.map((R,r)=>PCOL.map((c,ci)=>!!p.book[bookKey(k,r,ci)])),any=got.some(a=>a.some(Boolean)),h=srcHint(P);
+    for(const k of Object.keys(PARTS).filter(k=>PARTS[k].slot===s.k&&PARTS[k].src!=='mem')){
+      const P=PARTS[k],rg=rRange(k),got=RAR.map((R,r)=>PCOL.slice(0,NCOL).map((c,ci)=>!!p.book[bookKey(k,r,ci)])),any=got.some(a=>a.some(Boolean)),h=srcHint(P);
       rows+=`<span>${any?P.name:P.src?'？':'？？？'} <span style="font-size:11px;color:#6a6478">★${P.tier}</span>${h?`<small class="bsrc">${h}</small>`:''}</span>`+
         got.map((a,r)=>r<rg[0]||r>rg[1]?'<span class="bcx">—</span>':`<span class="bc2" style="--rc:${RAR[r].css}" title="${RAR[r].name}">${a.map((on,ci)=>`<i style="background:${on?PCOL[ci].css:'transparent'}"></i>`).join('')}</span>`).join('');
     }
@@ -1530,9 +1759,9 @@ function bpHtml(p){
 }
 function kitHtml(p){
   const n=bookCount(p),cur=kitOf(p);
-  return KITS.map(K=>{const open=n>=K.need,sel=cur.k===K.k;
+  return [...KITS,...MKITS.filter(K=>kitOpen(p,K))].map(K=>{const open=kitOpen(p,K),sel=cur.k===K.k,kc=K.mem?K.p.find(q=>PARTS[q[0]].src==='mem')[1]:K.p[0][1];
     return `<button class="mcard ${open?'':'lock'} ${sel?'kitsel':''}" data-k="kit${K.k}" data-act="kit" data-m="${K.k}" ${open?'':'disabled'}>
-      <span class="ic" style="background:${open?(K.p[0][1]?PCOL[K.p[0][1]].css:'#8a90a2'):'#9a94a6'}">${sel?'✔':'キ'}</span>
+      <span class="ic" style="background:${open?(kc===GOLD?'linear-gradient(135deg,#fff3b0,#ffc531 45%,#c98a00)':kc?PCOL[kc].css:'#8a90a2'):'#9a94a6'}">${sel?'✔':K.mem?'記':'キ'}</span>
       <span><b>${K.name}</b><br><span class="d">${K.desc}</span></span>
       <span class="r">${open?(sel?'<span class="ok">これで出発</span>':'えらぶ'):`図鑑 ${K.need} で解放<br>（いま ${n}）`}</span></button>`;}).join('');
 }
@@ -1542,14 +1771,16 @@ function renderGarage(){
     $('gaChip').style.background=CSS[p.color];$('gaName').textContent=p.name;
     const mine=p.dun.mine;
     $('gaSub').textContent=`図鑑 ${bookCount(p)}/${BOOK_N()}・坑道クリア ${mine?mine.n:0}回・挑戦 ${p.runs}回`;
-    const tabs=[['book','パーツ図鑑'],['bp','合成図鑑'],['kit','出発キット'],['color','色のひみつ'],['rec','記録']];
+    const tabs=[['book','パーツ図鑑'],['bp','合成図鑑'],['kit','出発キット'],['kz','かざり'],['color','色のひみつ'],['rec','記録']];
+    if(Object.keys(p.mem||{}).length||Object.keys(p.kz||{}).length)tip('kazari');
     $('gaTabs').innerHTML=tabs.map(([k,n])=>`<button class="btn ${ui.gaTab===k?'sel':''}" data-k="ga${k}" data-act="gatab" data-m="${k}">${n}</button>`).join('');
     let h='';
     const nm=(p.bpm|0)<BP_MS.length?`図鑑が ${BP_MS[p.bpm|0]} 種類になると設計図がもらえる（いま ${bookCount(p)}）`:'図鑑ボーナスの設計図はぜんぶもらった！';
-    if(ui.gaTab==='book')h=`<div class="info"><h3>パーツ図鑑 ${bookCount(p)}/${BOOK_N()}</h3><p>ダンジョンで手に入れたパーツが、レア度（ノーマル・レア・エピック・レジェンド）と色ごとに記録されます。持ち物はダンジョンが終わるとリセットされますが、図鑑はずっと残ります。「？」のパーツは、ふつうには出ない特別なパーツ。<br><b>${nm}</b></p>${bookHtml(p)}</div>`;
+    if(ui.gaTab==='book')h=`<div class="info"><h3>パーツ図鑑 ${bookCount(p)}/${BOOK_N()}</h3><p>ダンジョンで手に入れたパーツが、レア度（ノーマル・レア・エピック・レジェンド）と色ごとに記録されます。持ち物はダンジョンが終わるとリセットされますが、図鑑はずっと残ります。「？」のパーツは、ふつうには出ない特別なパーツ。<br><b>${nm}</b></p>${memHtml(p)}<h3 style="margin-top:10px">パーツ</h3>${bookHtml(p)}</div>`;
+    else if(ui.gaTab==='kz')h=kzHtml(p);
     else if(ui.gaTab==='bp')h=`<div class="info"><h3>合成図鑑 ${RECIPES.filter(R=>p.bp[R.id]).length}/${RECIPES.length}</h3><p>特殊合成のレシピ（設計図）。ベース＋素材で特別なパーツができます。できるパーツはベースと同じ枠・ベースの色。設計図は宝箱・撃破ミッション・強敵・ボス・図鑑ボーナスで手に入り、知らない組み合わせでも合成すれば載ります。1度載ったレシピはずっと残ります。<br><b>${nm}</b></p>${bpHtml(p)}</div>`;
-    else if(ui.gaTab==='kit')h=`<div class="info"><h3>出発キット</h3><p>ダンジョンに出発するときのパーツ。パーツ図鑑の登録数が増えると、スターターキットが選べるようになります。</p></div><div class="mlist" style="margin-top:8px">${kitHtml(p)}</div>`;
-    else if(ui.gaTab==='color')h=`<div class="info"><h3>パーツの色</h3><p>パーツには6つの色か無色が付きます。同じ色のパーツを2つ装備すると能力アップ、3つそろえると攻撃に属性が付きます。無色はそろわない代わりに性能が少し高い。</p>${colorLegend()}</div>`;
+    else if(ui.gaTab==='kit')h=`<div class="info"><h3>出発キット</h3><p>ダンジョンに出発するときのパーツ。パーツ図鑑の登録数が増えると、スターターキットが選べるようになります。ラスボスをたおして記念パーツが図鑑に載ると、その記念パーツのキット（ノーマルから）も選べます。</p></div><div class="mlist" style="margin-top:8px">${kitHtml(p)}</div>`;
+    else if(ui.gaTab==='color')h=`<div class="info"><h3>パーツの色</h3><p>パーツには6つの色か無色が付きます。同じ色のパーツを2つ装備すると能力アップ、3つそろえると攻撃に属性が付きます。無色はそろわない代わりに性能が少し高い。記念パーツの金色版（${colDot(GOLD)}ゴールド）は、どの色にも数えます。</p>${colorLegend()}</div>`;
     else h=`<div class="info"><h3>ダンジョンの記録</h3>${DUNS.map(d=>{const r=p.dun[d.k],open=dunOpen(p,d);
       const rh=p.dunh&&p.dunh[d.k];
       return `<p><b>${d.name}</b>（${d.floors}階）：${!open?'まだ入れません（'+d.needText+'）':r?`クリア ${r.n}回・最高 ${r.best}F${r.n?'・最速 '+fmtT(r.t):''}`:'まだ挑戦していません'}${p.hard[d.k]?`<br>　<b>むずかしい</b>：${rh?`クリア ${rh.n}回・最高 ${rh.best}F${rh.n?'・最速 '+fmtT(rh.t):''}`:'まだ挑戦していません'}`:''}</p>`;}).join('')}
@@ -1558,6 +1789,20 @@ function renderGarage(){
   });
 }
 
+/* かざりのタブ：ダンジョンごとの集まり具合と、付けかえ（同じ枠は1つ。付けているものを押すと外す） */
+function kzHtml(p){
+  const eq=kzOf(p),eqN=Object.keys(KZT).map((t,i)=>`${KZT[t]}：${eq[i]?KZK[eq[i]].n:'なし'}`).join('・');
+  const item=z=>{const own=!!p.kz[z.id],on=own&&eq.includes(z.id);
+    return own?`<button class="kzb ${z.hd?'hd':''} ${on?'sel':''}" data-k="kz${z.id}" data-act="kz" data-m="${z.id}"><span class="kt">${KZT[z.t]}${on?'・つけてる':''}</span>${z.n}${on?' ✔':''}</button>`
+      :`<button class="kzb unk" disabled><span class="kt">${KZT[z.t]}</span>？？？</button>`;};
+  const grp=(L,title,note)=>{const n=L.filter(z=>p.kz[z.id]).length;
+    return `<div class="kzg"><div class="kzh"><b>${title}</b><span>${L.length}種中${n}種${n===L.length?' <span class="cmp">コンプリート！</span>':''}</span></div>${note?`<div class="note" style="margin:0">${note}</div>`:''}<div class="kzl">${L.map(item).join('')}</div></div>`;};
+  const bn=bookCount(p),nx=KZ_BASIC_MS.find(m=>m>bn);
+  let h=`<div class="info"><h3>かざり</h3><p>ロボの見た目を変える「かざり」。能力は変わりません。ラスボスをたおすたびに、そのダンジョンのかざりが1つ手に入ります（まだ持っていないものから。たおしたときに近くにいた人それぞれに）。<b>むずかしい</b>には、もっと目立つかざりがあります。付けたかざりは、オンラインの仲間にも見えます。</p><p><b>いま付けている</b>　${eqN}</p></div>`;
+  h+=grp(KZ.filter(z=>z.d==='base'),'きほんのかざり',nx?`図鑑の登録数のごほうび（つぎは図鑑 ${nx} で。いま ${bn}）`:'図鑑の登録数のごほうび（ぜんぶもらった！）');
+  for(const d of DUNS){h+=grp(kzLine(d.k,0),d.name);h+=grp(kzLine(d.k,1),d.name+'：むずかしい');}
+  return h;
+}
 /* ---------- 整備画面（階層の間。ラン中の持ち物だけを使う） ---------- */
 const STATROWS=[
   {k:'hp',name:'体力',max:800,f:v=>Math.round(v)},
@@ -1594,7 +1839,8 @@ function sortedParts(p,slot){
 function partRow(p,it,act,extra){
   const P=PARTS[it.b],R=RAR[it.r],sp=/\bspg\b/.test(extra||'');
   return `<button class="prow ${extra||''}" style="--rc:${R.css}" data-k="${act}${it.id}" data-act="${act}" data-id="${it.id}">
-    <span class="pn">${colDot(colOf(it))}${P.name} <span class="badge">${R.name}</span>${sp?' <span class="spm">合成できる！</span>':''}${evoNext(it)&&evoNext(it).left===1?' <span class="evo">あと1回で進化</span>':''}<small>${PCOL[colOf(it)].name}・Lv${it.lvl}/${capOf(it)}・${itemLine(it)}</small></span>${isEquipped(p,it)?'<span class="eq">装備中</span>':''}</button>`;
+    <span class="pn">${colDot(colOf(it))}${P.name} <span class="badge">${R.name}</span>${P.src==='mem'?' <span class="gtag">記念</span>':''}${sp?' <span class="spm">合成できる！</span>':''}
+${evoNext(it)&&evoNext(it).left===1?' <span class="evo">あと1回で進化</span>':''}<small>${PCOL[colOf(it)].name}・Lv${it.lvl}/${capOf(it)}・${itemLine(it)}</small></span>${isEquipped(p,it)?'<span class="eq">装備中</span>':''}</button>`;
 }
 function renderShop(){
   const p=curRunner();if(!p)return;
@@ -1640,20 +1886,22 @@ function renderShopInner(p){
 function renderPartsTab(p,sel){
   const tabs=SLOTS.map(s=>{const it=findItem(p,p.equip[s.k]);return `<button class="btn ${ui.slot===s.k?'sel':''}" data-k="s${s.k}" data-act="slot" data-s="${s.k}">${s.name}<small>${it?PARTS[it.b].name:'なし'}</small></button>`;}).join('');
   const list=sortedParts(p,ui.slot);
-  let info='<p>パーツを選ぶと、詳しい性能の比較・強化・分解ができます。強化と合成には、自分のコインと素材を使います。</p>';
+  const eqArm=findItem(p,p.equip.arm)||DEFP.arm,dItem=ui.slot==='arm'?(sel&&slotOf(sel)==='arm'?sel:eqArm):null;
+  const demoH=dItem?armDemoHtml(dItem,eqArm):'';
+  let info=demoH+'<p>パーツを選ぶと、詳しい性能の比較・強化・分解ができます。強化と合成には、自分のコインと素材を使います。</p>';
   if(sel&&slotOf(sel)===ui.slot){
     const P=PARTS[sel.b],R=RAR[sel.r],eq=isEquipped(p,sel),cap=capOf(sel),c=upCost(sel),sv=sellVal(sel),sc=colOf(sel);
     const canUp=sel.lvl<cap&&p.coins>=c.coins&&hasMats(p,c.m);
     const lastOfSlot=ui.slot!=='acc'&&list.length<=1;
-    info=`<h3 style="color:${R.css}">${P.name} <span class="badge" style="--rc:${R.css}">${R.name}</span>${!eq?'<span class="try">モデルに試着中</span>':''}</h3>
+    info=demoH+`<h3 style="color:${R.css}">${P.name} <span class="badge" style="--rc:${R.css}">${R.name}</span>${P.src==='mem'?' <span class="spm">記念パーツ</span>':''}${!eq?'<span class="try">モデルに試着中</span>':''}</h3>
       <p>${P.desc}${P.slot==='arm'?' '+ARMK[P.kind].desc+'。':''}</p><p><b>Lv${sel.lvl}/${cap}</b>・${itemLine(sel)}・品質 ${Math.round(sel.roll*100)}%</p>${evoHtml(sel)}
-      <p>${colDot(sc)}<b>${PCOL[sc].name}</b>　${sc?`2つで ${PCOL[sc].two}・3つで ${ELEM[PCOL[sc].el].name}`:'そろえボーナスなし・性能 +6%'}</p>
+      <p>${colDot(sc)}<b>${PCOL[sc].name}</b>　${colNoteTxt(sc)}</p>
       <div class="row">
         ${eq?(ui.slot==='acc'?`<button class="btn" data-k="unequip" data-act="unequip">はずす</button>`:`<button class="btn" disabled>装備中</button>`):`<button class="btn primary" data-k="equip" data-act="equip">装備する</button>`}
         <button class="btn" data-k="up" data-act="up" ${canUp?'':'disabled'}>${sel.lvl>=cap?'強化 上限':'強化 Lv'+(sel.lvl+1)}${c.half&&sel.lvl<cap?' <small style="color:#13a57a">半額</small>':''}${evoNext(sel)&&evoNext(sel).left===1?' <span class="evo">あと1回で進化！</span>':''}<br><span class="cost">${sel.lvl>=cap?'合成でレア度を上げると上限アップ':costTxt(c)}</span></button>
         <button class="btn ${ui.sellArm===sel.id?'danger':''}" data-k="sell" data-act="sell" ${eq||lastOfSlot?'disabled':''}>${ui.sellArm===sel.id?'本当に分解？':'分解'}<br><span class="cost">${costTxt(sv)}</span></button>
       </div>`+(RUN.lab?`<p style="margin-top:8px"><b>塗装</b>（工房だけ）：${costTxt(PAINT_COST)} で色をぬりかえる</p>
-      <div class="row paint">${PCOL.map((c,i)=>`<button class="pb ${i?'':'none'} ${i===sc?'sel':''}" data-k="pt${i}" data-act="paint" data-i="${i}" style="background:${c.css}" ${i===sc||!hasMats(p,PAINT_COST.m)?'disabled':''} aria-label="${c.name}にぬる" title="${c.name}">${i?'':'無'}</button>`).join('')}</div>`:'')
+      ${sc===GOLD?'<p class="note" style="margin:2px 0">ゴールドのパーツは、ぬりかえられません。</p>':`<div class="row paint">${PCOL.slice(0,NCOL).map((c,i)=>`<button class="pb ${i?'':'none'} ${i===sc?'sel':''}" data-k="pt${i}" data-act="paint" data-i="${i}" style="background:${c.css}" ${i===sc||!hasMats(p,PAINT_COST.m)?'disabled':''} aria-label="${c.name}にぬる" title="${c.name}">${i?'':'無'}</button>`).join('')}</div>`}`:'')
       +(hasSp(p,sel)?'<p class="spn" style="margin-top:6px">★ このパーツは特殊合成できる相手を持っています！「合成」タブへ</p>':'');
   }
   $('shopBody').innerHTML=`<div class="tabs">${tabs}</div>
@@ -1883,6 +2131,11 @@ function shopGoods(o){
   const pool=[...Object.keys(PARTS).filter(k=>PARTS[k].src==='rare').map(k=>['r',k]),...Object.keys(PARTS).filter(k=>PARTS[k].src==='chest'||(!PARTS[k].src&&PARTS[k].tier>=3)).map(k=>['e',k])];
   const [t,b]=pool[Math.floor(R()*pool.length)];
   const a=t==='r'?rarePart(b,R):[b,2,+(RAR[2].roll[0]+R()*(RAR[2].roll[1]-RAR[2].roll[0])).toFixed(3),rollColor(L+1,R)];
+  /* 記念パーツ（図鑑に載っているもの）も目玉商品の候補。こちらはレジェンドのまま（とても高い）。金色版を持っていれば金色版も */
+  const prof=o.pi>=0?save.profiles[o.pi]:null,mems=[];
+  if(prof)for(const dk in MEMS){const mb=MEMS[dk],v=memBits(prof,dk);if(!PARTS[mb])continue;if(v&1)mems.push([mb,PARTS[mb].col]);if(v&2)mems.push([mb,GOLD]);}
+  if(mems.length&&R()<.4){const [mb,mc]=mems[Math.floor(R()*mems.length)],rr=RAR[3].roll;
+    g.push({k:'p',a:[mb,3,+(rr[0]+R()*(rr[1]-rr[0])).toFixed(3),mc],rare:true,mem:true,price:Math.round((900+190*L)*(mc===GOLD?1.15:1)/10)*10});return g;}
   g.push({k:'p',a,rare:true,price:Math.round((620+160*L)*(PARTS[b].tier>=4?1.12:1)/10)*10});
   return g;
 }
@@ -1904,7 +2157,7 @@ function shopHtml(o){
     const got=!!o.bought[RUN.node+':'+i],ok=!got&&o.coins>=G.price&&!(G.k==='p'&&o.parts.length>=BAL.invMax);
     let name,sub,rc='#b3a28c';
     if(G.k==='p'){const [b,r,roll,c]=G.a,P=PARTS[b],it={b,r,roll,lvl:1,c};rc=RAR[r].css;
-      name=`${colDot(c)}${P.name} <span class="badge">${RAR[r].name}</span>${P.src==='rare'?' <span class="spm">レアドロップ品</span>':P.src==='chest'?' <span class="spm">宝箱の品</span>':''}`;
+      name=`${colDot(c)}${P.name} <span class="badge">${RAR[r].name}</span>${P.src==='rare'?' <span class="spm">レアドロップ品</span>':P.src==='chest'?' <span class="spm">宝箱の品</span>':P.src==='mem'?` <span class="gtag">記念パーツ${c===GOLD?'・金':''}</span>`:''}`;
       sub=`${SLOTS.find(s=>s.k===P.slot).name}・${PCOL[c].name}・${itemLine(it)}`;}
     else{name=matTxt(G.m,G.n);sub='強化や合成に使う素材';}
     return `<button class="prow good ${G.rare?'rare':''}" style="--rc:${rc}" data-k="buy${i}" data-act="buy" data-i="${i}" ${ok?'':'disabled'}>
@@ -1962,7 +2215,7 @@ function shopAct(act,el){
     case 'funset':ui.fuse[+el.dataset.i]=null;break;
     case 'fuseclr':ui.fuse=[null,null];break;
     case 'fusego':doFuse(p);break;
-    case 'paint':{const c=+el.dataset.i;if(RUN.lab&&sel&&c!==colOf(sel)&&c>=0&&c<PCOL.length&&hasMats(p,PAINT_COST.m)){
+    case 'paint':{const c=+el.dataset.i;if(RUN.lab&&sel&&c!==colOf(sel)&&colOf(sel)!==GOLD&&c>=0&&c<NCOL&&hasMats(p,PAINT_COST.m)){
       const before=statsFor(p);payMats(p,PAINT_COST.m);sel.c=c;SFX.up();sparkle(PCOL[c].hex);popBot();const st=statsFor(p);
       toast(st.c3&&st.c3!==before.c3?`${PCOL[st.c3].name}が3つそろった！ ${ELEM[st.elem].name}の攻撃！`:`${PARTS[sel.b].name} を${PCOL[c].name}にぬった！`);}break;}
     case 'gto':ui.giveTo=el.dataset.g;SFX.click();break;
@@ -2069,7 +2322,7 @@ function leaveJoin(k){ui.joins.splice(k,1);saveSeats();renderJoin();}
 /* 出発キットの切りかえ（そのロボのプロフィールに記録） */
 function cycleKit(k,d){
   const j=ui.joins[k],p=j&&j.pi>=0?save.profiles[j.pi]:null;if(!p)return;
-  const L=KITS.filter(K=>K.need<=bookCount(p));if(L.length<2)return;
+  const L=kitList(p);if(L.length<2)return;
   const i=L.findIndex(K=>K.k===kitOf(p).k);p.kit=L[(i+d+L.length)%L.length].k;persist();SFX.click();renderJoin();
 }
 /* 色がかぶったときのお知らせ（参加画面） */
@@ -2098,7 +2351,7 @@ function renderJoin(){
       return `<li><span class="chip" style="background:${CSS[C[k]]}"></span>
         <button class="x" data-k="jl${k}" data-act="jprev" data-i="${k}" aria-label="前のロボ">◀</button>
         <span class="pn"><b>${p?esc(p.name):'ゲスト'}</b><small>${devName(j.dev)}・${p?'図鑑 '+bookCount(p):'図鑑に記録されません'}</small>
-          ${colNote(W[k],C[k])}<button class="kitb" data-k="jk${k}" data-act="jkit" data-i="${k}" ${p&&KITS.filter(K=>K.need<=bookCount(p)).length>1?'':'disabled'}>キット：${kitOf(p).name}</button></span>
+          ${colNote(W[k],C[k])}<button class="kitb" data-k="jk${k}" data-act="jkit" data-i="${k}" ${p&&kitList(p).length>1?'':'disabled'}>キット：${kitOf(p).name}</button></span>
         <button class="x" data-k="jr${k}" data-act="jnext" data-i="${k}" aria-label="次のロボ">▶</button>
         <button class="x" data-k="jx${k}" data-act="jdel" data-i="${k}" aria-label="外す">×</button></li>`;
     }).join('');
@@ -2167,7 +2420,8 @@ function onClick(e){
     if(act==='color')ui.createColor=i;SFX.click();renderCreate();
   }else if(scr==='garage'){
     if(act==='gatab'){ui.gaTab=b.dataset.m;SFX.click();renderGarage();}
-    if(act==='kit'){const p=curProf(),K=KITS.find(x=>x.k===b.dataset.m);if(p&&K&&bookCount(p)>=K.need){p.kit=K.k;persist();SFX.join();toast(`${K.name}で出発するよ`);renderGarage();}}
+    if(act==='kit'){const p=curProf(),K=[...KITS,...MKITS].find(x=>x.k===b.dataset.m);if(p&&K&&kitOpen(p,K)){p.kit=K.k;persist();SFX.join();toast(`${K.name}で出発するよ`);renderGarage();}}
+    if(act==='kz'){const p=curProf(),z=KZK[b.dataset.m];if(p&&z&&p.kz[z.id]){const on=p.ke[z.t]===z.id;p.ke[z.t]=on?'':z.id;persist();SFX.click();popBot();toast(on?`${z.n} をはずした`:`${z.n} を付けた！`);renderGarage();}}
   }else if(scr==='shop')shopAct(act,b);
   else if(scr==='route'){if(act==='rvote')clickVote(i);}
   else if(scr==='node'){
@@ -2293,12 +2547,12 @@ function joinFrame(start,escK){
 function showSpec(){
   const base={color:COL[0],body:'round',rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0};
   if(scr==='create')return Object.assign(base,{color:COL[ui.createColor]});
-  if(scr==='profiles'){const i=ui.hover>=0?ui.hover:save.cur,p=save.profiles[i];return p?Object.assign(base,{color:COL[p.color]}):Object.assign(base,{color:0xb9b1a2});}
+  if(scr==='profiles'){const i=ui.hover>=0?ui.hover:save.cur,p=save.profiles[i];return p?Object.assign(base,{color:COL[p.color],kz:kzStr(p)}):Object.assign(base,{color:0xb9b1a2});}
   if(scr==='node'&&RUN&&curRunner())return specOf(curRunner());
   if(scr==='route'&&RUN&&RUN.runners[0])return specOf(RUN.runners[0]);
   if(scr==='shop'){const o=curRunner();if(o){if(ui.shopMode==='parts'){const it=findItem(o,ui.sel);if(it&&!isEquipped(o,it))return specOf(o,{[slotOf(it)]:it});}return specOf(o);}}
   const p=curProf();
-  return p?Object.assign(base,{color:COL[p.color]}):base;
+  return p?Object.assign(base,{color:COL[p.color],kz:kzStr(p)}):base;
 }
 let botPop=0;
 function popBot(){botPop=1;}
@@ -2312,14 +2566,181 @@ function refreshShowBot(){
 }
 function updateGarage(dt){
   refreshShowBot();
-  turn.rotation.y+=dt*.55;
+  /* 整備画面：アームの試し見と、マルチのときの全員の並び */
+  const it=demoArm(),dk=it?it.b+'/'+it.lvl+'/'+colOf(it):'';
+  if(dk!==(demo?demo.k:'')){demoStop();if(it)demoStart(it,dk);}
+  const L=lineTick(dt);
+  // 試し見のときはロボを的のほう（+x）へ、マルチのときは手前へ向ける。それ以外は回る
+  const ta=demo?Math.PI/2:L?0:null;
+  if(ta==null)turn.rotation.y+=dt*.55;
+  else{const cur=turn.rotation.y,tg=ta+Math.round((cur-ta)/(Math.PI*2))*Math.PI*2;turn.rotation.y+=(tg-cur)*(1-Math.exp(-8*dt));}
   if(showBot){
     showBot.rig.position.y=Math.sin(clock*2)*.06;
-    botPop=Math.max(0,botPop-dt*2.5);const q=Math.sin(botPop*Math.PI)*.25;showBot.rig.scale.set(1+q,1-q*.6,1+q);
-    animRobo(showBot,dt,{spd:0});
+    botPop=Math.max(0,botPop-dt*2.5);const q=Math.sin(botPop*Math.PI)*.25,S=L?1.12:1;showBot.rig.scale.set(S*(1+q),S*(1-q*.6),S*(1+q));
+    if(demo)demoTick(dt);else{showBot.root.position.set(0,.82,0);animRobo(showBot,dt,{spd:0});}
     showBot.bulbMat.color.setHex(scr==='profiles'&&ui.hover<0&&!curProf()?0x888888:showSpec().color);
   }
 }
+/* ---------- 整備画面：アームの試し見（練習用の的に向かって、くり返し攻撃する） ----------
+   ロボはターンテーブルの上で +x を向き（turn を 90° 回す）、root の z を動かすと横に動く。的は x=DEMO.x。
+   値は armConf（強化レベルの進化もふくむ）から。音は出さない（メニューでずっと鳴るとうるさいので） */
+const DEMO={x:3.5,y:1.2};
+let demo=null;
+function demoArm(){
+  if(scr!=='shop'||ui.shopMode!=='parts'||ui.slot!=='arm'||!RUN)return null;
+  const o=curRunner();if(!o)return null;
+  const s=findItem(o,ui.sel);
+  return s&&slotOf(s)==='arm'?s:findItem(o,o.equip.arm)||DEFP.arm;
+}
+function demoStart(it,k){
+  const A=armConf(it.b,it.lvl),pow=partStats(it).pow,c=colOf(it),col=c===GOLD?0xffd24a:c?PCOL[c].hex:0x7be0ff;
+  const x0=A.kind==='ram'?-.9:A.kind==='sword'?DEMO.x-Math.min(2.7,A.rad*.72):A.kind==='hammer'?DEMO.x-1.9:-.5;
+  demo={k,A,pow,col,x0,x:x0,t:-.45,ev:[],L:1,ei:0,shots:[],raise:0,rT:0,dash:null,back:null,wob:0,wv:0};
+  demoPlan();
+  if(dummy){dummy.visible=true;dummy.pv.rotation.z=0;}
+}
+function demoStop(){
+  if(!demo)return;
+  for(const s of demo.shots)scene.remove(s.m);
+  demo=null;if(dummy)dummy.visible=false;
+  if(showBot){showBot.root.position.set(0,.82,0);}
+}
+/* 1回ぶんの攻撃の流れ（[時刻, 動き, 値…]）と、くり返しの長さ L */
+function demoPlan(){
+  const A=demo.A,ev=[];let L;
+  switch(A.kind){
+    case 'ram':{const D=3.96*(A.dd||1);ev.push([0,'dash',D]);let t=.24;if(A.dash2){ev.push([.34,'dash',D*.75]);t=.6;}ev.push([t+.45,'back']);L=t+1.7;break;}
+    case 'sword':{const n=A.combo||3;let t=0;for(let k=0;k<n;k++){const last=k===n-1;ev.push([t,'slash',k,n]);t+=last?A.end:A.gap;}L=t+1;break;}
+    case 'hammer':{ev.push([0,'charge']);ev.push([A.full,'slam']);let t=A.full+.3;if(A.tap){ev.push([t+.35,'tap']);ev.push([t+.7,'tap']);t+=.7;}L=t+1.1;break;}
+    default:{const cd=Math.max(.12,A.cd),n=clamp(Math.round(2.6/cd),2,16);let t=0;for(let k=0;k<n;k++){ev.push([t,'fire']);t+=cd;}L=t+.9;}
+  }
+  demo.ev=ev;demo.L=L;demo.ei=0;
+}
+/* 的に当たった：ゆれて、火花と数字 */
+function demoHit(dmg,big){
+  demo.wv+=big?3.2:1.8;
+  burst(DEMO.x-.35,DEMO.y+rand(-.15,.25),rand(-.2,.2),0xffffff,big?10:5,big?6:4);
+  if(dmg)floater(DEMO.x,DEMO.y+.95,0,String(Math.max(1,Math.round(dmg))),big?'#ffe066':'#fff');
+}
+const demoWave=(x,R,col,y)=>wave(x,0,col,Math.max(.5,(R-1)/.45),y||.32);
+function demoShot(k,ang,spd,life,info){
+  const m=k==='w'?new THREE.Mesh(gm.wslash,wmat(demo.col)):new THREE.Mesh(k==='h'?gm.cone:gm.sphL,bmat(demo.col));
+  if(k==='b')m.scale.set(.2,.2,.55);else if(k==='h')m.scale.set(.17,.46,.17);else if(k==='w')m.scale.setScalar(1.3);else m.scale.setScalar(.17);
+  m.position.set(demo.x+Math.sin(ang)*.7,DEMO.y-.05,Math.cos(ang)*.7);scene.add(m);
+  const s={k,m,vx:Math.sin(ang)*spd,vz:Math.cos(ang)*spd,spd,life,info:info||{},hit:false};
+  demoOrient(s);demo.shots.push(s);
+}
+function demoOrient(s){const a=Math.atan2(s.vx,s.vz);if(s.k==='h')s.m.rotation.set(Math.PI/2,a,0,'YXZ');else if(s.k==='w')s.m.rotation.set(-Math.PI/2,0,Math.atan2(-Math.cos(a),Math.sin(a)));else s.m.rotation.set(0,a,0);}
+function demoAct(e){
+  const A=demo.A,P=demo.pow,b=showBot,F=Math.PI/2;
+  switch(e[1]){
+    case 'dash':demo.dash={from:demo.x,to:demo.x+e[2],t:0,T:.24,hit:false,trT:0};demo.back=null;b.punch=1;break;
+    case 'back':demo.back={from:demo.x,t:0,T:.7};break;
+    case 'slash':{const k=e[2],n=e[3],last=k===n-1,rad=A.rad*(last?1.15:1);
+      slashFx(demo.x,DEMO.y-.12,0,F,rad,demo.col,last);b.punch=1;
+      if(DEMO.x-.4-demo.x<=rad)demoHit(P*(last?A.m[2]:A.m[Math.min(k,1)]),last);
+      if(A.wave&&(last||(A.wave>=2&&k===n-2)))demoShot('w',F,15,.5,{pierce:true,dmg:P*.55});break;}
+    case 'charge':demo.rT=A.full;break;
+    case 'slam':{demo.rT=0;demo.raise=0;b.punch=1;demoWave(demo.x+.5,A.r1,demo.col);
+      if(DEMO.x-demo.x<=A.r1)demoHit(P*A.max,true);
+      if(A.dbl){demo.dbl=.25;}break;}
+    case 'tap':{b.punch=1;const R=A.r0*.8;demoWave(demo.x+.4,R,demo.col);if(DEMO.x-demo.x<=R+.3)demoHit(P*A.min*.85,false);break;}
+    case 'fire':{const k=A.kind==='homing'?'h':A.kind==='shotgun'?'s':'b',n=A.n||1;
+      for(let i=0;i<n;i++){const a=F+(n>1?(i/(n-1)-.5)*(A.spread||0):0);demoShot(k,a,A.spd,A.life||A.range/A.spd,{pierce:!!A.pierce,boom:A.boom|0,turn:A.turn,dmg:P*A.m});}
+      b.punch=.5;if(k==='s')demo.x-=.18;break;}
+  }
+}
+function demoTick(dt){
+  const A=demo.A,b=showBot;
+  demo.t+=dt;
+  if(demo.t>=0){
+    while(demo.ei<demo.ev.length&&demo.t>=demo.ev[demo.ei][0]){demoAct(demo.ev[demo.ei]);demo.ei++;}
+    if(demo.t>=demo.L){demo.t-=demo.L;demo.ei=0;}
+  }
+  /* 突進：前へ。的にぶつかったら止まる（つらぬくアームは止まらない）。終わりに叩きつけ（ドカボナックル） */
+  const d=demo.dash;
+  if(d){d.t+=dt;const f=Math.min(1,d.t/d.T);demo.x=d.from+(d.to-d.from)*f;
+    if(A.trail){d.trT-=dt;if(d.trT<=0){d.trT=.075;demoWave(demo.x,1.9,0xff9a3d,.3);}}
+    if(!d.hit&&demo.x+.75>=DEMO.x-.4){d.hit=true;demoHit(demo.pow*MELEE.ram,true);if(!A.pierce){d.to=demo.x;d.t=d.T;}}
+    for(let k=0;k<2;k++)particle(demo.x-.6,DEMO.y-.4,rand(-.2,.2),0xffffff,-3,1,rand(-1,1),.3,false,1);
+    if(f>=1||d.t>=d.T){demo.dash=null;
+      if(A.slam){const R=3.4*(A.slamR||1);demoWave(demo.x+.3,R,0xff9a3d,.3);burst(demo.x+.3,.4,0,0xffc531,10,6);if(Math.abs(DEMO.x-demo.x)<=R)demoHit(demo.pow*.85,true);}}}
+  const bk=demo.back;
+  if(bk){bk.t+=dt;const f=Math.min(1,bk.t/bk.T);demo.x=bk.from+(demo.x0-bk.from)*(f*f*(3-2*f));if(f>=1)demo.back=null;}
+  else if(!d&&A.kind!=='ram')demo.x+=(demo.x0-demo.x)*(1-Math.exp(-6*dt)); // ショットガンの反動などから元の位置へ
+  /* ハンマー：ためる（腕を上げる）・2重の衝撃波 */
+  if(demo.rT>0)demo.raise=Math.min(1,demo.raise+dt/Math.max(.1,A.full));
+  if(demo.dbl>0){demo.dbl-=dt;if(demo.dbl<=0){demoWave(demo.x+.5,A.r1*1.2,demo.col);if(DEMO.x-demo.x<=A.r1*1.2)demoHit(demo.pow*A.max*.5,false);}}
+  /* 弾 */
+  for(let n=demo.shots.length-1;n>=0;n--){
+    const s=demo.shots[n],p=s.m.position;
+    if(s.k==='h'){const cur=Math.atan2(s.vx,s.vz),want=Math.atan2(DEMO.x-p.x,-p.z),tr=(s.info.turn||4.5)*dt,a=cur+clamp(angDiff(cur,want),-tr,tr);s.vx=Math.sin(a)*s.spd;s.vz=Math.cos(a)*s.spd;demoOrient(s);}
+    s.life-=dt;p.x+=s.vx*dt;p.z+=s.vz*dt;
+    if(!s.hit&&Math.abs(p.x-DEMO.x)<.5&&Math.abs(p.z)<.55){s.hit=true;demoHit(s.info.dmg,s.k==='w');
+      if(s.info.boom)burst(p.x,p.y,p.z,0xffa040,s.info.boom>1?12:7,5);
+      if(!s.info.pierce)s.life=0;}
+    if(s.life<=0||Math.abs(p.x)>9){scene.remove(s.m);demo.shots.splice(n,1);}
+  }
+  /* 的のゆれ（ばね） */
+  if(dummy){demo.wv+=(-demo.wob*60-demo.wv*7)*dt;demo.wob+=demo.wv*dt;demo.wob=clamp(demo.wob,-.5,.5);dummy.pv.rotation.z=demo.wob*.6;}
+  b.root.position.set(0,.82,demo.x);
+  animRobo(b,dt,{spd:demo.dash?3:0,dash:!!demo.dash,raise:demo.raise});
+}
+/* アームの試し見の説明とバー（整備画面のパーツ一覧の右）。cmp=装備中のアーム（試着中なら比べる） */
+function armDemoHtml(it,cmp){
+  const A=armConf(it.b,it.lvl),S=armScore(A),C=cmp&&cmp!==it?armScore(armConf(cmp.b,cmp.lvl)):null;
+  const row=(n,k,d)=>{const v=S[k],w=C?C[k]:v;return `<b>${n}</b><span class="seg">${[1,2,3,4,5].map(i=>`<i class="${i<=v?(i>w?'up':'on'):i<=w?'was':''}"></i>`).join('')}</span><span class="lv">${d}</span>`;};
+  const sub=k=>{const v=S[k];return ['','とても短い','短い','ふつう','長い','とても長い'][v];};
+  return `<div class="abox"><h4>試し見：${PARTS[it.b].name}（${ARMK[A.kind].name}）</h4><div class="abar">
+    ${row('射程','rg',sub('rg'))}${row('範囲','ar',['','せまい','やや せまい','ふつう','広い','とても広い'][S.ar])}${row('連射','rt',['','おそい','ややおそい','ふつう','速い','とても速い'][S.rt])}</div>
+    ${C?'<div class="note" style="margin:2px 0 0">緑＝装備中より上、ピンク＝装備中より下</div>':''}<div class="note" style="margin:2px 0 0">右のロボが、練習用の的で攻撃を見せるよ（強化の進化も入る）</div></div>`;
+}
+/* ---------- マルチの整備画面：全員のロボを横に並べる（自分はターンテーブルの上で手前に少し大きく） ---------- */
+const lineBots=new Map();let ownTag=null,lineSpan=null;
+/* 並べる仲間（自分以外）。ord=並び順の差（自分=0 から左右へ）。オンラインは席の順、同じ画面ならプレイヤーの順 */
+function lineWant(){
+  if(scr!=='shop'||!RUN)return [];
+  if(NET.on){const L=(RUN.mp||[]).slice().sort((a,b)=>a.seat-b.seat),mi=L.findIndex(m=>m.seat===NET.seat);
+    return L.map((m,i)=>({m,ord:i-mi})).filter(o=>o.ord&&o.m.spec).map(({m,ord})=>({key:'s'+m.seat,ord,name:m.name,color:m.color,ready:m.ready,spec:m.spec}));}
+  const me=curRunner(),mi=RUN.runners.indexOf(me);
+  return RUN.runners.map((r,i)=>r===me?null:{key:'l'+i,ord:i-mi,name:r.name,color:r.color,ready:r.ready,spec:Object.assign(specOf(r),{color:COL[r.color]})}).filter(Boolean);
+}
+function lineTag(name,color){const t=document.createElement('div');t.className='tag';t.style.background=CSS[color];t.style.color=TXT[color];t.textContent=name;$('labels').appendChild(t);return t;}
+function placeTag(t,x,y,z){
+  if(!t.isConnected)$('labels').appendChild(t);
+  tmpV.set(x,y,z).project(camera);if(tmpV.z>1){t.style.display='none';return;}
+  t.style.display='';t.style.transform=`translate(${((tmpV.x+1)/2*app.clientWidth).toFixed(0)}px,${((1-tmpV.y)/2*app.clientHeight).toFixed(0)}px) translate(-50%,-50%)`;
+}
+function lineClear(){for(const v of lineBots.values()){disposeRobo(v.bot);v.tag.remove();}lineBots.clear();if(ownTag){ownTag.remove();ownTag=null;}}
+/* 毎フレーム：並べるロボを作り直し（装備が変わったら）、位置と名前の札を合わせる。並べた人数を返す */
+function lineTick(dt){
+  const W=lineWant();
+  if(!W.length){if(lineBots.size||ownTag)lineClear();lineSpan=null;return 0;}
+  /* 横一列：自分（ターンテーブルの上・少し大きく・少し手前）を x=0 に、仲間は順番どおり左右へ。
+     アームの試し見中は的が右にあるので、仲間はみんな左側へ */
+  const GAP=1.9,Z=-.85;let lo=-1.1,hi=1.1,nl=0;
+  for(const w of W){w.x=demo?-GAP*(++nl)-.3:w.ord*GAP;lo=Math.min(lo,w.x-1);hi=Math.max(hi,w.x+1);}
+  if(demo)hi=Math.max(hi,DEMO.x+.9);
+  lineSpan={lo,hi};
+  const keep=new Set(W.map(w=>w.key));
+  for(const [k,v] of lineBots)if(!keep.has(k)){disposeRobo(v.bot);v.tag.remove();lineBots.delete(k);}
+  const n=W.length;
+  W.forEach((w,i)=>{
+    const sk=JSON.stringify(w.spec);let v=lineBots.get(w.key);
+    if(!v||v.sk!==sk){if(v){disposeRobo(v.bot);v.tag.remove();}const bot=buildRobo(w.spec);lineG.add(bot.root);v={bot,sk,tag:lineTag(w.name,w.color),pop:v?.6:0};lineBots.set(w.key,v);}
+    const x=w.x,z=Z;
+    v.bot.root.position.set(x,.82,z);v.bot.root.rotation.y=-x*.05;
+    v.bot.rig.position.y=Math.sin(clock*2+i*1.7)*.06;v.pop=Math.max(0,v.pop-dt*2.5);const q=Math.sin(v.pop*Math.PI)*.25;v.bot.rig.scale.set(1+q,1-q*.6,1+q);
+    animRobo(v.bot,dt,{spd:0});
+    const tx=w.name+(w.ready?' ✔':'');if(v.tag.textContent!==tx)v.tag.textContent=tx;
+    placeTag(v.tag,x,2.55,z);
+  });
+  const me=curRunner();
+  if(me&&showBot){if(!ownTag)ownTag=lineTag(me.name,me.color);const tx=me.name+(me.ready?' ✔':'');if(ownTag.textContent!==tx){ownTag.textContent=tx;ownTag.style.background=CSS[me.color];ownTag.style.color=TXT[me.color];}
+    const bx=demo?demo.x:0;placeTag(ownTag,bx,2.95,0);}
+  return n;
+}
+
 
 /* =====================================================================
    ダンジョン（ラン）と迷路の階層
@@ -2642,7 +3063,7 @@ function joinWant(j){
 }
 function newRunner(j){
   const prof=j.pi>=0?save.profiles[j.pi]:null;
-  const o={name:j.name,color:j.color,pi:prof?j.pi:-1,parts:[],equip:{body:null,arm:null,acc:null},coins:0,mats:{scrap:2,chip:0,core:0},nid:1,nb:[],nbp:[],bpr:{},bought:{},ready:false};
+  const o={name:j.name,color:j.color,pi:prof?j.pi:-1,parts:[],equip:{body:null,arm:null,acc:null},coins:0,mats:{scrap:2,chip:0,core:0},nid:1,nb:[],nbp:[],nm:[],nz:[],bpr:{},bought:{},ready:false};
   const kit=kitOf(prof);o.kit=kit.k;
   for(const [b,c] of kit.p){const it=makeItem(o,b,0,1,1,c);o.parts.push(it);o.equip[PARTS[b].slot]=it.id;}
   if(prof)bookBonus(o,prof); // 図鑑ボーナスのもらいそびれ（古いセーブから来たときなど）
@@ -2675,7 +3096,7 @@ function startRun(){
 function startFloor(){
   if(M)cleanupFloor();
   const def=RUN.floors[RUN.fi],n=RUN.n,lv=def.lv;
-  M={def,fid:RUN.rid+'-'+RUN.fi,lay:genFloor(def),n,t:0,state:'intro',introT:def.v!=='explore'&&def.kind!=='boss'?3.8:3,lastCount:0,endT:0,paused:false,players:[],foes:[],shots:[],pshots:[],items:[],targets:[],shocks:[],platforms:[],queue:[],
+  M={def,fid:RUN.rid+'-'+RUN.fi,lay:genFloor(def),n,t:0,state:'intro',introT:def.v!=='explore'&&def.kind!=='boss'?3.8:3,lastCount:0,endT:0,paused:false,players:[],foes:[],shots:[],pshots:[],items:[],targets:[],shocks:[],pl:[],platforms:[],queue:[],
     boss:null,clear:false,open:false,guardDead:false,hpMul:lv.hp*PT('hp',n)*(def.hard?HARD.hp:1),dmgMul:lv.dmg*(def.hard?HARD.dmg:1),revive:false,coinVal:Math.round(BAL.coinVal*(1+def.idx*.35)*(def.hard?HARD.coin:1)),
     hz:[],cur:null,hzId:0};
   buildFloor(M.lay,RUN.dun);
@@ -2819,7 +3240,7 @@ function rollColor(no,R){
   if(R()>=COLOR_DROP[clamp(no|0,1,5)-1])return 0;
   const cs=RUN&&RUN.dun&&RUN.dun.colors;
   if(cs&&R()<.5)return cs[R()*cs.length|0];
-  return 1+Math.floor(R()*(PCOL.length-1));
+  return 1+Math.floor(R()*(NCOL-1));
 }
 /* パーツを1つ決める（★pt までの種類。rare=宝箱・強い敵でレア度が上がりやすい）→ [種類, レア度, 品質, 色]
    ふつうは src のない（どこでも出る）パーツだけ。chest=宝箱：ときどき宝箱限定のパーツ */
@@ -2851,6 +3272,8 @@ function applyGain(o,g){
     else{o.coins+=30;quiet(()=>toast(`${o.name}：設計図はもう全部持っている！ かわりにコイン 30`,2.4));}
     return;
   }
+  if(g[0]==='k'){memGain(o,String(g[1]),!!g[2]);return;} // 記念パーツ（ラスボス）
+  if(g[0]==='z'){kzGain(o,String(g[1]),!!g[2]);return;} // かざり（ラスボス）
   if(g[0]==='c')o.coins+=vInt(g[1],0,99999);
   else if(g[0]==='m'){if(MATS.some(m=>m.k===g[1]))o.mats[g[1]]=(o.mats[g[1]]||0)+vInt(g[2],0,99);}
   else if(g[0]==='p'&&typeof g[1]==='string'&&HAS(PARTS,g[1])){
@@ -2859,7 +3282,31 @@ function applyGain(o,g){
     const nw=o.nb.length>nb?' 図鑑に登録！':'';
     if(o.parts.length>=BAL.invMax){const v=sellVal(it);o.coins+=v.coins;payMats(o,v.m,-1);quiet(()=>toast(`${PARTS[it.b].name} は持ちきれないので分解した`));}
     else{o.parts.push(it);quiet(()=>{toast(`${o.name}：${RAR[it.r].name}の${PARTS[it.b].name}（${PCOL[it.c].name}）を手に入れた！${nw}`,2.6);SFX.gear();});}
+    if(PARTS[it.b].src==='mem')popBot();
   }
+}
+/* ラスボスの報酬：たおしたとき近くにいた人それぞれに、記念パーツ（図鑑へ）とかざり1つ。どれを選ぶかは受け取る人の端末で決める */
+function bossReward(e){
+  const R=e.room||M.lay.rooms[0],dk=M.def.dun,hd=M.def.hard?1:0;
+  for(const p of M.players){if(p.left||(R&&!inRect(p.pos,R,4)))continue;gain(p,['k',dk,hd]);gain(p,['z',dk,hd]);}
+}
+/* 記念パーツを図鑑に載せる（持ち物にはならない）。むずかしいなら金色版も */
+function memGain(o,dk,hard){
+  const prof=o&&o.pi>=0?save.profiles[o.pi]:null;if(!prof||!HAS(MEMS,dk))return;
+  const old=memBits(prof,dk),nw=(hard?3:1)&~old;if(!nw)return;
+  prof.mem[dk]=old|nw;persist();
+  const P=memPart(MEMS[dk]),gold=!!(nw&2);(o.nm||(o.nm=[])).push([dk,gold?1:0]);
+  setTimeout(()=>quiet(()=>{showBig('記念パーツ獲得！','#ffb020',1.6);toast(`${o.name}：記念パーツ「${gold?'金の':''}${P.name}」が図鑑に載った！`,3.6);SFX.win();}),1300);
+}
+/* かざり：そのダンジョンのラインナップ（むずかしいは別）から、まだ持っていないものを1つ。ぜんぶそろったら「コンプリート！」で、もう出ない */
+function kzGain(o,dk,hard){
+  const prof=o&&o.pi>=0?save.profiles[o.pi]:null;if(!prof||!DUNS.some(d=>d.k===dk))return;
+  const left=kzLine(dk,hard).filter(z=>!prof.kz[z.id]);o.nz=o.nz||[];
+  if(!left.length){o.nz.push(['',0,dk,hard?1:0]);return;}
+  const z=left[Math.floor(Math.random()*left.length)],done=left.length===1;
+  prof.kz[z.id]=1;persist();o.nz.push([z.id,done?1:0]);
+  quiet(()=>toast(`${o.name}：かざり「${z.n}」を手に入れた！${done?' コンプリート！':''}`,3));
+  if(done)setTimeout(()=>quiet(()=>showBig('コンプリート！','#7dffb5',1.2)),2600);
 }
 function openChest(ch,p){
   ch.open=true;if(ch.lid)ch.lid.rotation.x=-1.9;
@@ -2905,7 +3352,7 @@ function hurtFoe(e,dmg,by,silent,noElem,src){
     if(e.key&&K&&K.st===0){const R=e.room;K.x=R?clamp(e.pos.x,R.x-R.hw+1.2,R.x+R.hw-1.2):e.pos.x;K.z=R?clamp(e.pos.z,R.z-R.hd+1.2,R.z+R.hd-1.2):e.pos.z;K.st=1;toast('鍵を落とした！ 拾おう');}
     if(e.k==='guard'){M.guardDead=true;openDoor('番人をたおした！');}
     if(e.k==='elite'){if(M.lay.elite)M.lay.elite.dead=true;showBig('強敵をたおした！','#e2b6ff',1.5);SFX.win();toast('近くにいた人に、レア以上のパーツ！',2.6);}
-    if(e.boss){showBig('撃破！','#ffe066',1.2);clearHz(true);M.cur=null;if(e.tel)e.tel.visible=false;}
+    if(e.boss){showBig('撃破！','#ffe066',1.2);clearHz(true);M.cur=null;if(e.tel)e.tel.visible=false;if(M.def.final)bossReward(e);}
   }
 }
 /* 属性攻撃（3つそろい）。ボスは効き目が短く、bossCd 秒に1回だけ */
@@ -2940,6 +3387,27 @@ function hurtPlayer(p,dmg,nx,nz,kb){
     burst(p.pos.x,p.pos.y,p.pos.z,COL[p.color],22,9);SFX.out();toast(p.name+' がダウン！');
   }
   return true;
+}
+/* ゴーレムハートの溶岩（プレイヤーの味方。敵だけを焼く）。見た目はゲストにもイベントで送る */
+const PLAVA_T=2.4;
+function addPLava(x,z,by){
+  const m=new THREE.Mesh(gm.circle,new THREE.MeshBasicMaterial({color:0xff6a1e,transparent:true,opacity:.85,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;m.position.set(x,.07+Math.random()*.02,z);m.scale.setScalar(.85);scene.add(m);
+  M.pl.push({x,z,t:PLAVA_T,m,by:by||null});
+  while(M.pl.length>40){const o=M.pl.shift();scene.remove(o.m);o.m.material.dispose();}
+  if(by&&Math.random()<.5)particle(x,.3,z,0xffa040,rand(-.5,.5),2.5,rand(-.5,.5),.5,false,1);
+  if(by)netEv('lv',+x.toFixed(1),+z.toFixed(1));
+}
+/* 溶岩の上の敵に、少しずつダメージ（同じ敵は 0.5秒に1回） */
+function plDamage(h){
+  for(const e of M.foes){if(e.dead)continue;e.plCd=(e.plCd||0)-h;if(e.plCd>0||(e.air&&e.pos.y>2)||(e.d.fly&&e.pos.y>1.5))continue;
+    for(const o of M.pl){if(!o.by)continue;if(Math.hypot(e.pos.x-o.x,e.pos.z-o.z)<.8+e.r){e.plCd=.5;hurtFoe(e,6+o.by.st.pow*.22,o.by,false,true,{x:o.x,z:o.z,area:true});break;}}}
+}
+/* 溶岩の見た目（ホスト・ゲストどちらも） */
+function plVisuals(dt){
+  for(let n=M.pl.length-1;n>=0;n--){const o=M.pl[n];o.t-=dt;const f=o.t/PLAVA_T;
+    o.m.material.opacity=.85*Math.min(1,f*2.5);o.m.material.color.setHex(f>.5?0xff6a1e:0xd84a10);o.m.scale.setScalar(.85+.08*Math.sin(clock*6+n));
+    if(o.t<=0){scene.remove(o.m);o.m.material.dispose();M.pl.splice(n,1);}}
 }
 function shockwave(x,z,max,dmg,from,kb,delay){
   const m=new THREE.Mesh(gm.wave,new THREE.MeshBasicMaterial({color:from==='boss'?0xff6a3d:0xff9a3d,transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));
@@ -3366,6 +3834,8 @@ function armStep(p,h){
       if(p.atkBuf>0){p.wantDash=true;p.atkBuf=0;}
       /* 進化：ダッシュの通り道に衝撃波 */
       if(A.trail&&p.dashT>0){p.trT=(p.trT||0)-h;if(p.trT<=0){p.trT=.075;shockwave(p.pos.x,p.pos.z,1.9,st.pow*.3,p,.7);}}else p.trT=0;
+      /* ドカボナックル：突進が終わったところで叩きつけ（大きな衝撃波） */
+      if(A.slam){if(p.dashT>0)p.slamOn=true;else if(p.slamOn){p.slamOn=false;const R=3.4*(A.slamR||1);shockwave(p.pos.x,p.pos.z,R,st.pow*.85,p,1.3);burst(p.pos.x,p.pos.y-.3,p.pos.z,0xffc531,12,7);p.bot.punch=1;p.squash=.25;SFX.boom();}}
       break;
     case 'sword':
       if(want&&p.atkCd<=0){
@@ -3449,7 +3919,11 @@ function step(h){
     p.dashCd=Math.max(0,p.dashCd-h);p.inv-=h;p.stun-=h;p.shockCd-=h;p.d2T-=h;
     if(!p.down)movePlayer(p,h);
     armStep(p,h);
+    /* ゴーレムハート：ダッシュした跡に溶岩 */
+    if(p.st.lava&&p.dashT>0&&!p.down&&p.pos.y<1.6&&play){p.lvT=(p.lvT||0)-h;if(p.lvT<=0){p.lvT=.05;addPLava(p.pos.x,p.pos.z,p);}}
   }
+  if(play&&M.pl.length)plDamage(h);
+
   if(play){M.occ=new Set();for(const p of M.players){if(p.down||p.left)continue;const r=roomAt(p.pos.x,p.pos.z,1.5);if(r)M.occ.add(r.id);}
     M.nChase=0;for(const e of M.foes)if(!e.dead&&e.chase===1)M.nChase++;}
   for(const e of M.foes)if(!e.dead)moveFoe(e,h);
@@ -3980,7 +4454,9 @@ let maintR=0;
 function collectReady(){
   RUN.mp=RUN.joins.filter(j=>!j.left).map(j=>{
     let rd;if(j.remote){const d=MGCNet.get(j.seat);rd=!!(d&&d.rid===RUN.rid&&d.rdy===RUN.ph);}else rd=!!(j.run&&j.run.ready);
-    return {seat:j.seat|0,name:j.name,color:j.color,ready:rd};});
+    /* 整備画面の並び用：その人のいまの装備の見た目 */
+    let spec=null;try{const src=j.remote?rpFrom((MGCNet.get(j.seat)||{}).pf,RUN.rid):j.run;if(src)spec=Object.assign(specOf(src),{color:COL[j.color]});}catch(e){}
+    return {seat:j.seat|0,name:j.name,color:j.color,ready:rd,spec};});
 }
 function maintTick(dt){
   if(NET.on){collectReady();RUN.mt-=dt;}
@@ -4081,8 +4557,23 @@ function recordRun(prof,dk,clear,reached,t,hard){
   }
   return msgs;
 }
+/* 結果画面：記念パーツ・かざり */
+function rewardHtml(o){
+  const t=[];
+  for(const [dk,g] of o.nm||[]){const P=memPart(MEMS[dk]);if(P)t.push(`<span style="color:#d46a00;font-weight:800">記念パーツ獲得！ ${g?'金の':''}${P.name}</span>`);}
+  for(const [id,done,dk,hd] of o.nz||[]){
+    if(id&&KZK[id])t.push(`<span style="color:#13866a;font-weight:800">かざり：${KZK[id].n}${done?' <span class="cmp">コンプリート！</span>':''}</span>`);
+    else if(!id&&dk){const D=DUNS.find(d=>d.k===dk);t.push(`<span style="color:#6a6478">${D?D.name:''}${hd?'（むずかしい）':''}のかざりはコンプリートずみ</span>`);}
+  }
+  return t.length?t.join('<br>')+'<br>':'';
+}
 function nbHtml(o){
   if(o.pi<0)return 'ゲストなので図鑑には記録されません';
+  const rw=rewardHtml(o);if(rw)return rw+nbHtml1(o);
+  return nbHtml1(o);
+}
+function nbHtml1(o){
+
   const bp=(o.nbp||[]).filter(id=>HAS(RECIPE,id)).map(id=>`<span style="color:#d46a00;font-weight:800">設計図：${PARTS[RECIPE[id].out].name}</span>`);
   const bpH=bp.length?`<b>合成図鑑に新しく ${bp.length}枚！</b><br>${bp.join('<br>')}<br>`:'';
   if(!o.nb.length)return bpH+'新しく図鑑に載ったパーツはありません';
@@ -4212,6 +4703,7 @@ function cleanupFloor(){
   for(const s of M.gp||[])scene.remove(s.m);
   for(const i of M.items)scene.remove(i.g);
   for(const w of M.shocks){scene.remove(w.m);w.m.material.dispose();}
+  for(const o of M.pl||[]){scene.remove(o.m);o.m.material.dispose();}
   for(const q of M.queue){scene.remove(q.m);q.m.material.dispose();}
   if(M.g)for(const o of[...M.gs,...M.gq,...M.gw])scene.remove(o.m);
   for(const c of[...arenaG.children])arenaG.remove(c);
@@ -4296,6 +4788,7 @@ function angDiff(a,b){let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Ma
 let mapT=0;
 function floorVisuals(dt){
   const w=app.clientWidth,h=app.clientHeight;
+  if(M.pl&&M.pl.length)plVisuals(dt);
   for(const p of M.players){
     const b=p.bot;
     p.face+=angDiff(p.face,p.faceT)*Math.min(1,dt*12);
@@ -4391,8 +4884,14 @@ function updateCamera(dt){
   const w=app.clientWidth,h=app.clientHeight,k=1-Math.exp(-3*dt);
   if(mode3D==='garage'){
     const narrow=w<=720;
-    tmpV.set(Math.sin(clock*.2)*.7,narrow?3.1:2.7,narrow?9.4:8);camPos.lerp(tmpV,k);
-    tmpV.set(0,.95,0);camLook.lerp(tmpV,k);
+    /* 試し見（的まで）・マルチの並び（全員）が、メニューにかくれない広さに入るように引く */
+    const S=lineBots.size&&lineSpan?lineSpan:demo?{lo:-2,hi:5}:null,need=S?(S.hi-S.lo)/2:0,cx=S?(S.hi+S.lo)/2:0;
+    let dist=narrow?9.4:8;
+    if(need){const f=narrow?1:Math.max(.3,(w-2*offT.x)/w),hw=Math.tan(camera.fov*Math.PI/360)*(w/h)*f;dist=clamp(need/Math.max(.05,hw)+1.2,dist,narrow?17:16);}
+    tmpV.set(cx+Math.sin(clock*.2)*(need?.25:.7),(narrow?3.1:2.7)*dist/(narrow?9.4:8),dist);camPos.lerp(tmpV,k);
+    tmpV.set(cx,.95,0);camLook.lerp(tmpV,k);
+
+
   }else if(M){
     // オンライン：自分のロボを追う。同じ画面の複数人：みんなが入るように引く
     let foc;
@@ -4450,13 +4949,14 @@ function remoteInput(i){
 function pfPack(){
   const p=curProf(),o=RUN&&RUN.g?RUN.runners[0]:null;
   const f=p?{g:0,name:p.name,color:p.color}:{g:1};
+  if(p){const kz=kzStr(p);if(kz)f.kz=kz;} // 付けているかざり（仲間にも見える）
   if(o){f.rid=RUN.rid;f.coins=o.coins;f.nb=o.nb.length;f.eq=SLOTS.map(s=>{const it=findItem(o,o.equip[s.k]);return it?[it.b,it.r,it.roll,it.lvl,colOf(it)]:0;});}
   return f;
 }
 /* 届いた要約を、階層で使える形にする（数値は範囲チェック）。ランがちがえば出発パーツ */
 function rpFrom(pf,rid){
   const o={g:1,name:'ゲスト',color:0,coins:0,parts:[],equip:{body:null,arm:null,acc:null},nid:9};
-  if(pf&&typeof pf==='object'&&!pf.g){o.g=0;o.name=String(pf.name||'ロボ').slice(0,12);o.color=vInt(pf.color,0,3);}
+  if(pf&&typeof pf==='object'&&!pf.g){o.g=0;o.name=String(pf.name||'ロボ').slice(0,12);o.color=vInt(pf.color,0,3);o.kz3=kzClean(pf.kz).split('.').concat(['','','']).slice(0,3);}
   if(pf&&typeof pf==='object'&&rid&&pf.rid===rid){
     o.coins=vInt(pf.coins,0,1e6);
     const eq=Array.isArray(pf.eq)?pf.eq:[];
@@ -4520,7 +5020,7 @@ function netPublish(){
   for(const seat in RUN.ledger){const Lg=RUN.ledger[seat],d=MGCNet.get(+seat),ak=d&&d.rid===RUN.rid?vInt(d.ak,0,1e9):0;
     Lg.list=Lg.list.filter(e=>e[0]>ak);if(Lg.list.length){G[seat]=Lg.list.slice(0,24);gn++;}}
   if(gn)st.G=G;
-  if(RUN.phase==='maint'){st.s='m';st.lab=RUN.lab?1:0;st.mt=Math.max(0,Math.ceil(RUN.mt));st.mp=RUN.mp.map(m=>[m.seat,m.name,m.color,m.ready?1:0]);MGCNet.publish(out);return;}
+  if(RUN.phase==='maint'){st.s='m';st.lab=RUN.lab?1:0;st.mt=Math.max(0,Math.ceil(RUN.mt));st.mp=RUN.mp.map(m=>[m.seat,m.name,m.color,m.ready?1:0,specPack(m.spec)]);MGCNet.publish(out);return;}
   /* ルートの多数決：選べるマス・だれがどこに投票したか・のこり時間・結果とルーレット */
   if(RUN.phase==='route'&&RUN.vote){const v=RUN.vote;st.s='v';st.rt=[v.opts,v.V.map(x=>[x.key,x.name,x.color,x.vote,x.cur]),r1(Math.max(0,v.t)),v.res,v.tied,r2(v.rou),v.solo?1:0];MGCNet.publish(out);return;}
   if(RUN.phase==='node'&&RUN.nd){st.s='n';st.nd=[RUN.nd.t,r1(Math.max(0,RUN.nd.T)),RUN.nd.msg];st.mp=(RUN.mp||[]).map(m=>[m.seat,m.name,m.color,m.ready?1:0]);MGCNet.publish(out);return;}
@@ -4530,8 +5030,7 @@ function netPublish(){
   st.s='p';st.fid=M.fid;st.fl=[d.dun,d.idx,d.kind,d.clear,d.seed,d.v,d.final?1:0,d.hard?1:0];st.ms=M.state;st.pa=M.paused?1:0;st.t=r1(M.t);
   NET.plN=((NET.plN|0)+1)%5;
   if(!NET.plN||M.state==='intro'){
-    const sp=p=>{const o=p.spec;return o?[o.body,o.rb|0,o.booster,o.arm,o.ra|0,o.acc||'',o.rac|0,o.bc|0,o.ac|0,o.xc|0]:[];};
-    st.pl=M.players.map(p=>[p.name,p.color,sp(p),r2(p.st.cd),p.maxHp,p.seat|0]);
+    st.pl=M.players.map(p=>[p.name,p.color,specPack(p.spec),r2(p.st.cd),p.maxHp,p.seat|0]);
   }
   st.P=M.players.map(p=>[r1(p.pos.x),r1(p.pos.y),r1(p.pos.z),r1(p.vel.x),r1(p.vel.y),r1(p.vel.z),r2(p.faceT),(p.down?1:0)|(p.dashT>0?2:0)|(p.stun>0?4:0)|(p.inv>0?8:0)|(p.charging?16:0)|(p.swingT>0?32:0)|(p.left?64:0),Math.ceil(p.hp),r2(p.dashCd),coinsOf(p),Math.min(99,Math.ceil(p.downT))]);
   /* 敵：状態の番号（下5けた）＋しるし。盾がさがっている・形態（マザーコア）も送る */
@@ -4587,12 +5086,12 @@ function netEvents(E){
     else if(t==='f'&&inM)floater(vNum(e[2],99),vNum(e[3],99),vNum(e[4],99),String(e[5]).slice(0,16),String(e[6]||'#fff').slice(0,12));
     else if(t==='P'&&inM){const k=PSK[e[2]|0];if(k)volley(k,vNum(e[3],99),vNum(e[4],99),vNum(e[5],99),vNum(e[6],10),vNum(e[7],20),vInt(e[8],1,9),clamp(+e[9]||0,0,3),clamp(+e[10]||10,1,40),clamp(+e[11]||1,.05,4),e[12]|0,e[13]?{pierce:true}:null);}
     else if(t==='sl'&&inM)slashFx(vNum(e[2],99),vNum(e[3],99),vNum(e[4],99),vNum(e[5],10),clamp(+e[6]||2,.5,6),e[7]|0,!!e[8]);
+    else if(t==='lv'&&inM)addPLava(vNum(e[2],99),vNum(e[3],99),null);
     else if(t==='z'&&inM)zapFx(vNum(e[2],99),vNum(e[3],99),vNum(e[4],99),vNum(e[5],99),vNum(e[6],99),vNum(e[7],99));
   }
 }
 function guestPlayer(k,a){
-  const color=vInt(a[1],0,3),s=Array.isArray(a[2])?a[2]:[],S=v=>String(v||'').slice(0,10),C=v=>vInt(v,0,PCOL.length-1);
-  const spec={color:COL[color],body:S(s[0])||'round',rb:vInt(s[1],0,RAR.length-1),booster:S(s[2])||'ring',arm:S(s[3])||'nub',ra:vInt(s[4],0,RAR.length-1),acc:S(s[5])||null,rac:vInt(s[6],0,RAR.length-1),bc:C(s[7]),ac:C(s[8]),xc:C(s[9])};
+  const color=vInt(a[1],0,3),spec=specUnpack(a[2],color);
   const bot=buildRobo(spec);
   const ring=new THREE.Mesh(gm.ring,new THREE.MeshBasicMaterial({color:COL[color],transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
   const name=String(a[0]||'ロボ').slice(0,12);
@@ -4637,7 +5136,7 @@ function gMine(c){
 function guestStartFloor(st){
   if(M)cleanupFloor();
   const f=st.fl,def=makeFloorDef(String(f[0]),vInt(f[1],0,30),String(f[2]),String(f[3]),(+f[4])>>>0,String(f[5]||'explore'),!!f[6],!!f[7]);
-  M={g:true,fid:String(st.fid||''),def,lay:genFloor(def),n:1,t:0,state:'intro',paused:false,players:[],foes:[],shots:[],items:[],targets:[],shocks:[],platforms:[],queue:[],
+  M={g:true,fid:String(st.fid||''),def,lay:genFloor(def),n:1,t:0,state:'intro',paused:false,players:[],foes:[],shots:[],items:[],targets:[],shocks:[],pl:[],platforms:[],queue:[],
     boss:null,clear:false,open:false,hpMul:1,dmgMul:1,coinVal:1,gf:new Map(),gi:new Map(),gs:[],gq:[],gw:[],gp:[],pshots:[],hz:[],cur:null,hzId:0};
   buildFloor(M.lay,RUN.dun);
   st.pl.slice(0,4).forEach((a,k)=>{if(Array.isArray(a))M.players.push(guestPlayer(k,a));});
@@ -4775,7 +5274,8 @@ function netApply(st){
   misApply(st.mi);
   netEvents(st.E);
 }
-function parseMp(mp){return (Array.isArray(mp)?mp:[]).filter(Array.isArray).slice(0,4).map(a=>({seat:vInt(a[0],0,3),name:String(a[1]||'').slice(0,12),color:vInt(a[2],0,3),ready:!!a[3]}));}
+function parseMp(mp){return (Array.isArray(mp)?mp:[]).filter(Array.isArray).slice(0,4).map(a=>({seat:vInt(a[0],0,3),name:String(a[1]||'').slice(0,12),color:vInt(a[2],0,3),ready:!!a[3],spec:Array.isArray(a[4])&&a[4].length?specUnpack(a[4],a[2]):null}));}
+
 function netGuestMission(dt){
   const now=performance.now(),k=1-Math.exp(-14*dt);
   const sm=(pos,n)=>{
