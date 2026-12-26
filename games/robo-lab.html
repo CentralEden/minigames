@@ -96,10 +96,38 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .fslot{min-height:66px;border-radius:12px;border:2px dashed #d8ccb5;background:transparent;font-size:12px;cursor:pointer;padding:4px;line-height:1.2}
 .fslot.on{border:2px solid var(--rc);background:#fff;font-weight:800}
 .fslot.base{box-shadow:inset 0 0 0 2px #ffc531}
-.book{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,58px);gap:3px 6px;font-size:13px;align-items:center}
+.book{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,48px);gap:3px 6px;font-size:13px;align-items:center}
+.book .bsrc{display:block;font-size:10px;color:#8a6500;line-height:1.1}
+.bcx{text-align:center;color:#cbbfa9;font-size:12px}
+/* 特殊合成の強調 */
+.prow.spg{border-color:#ffb020;box-shadow:0 0 0 2px #ffb020,0 0 14px 3px rgba(255,160,20,.65);animation:spglow 1.1s ease-in-out infinite alternate}
+@keyframes spglow{to{box-shadow:0 0 0 2px #ffb020,0 0 4px 0 rgba(255,160,20,.25)}}
+.spm{display:inline-block;padding:0 7px;border-radius:999px;background:linear-gradient(90deg,#ff8a00,#ff4d8d);color:#fff;font-size:11px;font-weight:800;white-space:nowrap;line-height:1.5;vertical-align:1px}
+.spn{color:#d46a00;font-weight:800}
+.sphead{display:flex;gap:10px;align-items:center}
+.sil{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#3a3650;color:#fff;font-weight:800;font-size:24px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
+.sil.on{font-size:18px}
+.bplist{display:grid;gap:6px;margin-top:8px}
+.bprow{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.35}
+.bprow small{display:block;color:#544e63}
+.bprow.unk{opacity:.7}
+.bprow.unk .sil{background:#9a94a6}
+.mcard.kitsel{border-color:#2ed39a;background:#e3fbef}
+.kitb{display:block;margin-top:3px;min-height:26px;padding:0 8px;border:0;border-radius:8px;background:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.kitb:disabled{opacity:.6;cursor:default}
+.paint{gap:6px}.paint .pb{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer;font-size:11px;font-weight:800;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.paint .pb.none{background:repeating-linear-gradient(45deg,#c9ccd6 0 4px,#eceef3 4px 8px)!important}
+.paint .pb.sel{border-color:var(--ink)}.paint .pb:disabled{opacity:.4;cursor:default}.paint .pb.sel:disabled{opacity:1}
+/* 闇市 */
+.shopl{max-height:none}
+.prow.good .price{font-weight:800;font-size:15px;white-space:nowrap}
+.prow.good.rare{background:linear-gradient(90deg,#f3e6ff,#fff4d6);border-color:#b36bff}
+.rtag{display:inline-block;margin-right:6px;padding:0 8px;border-radius:999px;background:#7a3aa8;color:#fff;font-size:11px;font-weight:800}
+.prow:disabled{cursor:default;opacity:.62}
+@media(prefers-reduced-motion:reduce){.prow.spg{animation:none}}
 .book .bc{height:22px;border-radius:6px;background:#e6dfd1}
 .book .bc.on{background:var(--rc)}
-.book .bh{font-size:11px;color:var(--sub);text-align:center}
+.book .bh{font-size:10px;color:var(--sub);text-align:center;white-space:nowrap;letter-spacing:-.5px}
 .acts{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 480px)}
 .acts .btn{box-shadow:0 4px 0 rgba(29,27,46,.18)}
 .acts .big{min-height:58px;font-size:20px;padding:0 24px}
@@ -294,6 +322,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div class="nodebig" id="ndIc"></div>
     <p class="lead" id="ndMsg" style="text-align:center;font-weight:800"></p>
     <p class="note" id="ndDesc"></p>
+    <div id="ndShop"></div>
     <div class="nextu" id="ndNext"></div>
   </section>
   <div id="nodeActs" class="acts hidden">
@@ -315,9 +344,9 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <button class="btn primary" id="goBtn" data-k="go">出発！</button>
     <h2>参加のしかた</h2>
     <div class="keys">
-      <span>キーボード左</span><span><kbd>Space</kbd> で参加、<kbd>A</kbd><kbd>D</kbd> でロボ変更</span>
-      <span>キーボード右</span><span><kbd>.</kbd> か <kbd>/</kbd> で参加、<kbd>←</kbd><kbd>→</kbd> でロボ変更</span>
-      <span>パッド</span><span>A・B・X・Y で参加、左右でロボ変更、Back で抜ける</span>
+      <span>キーボード左</span><span><kbd>Space</kbd> で参加、<kbd>A</kbd><kbd>D</kbd> でロボ変更、<kbd>W</kbd><kbd>S</kbd> でキット変更</span>
+      <span>キーボード右</span><span><kbd>.</kbd> か <kbd>/</kbd> で参加、<kbd>←</kbd><kbd>→</kbd> でロボ変更、<kbd>↑</kbd><kbd>↓</kbd> でキット変更</span>
+      <span>パッド</span><span>A・B・X・Y で参加、左右でロボ変更、上下でキット変更、Back で抜ける</span>
     </div>
     <p class="note">ゲスト（ロボなし）でもすぐに参加できますが、図鑑には記録されません。ダウンしても仲間が生き残っていれば5秒で復帰。全員がダウンすると予備電池を1つ使って全員復帰（1人は2個、2人以上は1個）。電池がなくなると失敗です。</p>
   </section>
@@ -370,8 +399,11 @@ const BAL={g:-26,accel:34,fric:2.9,spd:7.6,dashSpd:18,dashT:.22,jumpV:9.8,r:.7,
 const RAR=[
   {name:'ノーマル',mul:1,cost:1,cap:5,css:'#8d869a',trim:0xbfb6a6,roll:[.92,1.06]},
   {name:'レア',mul:1.3,cost:1.6,cap:8,css:'#1b95d4',trim:0x35d0ff,roll:[.95,1.1]},
-  {name:'エピック',mul:1.7,cost:2.4,cap:10,css:'#9b4dff',trim:0xb36bff,roll:[1,1.14]}
+  {name:'エピック',mul:1.7,cost:2.4,cap:10,css:'#9b4dff',trim:0xb36bff,roll:[1,1.14]},
+  /* レジェンド：特殊合成でしか作れない（同じ種類の合成ではエピックまで） */
+  {name:'レジェンド',mul:1.85,cost:3,cap:12,css:'#ff8a00',trim:0xffb020,roll:[1,1.12]}
 ];
+const MAXR_FUSE=2; // 同じ種類の合成で上がるのはエピックまで
 /* 素材：ミッション中に敵が落とす。強化と合成に使う */
 const MATS=[
   {k:'scrap',name:'くず鉄',css:'#a59b8a'},
@@ -443,8 +475,53 @@ const PARTS={
   acc_wing:  {slot:'acc',name:'ツインジャンプ',look:'wings',tier:2,fx:'jump',desc:'空中でもう1回ジャンプできる。'},
   acc_repair:{slot:'acc',name:'リペアキット',look:'repair',tier:2,fx:'repair',desc:'少しずつ体力が回復する。'},
   acc_spike: {slot:'acc',name:'トゲトゲリング',look:'spike',tier:3,fx:'spike',desc:'ふれた敵にダメージを与える。'},
-  acc_shock: {slot:'acc',name:'ショックコア',look:'shock',tier:4,fx:'shock',desc:'ジャンプの着地で衝撃波が出る。'}
+  acc_shock: {slot:'acc',name:'ショックコア',look:'shock',tier:4,fx:'shock',desc:'ジャンプの着地で衝撃波が出る。'},
+  /* ---- ここから下は、ふつうのドロップでは出ないパーツ ----
+     src: fuse=特殊合成でしか作れない（fr=できあがりのレア度） rare=敵のレアドロップ限定（foe=落とす敵） chest=宝箱限定
+     q=アクセサリの効果の倍率  ak.pierce=突進が敵をつらぬく（止まらない） */
+  arm_gyro:  {slot:'arm',kind:'ram',name:'ジャイロドリル',look:'drill',tier:4,pow:24,kb:1.15,ak:{pierce:true},src:'fuse',fr:3,desc:'回転しながら突進し、敵をつらぬいて止まらない。'},
+  arm_plasma:{slot:'arm',kind:'sword',name:'プラズマセイバー',look:'saber2',tier:3,pow:16,kb:.7,ak:{gap:.18,rad:2.6,arc:1.2},src:'fuse',fr:1,desc:'長く広い光の刃で、すばやく斬る。'},
+  arm_giga:  {slot:'arm',kind:'hammer',name:'ギガトンハンマー',look:'hammer2',tier:4,pow:24,kb:1.6,ak:{r1:5.2,full:.6,max:1.95},src:'fuse',fr:3,desc:'ためが速く、とても大きな衝撃波。'},
+  arm_gatling:{slot:'arm',kind:'blaster',name:'ガトリングブラスター',look:'laser',tier:3,pow:16,kb:.25,ak:{cd:.15,m:.17,spread:.12,range:12},src:'fuse',fr:1,desc:'おしっぱなしで弾を連射する。'},
+  arm_star:  {slot:'arm',kind:'homing',name:'スターホーミング',look:'pod2',tier:3,pow:16,kb:.3,ak:{n:5,m:.2,turn:6,spd:11},src:'fuse',fr:1,desc:'5発の星ミサイルがどこまでも追いかける。'},
+  arm_dragon:{slot:'arm',kind:'shotgun',name:'ドラゴンバスター',look:'shotgun2',tier:4,pow:24,kb:1.1,ak:{n:9,m:.15,spread:1,range:6.5},src:'fuse',fr:3,desc:'9発の散弾で正面をまるごと焼きはらう。'},
+  body_neo:  {slot:'body',fam:'std',name:'ネオまるボディ',look:'round',blook:'jet',tier:3,hp:150,spd:1.1,wt:1.05,cd:.92,dd:1,air:1,src:'fuse',fr:1,desc:'まるボディの進化形。速さと体力のバランスがよい。'},
+  body_sprint:{slot:'body',fam:'light',name:'スプリントフレーム',look:'egg',blook:'jet',tier:3,hp:130,spd:1.3,wt:.7,cd:.68,dd:1.15,air:1,src:'fuse',fr:1,desc:'とても速く、ダッシュがすぐ回復する。'},
+  body_titan:{slot:'body',fam:'heavy',name:'タイタンフレーム',look:'tank',blook:'jet',tier:4,hp:290,spd:.9,wt:2.6,cd:1.15,dd:.85,air:1,src:'fuse',fr:3,desc:'山のように重く、ほとんど吹き飛ばされない。'},
+  body_zero: {slot:'body',fam:'hover',name:'ゼログラビティ',look:'dome',blook:'wing',tier:4,hp:180,spd:1.16,wt:.85,cd:.8,dd:1.05,air:.3,src:'fuse',fr:3,desc:'重さを感じない。空中をすべるように飛ぶ。'},
+  acc_aurora:{slot:'acc',name:'オーロラシールド',look:'shield',tier:3,fx:'shield',q:1.35,src:'fuse',fr:1,desc:'ダッシュ中は無敵。ダメージを大きく減らす。'},
+  acc_hole:  {slot:'acc',name:'ブラックホール',look:'magnet',tier:3,fx:'magnet',q:1.5,src:'fuse',fr:1,desc:'遠くのコインや素材まで吸いこむ。'},
+  acc_thunder:{slot:'acc',name:'サンダーコア',look:'shock',tier:4,fx:'shock',q:1.3,src:'fuse',fr:2,desc:'着地で、雷のような大きな衝撃波。'},
+  acc_lucky: {slot:'acc',name:'ラッキーバッジ',look:'magnet',tier:2,fx:'magnet',q:1.25,src:'rare',foe:'grunt',col:3,desc:'ザコボがまれに落とす。コインがよく集まる。'},
+  body_hayabo:{slot:'body',fam:'light',name:'ハヤボシェル',look:'egg',blook:'twin',tier:3,hp:130,spd:1.22,wt:.75,cd:.75,dd:1.1,air:1,src:'rare',foe:'runner',col:2,desc:'ハヤボがまれに落とす。とても軽くて速い。'},
+  arm_utsubo:{slot:'arm',kind:'blaster',name:'ウツボカノン',look:'blaster',tier:3,pow:15,kb:.5,ak:{spd:24,m:.46,cd:.5},src:'rare',foe:'shooter',col:4,desc:'ウツボがまれに落とす。重い一発を撃つ大砲。'},
+  body_ganko:{slot:'body',fam:'heavy',name:'ガンコアーマー',look:'tank',blook:'ring',tier:3,hp:230,spd:.92,wt:2.1,cd:1.2,dd:.8,air:1,src:'rare',foe:'heavy',col:5,desc:'ガンコボがまれに落とす。とても頑丈。'},
+  arm_banhammer:{slot:'arm',kind:'hammer',name:'番人ハンマー',look:'hammer',tier:3,pow:19,kb:1.45,ak:{r1:4.5},src:'rare',foe:'guard',col:1,desc:'番人がときどき落とす。広い衝撃波。'},
+  arm_aniki: {slot:'arm',kind:'ram',name:'アニキグローブ',look:'glove',tier:4,pow:22,kb:1.8,src:'rare',foe:'elite',col:5,desc:'アニキボがときどき落とす。豪快に吹き飛ばす。'},
+  arm_spark: {slot:'arm',kind:'blaster',name:'スパークロッド',look:'laser',tier:3,pow:15,kb:.4,ak:{n:2,spread:.22,m:.3},src:'chest',desc:'宝箱でしか見つからない。2本のビームを同時に撃つ。'},
+  acc_boots: {slot:'acc',name:'ロケットブーツ',look:'wings',tier:3,fx:'jump',q:1.6,src:'chest',desc:'宝箱でしか見つからない。高く跳べる2段ジャンプ。'}
 };
+/* 特殊合成のレシピ（合成図鑑）。a=ベース b=素材 ra/rb=必要なレア度 out=できるパーツ（ベースと同じ枠・色はベースの色） */
+const RECIPES=[
+  {id:'neo',    a:'body_std',   b:'acc_repair', ra:0,rb:0,out:'body_neo'},
+  {id:'plasma', a:'arm_saber',  b:'acc_magnet', ra:0,rb:0,out:'arm_plasma'},
+  {id:'gatling',a:'arm_blaster',b:'acc_wing',   ra:0,rb:0,out:'arm_gatling'},
+  {id:'sprint', a:'body_light', b:'acc_wing',   ra:0,rb:0,out:'body_sprint'},
+  {id:'aurora', a:'acc_shield', b:'body_hover', ra:0,rb:0,out:'acc_aurora'},
+  {id:'hole',   a:'acc_magnet', b:'arm_homing', ra:0,rb:0,out:'acc_hole'},
+  {id:'star',   a:'arm_homing', b:'body_hover', ra:0,rb:0,out:'arm_star'},
+  {id:'gyro',   a:'arm_drill',  b:'body_tank',  ra:1,rb:1,out:'arm_gyro'},
+  {id:'giga',   a:'arm_hammer', b:'body_tank',  ra:1,rb:1,out:'arm_giga'},
+  {id:'dragon', a:'arm_shotgun',b:'acc_spike',  ra:1,rb:1,out:'arm_dragon'},
+  {id:'titan',  a:'body_tank',  b:'acc_shield', ra:1,rb:1,out:'body_titan'},
+  {id:'zero',   a:'body_wing',  b:'acc_wing',   ra:1,rb:0,out:'body_zero'},
+  {id:'thunder',a:'acc_shock',  b:'arm_hammer', ra:0,rb:1,out:'acc_thunder'}
+];
+const RECIPE=Object.fromEntries(RECIPES.map(r=>[r.id,r]));
+/* パーツ図鑑のレア度の範囲（特殊合成のパーツはできあがりのレア度から。レアドロップ限定はレアから） */
+const rRange=b=>{const P=PARTS[b];return P.src==='fuse'?[P.fr,Math.max(P.fr,MAXR_FUSE)]:P.src==='rare'?[1,MAXR_FUSE]:[0,MAXR_FUSE];};
+/* 図鑑の登録数でもらえるもの：設計図（BP_MS の数に届くたび）とスターターキット */
+const BP_MS=[8,20,35,55,80,110];
 /* ロボの胴体ごとの寸法（bw=横幅 fz=顔の前後位置 top=頭の高さ） */
 const LOOK={round:{bw:.7,fz:.5,top:.7},egg:{bw:.6,fz:.42,top:.82},box:{bw:.6,fz:.5,top:.56},tank:{bw:.84,fz:.68,top:.62},dome:{bw:.68,fz:.52,top:.76}};
 /* 敵：hp/dmgは1Fの値。階層ごとに倍率がかかる */
@@ -458,17 +535,31 @@ const FOES={
   elite:  {name:'アニキボ',hp:210,dmg:16,spd:4.1,r:1.25,mass:4.2,coin:22,color:0x7a3aa8,every:1.9,fan:3.4,elite:true,look:{body:'tank',booster:'jet',arm:'glove',acc:'spike',horns:true}},
   boss:   {name:'ドカボ',hp:520,dmg:18,spd:3.4,r:2,mass:9,coin:40,color:0x3d3a52,boss:true,look:{body:'tank',booster:'jet',arm:'glove',acc:'spike',horns:true}}
 };
+/* レアドロップの確率（敵1体・1人ごと）。落とすパーツは PARTS の src:'rare' foe:敵 */
+const RARE_P={grunt:.02,runner:.025,shooter:.03,heavy:.03,guard:.2,elite:.2};
+const RARE_OF=Object.fromEntries(Object.keys(PARTS).filter(k=>PARTS[k].src==='rare').map(k=>[PARTS[k].foe,k]));
+/* 小ミッション（迷路のミッション部屋）。T=制限時間（秒） */
+const MIS={
+  defend:{name:'防衛',ic:'守',big:'ビーコンを守れ！',desc:'20秒のあいだ、ビーコンを敵から守ろう',T:20,col:'#38b6d8',hex:0x38b6d8},
+  time:  {name:'タイム',ic:'的',big:'的をぜんぶこわせ！',desc:'時間内に、部屋の的をぜんぶこわそう',T:14,col:'#ff7a45',hex:0xff7a45},
+  carry: {name:'運搬',ic:'運',big:'電池を運べ！',desc:'電池を拾って装置にはめよう。運んでいる間は攻撃できない。当たると落とす',T:35,col:'#f0b000',hex:0xffc531},
+  nodmg: {name:'ノーダメ',ic:'無',big:'トゲに当たらずに進め！',desc:'トゲの床を、ダメージを受けずにゴールまで進もう',T:25,col:'#2ec27e',hex:0x2ed39a},
+  kill:  {name:'撃破',ic:'撃',big:'敵をぜんぶたおせ！',desc:'時間内に、出てくる敵を3回ぶんぜんぶたおそう。設計図が手に入ることも',T:35,col:'#e0344b',hex:0xff4d5e}
+};
+const MISK=Object.keys(MIS);
 /* ダンジョン。floors=階層の数 pool=出やすい敵（重み） deep=3F から加わる敵 first=1F のクリア条件 clears=2F〜の条件（シードで並べかえ）
    colors=パーツに出やすい色（PCOL の番号） boss=固定ボス need=解放の条件（プロフィールの unlock のキー） ready=いま遊べるか
    route=ルートマップの作り方（genRoute）
      node=マスの出やすさ（NODES のキー：重み） v=通常マスの中身の出やすさ（VARS のキー：重み）
-     mids=中ボスの階（1始まり。その階は1マスだけの合流点になる） maxW=1段の最大マス数 preBoss=ボスの直前の段で回復が出やすくなる倍率 */
+     mids=中ボスの階（1始まり。その階は1マスだけの合流点になる） maxW=1段の最大マス数 preBoss=ボスの直前の段で回復が出やすくなる倍率
+   mis=小ミッションの出やすさ（MIS のキー：重み） */
 const DUNS=[
   {k:'mine',name:'スクラップ坑道',floors:5,ready:true,enemy:'群れ＋基本のザコ',bossName:'5F ドカボ（突進・ジャンプ叩きつけ）',
    desc:'くず鉄だらけの坑道。ザコボの群れが住みついている。',
    pool:[['grunt',6],['runner',3],['shooter',.6]],deep:[['shooter',1.4]],first:'all',clears:['key','switch','guard'],colors:[3,5],
    boss:{floor:5,moves:['charge','slam','summon'],hp:.95},
    route:{node:[['normal',6],['heal',1.3],['lab',1.3],['shop',.9]],v:[['explore',6],['elite',2],['vault',2]],mids:[],maxW:3,preBoss:2.2},
+   mis:[['kill',1.2],['time',1.1],['carry',1],['defend',1],['nodmg',.8]],
    theme:{floor:[0xa48f72,0x94805f],cor:0x857058,wall:0x7d6149,wallTop:0x9c7c5e,ground:0x3b2e26,fog:0x4a3a30,sky:'linear-gradient(#2b211c 0%,#4a3a30 55%,#6b5442 100%)'},need:null},
   {k:'plant',name:'水没プラント',floors:7,enemy:'飛行＋射撃',bossName:'4F ポンプガニ／7F アクアクラーケン',desc:'水びたしの工場。空を飛ぶ敵と弾を撃つ敵が多い。',need:'plant',needText:'スクラップ坑道をクリア'},
   {k:'tower',name:'溶鉱炉タワー',floors:8,enemy:'重量級＋盾持ち',bossName:'4F ヒートブル／8F ヒートゴーレム',desc:'熱い溶鉱炉の塔。重くて固い敵が待っている。',need:'tower',needText:'水没プラントをクリア'},
@@ -495,7 +586,7 @@ const NODES={
   normal:{name:'通常',ic:'？',css:'#b3a28c',ink:'#1d1b2e',ahead:false,desc:'迷路の階。中身は入ってからのお楽しみ'},
   heal:  {name:'回復',ic:'回',css:'#2ed39a',ink:'#fff',ahead:true,T:20,desc:'全員の体力が全回復＋予備電池が1つ増える'},
   lab:   {name:'工房',ic:'工',css:'#f0b000',ink:'#fff',ahead:true,T:45,desc:'合成1回が無料、強化が半額になる'},
-  shop:  {name:'闇市',ic:'市',css:'#9b5cff',ink:'#fff',ahead:true,T:12,desc:'あやしいお店（準備中）'},
+  shop:  {name:'闇市',ic:'市',css:'#9b5cff',ink:'#fff',ahead:true,T:45,desc:'自分のコインでパーツや素材を買える。高いレアパーツが1つ並ぶ'},
   boss:  {name:'ボス',ic:'ボス',css:'#ff4d5e',ink:'#fff',ahead:true,desc:'固定ボスの部屋。どの道からでも必ず通る'}
 };
 /* 通常マスの中身（入ってから分かる）。foe=敵の数の倍率 */
@@ -505,8 +596,15 @@ const VARS={
   vault:  {name:'宝物庫の階',ic:'宝',big:'宝物庫だ！',col:'#ffe066',desc:'敵が多いぶん、宝箱もたくさんある',foe:1.3}
 };
 const VOTE_T=10; // 多数決の秒数
-/* 出発パーツ（いつも同じ。標準ボディ・突進アーム・無色・ノーマル） */
-const START_KIT=['body_std','arm_std'];
+/* 出発パーツ。標準はまるボディ・ショートアーム（無色・ノーマル）。パーツ図鑑の登録数 need に届くとスターターキットが選べる
+   p=[[種類,色]…]（どれもノーマル） */
+const KITS=[
+  {k:'std',name:'標準キット',need:0,p:[['body_std',0],['arm_std',0]],desc:'まるボディ・ショートアーム（突進）。いつもの出発'},
+  {k:'red',name:'赤の軽量キット',need:12,p:[['body_light',1],['arm_saber',1]],desc:'赤いたまごシェル＋赤いビームソード。速くて攻撃 +15%'},
+  {k:'blue',name:'青のホバーキット',need:25,p:[['body_hover',2],['arm_blaster',2]],desc:'青いふわりポッド＋青いブラスター。長く浮けてスピード +10%'},
+  {k:'green',name:'緑のガードキット',need:40,p:[['body_box',4],['arm_std',4]],desc:'緑のブロックボディ＋緑のショートアーム。体力 +20%'}
+];
+const kitOf=(prof)=>{const k=KITS.find(x=>x.k===(prof&&prof.kit))||KITS[0];return k.need<=bookCount(prof)?k:KITS[0];};
 /* 人数による難易度（ホストが「出発した人数」から計算）。並びは [1人, 2人, 3人, 4人]
    ザコは「数」で増やし、1体の固さは少しだけ。1体しかいないボスは固さで増やす。CPUの仲間はいないので、1人のときは本当に1人。 */
 const PARTY={
@@ -524,7 +622,7 @@ const COLOR_DROP=[.4,.48,.55,.6,.65];
 const BST_MAP={bst_std:'body_std',bst_twin:'body_light',bst_wing:'body_wing',bst_jet:'body_jet'};
 /* 迷路の寸法。P=部屋の間隔 hw=ふつうの部屋の半分の広さ small=宝箱の小部屋 D=通路の半分の幅 wt=壁の厚さ wh=壁の高さ */
 const MZ={P:24,hw:9,small:5.5,start:7,boss:13,D:2.3,wt:.6,wh:1.6,leash:8.5};
-const BOOK_N=()=>Object.keys(PARTS).length*RAR.length*PCOL.length;
+const BOOK_N=()=>Object.keys(PARTS).reduce((a,b)=>{const r=rRange(b);return a+(r[1]-r[0]+1)*PCOL.length;},0);
 
 /* =====================================================================
    便利関数・音・入力
@@ -626,7 +724,7 @@ function devInput(dev){
 /* =====================================================================
    セーブデータとパーツの計算
    ===================================================================== */
-let save={v:3,cur:-1,profiles:[null,null,null,null]};
+let save={v:4,cur:-1,profiles:[null,null,null,null]};
 let storageOk=true;
 const MIG={bst:0,drop:0,lv:false,v3:0,old:false}; // 古いセーブを読んだときの変換の記録（お知らせ用）
 const HAS=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -637,10 +735,31 @@ function makeItem(o,b,r,roll,lvl,c){const it={id:o.nid++,b,r,roll:+(+roll).toFix
 function discover(o,it){
   const prof=o&&o.pi>=0?save.profiles[o.pi]:null;if(!prof)return;
   const k=bookKey(it.b,it.r,clamp(it.c|0,0,PCOL.length-1));
-  if(!prof.book[k]){prof.book[k]=1;if(o.nb)o.nb.push(k);persist();}
+  if(!prof.book[k]){prof.book[k]=1;if(o.nb)o.nb.push(k);bookBonus(o,prof);persist();}
+}
+/* 図鑑の登録数のボーナス：BP_MS に届くたびに設計図を1枚（ラン中ならすぐ合成図鑑へ） */
+function bookBonus(o,prof){
+  const n=Object.keys(prof.book).length;
+  while((prof.bpm|0)<BP_MS.length&&n>=BP_MS[prof.bpm|0]){
+    prof.bpm=(prof.bpm|0)+1;
+    const id=learnBp(o,null);
+    if(id)quiet(()=>toast(`図鑑${BP_MS[prof.bpm-1]}種類ボーナス！ 設計図「${PARTS[RECIPE[id].out].name}」を手に入れた！`,3));
+  }
+}
+/* 合成図鑑（設計図）。prof.bp[レシピ]=1。ゲスト（ロボなし）はそのランの間だけ o.bpr に覚える */
+const knowsBp=(o,id)=>{const prof=o&&o.pi>=0?save.profiles[o.pi]:null;return !!((prof&&prof.bp[id])||(o&&o.bpr&&o.bpr[id]));};
+/* 設計図を覚える。id がなければ、まだ知らないレシピから1つ（ぜんぶ知っていたら null） */
+function learnBp(o,id){
+  if(!o)return null;
+  if(!id){const un=RECIPES.filter(r=>!knowsBp(o,r.id));if(!un.length)return null;id=un[Math.floor(Math.random()*un.length)].id;}
+  if(!HAS(RECIPE,id)||knowsBp(o,id))return null;
+  const prof=o.pi>=0?save.profiles[o.pi]:null;
+  if(prof){prof.bp[id]=1;persist();}
+  o.bpr=o.bpr||{};o.bpr[id]=1;if(o.nbp)o.nbp.push(id);
+  return id;
 }
 /* プロフィール：図鑑・ダンジョンの記録・解放だけがずっと残る（持ち物はダンジョンごとにリセット） */
-function newProfile(name,color){return {name,color,book:{},dun:{},unlock:{},hard:{},runs:0};}
+function newProfile(name,color){return {name,color,book:{},bp:{},bpm:0,kit:'std',dun:{},unlock:{},hard:{},runs:0};}
 function normProfile(p,old){
   if(!p||typeof p!=='object')return null;
   if((p.lv|0)>1)MIG.lv=true;
@@ -656,12 +775,16 @@ function normProfile(p,old){
   if(p.dun&&typeof p.dun==='object')for(const d of DUNS){const r=p.dun[d.k];if(r&&typeof r==='object')o.dun[d.k]={n:Math.max(0,r.n|0),best:clamp(r.best|0,0,d.floors),t:Math.max(0,+r.t||0)};}
   for(const k of['plant','tower','sky'])if(p.unlock&&p.unlock[k])o.unlock[k]=true;
   for(const d of DUNS)if(p.hard&&p.hard[d.k])o.hard[d.k]=true;
+  // v4：合成図鑑（設計図）・図鑑ボーナスの回数・出発キット。v3 までのセーブはここで空から始まる
+  if(p.bp&&typeof p.bp==='object')for(const k in p.bp)if(HAS(RECIPE,k))o.bp[k]=1;
+  o.bpm=clamp(p.bpm|0,0,BP_MS.length);
+  if(typeof p.kit==='string'&&KITS.some(x=>x.k===p.kit))o.kit=p.kit;
   return o;
 }
 function normSave(d){
   if(!d||typeof d!=='object'||!Array.isArray(d.profiles))return null;
-  const old=d.v!==3;
-  const s={v:3,cur:-1,profiles:[0,1,2,3].map(i=>normProfile(d.profiles[i],old))};
+  const old=d.v!==3&&d.v!==4; // v2 まで：持ち物を図鑑へ。v3→v4 は合成図鑑を足すだけ
+  const s={v:4,cur:-1,profiles:[0,1,2,3].map(i=>normProfile(d.profiles[i],old))};
   s.cur=(d.cur>=0&&d.cur<4&&s.profiles[d.cur])?d.cur|0:-1;
   return s;
 }
@@ -679,7 +802,7 @@ function loadSave(){
   try{
     localStorage.setItem(KEY+'test','1');localStorage.removeItem(KEY+'test');
     const t=localStorage.getItem(KEY+'save');
-    if(t){const d=JSON.parse(t),old=!d||d.v!==3;const s=normSave(d);if(s){save=s;const n=migNote();if(old){persist();if(n&&s.profiles.some(Boolean))setTimeout(()=>toast('新しいロボ工房へようこそ！ '+n,5),900);}}}
+    if(t){const d=JSON.parse(t),old=!d||d.v!==4;const s=normSave(d);if(s){save=s;const n=migNote();if(old){persist();if(n&&s.profiles.some(Boolean))setTimeout(()=>toast('新しいロボ工房へようこそ！ '+n,5),900);}}}
   }catch(e){storageOk=false;}
 }
 function persist(){
@@ -690,10 +813,10 @@ function softWarn(){
   const w=$('warn');w.textContent='この環境では自動セーブできません。やめる前に「セーブコード」で書き出してください。';w.classList.remove('hidden');
   $('storeNote').textContent='自動セーブが使えないため、セーブコードで保存してください。';
 }
-function encodeSave(){return 'ROBO3-'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));}
+function encodeSave(){return 'ROBO4-'+btoa(unescape(encodeURIComponent(JSON.stringify(save))));}
 function decodeSave(t){
   t=String(t).trim().replace(/\s+/g,'');
-  if(!/^ROBO[123]-/.test(t))throw new Error('prefix');
+  if(!/^ROBO[1234]-/.test(t))throw new Error('prefix');
   MIG.bst=MIG.drop=MIG.v3=0;MIG.lv=MIG.old=false;
   const s=normSave(JSON.parse(decodeURIComponent(escape(atob(t.slice(6))))));
   if(!s)throw new Error('bad');
@@ -716,7 +839,7 @@ function partStats(it){
   const P=PARTS[it.b],Q=quality(it),o={};
   if(P.slot==='body'){o.hp=Math.round(P.hp*Q);o.wt=P.wt;o.spd=P.spd*(1+(Q-1)*.1);o.cd=P.cd/(1+(Q-1)*.15);o.dd=P.dd;o.air=P.air;}
   if(P.slot==='arm'){o.pow=Math.round(P.pow*Q*10)/10;o.kb=P.kb;o.kind=P.kind;}
-  if(P.slot==='acc'){o.fx=P.fx;o.v=Q;}
+  if(P.slot==='acc'){o.fx=P.fx;o.v=Q*(P.q||1);}
   return o;
 }
 function fxVal(fx,v){
@@ -796,7 +919,7 @@ const costTxt=c=>[c.coins?coinTxt(c.coins):'',...MATS.filter(x=>c.m[x.k]).map(x=
    色はベースの色を引き継ぐ。エピック同士なら品質の振り直し（今より下がらない） */
 function fusePlan(prof,base,f1){
   if(!base||!f1||f1.b!==base.b||f1.r!==base.r)return null;
-  const up=base.r<2,r=up?base.r+1:base.r,kind=base.b,rr=RAR[r].roll;
+  const up=base.r<MAXR_FUSE,r=up?base.r+1:base.r,kind=base.b,rr=RAR[r].roll;
   let lo=rr[0],hi=rr[1];
   if(!up){lo=Math.max(lo,Math.min(Math.max(base.roll,f1.roll),hi));hi=hi+.04;}
   const cap=RAR[r].cap;
@@ -806,6 +929,32 @@ function fusePlan(prof,base,f1){
   return {r,kind,lo,hi,lvl,cost:free?{coins:0,m:{}}:cost,up,c:colOf(base),free};
 }
 const fuseOk=(a,b)=>a&&b&&a.id!==b.id&&a.b===b.b&&a.r===b.r;
+/* 特殊合成：ベース＋素材が RECIPES の組み合わせで、レア度の条件を満たすとき */
+function recipeFor(base,mt){
+  if(!base||!mt||base.id===mt.id)return null;
+  for(const R of RECIPES)if(R.a===base.b&&R.b===mt.b&&base.r>=R.ra&&mt.r>=R.rb)return R;
+  return null;
+}
+/* 手持ちに特殊合成の相手がいるか（ベースでも素材でも） */
+const hasSp=(p,it)=>p.parts.some(q=>recipeFor(it,q)||recipeFor(q,it));
+const anySp=p=>!!p&&p.parts.some(a=>p.parts.some(b=>recipeFor(a,b)));
+function specialPlan(prof,base,mt){
+  const R=recipeFor(base,mt);if(!R)return null;
+  const P=PARTS[R.out],r=P.fr,rr=RAR[r].roll;
+  const lvl=Math.min(RAR[r].cap,Math.max(1,Math.floor(Math.max(base.lvl,mt.lvl)*.5)));
+  const cost={coins:Math.round(50*RAR[r].cost),m:{scrap:5,chip:r>=3?3:2,core:r>=3?1:0}};
+  const free=!!(RUN&&RUN.lab&&prof&&prof.labFree);
+  return {sp:true,rec:R,r,kind:R.out,lo:rr[0],hi:rr[1],lvl,cost:free?{coins:0,m:{}}:cost,up:true,c:colOf(base),free,known:knowsBp(prof,R.id)};
+}
+/* 装備中のパーツを素材にできるか（同じ枠のほかのパーツに付けかえる。付けかえる物がなければ不可） */
+function matBlock(p,base,mt){
+  if(!mt||!isEquipped(p,mt))return '';
+  const sl=slotOf(mt);
+  if(sl==='acc'||(base&&slotOf(base)===sl)||p.parts.some(q=>q!==mt&&q!==base&&slotOf(q)===sl))return '';
+  return '装備中で、ほかに付けかえる'+SLOTS.find(s=>s.k===sl).name+'がないので、素材にできません。';
+}
+/* 塗装（工房）：素材をはらってパーツ1つの色を変える */
+const PAINT_COST={coins:0,m:{scrap:4,chip:1}};
 
 
 /* =====================================================================
@@ -935,10 +1084,10 @@ function buildRobo(o){
   const root=new THREE.Group(),rig=new THREE.Group();root.add(rig);
   const L=LOOK[o.body]||LOOK.round,own=[],flames=[],glows=[];
   let bodyMat;
-  if(o.foe){bodyMat=new THREE.MeshToonMaterial({color:o.color});own.push(bodyMat);}else bodyMat=mat(PCOL[o.bc|0].hex,o.rb===2?.12:0);
-  const dark=mat(0x22203a),tr=k=>mat(RAR[k||0].trim,k===2?.35:0),fire=bmat(0xffa040);
+  if(o.foe){bodyMat=new THREE.MeshToonMaterial({color:o.color});own.push(bodyMat);}else bodyMat=mat(PCOL[o.bc|0].hex,o.rb>=2?.12*(o.rb-1):0);
+  const dark=mat(0x22203a),tr=k=>mat(RAR[k||0].trim,k>=2?.35:0),fire=bmat(0xffa040);
   // パーツの色で塗る。無色はレア度の色（ふち取りと同じ）
-  const armM=o.ac?mat(PCOL[o.ac].hex,o.ra===2?.25:0):tr(o.ra),accM=o.xc?mat(PCOL[o.xc].hex,o.rac===2?.25:0):tr(o.rac);
+  const armM=o.ac?mat(PCOL[o.ac].hex,o.ra>=2?.25:0):tr(o.ra),accM=o.xc?mat(PCOL[o.xc].hex,o.rac>=2?.25:0):tr(o.rac);
   const glowC=o.ac?PCOL[o.ac].hex:0x7be0ff;
   const add=(geo,m,x,y,z,sx,sy,sz,p)=>mesh(geo,m,x,y,z,sx,sy,sz,p||rig);
   const bodies=[];
@@ -962,7 +1111,7 @@ function buildRobo(o){
   const rbo=o.foe?o.rbo:o.rb;
   switch(o.booster){
     case 'twin':for(const s of[-1,1]){add(gm.cyl,tr(rbo),s*.27,0,-L.bw*.88,.13,.5,.13).rotation.x=.35;const f=add(gm.cone,fire,s*.27,-.32,-L.bw*.88-.12,.09,.3,.09);f.rotation.x=Math.PI+.35;flames.push(f);}break;
-    case 'wing':for(const s of[-1,1]){const w=add(gm.box,o.foe?tr(rbo):bodyMat,s*(L.bw+.22),.12,-.3,.62,.06,.34);w.rotation.z=s*.35;w.rotation.y=s*.35;add(gm.box,tr(rbo),s*(L.bw+.5),.22,-.42,.2,.07,.36).rotation.z=s*.35;if(rbo===2)glows.push(w);}break;
+    case 'wing':for(const s of[-1,1]){const w=add(gm.box,o.foe?tr(rbo):bodyMat,s*(L.bw+.22),.12,-.3,.62,.06,.34);w.rotation.z=s*.35;w.rotation.y=s*.35;add(gm.box,tr(rbo),s*(L.bw+.5),.22,-.42,.2,.07,.36).rotation.z=s*.35;if(rbo>=2)glows.push(w);}break;
     case 'jet':{const j=add(gm.cyl,tr(rbo),0,.06,-L.bw-.1,.24,.66,.24);j.rotation.x=.25;add(gm.cone,dark,0,-.32,-L.bw-.2,.2,.24,.2).rotation.x=Math.PI+.25;
       const f=add(gm.cone,fire,0,-.55,-L.bw-.27,.15,.4,.15);f.rotation.x=Math.PI+.25;flames.push(f);}break;
   }
@@ -1004,7 +1153,7 @@ function buildRobo(o){
   }
   if(o.horns)for(const s of[-1,1]){const h=add(gm.cone,mat(0xffc531),s*.42,L.top-.05,.1,.12,.42,.12);h.rotation.z=-s*.5;}
   if(o.cannon){const c=add(gm.cyl,dark,0,.62,.15,.12,.6,.12);c.rotation.x=Math.PI/2;}
-  if(o.rb===2)glows.push(...bodies);
+  if(o.rb>=2)glows.push(...bodies);
   scene.add(root);
   return {root,rig,eyes,bulbMat,hover,bodies,bodyMat,own,flames,arms,pulse,glows,punch:0,blink:2};
 }
@@ -1173,17 +1322,36 @@ function createOk(){
 
 /* ---------- ガレージ（図鑑とプロフィール） ---------- */
 function colorLegend(){return `<div class="clegend">${PCOL.slice(1).map((c,i)=>`<span>${colDot(i+1)}<b>${c.name}</b></span><span>2つ：${c.two}</span><span>3つ：<b>${ELEM[c.el].name}</b> ${ELEM[c.el].desc}</span>`).join('')}</div>`;}
+/* 入手方法のヒント（ふつうのドロップでは出ないパーツ） */
+function srcHint(P){return P.src==='fuse'?'特殊合成で作る':P.src==='rare'?`レアドロップ：${FOES[P.foe].name}`:P.src==='chest'?'宝箱でしか出ない':'';}
 function bookHtml(p){
   let rows='';
   for(const s of SLOTS){
     rows+=`<b style="grid-column:1/-1;margin-top:6px">${s.name}</b>`;
     for(const k of Object.keys(PARTS).filter(k=>PARTS[k].slot===s.k)){
-      const P=PARTS[k],got=RAR.map((R,r)=>PCOL.map((c,ci)=>!!p.book[bookKey(k,r,ci)])),any=got.some(a=>a.some(Boolean));
-      rows+=`<span>${any?P.name:'？？？'} <span style="font-size:11px;color:#6a6478">★${P.tier}</span></span>`+
-        got.map((a,r)=>`<span class="bc2" style="--rc:${RAR[r].css}" title="${RAR[r].name}">${a.map((on,ci)=>`<i style="background:${on?PCOL[ci].css:'transparent'}"></i>`).join('')}</span>`).join('');
+      const P=PARTS[k],rg=rRange(k),got=RAR.map((R,r)=>PCOL.map((c,ci)=>!!p.book[bookKey(k,r,ci)])),any=got.some(a=>a.some(Boolean)),h=srcHint(P);
+      rows+=`<span>${any?P.name:P.src?'？':'？？？'} <span style="font-size:11px;color:#6a6478">★${P.tier}</span>${h?`<small class="bsrc">${h}</small>`:''}</span>`+
+        got.map((a,r)=>r<rg[0]||r>rg[1]?'<span class="bcx">—</span>':`<span class="bc2" style="--rc:${RAR[r].css}" title="${RAR[r].name}">${a.map((on,ci)=>`<i style="background:${on?PCOL[ci].css:'transparent'}"></i>`).join('')}</span>`).join('');
     }
   }
   return `<div class="book"><span></span>${RAR.map(r=>`<span class="bh">${r.name}</span>`).join('')}${rows}</div>`;
+}
+/* 合成図鑑：知っているレシピは中身、知らないレシピは「？？？」とできる枠だけ */
+function bpHtml(p){
+  const reqT=(b,r)=>`${PARTS[b].name}${r?`<small>（${RAR[r].name}以上）</small>`:''}`;
+  return `<div class="bplist">${RECIPES.map(R=>{
+    const P=PARTS[R.out],sl=SLOTS.find(s=>s.k===P.slot).name,Rr=RAR[P.fr];
+    if(!p.bp[R.id])return `<div class="bprow unk"><span class="sil">？</span><span><b>？？？ ＋ ？？？</b><small>できるのは ${sl} のパーツ</small></span></div>`;
+    return `<div class="bprow"><span class="sil on" style="background:${Rr.css}">${sl[0]}</span><span><b>${reqT(R.a,R.ra)} ＋ ${reqT(R.b,R.rb)}</b>
+      <small>→ <b style="color:${Rr.css}">${P.name}</b>（${Rr.name}の${sl}）${P.desc}</small></span></div>`;}).join('')}</div>`;
+}
+function kitHtml(p){
+  const n=bookCount(p),cur=kitOf(p);
+  return KITS.map(K=>{const open=n>=K.need,sel=cur.k===K.k;
+    return `<button class="mcard ${open?'':'lock'} ${sel?'kitsel':''}" data-k="kit${K.k}" data-act="kit" data-m="${K.k}" ${open?'':'disabled'}>
+      <span class="ic" style="background:${open?(K.p[0][1]?PCOL[K.p[0][1]].css:'#8a90a2'):'#9a94a6'}">${sel?'✔':'キ'}</span>
+      <span><b>${K.name}</b><br><span class="d">${K.desc}</span></span>
+      <span class="r">${open?(sel?'<span class="ok">これで出発</span>':'えらぶ'):`図鑑 ${K.need} で解放<br>（いま ${n}）`}</span></button>`;}).join('');
 }
 function renderGarage(){
   const p=curProf();if(!p){show('profiles');return;}
@@ -1191,14 +1359,17 @@ function renderGarage(){
     $('gaChip').style.background=CSS[p.color];$('gaName').textContent=p.name;
     const mine=p.dun.mine;
     $('gaSub').textContent=`図鑑 ${bookCount(p)}/${BOOK_N()}・坑道クリア ${mine?mine.n:0}回・挑戦 ${p.runs}回`;
-    const tabs=[['book','パーツ図鑑'],['color','色のひみつ'],['rec','記録']];
+    const tabs=[['book','パーツ図鑑'],['bp','合成図鑑'],['kit','出発キット'],['color','色のひみつ'],['rec','記録']];
     $('gaTabs').innerHTML=tabs.map(([k,n])=>`<button class="btn ${ui.gaTab===k?'sel':''}" data-k="ga${k}" data-act="gatab" data-m="${k}">${n}</button>`).join('');
     let h='';
-    if(ui.gaTab==='book')h=`<div class="info"><h3>パーツ図鑑 ${bookCount(p)}/${BOOK_N()}</h3><p>ダンジョンで手に入れたパーツが、レア度（ノーマル・レア・エピック）と色ごとに記録されます。持ち物はダンジョンが終わるとリセットされますが、図鑑はずっと残ります。</p>${bookHtml(p)}</div>`;
+    const nm=(p.bpm|0)<BP_MS.length?`図鑑が ${BP_MS[p.bpm|0]} 種類になると設計図がもらえる（いま ${bookCount(p)}）`:'図鑑ボーナスの設計図はぜんぶもらった！';
+    if(ui.gaTab==='book')h=`<div class="info"><h3>パーツ図鑑 ${bookCount(p)}/${BOOK_N()}</h3><p>ダンジョンで手に入れたパーツが、レア度（ノーマル・レア・エピック・レジェンド）と色ごとに記録されます。持ち物はダンジョンが終わるとリセットされますが、図鑑はずっと残ります。「？」のパーツは、ふつうには出ない特別なパーツ。<br><b>${nm}</b></p>${bookHtml(p)}</div>`;
+    else if(ui.gaTab==='bp')h=`<div class="info"><h3>合成図鑑 ${RECIPES.filter(R=>p.bp[R.id]).length}/${RECIPES.length}</h3><p>特殊合成のレシピ（設計図）。ベース＋素材で特別なパーツができます。できるパーツはベースと同じ枠・ベースの色。設計図は宝箱・撃破ミッション・強敵・ボス・図鑑ボーナスで手に入り、知らない組み合わせでも合成すれば載ります。1度載ったレシピはずっと残ります。<br><b>${nm}</b></p>${bpHtml(p)}</div>`;
+    else if(ui.gaTab==='kit')h=`<div class="info"><h3>出発キット</h3><p>ダンジョンに出発するときのパーツ。パーツ図鑑の登録数が増えると、スターターキットが選べるようになります。</p></div><div class="mlist" style="margin-top:8px">${kitHtml(p)}</div>`;
     else if(ui.gaTab==='color')h=`<div class="info"><h3>パーツの色</h3><p>パーツには6つの色か無色が付きます。同じ色のパーツを2つ装備すると能力アップ、3つそろえると攻撃に属性が付きます。無色はそろわない代わりに性能が少し高い。</p>${colorLegend()}</div>`;
     else h=`<div class="info"><h3>ダンジョンの記録</h3>${DUNS.map(d=>{const r=p.dun[d.k],open=dunOpen(p,d);
       return `<p><b>${d.name}</b>（${d.floors}階）：${!open?'まだ入れません（'+d.needText+'）':r?`クリア ${r.n}回・最高 ${r.best}F${r.n?'・最速 '+fmtT(r.t):''}`:'まだ挑戦していません'}${p.hard[d.k]?'・<b>むずかしい</b> 解放ずみ':''}</p>`;}).join('')}
-      <p style="margin-top:10px">ダンジョンでは、出発のときはいつも同じパーツ（まるボディ・ショートアーム）。宝箱や敵からパーツを集め、階層の間の「整備」で装備・強化・合成してロボを組み上げよう。</p></div>`;
+      <p style="margin-top:10px">ダンジョンでは、出発キットのパーツから始まります（はじめはまるボディ・ショートアーム）。宝箱や敵からパーツを集め、階層の間の「整備」で装備・強化・合成してロボを組み上げよう。</p></div>`;
     $('gaBody').innerHTML=h;
   });
 }
@@ -1229,9 +1400,9 @@ function sortedParts(p,slot){
   return p.parts.filter(it=>slotOf(it)===slot).sort((a,b)=>(isEquipped(p,b)-isEquipped(p,a))||(b.r-a.r)||(PARTS[b.b].tier-PARTS[a.b].tier)||(b.lvl-a.lvl)||(b.roll-a.roll));
 }
 function partRow(p,it,act,extra){
-  const P=PARTS[it.b],R=RAR[it.r];
+  const P=PARTS[it.b],R=RAR[it.r],sp=/\bspg\b/.test(extra||'');
   return `<button class="prow ${extra||''}" style="--rc:${R.css}" data-k="${act}${it.id}" data-act="${act}" data-id="${it.id}">
-    <span class="pn">${colDot(colOf(it))}${P.name} <span class="badge">${R.name}</span><small>${PCOL[colOf(it)].name}・Lv${it.lvl}/${capOf(it)}・${itemLine(it)}</small></span>${isEquipped(p,it)?'<span class="eq">装備中</span>':''}</button>`;
+    <span class="pn">${colDot(colOf(it))}${P.name} <span class="badge">${R.name}</span>${sp?' <span class="spm">合成できる！</span>':''}<small>${PCOL[colOf(it)].name}・Lv${it.lvl}/${capOf(it)}・${itemLine(it)}</small></span>${isEquipped(p,it)?'<span class="eq">装備中</span>':''}</button>`;
 }
 function renderShop(){
   const p=curRunner();if(!p)return;
@@ -1248,7 +1419,8 @@ function renderShopInner(p){
   $('shSub').textContent=`戦力 ${st.rating}・パーツ ${p.parts.length}個`;
   $('shWallet').innerHTML=coinTxt(p.coins);
   $('shMats').innerHTML=MATS.map(m=>`<span>${matTxt(m.k,p.mats[m.k]||0)}</span>`).join('');
-  $('shNext').innerHTML=(RUN.lab?`<b style="color:#b07a00">工房：合成1回が無料（のこり ${p.labFree?1:0}回）・強化が半額！</b><br>`:'')+`${nextHtml()}・予備電池 ×${RUN.batt}`;
+  $('shNext').innerHTML=(RUN.lab?`<b style="color:#b07a00">工房：合成1回が無料（のこり ${p.labFree?1:0}回）・強化が半額・塗装ができる！</b><br>`:'')+
+    (anySp(p)?'<b class="spn">★ 特殊合成できる組み合わせがあります！「合成」タブへ</b><br>':'')+`${nextHtml()}・予備電池 ×${RUN.batt}`;
   /* 試着中の比較 */
   let pv=null,sel=findItem(p,ui.sel);
   if(ui.shopMode==='parts'&&sel&&!isEquipped(p,sel))pv=statsFor(p,{[slotOf(sel)]:sel});
@@ -1266,7 +1438,7 @@ function renderShopInner(p){
     return `<b>${r.name}</b><div class="bar">${bars}</div><span class="num">${num}</span>`;
   }).join('')+`<b>攻撃</b><span style="grid-column:2/4;font-weight:800">${ARMK[(pv||st).kind].name}${pv&&pv.kind!==st.kind?` <span style="color:#8a6500">（いま ${ARMK[st.kind].name}）</span>`:''}</span>`;
   $('setBox').innerHTML=setBoxHtml(st,pv);
-  const modes=[['parts','パーツ'],['fuse','合成'],['give','わたす']];
+  const modes=[['parts','パーツ'],['fuse',anySp(p)?'合成 <span class="spm">！</span>':'合成'],['give','わたす']];
   $('modeTabs').innerHTML=modes.map(([k,n])=>`<button class="btn ${ui.shopMode===k?'sel':''}" data-k="m${k}" data-act="mode" data-m="${k}">${n}</button>`).join('');
   if(ui.shopMode==='parts')renderPartsTab(p,sel);
   else if(ui.shopMode==='fuse')renderFuseTab(p);
@@ -1287,38 +1459,51 @@ function renderPartsTab(p,sel){
         ${eq?(ui.slot==='acc'?`<button class="btn" data-k="unequip" data-act="unequip">はずす</button>`:`<button class="btn" disabled>装備中</button>`):`<button class="btn primary" data-k="equip" data-act="equip">装備する</button>`}
         <button class="btn" data-k="up" data-act="up" ${canUp?'':'disabled'}>${sel.lvl>=cap?'強化 上限':'強化 Lv'+(sel.lvl+1)}${c.half&&sel.lvl<cap?' <small style="color:#13a57a">半額</small>':''}<br><span class="cost">${sel.lvl>=cap?'合成でレア度を上げると上限アップ':costTxt(c)}</span></button>
         <button class="btn ${ui.sellArm===sel.id?'danger':''}" data-k="sell" data-act="sell" ${eq||lastOfSlot?'disabled':''}>${ui.sellArm===sel.id?'本当に分解？':'分解'}<br><span class="cost">${costTxt(sv)}</span></button>
-      </div>`;
+      </div>`+(RUN.lab?`<p style="margin-top:8px"><b>塗装</b>（工房だけ）：${costTxt(PAINT_COST)} で色をぬりかえる</p>
+      <div class="row paint">${PCOL.map((c,i)=>`<button class="pb ${i?'':'none'} ${i===sc?'sel':''}" data-k="pt${i}" data-act="paint" data-i="${i}" style="background:${c.css}" ${i===sc||!hasMats(p,PAINT_COST.m)?'disabled':''} aria-label="${c.name}にぬる" title="${c.name}">${i?'':'無'}</button>`).join('')}</div>`:'')
+      +(hasSp(p,sel)?'<p class="spn" style="margin-top:6px">★ このパーツは特殊合成できる相手を持っています！「合成」タブへ</p>':'');
   }
   $('shopBody').innerHTML=`<div class="tabs">${tabs}</div>
-    <div class="parts">${list.length?list.map(it=>partRow(p,it,'sel',it.id===ui.sel?'sel':'')).join(''):'<p class="note">この部位のパーツはまだありません。宝箱や敵から手に入ります。</p>'}</div>
+    <div class="parts">${list.length?list.map(it=>partRow(p,it,'sel',(it.id===ui.sel?'sel ':'')+(hasSp(p,it)?'spg':''))).join(''):'<p class="note">この部位のパーツはまだありません。宝箱や敵から手に入ります。</p>'}</div>
     <div class="info">${info}</div>`;
 }
 function renderFuseTab(p){
   const f=ui.fuse.map(id=>findItem(p,id));
   const slot=f[0]?slotOf(f[0]):ui.slot;
-  const names=['ベース','合成するパーツ'];
+  const names=['ベース','素材'];
   const slots=f.map((it,k)=>it?`<button class="fslot on ${k===0?'base':''}" style="--rc:${RAR[it.r].css}" data-k="fs${k}" data-act="funset" data-i="${k}">${names[k]}<br>${colDot(colOf(it))}${PARTS[it.b].name}<br><span class="badge">${RAR[it.r].name}</span> Lv${it.lvl}</button>`
-    :`<button class="fslot ${k===0?'base':''}" data-k="fs${k}" data-act="funset" data-i="${k}" disabled>${names[k]}<br>下から選ぶ</button>`).join('');
-  const plan=fusePlan(p,f[0],f[1]);
-  let res='<p><b>ルール：同じ種類・同じレア度のパーツ2つ → 次のレア度のパーツ1つ。</b>ノーマル→レア→エピックと性能が大きく上がり、強化の上限も伸びます。強化レベルは半分だけ引き継ぎます。<b>色はベースの色になります。</b>エピック同士なら品質を振り直します（今より下がりません）。</p>';
+    :`<button class="fslot ${k===0?'base':''}" data-k="fs${k}" data-act="funset" data-i="${k}" disabled>${names[k]}<br>${k===0?'下から選ぶ':'光っているパーツは特殊合成！'}</button>`).join('');
+  const plan=f[0]&&f[1]?(fusePlan(p,f[0],f[1])||specialPlan(p,f[0],f[1])):null;
+  const nKnown=RECIPES.filter(R=>knowsBp(p,R.id)).length;
+  let res=`<p><b>同じ合成：</b>同じ種類・同じレア度の2つ → 次のレア度（エピックまで）。強化レベルは半分だけ引き継ぎます。</p>
+    <p><b>特殊合成：</b>決まった組み合わせ（ベース＋素材）で、特別なパーツができます。<b class="spn">光っているパーツ</b>は特殊合成の相手を持っています。できるパーツは<b>ベースと同じ枠・ベースの色</b>。合成図鑑（設計図 ${nKnown}/${RECIPES.length}）に載っていない組み合わせは「？？？」。作ると図鑑に載ります。</p>`;
   if(plan){
-    const lo={b:plan.kind,r:plan.r,roll:plan.lo,lvl:plan.lvl,c:plan.c},hi={b:plan.kind,r:plan.r,roll:plan.hi,lvl:plan.lvl,c:plan.c},now=f[0];
-    const R=RAR[plan.r],ok=p.coins>=plan.cost.coins&&hasMats(p,plan.cost.m),eqWarn=isEquipped(p,f[1]);
-    res=`<h3 style="color:${R.css}">できあがり：${colDot(plan.c)}${PARTS[plan.kind].name} <span class="badge" style="--rc:${R.css}">${R.name}</span></h3>
+    const R=RAR[plan.r],ok=p.coins>=plan.cost.coins&&hasMats(p,plan.cost.m),blk=matBlock(p,f[0],f[1]),P=PARTS[plan.kind];
+    const lo={b:plan.kind,r:plan.r,roll:plan.lo,lvl:plan.lvl,c:plan.c},hi={b:plan.kind,r:plan.r,roll:plan.hi,lvl:plan.lvl,c:plan.c};
+    const sl=SLOTS.find(s=>s.k===P.slot).name;
+    let body;
+    if(plan.sp&&!plan.known)body=`<div class="sphead"><span class="sil">？</span><div><h3>できあがり：？？？</h3><p>できるのは <b>${sl}</b> のパーツ（色 ${PCOL[plan.c].name}）。正体は合成してのお楽しみ！</p></div></div>`;
+    else if(plan.sp)body=`<h3 style="color:${R.css}">できあがり：${colDot(plan.c)}${P.name} <span class="badge" style="--rc:${R.css}">${R.name}</span> <span class="spm">特殊合成</span></h3>
+      <p>${P.desc}${P.slot==='arm'?' （'+ARMK[P.kind].name+'）':''}</p><p>${sl}・色 ${PCOL[plan.c].name}・Lv${plan.lvl}・強化上限 Lv${R.cap}</p>
+      <p>合成後のはば：<b>${itemLine(lo)}</b><br>〜 <b>${itemLine(hi)}</b></p>`;
+    else body=`<h3 style="color:${R.css}">できあがり：${colDot(plan.c)}${P.name} <span class="badge" style="--rc:${R.css}">${R.name}</span></h3>
       <p>${plan.up?'レア度アップ！':'品質の振り直し'}・色 ${PCOL[plan.c].name}・Lv${plan.lvl}・強化上限 Lv${R.cap}</p>
-      <p>いま：${itemLine(now)}</p>
-      <p>合成後のはば：<b>${itemLine(lo)}</b><br>〜 <b>${itemLine(hi)}</b></p>
-      <p>必要：${plan.free?'<b style="color:#13a57a">工房なので無料！</b>':costTxt(plan.cost)}</p>
-      ${eqWarn?'<p class="lowp">装備中のパーツは「合成するパーツ」にできません（ベースにはできます）。</p>':''}
-      <div class="row"><button class="btn primary" data-k="fusego" data-act="fusego" ${ok&&!eqWarn?'':'disabled'}>合成する</button><button class="btn" data-k="fuseclr" data-act="fuseclr">選び直す</button></div>`;
+      <p>いま：${itemLine(f[0])}</p><p>合成後のはば：<b>${itemLine(lo)}</b><br>〜 <b>${itemLine(hi)}</b></p>`;
+    res=body+`<p>必要：${plan.free?'<b style="color:#13a57a">工房なので無料！</b>':costTxt(plan.cost)}</p>
+      ${blk?`<p class="lowp">${blk}</p>`:isEquipped(p,f[1])&&slotOf(f[1])!==slotOf(f[0])?'<p class="note" style="margin:2px 0">素材は装備中なので、合成すると同じ枠のほかのパーツに付けかえます。</p>':''}
+      <div class="row"><button class="btn primary" data-k="fusego" data-act="fusego" ${ok&&!blk?'':'disabled'}>${plan.sp?'特殊合成する':'合成する'}</button><button class="btn" data-k="fuseclr" data-act="fuseclr">選び直す</button></div>`;
   }
-  const tabs=SLOTS.map(s=>`<button class="btn ${slot===s.k?'sel':''}" data-k="fsl${s.k}" data-act="fslot" data-s="${s.k}" ${f[0]&&slot!==s.k?'disabled':''}>${s.name}</button>`).join('');
-  let list=sortedParts(p,slot).filter(it=>!ui.fuse.includes(it.id));
-  if(f[0])list=list.filter(it=>fuseOk(f[0],it));
-  else list=list.filter(it=>p.parts.some(o=>fuseOk(it,o)));
+  const tabs=f[0]?'':`<div class="tabs">${SLOTS.map(s=>`<button class="btn ${slot===s.k?'sel':''}" data-k="fsl${s.k}" data-act="fslot" data-s="${s.k}">${s.name}${p.parts.some(it=>slotOf(it)===s.k&&hasSp(p,it))?' <span class="spm">！</span>':''}</button>`).join('')}</div>`;
+  let list;
+  if(f[0]){
+    // 素材：同じ合成の相手（同じ枠）＋特殊合成の相手（どの枠でも）。特殊合成の相手は光る
+    list=p.parts.filter(it=>!ui.fuse.includes(it.id)&&(fuseOk(f[0],it)||recipeFor(f[0],it)))
+      .sort((a,b)=>(!!recipeFor(f[0],b)-!!recipeFor(f[0],a))||(b.r-a.r));
+  }else list=sortedParts(p,slot).filter(it=>p.parts.some(o=>fuseOk(it,o)||recipeFor(it,o)));
+  const cls=it=>f[0]?(recipeFor(f[0],it)?'spg':''):(p.parts.some(o=>recipeFor(it,o))?'spg':'');
   $('shopBody').innerHTML=`<div class="fslots" style="grid-template-columns:repeat(2,minmax(0,1fr))">${slots}</div><div class="info" style="margin:0 0 8px">${res}</div>
-    <div class="tabs">${tabs}</div>
-    <div class="parts">${list.length?list.map(it=>partRow(p,it,'fadd')).join(''):`<p class="note">${f[0]?'同じ種類・同じレア度のパーツがありません。':'この部位には、ペアになるパーツ（同じ種類・同じレア度が2つ以上）がありません。'}</p>`}</div>`;
+    ${tabs}<p class="note" style="margin:0 0 4px">${f[0]?'素材を選ぶ（光っているのは特殊合成の相手）':'ベースを選ぶ（合成の相手を持っているパーツだけ表示）'}</p>
+    <div class="parts">${list.length?list.map(it=>partRow(p,it,'fadd',cls(it))).join(''):`<p class="note">${f[0]?'このベースと合成できるパーツがありません。':'この部位には、合成の相手を持っているパーツがありません。'}</p>`}</div>`;
 }
 /* わたす：仲間を選んで、パーツ・コイン・素材を自分の意思でわたす */
 function giveTargets(o){
@@ -1483,18 +1668,62 @@ function clickVote(i){
   if(V){castVote(V,i);renderRoute();}
 }
 /* ---------- 回復・闇市のマス ---------- */
+/* 闇市の品ぞろえ：ランのシード・マス・人（オンラインは席、同じ画面は何人目か）で決まる。だれにも同じ物は見えない
+   ふつうの品（パーツ2つ・素材2つ）と、とても高いレアパーツ（目玉商品）が1つ */
+const SHOP_MATS=[['scrap',6,30],['chip',3,55],['core',1,85]];
+function shopGoods(o){
+  const n=RUN.route&&RUN.route.nodes[RUN.node],L=n?n.L:Math.max(0,RUN.fi),who=NET.on?NET.seat:Math.max(0,RUN.runners.indexOf(o));
+  const R=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+7,2654435761)^Math.imul(who+3,40503))>>>0);
+  const fl=FLV[RUN.dun.k]||FLV.mine,pt=clamp((fl[clamp(L,0,fl.length-1)]||{pt:2}).pt+1,1,4),g=[];
+  for(let k=0;k<2;k++){const a=rollPart(pt,k,false,R);g.push({k:'p',a,price:Math.round((26+22*PARTS[a[0]].tier)*RAR[a[1]].cost*(1+L*.15))});}
+  const ms=shuffleR(SHOP_MATS.slice(),R).slice(0,2);
+  for(const [m,c,pr] of ms)g.push({k:'m',m,n:c,price:Math.round(pr*(1+L*.1))});
+  /* 目玉商品：レアドロップ限定（レア）か、宝箱限定・★3以上のエピック。ほかの買い物をがまんして3〜4階ぶん */
+  const pool=[...Object.keys(PARTS).filter(k=>PARTS[k].src==='rare').map(k=>['r',k]),...Object.keys(PARTS).filter(k=>PARTS[k].src==='chest'||(!PARTS[k].src&&PARTS[k].tier>=3)).map(k=>['e',k])];
+  const [t,b]=pool[Math.floor(R()*pool.length)];
+  const a=t==='r'?rarePart(b,R):[b,2,+(RAR[2].roll[0]+R()*(RAR[2].roll[1]-RAR[2].roll[0])).toFixed(3),rollColor(L+1,R)];
+  g.push({k:'p',a,rare:true,price:Math.round((620+160*L)*(PARTS[b].tier>=4?1.12:1)/10)*10});
+  return g;
+}
+const goodName=G=>G.k==='p'?PARTS[G.a[0]].name:`${MATS.find(m=>m.k===G.m).name} ×${G.n}`;
+function buyGood(o,i){
+  if(!RUN||!RUN.nd||RUN.nd.t!=='shop')return;
+  const G=shopGoods(o)[i],key=RUN.node+':'+i;if(!G||o.bought[key])return;
+  if(o.coins<G.price){toast('コインが足りない…');return;}
+  if(G.k==='p'&&o.parts.length>=BAL.invMax){toast('持ち物がいっぱい！ 整備で分解してから');return;}
+  o.coins-=G.price;o.bought[key]=1;
+  applyGain(o,G.k==='p'?['p',...G.a]:['m',G.m,G.n]);
+  SFX.coin();if(G.rare){SFX.win();showBig('お買い上げ！','#e2b6ff',1.3);}popBot();
+  if(G.k==='m')toast(`${goodName(G)} を買った`);
+}
+function shopHtml(o){
+  const goods=shopGoods(o);
+  const tabs=!NET.on&&RUN.runners.length>1?`<div class="tabs">${RUN.runners.map((r,i)=>`<button class="btn ${r===o?'sel':''}" data-k="nw${i}" data-act="nwho" data-i="${i}"><span class="cdot" style="background:${CSS[r.color]}"></span>${esc(r.name)}</button>`).join('')}</div>`:'';
+  const rows=goods.map((G,i)=>{
+    const got=!!o.bought[RUN.node+':'+i],ok=!got&&o.coins>=G.price&&!(G.k==='p'&&o.parts.length>=BAL.invMax);
+    let name,sub,rc='#b3a28c';
+    if(G.k==='p'){const [b,r,roll,c]=G.a,P=PARTS[b],it={b,r,roll,lvl:1,c};rc=RAR[r].css;
+      name=`${colDot(c)}${P.name} <span class="badge">${RAR[r].name}</span>${P.src==='rare'?' <span class="spm">レアドロップ品</span>':P.src==='chest'?' <span class="spm">宝箱の品</span>':''}`;
+      sub=`${SLOTS.find(s=>s.k===P.slot).name}・${PCOL[c].name}・${itemLine(it)}`;}
+    else{name=matTxt(G.m,G.n);sub='強化や合成に使う素材';}
+    return `<button class="prow good ${G.rare?'rare':''}" style="--rc:${rc}" data-k="buy${i}" data-act="buy" data-i="${i}" ${ok?'':'disabled'}>
+      <span class="pn">${G.rare?'<span class="rtag">目玉商品</span>':''}${name}<small>${sub}</small></span><span class="price">${got?'売り切れ':coinTxt(G.price)}</span></button>`;}).join('');
+  return `${tabs}<div class="phead" style="margin:6px 0"><b style="font-size:16px">${esc(o.name)} の品ぞろえ</b><div class="wallet">${coinTxt(o.coins)}</div></div><div class="parts shopl">${rows}</div>`;
+}
 function renderNode(){
   const nd=RUN&&RUN.nd;if(!nd||scr!=='node')return;
-  const N=NODES[nd.t]||NODES.heal;
-  $('ndTitle').textContent=nd.t==='heal'?'回復の泉':nd.t==='shop'?'闇市（準備中）':N.name;
+  const N=NODES[nd.t]||NODES.heal,shop=nd.t==='shop';
+  $('ndTitle').textContent=nd.t==='heal'?'回復の泉':N.name;
   $('ndFloor').textContent=`${RUN.dun.name} ${RUN.fi+1}F`;
-  const ic=$('ndIc');ic.style.background=N.css;ic.textContent=N.ic;
+  const ic=$('ndIc');ic.style.background=N.css;ic.textContent=N.ic;ic.classList.toggle('hidden',shop);
   $('ndMsg').textContent=nd.msg||N.desc;
   $('ndDesc').textContent=nd.t==='heal'?'ひと休み。準備ができたら「つぎへ」。全員がそろうか、時間になると次の道を選びます。':
-    nd.t==='shop'?'闇市では、自分のコインでパーツや素材を買えるようになる予定です。並ぶ品物は人によってちがい、高額なレアパーツが並ぶことも…？':N.desc;
+    shop?'自分のコインで買い物ができます。品ぞろえは人によってちがいます。目玉商品はとても高いレアパーツ。ねらってコインをためておこう！':N.desc;
+  if(shop){const o=curRunner(),h=o?shopHtml(o):'';if(ui.shopH!==h){ui.shopH=h;keepFocus(()=>{$('ndShop').innerHTML=h;});}}
+  else if($('ndShop').innerHTML){$('ndShop').innerHTML='';ui.shopH='';}
   $('ndNext').innerHTML=`${nextHtml()}・予備電池 ×${RUN.batt}`;
   const Lr=maintList(),me=NET.on?RUN.runners[0]:null,rd=NET.on?!!(me&&me.ready):RUN.runners.every(r=>r.ready);
-  const h=(Lr.length>1?Lr.map(m=>`<span class="rl ${m.ready?'ok':''}"><span class="cdot" style="background:${CSS[m.color]}"></span>${esc(m.name)} ${m.ready?'OK':'…'}</span>`).join(''):'')+`<span class="rl t">のこり ${Math.max(0,Math.ceil(nd.T))}秒</span>`;
+  const h=(Lr.length>1?Lr.map(m=>`<span class="rl ${m.ready?'ok':''}"><span class="cdot" style="background:${CSS[m.color]}"></span>${esc(m.name)} ${m.ready?'OK':'…'}</span>`).join(''):'')+(nd.T<999?`<span class="rl t">のこり ${Math.max(0,Math.ceil(nd.T))}秒</span>`:'');
   if($('ndList').innerHTML!==h)$('ndList').innerHTML=h;
   const b=$('nodeReady'),t=rd?'取り消す':'つぎへ <small>Enter</small>';if(b.innerHTML!==t)b.innerHTML=t;b.classList.toggle('primary',!rd);
   const gu=$('giveUp2');gu.classList.toggle('hidden',NET.g);gu.classList.toggle('danger',ui.giveArm);gu.textContent=ui.giveArm?'本当にあきらめる？':'あきらめる';
@@ -1528,6 +1757,9 @@ function shopAct(act,el){
     case 'funset':ui.fuse[+el.dataset.i]=null;break;
     case 'fuseclr':ui.fuse=[null,null];break;
     case 'fusego':doFuse(p);break;
+    case 'paint':{const c=+el.dataset.i;if(RUN.lab&&sel&&c!==colOf(sel)&&c>=0&&c<PCOL.length&&hasMats(p,PAINT_COST.m)){
+      const before=statsFor(p);payMats(p,PAINT_COST.m);sel.c=c;SFX.up();sparkle(PCOL[c].hex);popBot();const st=statsFor(p);
+      toast(st.c3&&st.c3!==before.c3?`${PCOL[st.c3].name}が3つそろった！ ${ELEM[st.elem].name}の攻撃！`:`${PARTS[sel.b].name} を${PCOL[c].name}にぬった！`);}break;}
     case 'gto':ui.giveTo=el.dataset.g;SFX.click();break;
     case 'gc':case 'gm':case 'gp':{const tg=giveTargets(p).find(t=>t.key===ui.giveTo);if(!tg)break;
       if(act==='gc')doGive(p,tg,'c',+el.dataset.n);else if(act==='gm')doGive(p,tg,'m',el.dataset.m);else doGive(p,tg,'p',+el.dataset.id);break;}
@@ -1535,17 +1767,23 @@ function shopAct(act,el){
   renderShop();
 }
 function doFuse(p){
-  const f=ui.fuse.map(id=>findItem(p,id)),plan=fusePlan(p,f[0],f[1]);
-  if(!plan||isEquipped(p,f[1])||p.coins<plan.cost.coins||!hasMats(p,plan.cost.m))return;
+  const f=ui.fuse.map(id=>findItem(p,id));if(!f[0]||!f[1])return;
+  const plan=fusePlan(p,f[0],f[1])||specialPlan(p,f[0],f[1]);
+  if(!plan||matBlock(p,f[0],f[1])||p.coins<plan.cost.coins||!hasMats(p,plan.cost.m))return;
   p.coins-=plan.cost.coins;payMats(p,plan.cost.m);if(plan.free)p.labFree=0;
-  const wasEq=isEquipped(p,f[0]);
+  const baseEq=isEquipped(p,f[0]),matEq=isEquipped(p,f[1]),ms=slotOf(f[1]);
   p.parts=p.parts.filter(it=>!f.includes(it));
   const it=makeItem(p,plan.kind,plan.r,rand(plan.lo,plan.hi),plan.lvl,plan.c);
   p.parts.push(it);
-  if(wasEq)p.equip[slotOf(it)]=it.id;
+  if(baseEq||(matEq&&ms===slotOf(it)))p.equip[slotOf(it)]=it.id;
+  if(matEq&&ms!==slotOf(it)){const rp=sortedParts(p,ms)[0];p.equip[ms]=rp?rp.id:null;} // 素材が装備中だったら、同じ枠のいちばんよいパーツに付けかえ
   ui.fuse=[null,null];ui.shopMode='parts';ui.slot=slotOf(it);ui.sel=it.id;
   SFX.fuse();sparkle(RAR[it.r].trim);popBot();
-  toast(`合成成功！ ${RAR[it.r].name}の${PARTS[it.b].name}（品質 ${Math.round(it.roll*100)}%）`);
+  if(plan.sp){
+    const fresh=!plan.known&&learnBp(p,plan.rec.id);
+    if(fresh){showBig('新しいレシピ発見！','#ffb020',1.6);toast(`${PARTS[it.b].name}（${RAR[it.r].name}）ができた！ 合成図鑑に載ったよ`,3.4);}
+    else toast(`特殊合成成功！ ${RAR[it.r].name}の${PARTS[it.b].name}（品質 ${Math.round(it.roll*100)}%）`,3);
+  }else toast(`合成成功！ ${RAR[it.r].name}の${PARTS[it.b].name}（品質 ${Math.round(it.roll*100)}%）`);
 }
 
 /* ---------- ダンジョン選択 ---------- */
@@ -1582,15 +1820,21 @@ function joinDev(dev){
   ui.joins.push({dev,pi:null});const k=ui.joins.length-1;ui.joins[k].pi=joinOptions(k)[0];SFX.join();renderJoin();
 }
 function leaveJoin(k){ui.joins.splice(k,1);renderJoin();}
+/* 出発キットの切りかえ（そのロボのプロフィールに記録） */
+function cycleKit(k,d){
+  const j=ui.joins[k],p=j&&j.pi>=0?save.profiles[j.pi]:null;if(!p)return;
+  const L=KITS.filter(K=>K.need<=bookCount(p));if(L.length<2)return;
+  const i=L.findIndex(K=>K.k===kitOf(p).k);p.kit=L[(i+d+L.length)%L.length].k;persist();SFX.click();renderJoin();
+}
 function renderJoin(){
   const d=DUNS.find(x=>x.k===ui.dun);if(!d)return;
-  $('joinMis').innerHTML=`<b>${d.name}（${d.floors}階）</b><br>${d.desc}<br>出発パーツ：まるボディ・ショートアーム（突進）`;
+  $('joinMis').innerHTML=`<b>${d.name}（${d.floors}階）</b><br>${d.desc}<br>出発パーツ：それぞれの出発キット（図鑑が増えると選べる）`;
   const goTxt=!ready&&wantStart?'3Dの準備ができたら出発します…':'出発！ <small>Enter / Start</small>';
   if(NET.on){
     keepFocus(()=>{
       $('joinSlots').innerHTML=netJoins().map(j=>{
         const nm=j.me?(curProf()?curProf().name:'ゲスト'):(j.rp&&!j.rp.g?j.rp.name:'ゲスト');
-        return `<li><span class="chip" style="background:${CSS[j.me?(curProf()?curProf().color:0):(j.rp?j.rp.color:0)]}"></span><span class="pn"><b>${esc(nm)}</b><small>${esc(j.nick||'')}</small></span></li>`;
+        return `<li><span class="chip" style="background:${CSS[j.me?(curProf()?curProf().color:0):(j.rp?j.rp.color:0)]}"></span><span class="pn"><b>${esc(nm)}</b><small>${esc(j.nick||'')}${j.me?'・'+kitOf(curProf()).name:''}</small></span></li>`;
       }).join('');
       const g=$('goBtn');g.classList.toggle('wait',!ready&&wantStart);g.innerHTML=goTxt;
     });
@@ -1603,7 +1847,8 @@ function renderJoin(){
       const p=j.pi>=0?save.profiles[j.pi]:null;
       return `<li><span class="chip" style="background:${p?CSS[p.color]:'#b9b1a2'}"></span>
         <button class="x" data-k="jl${k}" data-act="jprev" data-i="${k}" aria-label="前のロボ">◀</button>
-        <span class="pn"><b>${p?esc(p.name):'ゲスト'}</b><small>${devName(j.dev)}・${p?'図鑑 '+bookCount(p):'図鑑に記録されません'}</small></span>
+        <span class="pn"><b>${p?esc(p.name):'ゲスト'}</b><small>${devName(j.dev)}・${p?'図鑑 '+bookCount(p):'図鑑に記録されません'}</small>
+          <button class="kitb" data-k="jk${k}" data-act="jkit" data-i="${k}" ${p&&KITS.filter(K=>K.need<=bookCount(p)).length>1?'':'disabled'}>キット：${kitOf(p).name}</button></span>
         <button class="x" data-k="jr${k}" data-act="jnext" data-i="${k}" aria-label="次のロボ">▶</button>
         <button class="x" data-k="jx${k}" data-act="jdel" data-i="${k}" aria-label="外す">×</button></li>`;
     }).join('');
@@ -1670,12 +1915,17 @@ function onClick(e){
     if(act==='name')ui.createName=i;if(act==='color')ui.createColor=i;SFX.click();renderCreate();
   }else if(scr==='garage'){
     if(act==='gatab'){ui.gaTab=b.dataset.m;SFX.click();renderGarage();}
+    if(act==='kit'){const p=curProf(),K=KITS.find(x=>x.k===b.dataset.m);if(p&&K&&bookCount(p)>=K.need){p.kit=K.k;persist();SFX.join();toast(`${K.name}で出発するよ`);renderGarage();}}
   }else if(scr==='shop')shopAct(act,b);
   else if(scr==='route'){if(act==='rvote')clickVote(i);}
+  else if(scr==='node'){
+    if(act==='nwho'){ui.mr=clamp(i,0,RUN.runners.length-1);SFX.click();popBot();renderNode();}
+    if(act==='buy'){const o=curRunner();if(o){buyGood(o,i);renderNode();}}
+  }
   else if(scr==='missions'){
     if(act==='dun'&&!NET.g){lastDev=e.detail>0?'kbA':lastDev;openJoin(b.dataset.d);}
   }else if(scr==='join'&&!NET.on){
-    if(act==='jprev')cycleJoin(i,-1);if(act==='jnext')cycleJoin(i,1);if(act==='jdel')leaveJoin(i);
+    if(act==='jprev')cycleJoin(i,-1);if(act==='jnext')cycleJoin(i,1);if(act==='jdel')leaveJoin(i);if(act==='jkit')cycleKit(i,1);
   }
 }
 app.addEventListener('click',onClick);
@@ -1757,6 +2007,11 @@ function joinFrame(start,escK){
     else if(j.dev==='kbB'){if(pressed.has('ArrowLeft'))d=-1;if(pressed.has('ArrowRight'))d=1;}
     else d=padDirEdge(+j.dev.slice(3)).x;
     if(d)cycleJoin(k,d);
+    let v=0;
+    if(j.dev==='kbA'){if(pressed.has('KeyW'))v=-1;if(pressed.has('KeyS'))v=1;}
+    else if(j.dev==='kbB'){if(pressed.has('ArrowUp'))v=-1;if(pressed.has('ArrowDown'))v=1;}
+    else v=padDirEdge(+j.dev.slice(3)).z;
+    if(v)cycleKit(k,v);
   });
   if(pressed.has('Enter')||pressed.has('NumpadEnter')){const f=focusedBtn();if(f&&f.id!=='goBtn'){f.click();return;}}
   if(start)startRun();else if(escK)show('missions');
@@ -1767,7 +2022,8 @@ function showSpec(){
   const base={color:COL[0],body:'round',rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0};
   if(scr==='create')return Object.assign(base,{color:COL[ui.createColor]});
   if(scr==='profiles'){const i=ui.hover>=0?ui.hover:save.cur,p=save.profiles[i];return p?Object.assign(base,{color:COL[p.color]}):Object.assign(base,{color:0xb9b1a2});}
-  if((scr==='route'||scr==='node')&&RUN&&RUN.runners[0])return specOf(RUN.runners[0]);
+  if(scr==='node'&&RUN&&curRunner())return specOf(curRunner());
+  if(scr==='route'&&RUN&&RUN.runners[0])return specOf(RUN.runners[0]);
   if(scr==='shop'){const o=curRunner();if(o){if(ui.shopMode==='parts'){const it=findItem(o,ui.sel);if(it&&!isEquipped(o,it))return specOf(o,{[slotOf(it)]:it});}return specOf(o);}}
   const p=curProf();
   return p?Object.assign(base,{color:COL[p.color]}):base;
@@ -1866,10 +2122,11 @@ function makeFloorDef(dk,idx,kind,clear,seed,v,final){
   const dun=DUNS.find(d=>d.k===dk)||DUNS[0],L=FLV[dun.k],lv=L[clamp(idx,0,L.length-1)];
   const boss=kind==='boss',vv=!boss&&HAS(VARS,v)?v:'explore';
   return {dun:dun.k,idx,no:idx+1,kind:boss?'boss':'maze',clear:HAS(CLEARS,clear)?clear:'all',seed:seed>>>0,grid:lv.grid,lv,v:vv,foeMul:VARS[vv].foe,final:boss&&final!==false,
-    pool:dun.pool.concat(idx>=2?dun.deep:[]),tier:idx+1,moves:boss?dun.boss.moves:[],boss:boss?dun.boss.hp:0,fast:1};
+    pool:dun.pool.concat(idx>=2?dun.deep:[]),tier:idx+1,moves:boss?dun.boss.moves:[],boss:boss?dun.boss.hp:0,fast:1,
+    mis:dun.mis||[['kill',1]],rareMul:1}; // rareMul=レアドロップの倍率（むずかしいモードで上げる予定）
 }
 /* 迷路を作る（シードだけで決まるので、ホストとゲストで同じ迷路になる）
-   rooms[].kind = start|normal|chest（宝箱の小部屋）|key|switch|guard|exit|boss　ln=[北,東,南,西] のつながり */
+   rooms[].kind = start|normal|chest（宝箱の小部屋）|key|switch|guard|elite|mission（小ミッション。mis=種類）|exit|boss　ln=[北,東,南,西] のつながり */
 function genFloor(def){
   const R=rngOf(def.seed),D=MZ.D,vault=def.v==='vault',L={rooms:[],cors:[],walls:[],chests:[],switches:[],key:null,door:null,guard:null,elite:null,W:1,H:1,start:{x:0,z:0}};
   const addRoom=(i,j,x,z,hw,kind)=>{const r={id:L.rooms.length,i,j,x,z,hw,hd:hw,kind,ln:[0,0,0,0],foe:false,st:0,vis:false,alive:0,dist:0};L.rooms.push(r);return r;};
@@ -1910,9 +2167,13 @@ function genFloor(def){
     ch.push(pickFar(.3));kinds[ch[0]]='switch';
     for(let k=1;k<3;k++){const a=free();if(!a.length)break;let best=a[0],bs=-1;for(const c of a){const s=Math.min(...ch.map(x=>gd(x,c)))+R()*.5;if(s>bs){bs=s;best=c;}}ch.push(best);kinds[best]='switch';}
   }
+  /* 小ミッションの部屋（ダンジョンごとの重みで種類を決める。同じ階で同じ種類は出さない） */
+  const mt=new Array(N).fill(null);
+  {const nm=N>=16&&!vault?2:1,used=new Set(),cand=shuffleR(free().filter(c=>dist[c]>=1),R);
+    for(let k=0;k<nm&&k<cand.length;k++){const w=(def.mis||[['kill',1]]).filter(([t])=>!used.has(t)&&HAS(MIS,t));if(!w.length)break;const t=pickWR(w,R);used.add(t);kinds[cand[k]]='mission';mt[cand[k]]=t;}}
   for(let c=0;c<N;c++){
     const i=c%W,j=(c/W)|0,k=kinds[c],hw=k==='chest'?MZ.small:k==='start'?MZ.start:MZ.hw;
-    const r=addRoom(i,j,(i-(W-1)/2)*MZ.P,(j-(H-1)/2)*MZ.P,hw,k);r.dist=dist[c];
+    const r=addRoom(i,j,(i-(W-1)/2)*MZ.P,(j-(H-1)/2)*MZ.P,hw,k);r.dist=dist[c];if(mt[c])r.mis=mt[c];
     for(const [,d] of nbOf(c))r.ln[d]=1;
     r.foe=k==='normal'||k==='key'||k==='switch'||k==='guard'||k==='elite'||k==='exit'||(k==='chest'&&R()<.35);
   }
@@ -2033,6 +2294,14 @@ function buildFloor(L,dun){
     mesh(gm.cyl,mat(0x3a3650),0,.06,0,.95,.12,.95,g);
     sw.btn=mesh(gm.cyl,mat(0xff4d5e,.35),0,.2,0,.62,.2,.62,g);sw.g=g;
   }
+  /* ミッション部屋の目印（入ると始まる） */
+  for(const r of L.rooms)if(r.kind==='mission'){
+    const D=MIS[r.mis]||MIS.kill,g=new THREE.Group();g.position.set(r.x,0,r.z);arenaG.add(g);
+    mesh(gm.cyl,mat(0x3a3650),0,.06,0,1.3,.12,1.3,g);
+    const ring=new THREE.Mesh(gm.ring,bmat(D.hex));ring.rotation.x=-Math.PI/2;ring.position.y=.14;ring.scale.setScalar(1.5);g.add(ring);
+    const gem=mesh(gm.box,mat(D.hex,.5),0,1.6,0,.55,.55,.55,g);gem.rotation.set(Math.PI/4,0,Math.PI/4);
+    r.mk={g,gem};
+  }
   if(L.key){
     const g=new THREE.Group();g.position.set(L.key.x,1.1,L.key.z);arenaG.add(g);
     const km=mat(0xffc531,.45);mesh(gm.tor,km,0,.28,0,.26,.26,1.6,g);mesh(gm.box,km,0,-.12,0,.1,.62,.1,g);mesh(gm.box,km,.1,-.32,0,.14,.08,.08,g);mesh(gm.box,km,.1,-.18,0,.12,.08,.08,g);
@@ -2043,8 +2312,10 @@ function buildFloor(L,dun){
 /* ---------- ランの開始 ---------- */
 function newRunner(j){
   const prof=j.pi>=0?save.profiles[j.pi]:null;
-  const o={name:j.name,color:j.color,pi:prof?j.pi:-1,parts:[],equip:{body:null,arm:null,acc:null},coins:0,mats:{scrap:2,chip:0,core:0},nid:1,nb:[],ready:false};
-  for(const b of START_KIT){const it=makeItem(o,b,0,1,1,0);o.parts.push(it);o.equip[PARTS[b].slot]=it.id;}
+  const o={name:j.name,color:j.color,pi:prof?j.pi:-1,parts:[],equip:{body:null,arm:null,acc:null},coins:0,mats:{scrap:2,chip:0,core:0},nid:1,nb:[],nbp:[],bpr:{},bought:{},ready:false};
+  const kit=kitOf(prof);o.kit=kit.k;
+  for(const [b,c] of kit.p){const it=makeItem(o,b,0,1,1,c);o.parts.push(it);o.equip[PARTS[b].slot]=it.id;}
+  if(prof)bookBonus(o,prof); // 図鑑ボーナスのもらいそびれ（古いセーブから来たときなど）
   return o;
 }
 function startRun(){
@@ -2116,7 +2387,7 @@ function spawnFoe(k,x,z,fromSky,room,opt){
   const e={k,d,hp:d.hp*M.hpMul,maxHp:d.hp*M.hpMul,dmg:d.dmg*M.dmgMul,spd:d.spd*(1+(M.def.tier-1)*.05),r:d.r,mass:d.mass,room:room||null,
     pos:new THREE.Vector3(x,fromSky?9:d.r,z),vel:new THREE.Vector3(),face:Math.atan2(cx-x,cz-z),faceT:0,state:'move',t:rand(.8,2),air:!!fromSky,
     touchCd:0,hitCd:0,spikeCd:0,stun:0,flash:0,side:Math.random()<.5?1:-1,shotT:rand(1.5,2.5),dead:false,id:++NID,
-    burnT:0,burnD:0,burnTick:0,burnBy:null,slowT:0,weakT:0,muteT:0,elemCd:0,fxT:0,key:!!(opt&&opt.key)};
+    burnT:0,burnD:0,burnTick:0,burnBy:null,slowT:0,weakT:0,muteT:0,elemCd:0,fxT:0,key:!!(opt&&opt.key),mis:(opt&&opt.mis)||null};
   e.faceT=e.face;
   if(e.key){e.hp*=1.4;e.maxHp=e.hp;}
   e.bot=buildRobo(Object.assign({foe:true,color:d.color},d.look));e.bot.root.scale.setScalar(d.r/.7);
@@ -2170,6 +2441,9 @@ function dropItem(kind,x,y,z,val,owner,box){
   else if(kind==='gear'){mesh(gm.gear,mat(0xb8bfcc,.15),0,0,0,1.3,1.3,1.3,g);mesh(gm.cyl,mat(0x8f97a8),0,0,0,.1,.12,.1,g).rotation.x=Math.PI/2;}
   else if(kind==='heal'){mesh(gm.box,mat(0x2ed39a,.3),0,0,0,.38,.13,.13,g);mesh(gm.box,mat(0x2ed39a,.3),0,0,0,.13,.38,.13,g);}
   else if(kind==='part'){const c=new THREE.Group();g.add(c);mesh(gm.box,mat(0x6c7385),0,0,0,.5,.4,.4,c);mesh(gm.box,mat(0xffc531,.4),0,0,0,.54,.1,.44,c);mesh(gm.box,mat(0xffc531,.4),0,0,0,.1,.44,.44,c);}
+  else if(kind==='rare'){const c=new THREE.Group();g.add(c);mesh(gm.box,mat(0x9b4dff,.5),0,0,0,.6,.48,.48,c);mesh(gm.box,mat(0xffe066,.6),0,0,0,.64,.12,.52,c);mesh(gm.box,mat(0xffe066,.6),0,0,0,.12,.52,.52,c);
+    const h=new THREE.Mesh(gm.ring,bmat(0xe2b6ff));h.rotation.x=-Math.PI/2;h.position.y=-.3;h.scale.setScalar(.7);c.add(h);}
+  else if(kind==='rbox'){const c=new THREE.Group();g.add(c);mesh(gm.box,mat(0x38b6d8,.35),0,0,0,.62,.5,.5,c);mesh(gm.box,mat(0xffffff,.4),0,0,0,.66,.12,.54,c);mesh(gm.box,mat(0xffffff,.4),0,0,0,.12,.54,.54,c);}
   else{const m=MATS.find(q=>q.k===kind);mesh(gm.box,mat(parseInt(m.css.slice(1),16),.3),0,0,0,.26,.26,.26,g).rotation.set(.6,.6,0);}
   // 同じ画面で2人以上のときは、だれのドロップか分かるように足元に持ち主の色の輪
   if(owner&&!owner.remote&&RUN&&RUN.joins.filter(j=>!j.remote&&!j.left).length>1){const r=new THREE.Mesh(gm.ring,bmat(COL[owner.color]));r.rotation.x=-Math.PI/2;r.position.y=-.32;r.scale.setScalar(.42);g.add(r);}
@@ -2190,26 +2464,37 @@ function dropLoot(e){
     for(const m of MATS){const [a,b]=MAT_DROP[m.k];let c=(a+b*(lv-1))*(e.boss?6:e.k==='guard'||e.k==='elite'?3:1)*(e.d.mass>2?1.5:1);while(c>0){if(Math.random()<Math.min(1,c))at(m.k,1);c-=1;}}
     if(!e.boss&&Math.random()<.12)at('heal',1);
     const pc=e.boss?1:e.k==='guard'?.6:e.key?.35:.035;
-    if(e.k==='elite'){const a=rollPart(Math.min(4,M.def.lv.pt+1),1,true);gain(p,['p',...a]);if(!p.remote)quiet(()=>floater(p.pos.x,p.pos.y+2,p.pos.z,PARTS[a[0]].name,'#e2b6ff'));}
+    if(e.k==='elite'){const a=rollPart(Math.min(4,M.def.lv.pt+1),1,true);gain(p,['p',...a]);gain(p,['b']);if(!p.remote)quiet(()=>floater(p.pos.x,p.pos.y+2,p.pos.z,PARTS[a[0]].name,'#e2b6ff'));}
     else if(Math.random()<pc)at('part',e.boss||e.k==='guard'?2:1);
+    if(e.boss)gain(p,['b']); // ボス：近くにいた人それぞれに設計図
+    /* レアドロップ：敵の種類ごとに決まったパーツ。判定は1人ずつ（運がよかった人だけ） */
+    const rk=RARE_OF[e.k];
+    if(rk&&Math.random()<(RARE_P[e.k]||0)*(M.def.rareMul||1)){const it=at('rare',1);it.spec=rarePart(rk);it.life=99;}
   }
 }
-function rollColor(no){
-  if(Math.random()>=COLOR_DROP[clamp(no|0,1,5)-1])return 0;
+/* R=乱数（省略で Math.random。闇市はシードつきで、人ごとに決まった品ぞろえにする） */
+function rollColor(no,R){
+  R=R||Math.random;
+  if(R()>=COLOR_DROP[clamp(no|0,1,5)-1])return 0;
   const cs=RUN&&RUN.dun&&RUN.dun.colors;
-  if(cs&&Math.random()<.5)return cs[Math.random()*cs.length|0];
-  return 1+Math.floor(Math.random()*(PCOL.length-1));
+  if(cs&&R()<.5)return cs[R()*cs.length|0];
+  return 1+Math.floor(R()*(PCOL.length-1));
 }
-/* パーツを1つ決める（★pt までの種類。rare=宝箱・強い敵でレア度が上がりやすい）→ [種類, レア度, 品質, 色] */
-function rollPart(pt,minR,rare){
-  pt=clamp(pt|0,1,4);
-  const pool=Object.keys(PARTS).filter(k=>PARTS[k].tier<=pt),w=pool.map(k=>PARTS[k].tier===pt?1.4:1);
-  let x=Math.random()*w.reduce((a,b)=>a+b,0),b=pool[0];
+/* パーツを1つ決める（★pt までの種類。rare=宝箱・強い敵でレア度が上がりやすい）→ [種類, レア度, 品質, 色]
+   ふつうは src のない（どこでも出る）パーツだけ。chest=宝箱：ときどき宝箱限定のパーツ */
+function rollPart(pt,minR,rare,R,chest){
+  R=R||Math.random;pt=clamp(pt|0,1,4);
+  let pool=Object.keys(PARTS).filter(k=>!PARTS[k].src&&PARTS[k].tier<=pt);
+  if(chest&&pt>=2&&R()<.08)pool=Object.keys(PARTS).filter(k=>PARTS[k].src==='chest');
+  const w=pool.map(k=>PARTS[k].tier===pt?1.4:1);
+  let x=R()*w.reduce((a,b)=>a+b,0),b=pool[0];
   for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0){b=pool[i];break;}}
   const e=.015+.02*(pt-1)+(rare?.05:0),r=.13+.05*(pt-1)+(rare?.22:0);
-  const y=Math.random();let rr=y<e?2:y<e+r?1:0;rr=Math.max(rr,minR||0);
-  return [b,rr,+rand(RAR[rr].roll[0],RAR[rr].roll[1]).toFixed(3),rollColor(M?M.def.no:1)];
+  const y=R();let rr=y<e?2:y<e+r?1:0;rr=clamp(Math.max(rr,minR||0),0,MAXR_FUSE);
+  return [b,rr,+(RAR[rr].roll[0]+R()*(RAR[rr].roll[1]-RAR[rr].roll[0])).toFixed(3),rollColor(M?M.def.no:1,R)];
 }
+/* レアドロップ限定のパーツ（レア度はレア。色は決まった色） */
+function rarePart(b,R){R=R||Math.random;const P=PARTS[b],rr=1;return [b,rr,+(RAR[rr].roll[0]+R()*(RAR[rr].roll[1]-RAR[rr].roll[0])).toFixed(3),P.col|0];}
 function quiet(f){const e=EVON;EVON=false;try{f();}finally{EVON=e;}}
 /* 手に入れた物を持ち主へ。g=['c',コイン]|['m',素材,数]|['p',種類,レア度,品質,色]
    この端末のプレイヤーならすぐ持ち物へ。オンラインの仲間なら台帳に積んで送る（ゲストが受け取ったら消す） */
@@ -2219,6 +2504,12 @@ function gain(p,g){
 }
 function applyGain(o,g){
   if(!Array.isArray(g))return;
+  if(g[0]==='b'){ // 設計図：まだ知らないレシピを、受け取った人の合成図鑑から選ぶ（ぜんぶ知っていればコイン）
+    const id=learnBp(o,typeof g[1]==='string'?g[1]:null);
+    if(id){const R=RECIPE[id];quiet(()=>{toast(`${o.name}：設計図ゲット！ ${PARTS[R.a].name}＋${PARTS[R.b].name} → ${PARTS[R.out].name}`,3.2);SFX.up();});}
+    else{o.coins+=30;quiet(()=>toast(`${o.name}：設計図はもう全部持っている！ かわりにコイン 30`,2.4));}
+    return;
+  }
   if(g[0]==='c')o.coins+=vInt(g[1],0,99999);
   else if(g[0]==='m'){if(MATS.some(m=>m.k===g[1]))o.mats[g[1]]=(o.mats[g[1]]||0)+vInt(g[2],0,99);}
   else if(g[0]==='p'&&typeof g[1]==='string'&&HAS(PARTS,g[1])){
@@ -2233,7 +2524,8 @@ function openChest(ch,p){
   ch.open=true;if(ch.lid)ch.lid.rotation.x=-1.9;
   burst(ch.x,1,ch.z,0xffc531,20,7);SFX.fuse();
   const pt=Math.min(4,M.def.lv.pt+(Math.random()<.45?1:0));
-  if(Math.random()<.78){const a=rollPart(pt,0,true);gain(p,['p',...a]);floater(ch.x,1.9,ch.z,PARTS[a[0]].name,'#ffe066');}
+  if(Math.random()<.14){gain(p,['b']);gain(p,['c',Math.round(rand(8,14)*M.coinVal)]);floater(ch.x,1.9,ch.z,'設計図！','#9be7ff');} // ときどき設計図
+  else if(Math.random()<.78){const a=rollPart(pt,0,true,null,true);gain(p,['p',...a]);floater(ch.x,1.9,ch.z,PARTS[a[0]].name,'#ffe066');}
   else{const c=Math.round(rand(18,30)*M.coinVal);gain(p,['c',c]);gain(p,['m','scrap',2+(Math.random()*3|0)]);if(M.def.no>=2)gain(p,['m','chip',1+(Math.random()*2|0)]);if(M.def.no>=3&&Math.random()<.5)gain(p,['m','core',1]);floater(ch.x,1.9,ch.z,'コインと素材','#ffe066');}
   toast(`${p.name} が宝箱をあけた！`);
 }
@@ -2284,7 +2576,7 @@ function hurtPlayer(p,dmg,nx,nz,kb){
   if(p.dashT>0&&p.fx==='shield')return false;
   if(p.fx==='shield')dmg*=1-p.fxv.cut;
   dmg=Math.max(1,Math.round(dmg));
-  p.hp-=dmg;p.inv=BAL.hitInv;
+  p.hp-=dmg;p.inv=BAL.hitInv;misHurt(p);
   const k=(kb||6)/Math.sqrt(p.st.wt);p.vel.x+=nx*k;p.vel.z+=nz*k;p.vel.y+=4;p.stun=.25;
   floater(p.pos.x,p.pos.y+1.4,p.pos.z,'-'+dmg,'#ff8a8a');SFX.hurt();shake=Math.max(shake,.35);
   if(p.hp<=0){
@@ -2374,7 +2666,10 @@ function moveFoe(e,h){
   }
   const playing=M.state==='play';
   let ax=0,az=0,cap=e.spd;
-  const tg=playing?foeTarget(e):null;
+  let tg=playing?foeTarget(e):null;
+  /* 防衛ミッションの敵は、近くにプレイヤーがいなければビーコンをねらう */
+  const bm=e.mis&&e.mis.m&&e.mis.m.k==='defend'&&e.mis.m.st===1?e.mis.m:null;
+  if(bm&&playing){const db=Math.hypot(bm.bpos.x-e.pos.x,bm.bpos.z-e.pos.z);if(!tg||Math.hypot(tg.pos.x-e.pos.x,tg.pos.z-e.pos.z)>Math.min(4.5,db))tg={pos:bm.bpos};}
   if(tg&&e.stun<=0&&!e.air){
     const dx=tg.pos.x-e.pos.x,dz=tg.pos.z-e.pos.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
     if(e.boss)[ax,az,cap]=aiBoss(e,h,tg,ux,uz,d);
@@ -2507,8 +2802,8 @@ function hitTarget(t,dmg,p,cd){
   if(t.dead||t.cd>0)return false;
   t.cd=cd;dmg=Math.max(1,Math.round(dmg));t.hp-=dmg;floater(t.x,t.y+.8,t.z,String(dmg));
   SFX.hit(1);burst(t.x,t.y,t.z,0xffffff,6,5);
-  if(t.hp<=0){t.dead=true;t.g.visible=false;M.broken++;if(p)p.kills++;burst(t.x,t.y,t.z,0xff4d5e,18,8);SFX.gear();dropItem('coin',t.x,t.y,t.z,M.coinVal*2);
-    if(Math.random()<.3)dropItem('scrap',t.x,t.y,t.z,1);}
+  if(t.hp<=0){t.dead=true;t.g.visible=false;M.broken=(M.broken|0)+1;if(p&&p.kills!=null)p.kills++;burst(t.x,t.y,t.z,0xff4d5e,18,8);SFX.gear();
+    if(!t.mis){dropItem('coin',t.x,t.y,t.z,M.coinVal*2);if(Math.random()<.3)dropItem('scrap',t.x,t.y,t.z,1);}}
   return true;
 }
 /* 敵を押す（攻撃の吹き飛ばし） */
@@ -2538,6 +2833,7 @@ function armStep(p,h){
   const A=p.arm,st=p.st;
   p.atkCd=Math.max(0,p.atkCd-h);p.atkBuf-=h;p.comboT-=h;p.swingT-=h;p.zapCd-=h;
   p.mvSlow=p.charging?A.slow:p.swingT>0?.7:1;
+  if(p.carry){p.mvSlow=.72;p.charging=false;p.atkBuf=0;return;} // 運搬ミッション：電池を運んでいる間は攻撃できず、少し遅い
   if(p.down||p.stun>0||M.state!=='play'){p.charging=false;if(p.down)p.atkBuf=0;return;}
   const want=p.atkBuf>0||(A.auto&&p.inp.held);
   const fa=p.faceT,fx=Math.sin(fa),fz=Math.cos(fa);
@@ -2712,7 +3008,8 @@ function pfCollide(p,e){
     const kb=(6+4*p.st.kb)*Math.min(1.6,Math.sqrt(p.st.wt))/Math.sqrt(e.mass);
     e.vel.x+=nx*kb;e.vel.z+=nz*kb;e.vel.y+=3/Math.sqrt(e.mass);e.stun=Math.max(e.stun,e.boss?.1:.4);
     if(!e.boss&&(e.state==='wind'||e.state==='dash')){e.state='move';e.t=1;}
-    p.dashT=0;p.vel.x=-nx*4;p.vel.z=-nz*4;p.vel.y=Math.max(p.vel.y,3);
+    if(p.arm.pierce){e.hitCd=.3;} // ジャイロドリル：つらぬいて進む
+    else{p.dashT=0;p.vel.x=-nx*4;p.vel.z=-nz*4;p.vel.y=Math.max(p.vel.y,3);}
     hurtFoe(e,p.st.pow,p);
     const cx=p.pos.x+nx*p.r,cz=p.pos.z+nz*p.r;
     for(let k=0;k<12;k++)particle(cx,p.pos.y,cz,k&1?0xffffff:0xffe066,rand(-5,5),rand(2,8),rand(-5,5),.4,true,1);
@@ -2731,6 +3028,8 @@ function pickItem(p,it){
   if(it.kind==='coin'){const v=Math.round(it.val*(1+(p.fx==='magnet'?p.fxv.bonus:0)));gain(p,['c',v]);fx(()=>SFX.coin());}
   else if(it.kind==='heal'){const v=Math.round(p.maxHp*.25);p.hp=Math.min(p.maxHp,p.hp+v);floater(p.pos.x,p.pos.y+1.4,p.pos.z,'+'+v,'#7dffb8');SFX.gear();}
   else if(it.kind==='part'){const a=rollPart(M.def.lv.pt+(it.val>1?1:0),it.val>1?1:0,it.val>1);gain(p,['p',...a]);fx(()=>{SFX.fuse();floater(it.pos.x,it.pos.y+.8,it.pos.z,PARTS[a[0]].name,'#ffe066');});}
+  else if(it.kind==='rare'&&it.spec){gain(p,['p',...it.spec]);fx(()=>{SFX.win();floater(it.pos.x,it.pos.y+.9,it.pos.z,'レアドロップ！ '+PARTS[it.spec[0]].name,'#e2b6ff');});}
+  else if(it.kind==='rbox'&&Array.isArray(it.rw)){for(const g of it.rw)gain(p,g);fx(()=>{SFX.fuse();floater(it.pos.x,it.pos.y+.9,it.pos.z,'ミッション報酬！','#9be7ff');});}
   else if(MATS.some(m=>m.k===it.kind)){gain(p,['m',it.kind,1]);fx(()=>{SFX.mat();floater(it.pos.x,it.pos.y+.6,it.pos.z,MATS.find(m=>m.k===it.kind).name,'#ffe9a8');});}
 }
 /* ---------- 進行（ホスト） ---------- */
@@ -2766,7 +3065,7 @@ function updateFloor(dt){
     }
     for(let k=M.queue.length-1;k>=0;k--){const q=M.queue[k];q.t-=dt;q.m.material.opacity=.5+Math.sin(clock*14)*.4;
       if(q.t<=0){scene.remove(q.m);q.m.material.dispose();spawnFoe(q.k,q.x,q.z,true,q.room,q.opt);M.queue.splice(k,1);}}
-    roomTick();objTick();
+    roomTick();objTick();misTick(dt);
     if(M.state!=='play')return;
     const c=M.def.clear,L=M.lay;
     if(!M.open){
@@ -2790,9 +3089,9 @@ function roomTick(){
     if(p.down||p.left)continue;
     const r=roomAt(p.pos.x,p.pos.z,-.4);if(!r)continue;
     if(!r.vis)r.vis=true;
-    if(!r.st&&Math.abs(p.pos.x-r.x)<r.hw-1.4&&Math.abs(p.pos.z-r.z)<r.hd-1.4)activateRoom(r);
+    if(!r.st&&Math.abs(p.pos.x-r.x)<r.hw-1.4&&Math.abs(p.pos.z-r.z)<r.hd-1.4){if(r.kind==='mission')misStart(r,p);else activateRoom(r);}
   }
-  for(const r of M.lay.rooms)if(r.st===1&&r.alive<=0&&r.kind!=='boss'&&!M.queue.some(q=>q.room===r)){r.st=2;SFX.gear();
+  for(const r of M.lay.rooms)if(r.st===1&&r.alive<=0&&r.kind!=='boss'&&r.kind!=='mission'&&!M.queue.some(q=>q.room===r)){r.st=2;SFX.gear();
     /* 部屋をクリアしたら、中にいる人は少し回復 */
     for(const p of alivePlayers())if(inRect(p.pos,r,1)&&p.hp<p.maxHp){const v=Math.round(p.maxHp*.2);p.hp=Math.min(p.maxHp,p.hp+v);floater(p.pos.x,p.pos.y+1.4,p.pos.z,'+'+v,'#7dffb8');}}
 }
@@ -2805,6 +3104,226 @@ function objTick(){
   for(const sw of L.switches){if(sw.on)continue;for(const p of al)if(Math.hypot(p.pos.x-sw.x,p.pos.z-sw.z)<1.15&&p.pos.y<1.9){sw.on=true;SFX.up();burst(sw.x,.4,sw.z,0x2ed39a,14,5);const n=L.switches.filter(s=>s.on).length;toast(`スイッチ ${n}/${L.switches.length}`);break;}}
   const D=L.door;
   if(D&&M.open)for(const p of al)if(Math.hypot(p.pos.x-D.x,p.pos.z-D.z)<1.5&&p.pos.y<3){exitFloor(p);break;}
+}
+/* ---------- 小ミッション（ミッション部屋） ----------
+   だれかが部屋の奥まで入ると始まる（ホストが計算）。r.m={k:種類,st:1=挑戦中 2=成功 3=失敗,t:経過秒,T:制限秒,who:参加した人(k),…}
+   成功すると、部屋に入っていた人それぞれに「報酬の箱」（持ち主にしか見えない）。失敗しても階は続く。
+   見た目 r.mv（ビーコン・的・電池・トゲ床）はホストもゲストも作る。配置は部屋とシードから決まるので、ゲストへは状態だけ送る */
+function misLayout(r,n){
+  const R=rngOf(((M.def.seed>>>0)^Math.imul(r.id+1,7919)^0x51ed)>>>0),hw=r.hw-2.2,o={tg:[]};
+  for(let k=0;k<n;k++){let x=r.x,z=r.z,t=0;
+    do{x=r.x+(R()*2-1)*hw;z=r.z+(R()*2-1)*hw;t++;}while(t<14&&(Math.hypot(x-r.x,z-r.z)<2.4||o.tg.some(q=>Math.hypot(q.x-x,q.z-z)<2.6)));
+    o.tg.push({x,z,y:R()<.34?1.7:.75});}
+  const a=R()<.5?1:-1,b=R()<.5?1:-1;
+  o.bat={x:r.x+a*(r.hw-2),z:r.z+b*(r.hw-2)};o.sock={x:r.x-a*(r.hw-2),z:r.z-b*(r.hw-2)};
+  return o;
+}
+/* ノーダメのトゲ床：入ってきた側（ax=軸 sg=向き）からゴールへ4列。列ごとに上下する時間がずれる */
+function spikeTiles(r,ax,sg){
+  const out=[],A=ax?'z':'x',C=ax?'x':'z';
+  [4.5,1.5,-1.5,-4.5].forEach((u,ri)=>[-7.2,-3.6,0,3.6,7.2].forEach((v,ci)=>{const t={ri,ci};t[A]=r[A]+sg*u;t[C]=r[C]+v;out.push(t);}));
+  return out;
+}
+const spikeUp=(m,ti)=>m.st===1&&m.t>1.5&&((m.t*.42+ti.ri*.27+(ti.ci&1)*.5)%1)<.42;
+function misGoal(r,ax,sg){const g={x:r.x,z:r.z};g[ax?'z':'x']-=sg*(r.hw-2.2);return g;}
+function misStart(r,p){
+  const D=MIS[r.mis]||MIS.kill,m={k:r.mis||'kill',st:1,t:0,T:D.T,who:new Set([p.k]),hurt:new Set(),done:new Set(),wave:0,spawnT:.6,car:-1};
+  r.st=1;r.m=m;
+  if(m.k==='defend'){m.bmax=m.bhp=100;m.bpos=new THREE.Vector3(r.x,.9,r.z);}
+  if(m.k==='time'){m.n=6+Math.max(0,M.n-1);m.T=10+m.n*1.2;}
+  if(m.k==='carry'){const L=misLayout(r,0);m.bat=L.bat;m.sock=L.sock;}
+  if(m.k==='nodmg'){const dx=p.pos.x-r.x,dz=p.pos.z-r.z;m.ax=Math.abs(dx)>=Math.abs(dz)?0:1;m.sg=(m.ax?dz:dx)>=0?1:-1;}
+  misBuild(r);
+  if(m.k==='time'){const tg=r.mv.tg,hp=Math.round(9*(1+M.def.idx*.35));for(const t of tg){t.hp=t.maxHp=hp;t.cd=0;}}
+  if(m.k==='kill')misWave(r);
+  showBig(D.big,D.col,1.5);toast(`${D.name}ミッション：${D.desc}`,3.4);SFX.beep();
+}
+/* 撃破：3回に分けて敵が出る */
+function misWave(r){
+  const m=r.m;m.wave++;
+  const n=Math.max(2,Math.round(M.def.lv.n*(1+PT('more',M.n))*.85));
+  for(let k=0;k<n;k++)queueFoe(pickW(M.def.pool),r,{mis:r});
+  if(m.wave>1)toast(`撃破ミッション：第${m.wave}波！`,1.6);
+}
+const misFoes=r=>M.foes.filter(e=>!e.dead&&e.mis===r);
+function misAlive(r){return misFoes(r).length+M.queue.filter(q=>q.room===r).length;}
+/* ミッションの敵を消す（ドロップなし） */
+function misClear(r){
+  for(const e of misFoes(r)){e.dead=true;burst(e.pos.x,e.pos.y,e.pos.z,0xffffff,10,6);}
+  for(let k=M.queue.length-1;k>=0;k--){const q=M.queue[k];if(q.room===r){scene.remove(q.m);q.m.material.dispose();M.queue.splice(k,1);}}
+  r.alive=0;
+}
+/* 報酬（1人ぶん）。持ち主にしか見えない箱にして、その人の足元に出す */
+function misReward(r,p){
+  const k=r.m.k,pt=M.def.lv.pt,no=M.def.no,rw=[];
+  if(k==='defend'){rw.push(['m','scrap',3],['m','chip',1+(Math.random()<.5?1:0)],['p',...rollPart(Math.min(4,pt+1),0,true)]);}
+  else if(k==='time'){rw.push(['m','scrap',4],['m','chip',2]);if(no>=3)rw.push(['m','core',1]);}
+  else if(k==='carry'){rw.push(['p',...rollPart(Math.min(4,pt+1),1,true)]);}
+  else if(k==='nodmg'){rw.push(['c',Math.round((24+8*M.def.idx)*M.coinVal)]);}
+  else{rw.push(['m','scrap',3],['m','chip',1]);if(no>=3)rw.push(['m','core',1]);if(Math.random()<.5)rw.push(['b']);}
+  const it=dropItem('rbox',p.pos.x,p.pos.y+1.2,p.pos.z,1,p,r);it.rw=rw;it.life=99;it.vel.set(0,3,0);
+}
+function misEnd(r,ok){
+  const m=r.m;if(!m||m.st!==1)return;
+  m.st=ok?2:3;r.st=2;
+  misClear(r);
+  for(const p of M.players)if(p.carry===r)p.carry=null;
+  if(m.k==='time'&&r.mv)for(const t of r.mv.tg)if(!t.dead){t.dead=true;t.g.visible=false;}
+  const D=MIS[m.k];
+  if(ok){
+    if(m.k!=='nodmg')for(const p of M.players)if(!p.left&&m.who.has(p.k))misReward(r,p);
+    showBig('ミッション成功！','#7dffb5',1.4);SFX.win();toast(`${D.name}ミッション成功！ 部屋にいた人に報酬の箱`,2.8);
+  }else{showBig('ミッション失敗…','#fff',1.3);SFX.fail();toast(`${D.name}ミッション失敗… 報酬はなし。先へ進もう`,2.6);}
+}
+/* ダメージを受けたとき（ノーダメは失敗、運搬は電池を落とす） */
+function misHurt(p){
+  if(!M||!M.lay)return;
+  for(const r of M.lay.rooms){const m=r.m;if(!m||m.st!==1)continue;
+    if(m.k==='nodmg'&&m.who.has(p.k)&&!m.done.has(p.k)&&!m.hurt.has(p.k)){m.hurt.add(p.k);toast(`${p.name}：当たってしまった… ノーダメ失敗`,2);}
+    if(m.k==='carry'&&p.carry===r)misDrop(r,p);}
+}
+function misDrop(r,p){const m=r.m;p.carry=null;m.car=-1;m.bat={x:clamp(p.pos.x,r.x-r.hw+1,r.x+r.hw-1),z:clamp(p.pos.z,r.z-r.hd+1,r.z+r.hd-1)};toast('電池を落とした！ 拾いなおそう',1.8);}
+function misTick(dt){
+  for(const r of M.lay.rooms){
+    const m=r.m;if(!m||m.st!==1)continue;
+    m.t+=dt;
+    const inside=alivePlayers().filter(p=>inRect(p.pos,r,-.3));
+    for(const p of inside)m.who.add(p.k);
+    if(m.k==='defend'){
+      m.spawnT-=dt;if(m.spawnT<=0&&m.t<m.T-2){m.spawnT=3.1;if(misAlive(r)<4+M.n)for(let k=0;k<1+(Math.random()<PT('more',M.n)?1:0);k++)queueFoe(pickW(M.def.pool),r,{mis:r});}
+      for(const e of misFoes(r)){if(e.air||e.touchCd>0)continue;const d=Math.hypot(e.pos.x-r.x,e.pos.z-r.z);
+        if(d<e.r+1){const dmg=Math.max(1,Math.round(e.dmg*.55));m.bhp-=dmg;e.touchCd=.9;e.vel.x+=(e.pos.x-r.x)/(d||1)*6;e.vel.z+=(e.pos.z-r.z)/(d||1)*6;
+          floater(r.x,2.6,r.z,'-'+dmg,'#ff8a8a');burst(r.x,1.6,r.z,0xff4d5e,6,4);SFX.hurt();}}
+      if(m.bhp<=0){m.bhp=0;burst(r.x,1.4,r.z,0x38b6d8,30,9);misEnd(r,false);}
+      else if(m.t>=m.T)misEnd(r,true);
+    }else if(m.k==='time'){
+      if(r.mv.tg.every(t=>t.dead))misEnd(r,true);else if(m.t>=m.T)misEnd(r,false);
+    }else if(m.k==='kill'){
+      if(misAlive(r)<=0){if(m.wave>=3)misEnd(r,true);else misWave(r);}
+      if(m.st===1&&m.t>=m.T)misEnd(r,false);
+    }else if(m.k==='carry'){
+      m.spawnT-=dt;if(m.spawnT<=0){m.spawnT=4.5;if(misAlive(r)<2+M.n)queueFoe(pickW(M.def.pool),r,{mis:r});}
+      const cp=m.car>=0?M.players[m.car]:null;
+      if(cp&&(cp.down||cp.left||cp.carry!==r))misDrop(r,cp);
+      else if(cp&&!inRect(cp.pos,r,-.6))misDrop(r,cp);
+      if(m.car<0){for(const p of inside)if(!p.carry&&Math.hypot(p.pos.x-m.bat.x,p.pos.z-m.bat.z)<1.3&&p.pos.y<2.2){m.car=p.k;p.carry=r;p.charging=false;toast(`${p.name} が電池を持った！ 装置へ運ぼう`,2);SFX.gear();break;}}
+      else{const q=M.players[m.car];m.bat={x:q.pos.x,z:q.pos.z};
+        if(Math.hypot(q.pos.x-m.sock.x,q.pos.z-m.sock.z)<1.5){q.carry=null;m.car=-1;m.bat={x:m.sock.x,z:m.sock.z};burst(m.sock.x,1,m.sock.z,0xffc531,26,8);misEnd(r,true);continue;}}
+      if(m.t>=m.T)misEnd(r,false);
+    }else if(m.k==='nodmg'){
+      const tiles=r.mv.sp,g=misGoal(r,m.ax,m.sg),A=m.ax?'z':'x',C=m.ax?'x':'z';
+      for(const p of inside){
+        if(p.pos.y<1.05&&p.inv<=0)for(const ti of tiles){if(spikeUp(m,ti)&&Math.abs(p.pos[A]-ti[A])<1.4+p.r*.3&&Math.abs(p.pos[C]-ti[C])<1.8+p.r*.3){
+          const nx=m.ax?0:m.sg,nz=m.ax?m.sg:0;hurtPlayer(p,10*M.dmgMul,nx,nz,7);break;}}
+        if(!m.done.has(p.k)&&!m.hurt.has(p.k)&&Math.hypot(p.pos.x-g.x,p.pos.z-g.z)<1.7){m.done.add(p.k);misReward(r,p);burst(g.x,.6,g.z,0x2ed39a,20,7);SFX.win();toast(`${p.name}：ノーダメでゴール！ 報酬の箱`,2.4);}
+      }
+      const all=[...m.who].every(k=>m.done.has(k)||m.hurt.has(k)||!M.players[k]||M.players[k].left);
+      if(all||m.t>=m.T)misEnd(r,m.done.size>0);
+    }
+  }
+}
+/* ---------- ミッションの見た目（ホストもゲストも） ---------- */
+function misBuild(r){
+  const m=r.m;if(r.mv)return;
+  const g=new THREE.Group();arenaG.add(g);const v=r.mv={g,tg:[],sp:[]};
+  if(r.mk)r.mk.g.visible=false;
+  if(m.k==='defend'){
+    const b=new THREE.Group();b.position.set(r.x,0,r.z);g.add(b);
+    mesh(gm.cyl,mat(0x3a3650),0,.15,0,1,.3,1,b);mesh(gm.cyl,mat(0x8f97a8),0,1,0,.24,1.5,.24,b);
+    v.orb=mesh(gm.sphL,mat(0x38b6d8,.6),0,2,0,.55,.55,.55,b);
+    const bar=new THREE.Group();bar.position.set(r.x,3,r.z);
+    const bg=new THREE.Mesh(gm.plane,bmat(0x1d1b2e));bg.scale.set(2.2,.26,1);bar.add(bg);
+    const fg=new THREE.Mesh(gm.plane,bmat(0x38b6d8));fg.position.z=.01;fg.scale.set(2.1,.18,1);bar.add(fg);g.add(bar);v.bar=bar;v.fg=fg;
+  }
+  if(m.k==='time'){
+    const L=misLayout(r,m.n);
+    for(const q of L.tg){const t={x:q.x,y:q.y,z:q.z,hp:10,maxHp:10,cd:0,dead:false,mis:r};
+      const tg=new THREE.Group();tg.position.set(q.x,0,q.z);g.add(tg);
+      mesh(gm.cyl,mat(0x6c6880),0,q.y/2,0,.07,q.y,.07,tg);
+      const d=mesh(gm.sphL,mat(0xff4d5e,.3),0,q.y,0,.5,.5,.5,tg);mesh(gm.tor,mat(0xffffff,.3),0,q.y,0,.42,.42,1.4,tg).rotation.x=Math.PI/2;
+      t.g=tg;t.d=d;v.tg.push(t);M.targets.push(t);}
+  }
+  if(m.k==='carry'){
+    const L=misLayout(r,0);m.sock0=L.sock;
+    const s=new THREE.Group();s.position.set(L.sock.x,0,L.sock.z);g.add(s);
+    mesh(gm.cyl,mat(0x3a3650),0,.25,0,.9,.5,.9,s);v.slot=mesh(gm.cyl,mat(0xffc531,.2),0,.52,0,.42,.08,.42,s);
+    const sr=new THREE.Mesh(gm.ring,bmat(0xffc531));sr.rotation.x=-Math.PI/2;sr.position.y=.04;sr.scale.setScalar(1.6);s.add(sr);v.sring=sr;
+    const bt=new THREE.Group();g.add(bt);mesh(gm.cyl,mat(0xffc531,.35),0,0,0,.3,.7,.3,bt);mesh(gm.cyl,mat(0x3a3650),0,.42,0,.14,.14,.14,bt);mesh(gm.box,mat(0x2ed39a,.4),0,0,.31,.12,.3,.02,bt);v.bt=bt;
+    if(!m.bat)m.bat={x:L.bat.x,z:L.bat.z};
+  }
+  if(m.k==='nodmg'){
+    const tiles=spikeTiles(r,m.ax|0,m.sg||1),A=m.ax?'z':'x';
+    for(const ti of tiles){const tg=new THREE.Group();tg.position.set(ti.x,0,ti.z);g.add(tg);
+      mesh(gm.box,mat(0x4a4458),0,.04,0,m.ax?3.4:2.8,.08,m.ax?2.8:3.4,tg);
+      const sp=new THREE.Group();tg.add(sp);
+      for(const [a,b] of[[-.7,-.8],[.7,-.8],[-.7,.8],[.7,.8],[0,0]]){const c=mesh(gm.cone,mat(0xd8dce6),A==='x'?a:b,.4,A==='x'?b:a,.28,.8,.28,sp);c.castShadow=false;}
+      sp.scale.y=.05;ti.spk=sp;v.sp.push(ti);}
+    const G=misGoal(r,m.ax|0,m.sg||1),gp=new THREE.Mesh(gm.circle,new THREE.MeshBasicMaterial({color:0x2ed39a,transparent:true,opacity:.6,depthWrite:false}));
+    gp.rotation.x=-Math.PI/2;gp.position.set(G.x,.04,G.z);gp.scale.setScalar(1.7);g.add(gp);v.goal=gp;v.own=[gp.material];
+  }
+}
+function misVisuals(dt){
+  for(const r of M.lay.rooms){
+    if(r.mk&&r.mk.g.visible){r.mk.gem.rotation.y+=dt*2;r.mk.gem.position.y=1.6+Math.sin(clock*3)*.15;}
+    const m=r.m,v=r.mv;if(!m||!v)continue;
+    if(M.g&&m.st===1)m.t+=dt; // ゲスト：つぎの受信までは自分で時間を進める
+    if(m.k==='defend'){const f=clamp(m.bhp/m.bmax,0,1);v.fg.scale.x=2.1*f;v.fg.position.x=-(1-f)*1.05;v.bar.quaternion.copy(camera.quaternion);v.bar.visible=m.st===1;
+      v.orb.material=mat(m.st===3?0x55526a:f<.35?0xff4d5e:0x38b6d8,.6);v.orb.position.y=2+Math.sin(clock*3)*.1;}
+    if(m.k==='time')for(const t of v.tg){t.g.visible=!t.dead;if(!t.dead)t.d.rotation.y+=dt*2;}
+    if(m.k==='carry'&&m.bat){
+      const cp=m.car>=0?M.players[m.car]:null;
+      if(cp&&!cp.left)v.bt.position.set(cp.pos.x,cp.pos.y+1.35,cp.pos.z);else v.bt.position.set(m.bat.x,.45+(m.st===2?0:Math.sin(clock*3)*.08),m.bat.z);
+      v.bt.visible=m.st!==3;v.slot.material=mat(m.st===2?0x2ed39a:0xffc531,m.st===2?.6:.2);v.sring.visible=m.st===1;
+    }
+    if(m.k==='nodmg'){for(const ti of v.sp){const up=spikeUp(m,ti),f=((m.t*.42+ti.ri*.27+(ti.ci&1)*.5)%1),warn=m.st===1&&m.t>1.5&&!up&&f>.86;
+        const ty=up?1:warn?.25:.05;ti.spk.scale.y+=(ty-ti.spk.scale.y)*Math.min(1,dt*18);}
+      v.goal.visible=m.st===1;v.goal.material.opacity=.45+Math.sin(clock*5)*.2;}
+  }
+}
+/* HUD に出すミッションの状態（自分が参加しているもの、なければ挑戦中のもの） */
+function misHud(){
+  if(!M||!M.lay)return '';
+  const me=NET.on?M.players.find(p=>M.g?p.seat===NET.seat:p.me):null;
+  let best=null;
+  for(const r of M.lay.rooms){const m=r.m;if(!m||m.st!==1)continue;if(!best||(me&&inRect(me.pos,r,0)))best=r;}
+  if(!best)return '';
+  const m=best.m,D=MIS[m.k],left=Math.max(0,Math.ceil(m.T-m.t));
+  let x='';
+  if(m.k==='defend')x=`ビーコン ${Math.round(clamp(m.bhp/m.bmax,0,1)*100)}%`;
+  else if(m.k==='time')x=`的 のこり ${best.mv?best.mv.tg.filter(t=>!t.dead).length:0}`;
+  else if(m.k==='kill')x=`第${m.wave||1}波/3`;
+  else if(m.k==='carry')x=m.car>=0?'装置へ運べ！':'電池を拾え！';
+  else x='ゴールへ！';
+  return `${D.name}：${x}・のこり${left}秒`;
+}
+/* オンライン：ミッションの状態（ホスト→ゲスト） */
+function misPack(){
+  const out=[];
+  for(const r of M.lay.rooms){const m=r.m;if(!m)continue;
+    let x=0;
+    if(m.k==='defend')x=Math.round(clamp(m.bhp/m.bmax,0,1)*100);
+    else if(m.k==='time')x=r.mv?r.mv.tg.map(t=>t.dead?1:0).join(''):'';
+    else if(m.k==='carry')x=[r1(m.bat.x),r1(m.bat.z),m.car];
+    else if(m.k==='nodmg')x=[m.ax,m.sg];
+    else x=m.wave;
+    out.push([r.id,MISK.indexOf(m.k),m.st,r1(m.t),r1(m.T),x]);}
+  return out;
+}
+function misApply(list){
+  if(!Array.isArray(list)||!M||!M.lay)return;
+  for(const a of list){
+    if(!Array.isArray(a))continue;const r=M.lay.rooms[vInt(a[0],0,99)],k=MISK[vInt(a[1],0,MISK.length-1)];if(!r||r.kind!=='mission')continue;
+    const x=a[5];
+    if(!r.m){r.m={k,st:1,t:0,T:30,bhp:100,bmax:100,car:-1,wave:1};
+      if(k==='time')r.m.n=clamp(String(x||'').length,1,12);
+      if(k==='nodmg'&&Array.isArray(x)){r.m.ax=vInt(x[0],0,1);r.m.sg=x[1]<0?-1:1;}
+      misBuild(r);}
+    const m=r.m;m.st=vInt(a[2],1,3);m.t=clamp(+a[3]||0,0,99);m.T=clamp(+a[4]||30,1,99);
+    if(k==='defend')m.bhp=vInt(x,0,100);
+    if(k==='time'&&r.mv){const s=String(x||'');r.mv.tg.forEach((t,i)=>{t.dead=s[i]==='1';});}
+    if(k==='carry'&&Array.isArray(x)){m.bat={x:vNum(x[0],99),z:vNum(x[1],99)};m.car=vInt(x[2],-1,3);}
+    if(k==='kill')m.wave=vInt(x,1,3);
+  }
 }
 /* だれか1人が扉に入ったら、みんな扉の前にワープして次へ */
 function exitFloor(p){
@@ -2838,7 +3357,7 @@ function toMaint(){
   for(const o of RUN.runners)o.ready=false;
   ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.giveArm=false;const o=curRunner();ui.sel=o?o.equip.body:null;
   show('shop');
-  toast('階層クリア！ 整備して、準備ができたら「準備OK」',3);
+  toast(RUN.runners.some(anySp)?'階層クリア！ 特殊合成できる組み合わせがあります！':'階層クリア！ 整備して、準備ができたら「準備OK」',3);
 }
 let maintR=0;
 /* 準備OKの集計（オンラインはゲストの rdy＝いまの区切り番号 RUN.ph） */
@@ -2909,7 +3428,7 @@ function enterNode(id){
     RUN.phase='maint';RUN.lab=true;RUN.mt=NET.on?NODES.lab.T:0;
     for(const o of RUN.runners)o.labFree=1;
     ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.giveArm=false;const o=curRunner();ui.sel=o?o.equip.body:null;
-    show('shop');SFX.up();toast(`${n.L+1}F 工房：合成1回が無料、強化が半額！`,3);
+    show('shop');SFX.up();toast(`${n.L+1}F 工房：合成1回が無料・強化が半額・塗装ができる！`,3);
     return;
   }
   RUN.phase='node';RUN.nd={t:n.t,T:NODES[n.t].T||10,msg:''};
@@ -2917,10 +3436,9 @@ function enterNode(id){
     for(const j of RUN.joins)j.hpf=1;
     RUN.batt++;RUN.nd.msg='全員の体力が全回復した！ 予備電池 +1';SFX.win();
   }else if(n.t==='shop'){
-    /* 闇市（ステージ4で作る）：いまは準備中。おわびのコインを全員に */
-    const c=Math.round((20+n.L*10)*BAL.coinVal);
-    for(const j of RUN.joins)if(!j.left)gain({remote:!!j.remote,seat:j.seat|0,run:j.run},['c',c]);
-    RUN.nd.msg=`闇市はまだ準備中… 店主がおわびに ${c} コインくれた！`;SFX.coin();
+    /* 闇市：品ぞろえは各自の端末で作る（オンラインのゲストも自分のコインで買う。装備はいつもの要約でホストに届く）。1人で遊ぶときは時間制限なし */
+    RUN.nd.T=NET.on?NODES.shop.T:1e9;ui.mr=0;ui.shopH='';
+    RUN.nd.msg='あやしい店主「いらっしゃい…今日の品はおまえさんだけの特別品だよ」';SFX.coin();
   }
   show('node');toast(RUN.nd.msg,3);
 }
@@ -2946,7 +3464,12 @@ function recordRun(prof,dk,clear,reached,t){
 }
 function nbHtml(o){
   if(o.pi<0)return 'ゲストなので図鑑には記録されません';
-  if(!o.nb.length)return '新しく図鑑に載ったパーツはありません';
+  const bp=(o.nbp||[]).filter(id=>HAS(RECIPE,id)).map(id=>`<span style="color:#d46a00;font-weight:800">設計図：${PARTS[RECIPE[id].out].name}</span>`);
+  const bpH=bp.length?`<b>合成図鑑に新しく ${bp.length}枚！</b><br>${bp.join('<br>')}<br>`:'';
+  if(!o.nb.length)return bpH+'新しく図鑑に載ったパーツはありません';
+  return bpH+nbHtml0(o);
+}
+function nbHtml0(o){
   const names=o.nb.map(k=>{const a=k.split('/'),r=clamp(+a[1]|0,0,RAR.length-1),c=clamp(+a[2]|0,0,PCOL.length-1);return HAS(PARTS,a[0])?`<span style="color:${RAR[r].css};font-weight:800">${colDot(c)}${RAR[r].name} ${PARTS[a[0]].name}</span>`:'';}).filter(Boolean);
   return `<b>図鑑に新しく ${o.nb.length}個 登録！</b><br>`+names.slice(0,8).join('<br>')+(names.length>8?`<br>ほか ${names.length-8}個`:'');
 }
@@ -3032,7 +3555,7 @@ function updateHud(){
     const s=p.left?'いません':p.down?`ダウン ${Math.ceil(p.downT)}`:`${Math.ceil(p.hp)}/${p.maxHp}<br><span class="coin"></span>${coinsOf(p)}`;
     if(s!==r.last){r.sc.innerHTML=s;r.last=s;}
   });
-  $('mGoal').textContent=goalText();
+  {const mh=misHud();$('mGoal').textContent=goalText()+(mh?'｜'+mh:'');}
   $('mBatt').textContent=`予備電池 ×${RUN?RUN.batt:0}`;
   $('mTime').textContent=fmtT(M.t);
   if(M.boss)$('bossBar').querySelector('i').style.width=Math.max(0,M.boss.hp/M.boss.maxHp*100).toFixed(1)+'%';
@@ -3088,6 +3611,7 @@ function floorVisuals(dt){
     if(!ch.open&&Math.random()<dt*2.5)particle(ch.x+rand(-.5,.5),.9,ch.z+rand(-.5,.5),0xffe066,0,1.2,0,.6,false,1);}
   for(const sw of L.switches){if(!sw.btn)continue;sw.btn.material=sw.on?mat(0x2ed39a,.5):mat(0xff4d5e,.35);sw.btn.position.y=sw.on?.13:.2+Math.sin(clock*4)*.02;}
   if(L.key&&L.key.g){L.key.g.visible=L.key.st===1;if(L.key.st===1){L.key.g.position.set(L.key.x,1.1+Math.sin(clock*3)*.15,L.key.z);L.key.g.rotation.y+=dt*2.5;}}
+  misVisuals(dt);
   mapT-=dt;if(mapT<=0){mapT=.12;drawMap();}
 }
 /* 右上の地図：行った部屋が埋まっていく。となりの部屋は輪郭だけ */
@@ -3102,7 +3626,8 @@ function drawMap(){
   for(const c of L.cors)if(L.rooms[c.a].vis||L.rooms[c.b].vis)g.fillRect(X(c.x0),Z(c.z0),(c.x1-c.x0)*s,(c.z1-c.z0)*s);
   for(const r of L.rooms){
     const x=X(r.x-r.hw),z=Z(r.z-r.hd),w=r.hw*2*s,h=r.hd*2*s;
-    if(r.vis){g.fillStyle=r.st===1&&r.kind!=='boss'?'#d0644e':r.kind==='exit'?'#3d9a6a':r.kind==='chest'?'#c9a13d':r.kind==='start'?'#8f8172':'#b3a28c';g.fillRect(x,z,w,h);}
+    if(r.vis){g.fillStyle=r.kind==='mission'?(r.st===2?'#8aa0ab':r.st===1?'#2b8fb0':'#5cc4e0'):r.st===1&&r.kind!=='boss'?'#d0644e':r.kind==='exit'?'#3d9a6a':r.kind==='chest'?'#c9a13d':r.kind==='start'?'#8f8172':'#b3a28c';g.fillRect(x,z,w,h);
+      if(r.kind==='mission'&&r.st!==2){g.fillStyle='#fff';g.font='bold 11px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText((MIS[r.mis]||MIS.kill).ic,X(r.x),Z(r.z));}}
     else if(known(r)){g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5;g.setLineDash([3,3]);g.strokeRect(x+1,z+1,w-2,h-2);g.setLineDash([]);}
   }
   const dot=(x,z,rad,c,ring)=>{g.beginPath();g.arc(X(x),Z(z),rad,0,Math.PI*2);g.fillStyle=c;g.fill();if(ring){g.lineWidth=2;g.strokeStyle=ring;g.stroke();}};
@@ -3150,7 +3675,7 @@ function updateCamera(dt){
    迷路は両方で「階層の定義＋シード」から組み立てる。手に入れた物はホストの台帳から各ゲストへ届く。
    ===================================================================== */
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
-const FOEK=Object.keys(FOES),ITK=['coin','gear','heal','scrap','chip','core','part'];
+const FOEK=Object.keys(FOES),ITK=['coin','gear','heal','scrap','chip','core','part','rare','rbox'];
 const FST=['move','wind','dash','cWind','charge','stun','sWind','air','sum','spr'];
 function vInt(v,a,b){v=Math.floor(+v);return isFinite(v)?clamp(v,a,b):a;}
 function vNum(v,lim){v=+v;return isFinite(v)?clamp(v,-lim,lim):0;}
@@ -3270,6 +3795,7 @@ function netPublish(){
   st.Q=M.queue.slice(0,12).map(q=>[r1(q.x),r1(q.z)]);
   st.W=M.shocks.slice(0,8).map(w=>[r1(w.x),r1(w.z),r1(w.r),r1(w.max),w.spd,w.from==='boss'?1:0]);
   const L=M.lay;
+  if(L.rooms.some(r=>r.m))st.mi=misPack();
   st.ob=[L.rooms.map(r=>r.vis?1:0).join(''),L.rooms.map(r=>r.st).join(''),L.chests.map(c=>c.open?1:0).join(''),L.switches.map(s=>s.on?1:0).join(''),L.key?L.key.st:0,L.key?r1(L.key.x):0,L.key?r1(L.key.z):0,M.open?1:0];
   MGCNet.publish(out);
 }
@@ -3311,7 +3837,7 @@ function netEvents(E){
 }
 function guestPlayer(k,a){
   const color=vInt(a[1],0,3),s=Array.isArray(a[2])?a[2]:[],S=v=>String(v||'').slice(0,10),C=v=>vInt(v,0,PCOL.length-1);
-  const spec={color:COL[color],body:S(s[0])||'round',rb:vInt(s[1],0,2),booster:S(s[2])||'ring',arm:S(s[3])||'nub',ra:vInt(s[4],0,2),acc:S(s[5])||null,rac:vInt(s[6],0,2),bc:C(s[7]),ac:C(s[8]),xc:C(s[9])};
+  const spec={color:COL[color],body:S(s[0])||'round',rb:vInt(s[1],0,RAR.length-1),booster:S(s[2])||'ring',arm:S(s[3])||'nub',ra:vInt(s[4],0,RAR.length-1),acc:S(s[5])||null,rac:vInt(s[6],0,RAR.length-1),bc:C(s[7]),ac:C(s[8]),xc:C(s[9])};
   const bot=buildRobo(spec);
   const ring=new THREE.Mesh(gm.ring,new THREE.MeshBasicMaterial({color:COL[color],transparent:true,opacity:.85,depthWrite:false}));ring.rotation.x=-Math.PI/2;scene.add(ring);
   const name=String(a[0]||'ロボ').slice(0,12);
@@ -3371,7 +3897,7 @@ function netApply(st){
     RUN.mp=parseMp(st.mp);
     if(RUN.phase!=='maint'||RUN.mph!==RUN.ph){
       RUN.phase='maint';RUN.mph=RUN.ph;RUN.lab=!!st.lab;const o=RUN.runners[0];o.ready=false;o.labFree=RUN.lab?1:0;ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.sel=o.equip.body;ui.giveArm=false;
-      setOverlay(null);show('shop');toast(RUN.lab?'工房：合成1回が無料、強化が半額！':'階層クリア！ 整備して「準備OK」を押そう',3);
+      setOverlay(null);show('shop');toast(RUN.lab?'工房：合成1回が無料・強化が半額・塗装ができる！':anySp(o)?'階層クリア！ 特殊合成できる組み合わせがあります！':'階層クリア！ 整備して「準備OK」を押そう',3);
     }
     netEvents(st.E);return;
   }
@@ -3459,6 +3985,7 @@ function netApply(st){
     if(L.key){L.key.st=vInt(ob[4],0,2);L.key.x=vNum(ob[5],99);L.key.z=vNum(ob[6],99);}
     M.open=!!ob[7];
   }
+  misApply(st.mi);
   netEvents(st.E);
 }
 function parseMp(mp){return (Array.isArray(mp)?mp:[]).filter(Array.isArray).slice(0,4).map(a=>({seat:vInt(a[0],0,3),name:String(a[1]||'').slice(0,12),color:vInt(a[2],0,3),ready:!!a[3]}));}
