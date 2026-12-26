@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ロボ工房</title>
-<meta name="claude:search" content="迷路のダンジョンを最大4人で協力して探検する3Dアクション。宝箱や敵からパーツを集め、階の間の整備でボディ・アーム・アクセサリを装備・強化・合成して、ロボをその場で組み上げる。階ごとに鍵さがし・スイッチ起動・番人撃破・全滅などのクリア条件があり、最後に固定ボスのドカボが待つ。攻撃は突進・ビームソード・ハンマー・ブラスター・ホーミング・ショットガン。パーツの色をそろえるとボーナスや属性攻撃（ほのお・こおり・かみなりなど）。持ち物はダンジョンごとにリセットされ、パーツ図鑑はずっと残る。">
+<meta name="claude:search" content="迷路のダンジョンを最大4人で協力して探検する3Dアクション。宝箱や敵からパーツを集め、階の間の整備でボディ・アーム・アクセサリを装備・強化・合成して、ロボをその場で組み上げる。階ごとに鍵さがし・スイッチ起動・番人撃破・全滅などのクリア条件があり、最後に固定ボスのドカボが待つ。階と階の間は分かれ道のルートマップで、次に進む道を多数決で選ぶ（通常マスは入るまで中身がわからない。強敵の階・宝物庫の階、回復・工房のマスも）。攻撃は突進・ビームソード・ハンマー・ブラスター・ホーミング・ショットガン。パーツの色をそろえるとボーナスや属性攻撃（ほのお・こおり・かみなりなど）。持ち物はダンジョンごとにリセットされ、パーツ図鑑はずっと残る。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1d1b2e;--panel:#fffdf7;--soft:#f1ebdf;--line:#e6dccb;--accent:#ff4d8d;--sub:#6a6478}
@@ -126,6 +126,39 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .rlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;width:100%}.rl{padding:4px 10px;border-radius:999px;background:rgba(255,253,247,.95);font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.12);white-space:nowrap}.rl.ok{color:#13a57a}.rl.t{background:var(--ink);color:#fff}
 .mcard.lock{opacity:.62;cursor:default}
 #mmap{position:absolute;right:12px;top:62px;width:180px;height:180px;pointer-events:none}
+/* ルートマップ */
+.rscr{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(29,27,46,.45)}
+.rbox{width:min(900px,100%);max-height:100%;overflow:auto;padding:18px 20px;border-radius:22px;background:var(--panel);box-shadow:0 8px 0 rgba(29,27,46,.2);display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:8px 20px;align-items:start}
+.rbox .rhead{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rbox .rhead h1{margin:0;font-size:28px;line-height:1.1}
+.rtime{margin-left:auto;padding:4px 14px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.rtime.low{background:#e0344b}
+.rmap{width:100%;height:auto;max-height:calc(100vh - 150px);display:block;background:#efe7d8;border-radius:16px}
+.rmap text{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:800;pointer-events:none}
+.rmap .opt{animation:rpulse 1s ease-in-out infinite}
+@keyframes rpulse{50%{opacity:.45}}
+.rleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;margin-top:6px}
+.rleg span{display:inline-flex;align-items:center;gap:4px}
+.rleg i{display:inline-block;width:14px;height:14px;border-radius:50%}
+.ropts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ropts.one{grid-template-columns:minmax(0,1fr)}
+.rcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:190px;padding:14px 10px;border:4px solid transparent;border-radius:18px;background:var(--soft);cursor:pointer;text-align:center}
+.rcard .rsd{font-size:13px;font-weight:800;color:var(--sub)}
+.rcard .ric{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:26px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
+.rcard b{font-size:20px;line-height:1.2}
+.rcard .d{font-size:13px;color:#544e63;line-height:1.35}
+.rcard.cur{border-color:#b9ad97}
+.rcard.mine{border-color:var(--accent)}
+.rcard.rou{border-color:#ffc531;background:#fff4d6}
+.rcard.win{border-color:#2ed39a;background:#e3fbef}
+.rcard.lose{opacity:.45}
+.rvotes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:26px;margin-top:auto}
+.rv{display:inline-flex;align-items:center;gap:3px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.rv.c{background:transparent!important;border:2px dashed currentColor;color:var(--sub)}
+.rinfo{font-size:13px;color:#544e63;margin:8px 0 0}
+.rwait{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:720px){.rbox{grid-template-columns:minmax(0,1fr);padding:14px}.rmap{max-height:38vh}.rcard{min-height:150px}.rcard .ric{width:48px;height:48px;font-size:20px}}
+.nodebig{display:grid;place-items:center;width:84px;height:84px;margin:6px auto 10px;border-radius:50%;font-weight:800;font-size:38px;color:#fff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}
 
 .screen{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(29,27,46,.4)}
 .dlg{width:min(520px,100%);max-height:calc(100% - 16px);overflow:auto;padding:24px;border-radius:22px;background:var(--panel);box-shadow:0 8px 0 rgba(29,27,46,.2);text-align:center}
@@ -205,7 +238,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div id="profList" class="plist"></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="saveBtn1" data-k="save1">セーブコード</button></div>
     <h2>あそびかた</h2>
-    <p style="margin:0;font-size:14px">ダンジョンは何階もある迷路。階ごとに「鍵さがし」「スイッチ起動」などのクリア条件があり、満たすと出口の扉が開きます。宝箱や敵からパーツを集め、階の間の「整備」で装備・強化・合成。最後のボスをたおせばクリア！ パーツ・素材・コインはダンジョンが終わるとリセットされますが、パーツ図鑑はずっと残ります。攻撃ボタンでアームの攻撃（突進・ビームソード・ブラスターなど）。パーツの色を2つそろえると能力アップ、3つで属性攻撃。</p>
+    <p style="margin:0;font-size:14px">ダンジョンは何階もある迷路。階と階の間はルートマップで、次に進む道を選びます（みんなで遊ぶときは多数決）。回復・工房・闇市のマスは先まで見えますが、通常マスは入ってからのお楽しみ。階ごとに「鍵さがし」「スイッチ起動」などのクリア条件があり、満たすと出口の扉が開きます。宝箱や敵からパーツを集め、階の間の「整備」で装備・強化・合成。最後のボスをたおせばクリア！ パーツ・素材・コインはダンジョンが終わるとリセットされますが、パーツ図鑑はずっと残ります。攻撃ボタンでアームの攻撃（突進・ビームソード・ブラスターなど）。パーツの色を2つそろえると能力アップ、3つで属性攻撃。</p>
     <h2>操作</h2>
     <div class="keys" id="keysHelp"></div>
     <p class="note" id="storeNote"></p>
@@ -246,6 +279,27 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div id="readyList" class="rlist"></div>
     <button class="btn" id="giveUp" data-k="giveup">あきらめる</button>
     <button class="btn primary big" id="readyBtn" data-k="ready">準備OK！ <small>Enter</small></button>
+  </div>
+
+  <section id="scrRoute" class="rscr hidden" aria-label="ルートマップ">
+    <div class="rbox">
+      <div class="rhead"><h1 id="rtTitle">ルートマップ</h1><span class="sub" id="rtSub" style="font-weight:800;color:#13a57a"></span><span class="rtime hidden" id="rtTime"></span></div>
+      <div><svg id="rtMap" class="rmap" aria-label="ルートマップ"></svg><div class="rleg" id="rtLeg"></div></div>
+      <div><div id="rtOpts" class="ropts"></div><p class="rinfo" id="rtHelp"></p><p class="rinfo" id="rtInfo"></p></div>
+    </div>
+  </section>
+
+  <section id="scrNode" class="side hidden" aria-label="休けい">
+    <div class="titlebar"><h1 class="s" id="ndTitle"></h1><span class="sub" id="ndFloor" style="font-weight:800;color:#13a57a"></span></div>
+    <div class="nodebig" id="ndIc"></div>
+    <p class="lead" id="ndMsg" style="text-align:center;font-weight:800"></p>
+    <p class="note" id="ndDesc"></p>
+    <div class="nextu" id="ndNext"></div>
+  </section>
+  <div id="nodeActs" class="acts hidden">
+    <div id="ndList" class="rlist"></div>
+    <button class="btn" id="giveUp2" data-k="giveup2">あきらめる</button>
+    <button class="btn primary big" id="nodeReady" data-k="nready">つぎへ <small>Enter</small></button>
   </div>
 
   <section id="scrMissions" class="side wide hidden" aria-label="ダンジョン">
@@ -400,15 +454,21 @@ const FOES={
   heavy:  {name:'ガンコボ',hp:80,dmg:16,spd:3,r:1,mass:2.8,coin:8,color:0x4d6a5a,every:3,look:{body:'tank',booster:'ring',arm:'hammer'}},
   shooter:{name:'ウツボ',hp:22,dmg:9,spd:4,r:.6,mass:.9,coin:4,color:0x3a8f9a,every:2.4,shoot:true,look:{body:'round',booster:'ring',arm:'nub',cannon:true}},
   guard:  {name:'番人ガンコボ',hp:150,dmg:15,spd:3.6,r:1.15,mass:3.6,coin:14,color:0x9a5a32,every:2.2,look:{body:'tank',booster:'jet',arm:'hammer',horns:true}},
+  /* 強敵（通常マスの「強敵の階」で迷路の奥に1体）。突進と、ときどき5方向の弾 */
+  elite:  {name:'アニキボ',hp:210,dmg:16,spd:4.1,r:1.25,mass:4.2,coin:22,color:0x7a3aa8,every:1.9,fan:3.4,elite:true,look:{body:'tank',booster:'jet',arm:'glove',acc:'spike',horns:true}},
   boss:   {name:'ドカボ',hp:520,dmg:18,spd:3.4,r:2,mass:9,coin:40,color:0x3d3a52,boss:true,look:{body:'tank',booster:'jet',arm:'glove',acc:'spike',horns:true}}
 };
 /* ダンジョン。floors=階層の数 pool=出やすい敵（重み） deep=3F から加わる敵 first=1F のクリア条件 clears=2F〜の条件（シードで並べかえ）
-   colors=パーツに出やすい色（PCOL の番号） boss=固定ボス need=解放の条件（プロフィールの unlock のキー） ready=いま遊べるか */
+   colors=パーツに出やすい色（PCOL の番号） boss=固定ボス need=解放の条件（プロフィールの unlock のキー） ready=いま遊べるか
+   route=ルートマップの作り方（genRoute）
+     node=マスの出やすさ（NODES のキー：重み） v=通常マスの中身の出やすさ（VARS のキー：重み）
+     mids=中ボスの階（1始まり。その階は1マスだけの合流点になる） maxW=1段の最大マス数 preBoss=ボスの直前の段で回復が出やすくなる倍率 */
 const DUNS=[
   {k:'mine',name:'スクラップ坑道',floors:5,ready:true,enemy:'群れ＋基本のザコ',bossName:'5F ドカボ（突進・ジャンプ叩きつけ）',
    desc:'くず鉄だらけの坑道。ザコボの群れが住みついている。',
    pool:[['grunt',6],['runner',3],['shooter',.6]],deep:[['shooter',1.4]],first:'all',clears:['key','switch','guard'],colors:[3,5],
    boss:{floor:5,moves:['charge','slam','summon'],hp:.95},
+   route:{node:[['normal',6],['heal',1.3],['lab',1.3],['shop',.9]],v:[['explore',6],['elite',2],['vault',2]],mids:[],maxW:3,preBoss:2.2},
    theme:{floor:[0xa48f72,0x94805f],cor:0x857058,wall:0x7d6149,wallTop:0x9c7c5e,ground:0x3b2e26,fog:0x4a3a30,sky:'linear-gradient(#2b211c 0%,#4a3a30 55%,#6b5442 100%)'},need:null},
   {k:'plant',name:'水没プラント',floors:7,enemy:'飛行＋射撃',bossName:'4F ポンプガニ／7F アクアクラーケン',desc:'水びたしの工場。空を飛ぶ敵と弾を撃つ敵が多い。',need:'plant',needText:'スクラップ坑道をクリア'},
   {k:'tower',name:'溶鉱炉タワー',floors:8,enemy:'重量級＋盾持ち',bossName:'4F ヒートブル／8F ヒートゴーレム',desc:'熱い溶鉱炉の塔。重くて固い敵が待っている。',need:'tower',needText:'水没プラントをクリア'},
@@ -430,6 +490,21 @@ const CLEARS={
   all:   {name:'全滅',big:'敵をぜんぶたおせ！',desc:'敵のいる部屋をすべてクリアすると、出口の扉が開く。'},
   boss:  {name:'ボス',big:'ボスをたおせ！',desc:'固定ボスをたおすとダンジョンクリア！'}
 };
+/* ルートマップのマス。ic=地図の字 T=とどまる秒数（0=迷路の階） ahead=先まで種類が見えるか */
+const NODES={
+  normal:{name:'通常',ic:'？',css:'#b3a28c',ink:'#1d1b2e',ahead:false,desc:'迷路の階。中身は入ってからのお楽しみ'},
+  heal:  {name:'回復',ic:'回',css:'#2ed39a',ink:'#fff',ahead:true,T:20,desc:'全員の体力が全回復＋予備電池が1つ増える'},
+  lab:   {name:'工房',ic:'工',css:'#f0b000',ink:'#fff',ahead:true,T:45,desc:'合成1回が無料、強化が半額になる'},
+  shop:  {name:'闇市',ic:'市',css:'#9b5cff',ink:'#fff',ahead:true,T:12,desc:'あやしいお店（準備中）'},
+  boss:  {name:'ボス',ic:'ボス',css:'#ff4d5e',ink:'#fff',ahead:true,desc:'固定ボスの部屋。どの道からでも必ず通る'}
+};
+/* 通常マスの中身（入ってから分かる）。foe=敵の数の倍率 */
+const VARS={
+  explore:{name:'探索の階',ic:'探',big:'探索の階',col:'#fff',desc:'ふつうの迷路。宝箱をさがしながら進もう',foe:1},
+  elite:  {name:'強敵の階',ic:'強',big:'強敵の気配…',col:'#e2b6ff',desc:'迷路の奥に強敵が1体。たおすと、近くにいた人みんなにレア以上のパーツ！',foe:1},
+  vault:  {name:'宝物庫の階',ic:'宝',big:'宝物庫だ！',col:'#ffe066',desc:'敵が多いぶん、宝箱もたくさんある',foe:1.3}
+};
+const VOTE_T=10; // 多数決の秒数
 /* 出発パーツ（いつも同じ。標準ボディ・突進アーム・無色・ノーマル） */
 const START_KIT=['body_std','arm_std'];
 /* 人数による難易度（ホストが「出発した人数」から計算）。並びは [1人, 2人, 3人, 4人]
@@ -707,6 +782,7 @@ function upCost(it){
   const P=PARTS[it.b],to=it.lvl+1;
   const coins=Math.round(12*RAR[it.r].cost*(1+.5*(P.tier-1))*Math.pow(it.lvl,1.5));
   const m={scrap:to<=5?to:3,chip:to>5?(to<=8?to-5:2):0,core:to>8?1+(to>10?1:0):0};
+  if(RUN&&RUN.lab){for(const k in m)m[k]=Math.ceil(m[k]/2);return {coins:Math.ceil(coins/2),m,half:true};} // 工房マスでは半額
   return {coins,m};
 }
 function sellVal(it){
@@ -726,7 +802,8 @@ function fusePlan(prof,base,f1){
   const cap=RAR[r].cap;
   const lvl=Math.min(cap,Math.max(1,Math.floor(Math.max(base.lvl,f1.lvl)*.5)));
   const cost={coins:Math.round(40*RAR[r].cost*(1+.5*(PARTS[kind].tier-1))),m:{scrap:4+r*3,chip:r>=1?2+r:0,core:r>=2?2:0}};
-  return {r,kind,lo,hi,lvl,cost,up,c:colOf(base)};
+  const free=!!(RUN&&RUN.lab&&prof&&prof.labFree); // 工房マス：1回だけ無料
+  return {r,kind,lo,hi,lvl,cost:free?{coins:0,m:{}}:cost,up,c:colOf(base),free};
 }
 const fuseOk=(a,b)=>a&&b&&a.id!==b.id&&a.b===b.b&&a.r===b.r;
 
@@ -1021,8 +1098,8 @@ function showBig(text,color,hold){
 }
 function show(s){
   scr=s;
-  const vis={profiles:['scrProfiles'],create:['scrCreate'],garage:['scrGarage','garageActs'],shop:['scrShop','shopActs'],missions:['scrMissions'],join:['scrJoin']}[s]||[];
-  for(const id of['scrProfiles','scrCreate','scrGarage','garageActs','scrShop','shopActs','scrMissions','scrJoin'])$(id).classList.toggle('hidden',!vis.includes(id));
+  const vis={profiles:['scrProfiles'],create:['scrCreate'],garage:['scrGarage','garageActs'],shop:['scrShop','shopActs'],missions:['scrMissions'],join:['scrJoin'],route:['scrRoute'],node:['scrNode','nodeActs']}[s]||[];
+  for(const id of['scrProfiles','scrCreate','scrGarage','garageActs','scrShop','shopActs','scrMissions','scrJoin','scrRoute','scrNode','nodeActs'])$(id).classList.toggle('hidden',!vis.includes(id));
   const playing=s==='play'||s==='result';
   $('hudTop').classList.toggle('hidden',!playing);$('hud').classList.toggle('hidden',!playing);$('mmap').classList.toggle('hidden',!playing);
   if(!playing)$('bossBar').classList.add('hidden');
@@ -1033,6 +1110,8 @@ function show(s){
   if(s==='shop')renderShop();
   if(s==='missions')renderDungeons();
   if(s==='join')renderJoin();
+  if(s==='route'){ui.rkey='';renderRoute();}
+  if(s==='node')renderNode();
   apply3D();updateOffset();netDecor();
   const side=document.querySelector('.side:not(.hidden)');if(side)side.scrollTop=0;
 }
@@ -1161,15 +1240,15 @@ function renderShop(){
 }
 function renderShopInner(p){
   const st=statsFor(p);
-  $('mtFloor').textContent=`${RUN.dun.name} ${RUN.fi+1}F クリア！`;
+  $('mtFloor').textContent=RUN.lab?`${RUN.dun.name} ${RUN.fi+1}F 工房`:`${RUN.dun.name} ${RUN.fi+1}F クリア！`;
+  document.querySelector('#scrShop h1').textContent=RUN.lab?'工房':'整備';
   $('whoTabs').innerHTML=RUN.runners.length>1?RUN.runners.map((r,i)=>`<button class="btn ${i===ui.mr?'sel':''}" data-k="who${i}" data-act="who" data-i="${i}"><span class="cdot" style="background:${CSS[r.color]}"></span>${esc(r.name)}${r.ready?' ✔':''}</button>`).join(''):'';
   $('shChip').style.background=CSS[p.color];
   $('shName').textContent=p.name;
   $('shSub').textContent=`戦力 ${st.rating}・パーツ ${p.parts.length}個`;
   $('shWallet').innerHTML=coinTxt(p.coins);
   $('shMats').innerHTML=MATS.map(m=>`<span>${matTxt(m.k,p.mats[m.k]||0)}</span>`).join('');
-  const nx=RUN.floors[RUN.fi+1];
-  $('shNext').innerHTML=nx?(nx.kind==='boss'?`<b>つぎは ${nx.no}F：ボス ${FOES.boss.name}！</b>`:`<b>つぎは ${nx.no}F</b>（クリア条件は入ってからのお楽しみ）`)+`・予備電池 ×${RUN.batt}`:'';
+  $('shNext').innerHTML=(RUN.lab?`<b style="color:#b07a00">工房：合成1回が無料（のこり ${p.labFree?1:0}回）・強化が半額！</b><br>`:'')+`${nextHtml()}・予備電池 ×${RUN.batt}`;
   /* 試着中の比較 */
   let pv=null,sel=findItem(p,ui.sel);
   if(ui.shopMode==='parts'&&sel&&!isEquipped(p,sel))pv=statsFor(p,{[slotOf(sel)]:sel});
@@ -1206,7 +1285,7 @@ function renderPartsTab(p,sel){
       <p>${colDot(sc)}<b>${PCOL[sc].name}</b>　${sc?`2つで ${PCOL[sc].two}・3つで ${ELEM[PCOL[sc].el].name}`:'そろえボーナスなし・性能 +6%'}</p>
       <div class="row">
         ${eq?(ui.slot==='acc'?`<button class="btn" data-k="unequip" data-act="unequip">はずす</button>`:`<button class="btn" disabled>装備中</button>`):`<button class="btn primary" data-k="equip" data-act="equip">装備する</button>`}
-        <button class="btn" data-k="up" data-act="up" ${canUp?'':'disabled'}>${sel.lvl>=cap?'強化 上限':'強化 Lv'+(sel.lvl+1)}<br><span class="cost">${sel.lvl>=cap?'合成でレア度を上げると上限アップ':costTxt(c)}</span></button>
+        <button class="btn" data-k="up" data-act="up" ${canUp?'':'disabled'}>${sel.lvl>=cap?'強化 上限':'強化 Lv'+(sel.lvl+1)}${c.half&&sel.lvl<cap?' <small style="color:#13a57a">半額</small>':''}<br><span class="cost">${sel.lvl>=cap?'合成でレア度を上げると上限アップ':costTxt(c)}</span></button>
         <button class="btn ${ui.sellArm===sel.id?'danger':''}" data-k="sell" data-act="sell" ${eq||lastOfSlot?'disabled':''}>${ui.sellArm===sel.id?'本当に分解？':'分解'}<br><span class="cost">${costTxt(sv)}</span></button>
       </div>`;
   }
@@ -1229,7 +1308,7 @@ function renderFuseTab(p){
       <p>${plan.up?'レア度アップ！':'品質の振り直し'}・色 ${PCOL[plan.c].name}・Lv${plan.lvl}・強化上限 Lv${R.cap}</p>
       <p>いま：${itemLine(now)}</p>
       <p>合成後のはば：<b>${itemLine(lo)}</b><br>〜 <b>${itemLine(hi)}</b></p>
-      <p>必要：${costTxt(plan.cost)}</p>
+      <p>必要：${plan.free?'<b style="color:#13a57a">工房なので無料！</b>':costTxt(plan.cost)}</p>
       ${eqWarn?'<p class="lowp">装備中のパーツは「合成するパーツ」にできません（ベースにはできます）。</p>':''}
       <div class="row"><button class="btn primary" data-k="fusego" data-act="fusego" ${ok&&!eqWarn?'':'disabled'}>合成する</button><button class="btn" data-k="fuseclr" data-act="fuseclr">選び直す</button></div>`;
   }
@@ -1299,6 +1378,133 @@ function toggleReady(){
   if(o.ready){const k=RUN.runners.findIndex(r=>!r.ready);if(k>=0){ui.mr=k;ui.sel=RUN.runners[k].equip[ui.slot];}}
   renderShop();
 }
+/* ---------- ルートマップの画面（ホストもゲストも同じ表示。ゲストは RUN.vote をホストの送信から作る） ---------- */
+const nodeLabel=(rt,id)=>{const o=rt&&rt.nodes[id];if(!o)return '';return o.t==='normal'?'？？？':NODES[o.t].name;};
+function nextHtml(){
+  if(!RUN||!RUN.route)return '';
+  const op=routeOpts(RUN.route,RUN.node);if(!op.length)return '';
+  const L=RUN.route.nodes[op[0]].L+1;
+  if(op.length===1)return `<b>つぎは ${L}F：${nodeLabel(RUN.route,op[0])}${RUN.route.nodes[op[0]].t==='boss'?' '+FOES.boss.name+'！':''}</b>`;
+  return `<b>つぎは ${L}F</b>：左 ${nodeLabel(RUN.route,op[0])} ／ 右 ${nodeLabel(RUN.route,op[1])}（多数決で決める）`;
+}
+function rouIdx(v){if(!v||v.res<0)return -1;if(v.rou>0&&v.tied.length>1){const k=Math.floor(v.rou*6+v.rou*v.rou*4);return v.tied[(v.tied.indexOf(v.res)+k)%v.tied.length];}return v.res;}
+function routeSvg(rt,node,path,opts,hl){
+  const n=rt.n,W=300,rowH=n>7?46:58,H=rowH*(n+1)+30;
+  const X=x=>34+x*(W-52),Y=L=>H-36-(L+1)*rowH;
+  const pos=id=>id<0?[X(.5),Y(-1)]:[X(rt.nodes[id].x),Y(rt.nodes[id].L)];
+  const chain=[-1,...path],past=new Set(chain.slice(1).map((b,k)=>chain[k]+'>'+b)),onPath=new Set(path);
+  const curL=node<0?-1:rt.nodes[node].L;
+  let g='';
+  for(let L=0;L<n;L++)g+=`<text x="6" y="${Y(L)+4}" font-size="11" fill="#8a8296">${L+1}F</text>`;
+  const line=(a,b,st)=>{const [x1,y1]=pos(a),[x2,y2]=pos(b);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${st}/>`;};
+  let lo='',hi='';
+  for(const b of rt.layers[0])(past.has('-1>'+b)?(hi+=line(-1,b,'stroke="#1d1b2e" stroke-width="5" stroke-linecap="round"')):lo+=line(-1,b,'stroke="#cbbfa9" stroke-width="2.5"'));
+  for(const o of rt.nodes)for(const b of o.nx){
+    if(past.has(o.id+'>'+b))hi+=line(o.id,b,'stroke="#1d1b2e" stroke-width="5" stroke-linecap="round"');
+    else lo+=line(o.id,b,`stroke="#cbbfa9" stroke-width="2.5"${o.L<curL||(o.L===curL&&o.id!==node)?' opacity=".4"':''}`);
+  }
+  for(const b of opts)hi+=line(node,b,'class="opt" stroke="#ff4d8d" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"');
+  g+=lo+hi;
+  /* 出発 */
+  {const [x,y]=pos(-1);g+=`<circle cx="${x}" cy="${y}" r="10" fill="${node<0?'#ff4d8d':'#1d1b2e'}"/><text x="${x}" y="${y+25}" font-size="11" text-anchor="middle" fill="#544e63">出発</text>`;}
+  for(const o of rt.nodes){
+    const [x,y]=pos(o.id),vis=onPath.has(o.id),N=NODES[o.t],r=o.t==='boss'?18:14;
+    const gone=!vis&&(o.L<curL||(o.L===curL&&o.id!==node));
+    const fill=o.t==='normal'?(vis?'#e8dcc4':N.css):N.css,ink=o.t==='normal'?'#1d1b2e':N.ink;
+    const ic=o.t==='normal'?(vis?VARS[o.v].ic:'？'):N.ic;
+    if(o.id===node)g+=`<circle cx="${x}" cy="${y}" r="${r+7}" fill="none" stroke="#ff4d8d" stroke-width="3"/>`;
+    const oi=opts.indexOf(o.id);
+    if(oi>=0&&oi===hl)g+=`<circle cx="${x}" cy="${y}" r="${r+8}" fill="#ffe066" opacity=".9"/>`;
+    g+=`<g opacity="${gone?.35:1}"><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${vis?'#1d1b2e':'rgba(29,27,46,.25)'}" stroke-width="${vis?3:1.5}"/>`+
+      `<text x="${x}" y="${y+(ic.length>1?4:5)}" font-size="${ic.length>1?11:14}" text-anchor="middle" fill="${ink}">${ic}</text></g>`;
+    if(oi>=0&&opts.length>1){const t=oi===0?'左':'右';g+=`<rect x="${x-12}" y="${y-r-19}" width="24" height="15" rx="7" fill="#ff4d8d"/><text x="${x}" y="${y-r-8}" font-size="10" text-anchor="middle" fill="#fff">${t}</text>`;}
+  }
+  return {vb:`0 0 ${W} ${H}`,g};
+}
+function myVoteKey(){return NET.on?'s'+NET.seat:null;}
+function renderRoute(){
+  if(!RUN||!RUN.route||scr!=='route')return;
+  const v=RUN.vote||{opts:routeOpts(RUN.route,RUN.node),V:[],t:0,res:-1,tied:[],rou:0,solo:true},rt=RUN.route,hl=rouIdx(v);
+  const L=v.opts.length?rt.nodes[v.opts[0]].L+1:0;
+  const sv=routeSvg(rt,RUN.node,RUN.path,v.opts,hl),svk=sv.vb+sv.g;
+  if(ui.rsvg!==svk){ui.rsvg=svk;const m=$('rtMap');m.setAttribute('viewBox',sv.vb);m.innerHTML=sv.g;}
+  $('rtTitle').textContent=RUN.node<0?'ルートマップ：出発！':'ルートマップ';
+  $('rtSub').textContent=`${RUN.dun.name}・つぎは ${L}F`;
+  const tm=$('rtTime'),showT=!v.solo&&v.res<0&&v.opts.length>1;
+  tm.classList.toggle('hidden',!showT);if(showT){tm.textContent=`のこり ${Math.max(0,Math.ceil(v.t))}秒`;tm.classList.toggle('low',v.t<=3);}
+  if(!$('rtLeg').innerHTML)$('rtLeg').innerHTML=Object.keys(NODES).map(k=>`<span><i style="background:${NODES[k].css}"></i>${NODES[k].name}</span>`).join('')+'<span style="color:#6a6478">通常マスは入るまで中身がわからない</span>';
+  const mk=myVoteKey(),one=v.opts.length===1;
+  const cards=v.opts.map((id,i)=>{
+    const o=rt.nodes[id],N=NODES[o.t],normal=o.t==='normal';
+    const chips=v.V.map(V=>{const vote=V.key===mk&&NET.g&&v.res<0?RUN.myVote:V.vote;
+      if(vote===i)return `<span class="rv" style="background:${CSS[V.color]};color:${TXT[V.color]}">${esc(V.name)}</span>`;
+      if(vote<0&&V.dev&&V.dev!=='any'&&V.cur===i&&v.res<0)return `<span class="rv c">${esc(V.name)}…</span>`;return '';}).join('');
+    const myCur=NET.g?RUN.myCur:(v.V.find(V=>V.dev==='any')||{}).cur;
+    const myV=NET.g?RUN.myVote:(v.V.find(V=>V.dev==='any')||{vote:-1}).vote;
+    const cls=[hl===i&&v.rou>0?'rou':'',v.res>=0&&v.rou<=0?(v.res===i?'win':'lose'):'',v.res<0&&myV===i?'mine':'',v.res<0&&myV<0&&myCur===i&&!one?'cur':''].filter(Boolean).join(' ');
+    return `<button class="rcard ${cls}" data-k="rv${i}" data-act="rvote" data-i="${i}"><span class="rsd">${one?'つぎのマス':i===0?'◀ 左の道':'右の道 ▶'}</span>
+      <span class="ric" style="background:${N.css};color:${N.ink};${o.t==='boss'?'font-size:20px':''}">${normal?'？':N.ic}</span>
+      <b>${normal?'？？？':N.name}${o.t==='boss'?' '+FOES.boss.name:''}</b><span class="d">${normal?'通常マス：'+N.desc:N.desc}</span>
+      <span class="rvotes">${chips}</span></button>`;
+  }).join('');
+  const oe=$('rtOpts');oe.classList.toggle('one',one);
+  if(oe.innerHTML!==cards)oe.innerHTML=cards;
+  const lm=!NET.on&&!v.solo;
+  $('rtHelp').innerHTML=one?(v.opts.length&&rt.nodes[v.opts[0]].t==='boss'?'<b>どの道からも、ボスの部屋へ！</b>':'<b>つぎのマスへ進みます…</b>'):
+    v.res>=0?(v.rou>0?'<b>ルーレット中…</b>':`<b>決定！ ${v.res===0?'左':'右'}の道へ進む</b>`):
+    v.solo?'<kbd>←</kbd><kbd>→</kbd>（<kbd>A</kbd><kbd>D</kbd>）で道を選んで、<kbd>Space</kbd> か <kbd>Enter</kbd>（パッドは A）で決定。カードをクリックしてもOK。':
+    lm?'それぞれ自分のキーで左右を選んで、攻撃ボタン（パッドは A）で投票。全員が投票するか10秒で決まります。同じ数ならルーレット！':
+    '<kbd>←</kbd><kbd>→</kbd>で選んで <kbd>Space</kbd> / <kbd>Enter</kbd>（パッドは A）で投票。全員が投票するか10秒で多数決。同じ数ならルーレット！';
+  const wait=v.res<0&&!v.solo?v.V.filter(V=>(V.key===mk&&NET.g?RUN.myVote:V.vote)<0).map(V=>esc(V.name)):[];
+  $('rtInfo').innerHTML=`予備電池 ×${RUN.batt}　${wait.length?'<br>まだ選んでいない人：'+wait.join('、'):''}`;
+}
+/* ルート画面のキー・パッド（だれがどちらを選んだか） */
+function voteInput(dev){
+  let dx=0,ok=false;const P=k=>pressed.has(k);
+  if(dev==='any'||dev==='kbA'){if(P('KeyA'))dx=-1;if(P('KeyD'))dx=1;if(P('Space')||P('KeyE')||P('ShiftLeft')||P('Enter'))ok=true;}
+  if(dev==='any'||dev==='kbB'){if(P('ArrowLeft'))dx=-1;if(P('ArrowRight'))dx=1;if(P('Period')||P('Comma')||P('Slash')||P('NumpadEnter')||(dev==='any'&&P('Enter')))ok=true;}
+  for(let i=0;i<4;i++)if(dev==='any'||dev==='pad'+i){const d=padDirEdge(i);if(d.x)dx=d.x;if(padEdge(i,[0,2]))ok=true;}
+  return {dx,ok};
+}
+function routeFrame(){
+  const v=RUN&&RUN.vote;if(!v||v.res>=0||v.opts.length<2)return;
+  const n=v.opts.length;
+  if(NET.g){const {dx,ok}=voteInput('any');if(dx){RUN.myCur=clamp((RUN.myCur|0)+dx,0,n-1);SFX.click();renderRoute();}if(ok)guestVote(RUN.myCur|0);return;}
+  for(const V of v.V){if(!V.dev)continue;const {dx,ok}=voteInput(V.dev);
+    if(dx){V.cur=clamp(V.cur+dx,0,n-1);SFX.click();}
+    if(ok)castVote(V,V.cur);
+    if(dx||ok)renderRoute();}
+}
+function guestVote(i){if(!RUN||!RUN.vote||RUN.vote.res>=0)return;RUN.myCur=i;if(RUN.myVote!==i){RUN.myVote=i;SFX.click();}renderRoute();}
+function clickVote(i){
+  const v=RUN&&RUN.vote;if(!v||v.res>=0||v.opts.length<2)return;
+  if(NET.g){guestVote(i);return;}
+  const V=v.V.find(x=>x.dev==='any')||v.V.find(x=>x.dev&&x.vote<0)||v.V.find(x=>x.dev);
+  if(V){castVote(V,i);renderRoute();}
+}
+/* ---------- 回復・闇市のマス ---------- */
+function renderNode(){
+  const nd=RUN&&RUN.nd;if(!nd||scr!=='node')return;
+  const N=NODES[nd.t]||NODES.heal;
+  $('ndTitle').textContent=nd.t==='heal'?'回復の泉':nd.t==='shop'?'闇市（準備中）':N.name;
+  $('ndFloor').textContent=`${RUN.dun.name} ${RUN.fi+1}F`;
+  const ic=$('ndIc');ic.style.background=N.css;ic.textContent=N.ic;
+  $('ndMsg').textContent=nd.msg||N.desc;
+  $('ndDesc').textContent=nd.t==='heal'?'ひと休み。準備ができたら「つぎへ」。全員がそろうか、時間になると次の道を選びます。':
+    nd.t==='shop'?'闇市では、自分のコインでパーツや素材を買えるようになる予定です。並ぶ品物は人によってちがい、高額なレアパーツが並ぶことも…？':N.desc;
+  $('ndNext').innerHTML=`${nextHtml()}・予備電池 ×${RUN.batt}`;
+  const Lr=maintList(),me=NET.on?RUN.runners[0]:null,rd=NET.on?!!(me&&me.ready):RUN.runners.every(r=>r.ready);
+  const h=(Lr.length>1?Lr.map(m=>`<span class="rl ${m.ready?'ok':''}"><span class="cdot" style="background:${CSS[m.color]}"></span>${esc(m.name)} ${m.ready?'OK':'…'}</span>`).join(''):'')+`<span class="rl t">のこり ${Math.max(0,Math.ceil(nd.T))}秒</span>`;
+  if($('ndList').innerHTML!==h)$('ndList').innerHTML=h;
+  const b=$('nodeReady'),t=rd?'取り消す':'つぎへ <small>Enter</small>';if(b.innerHTML!==t)b.innerHTML=t;b.classList.toggle('primary',!rd);
+  const gu=$('giveUp2');gu.classList.toggle('hidden',NET.g);gu.classList.toggle('danger',ui.giveArm);gu.textContent=ui.giveArm?'本当にあきらめる？':'あきらめる';
+}
+function nodeReady(){
+  if(!RUN||RUN.phase!=='node')return;
+  if(NET.on){const o=RUN.runners[0];if(o)o.ready=!o.ready;}
+  else{const all=RUN.runners.every(r=>r.ready);for(const r of RUN.runners)r.ready=!all;}
+  SFX.click();renderNode();
+}
 function shopAct(act,el){
   const p=curRunner();if(!p)return;
   const sel=findItem(p,ui.sel);
@@ -1331,7 +1537,7 @@ function shopAct(act,el){
 function doFuse(p){
   const f=ui.fuse.map(id=>findItem(p,id)),plan=fusePlan(p,f[0],f[1]);
   if(!plan||isEquipped(p,f[1])||p.coins<plan.cost.coins||!hasMats(p,plan.cost.m))return;
-  p.coins-=plan.cost.coins;payMats(p,plan.cost.m);
+  p.coins-=plan.cost.coins;payMats(p,plan.cost.m);if(plan.free)p.labFree=0;
   const wasEq=isEquipped(p,f[0]);
   p.parts=p.parts.filter(it=>!f.includes(it));
   const it=makeItem(p,plan.kind,plan.r,rand(plan.lo,plan.hi),plan.lvl,plan.c);
@@ -1452,6 +1658,8 @@ function onClick(e){
     case 'resAgain':if(NET.g)return;leaveResult(true);return;
     case 'readyBtn':toggleReady();return;
     case 'giveUp':if(NET.g)return;if(!ui.giveArm){ui.giveArm=true;renderMaintActs();return;}ui.giveArm=false;giveUpRun();return;
+    case 'giveUp2':if(NET.g)return;if(!ui.giveArm){ui.giveArm=true;renderNode();return;}ui.giveArm=false;giveUpRun();return;
+    case 'nodeReady':nodeReady();return;
   }
   if(!act)return;
   if(scr==='profiles'){
@@ -1463,6 +1671,7 @@ function onClick(e){
   }else if(scr==='garage'){
     if(act==='gatab'){ui.gaTab=b.dataset.m;SFX.click();renderGarage();}
   }else if(scr==='shop')shopAct(act,b);
+  else if(scr==='route'){if(act==='rvote')clickVote(i);}
   else if(scr==='missions'){
     if(act==='dun'&&!NET.g){lastDev=e.detail>0?'kbA':lastDev;openJoin(b.dataset.d);}
   }else if(scr==='join'&&!NET.on){
@@ -1498,6 +1707,7 @@ function primary(){
   else if(scr==='garage'){if(!NET.g)show('missions');}
   else if(scr==='missions'){if(!NET.g)openJoin('mine');}
   else if(scr==='shop')toggleReady();
+  else if(scr==='node')nodeReady();
 }
 function back(){
   if(overlay==='save'){setOverlay(null);return;}
@@ -1516,6 +1726,7 @@ function menuFrame(){
   if(padStart>=0){start=true;lastDev='pad'+padStart;}else if(enter||escK)lastDev='kbA';
   if(scr==='play'&&!overlay){if(escK||padStart>=0)pause(true);return;}
   if(scr==='join'&&!overlay){joinFrame(start,escK);return;}
+  if(scr==='route'&&!overlay){routeFrame();return;}
   if(overlay==='pause'&&(escK||padStart>=0)){pause(false);return;}
   if(document.activeElement&&document.activeElement.tagName==='TEXTAREA'){if(escK){document.activeElement.blur();}return;}
   let dx=0,dy=0,ok=false,bk=escK;
@@ -1556,6 +1767,7 @@ function showSpec(){
   const base={color:COL[0],body:'round',rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0};
   if(scr==='create')return Object.assign(base,{color:COL[ui.createColor]});
   if(scr==='profiles'){const i=ui.hover>=0?ui.hover:save.cur,p=save.profiles[i];return p?Object.assign(base,{color:COL[p.color]}):Object.assign(base,{color:0xb9b1a2});}
+  if((scr==='route'||scr==='node')&&RUN&&RUN.runners[0])return specOf(RUN.runners[0]);
   if(scr==='shop'){const o=curRunner();if(o){if(ui.shopMode==='parts'){const it=findItem(o,ui.sel);if(it&&!isEquipped(o,it))return specOf(o,{[slotOf(it)]:it});}return specOf(o);}}
   const p=curProf();
   return p?Object.assign(base,{color:COL[p.color]}):base;
@@ -1589,25 +1801,77 @@ let RUN=null,M=null,acc=0;
 function rngOf(seed){let s=(seed>>>0)%2147483647;if(s<=0)s+=2147483646;return ()=>(s=s*16807%2147483647)/2147483647;}
 function shuffleR(a,R){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function pickW(list){let x=Math.random()*list.reduce((a,b)=>a+b[1],0);for(const [k,w] of list){x-=w;if(x<=0)return k;}return list[0][0];}
-/* 階層の定義。ステージ3のルートマップは、ここで作る定義（makeFloorDef）を道ごとに並べて RUN.floors に入れればよい
-   kind=maze（迷路）|boss（ボス部屋） clear=クリア条件（CLEARS） grid=部屋の並び pool=出る敵 seed=迷路のシード lv=強さ（FLV） */
-function floorDefs(dun,seed){
-  const R=rngOf(seed),mids=shuffleR(dun.clears.slice(),R),L=FLV[dun.k];
-  return L.map((lv,i)=>{
-    const boss=!!dun.boss&&i+1===dun.boss.floor;
-    const clear=boss?'boss':i===0?dun.first:mids[(i-1)%mids.length];
-    return makeFloorDef(dun.k,i,boss?'boss':'maze',clear,(seed+i*7919+1)>>>0);
-  });
+function pickWR(list,R){let x=R()*list.reduce((a,b)=>a+b[1],0);for(const [k,w] of list){x-=w;if(x<=0)return k;}return list[0][0];}
+/* ---------- ルートマップ（分かれ道） ----------
+   ランのシードだけで決まるので、ホストとゲストで同じ地図になる。1段＝1階（L=0 が 1F）。
+   route = {layers:[[マスの番号…]…], nodes:[{id,L,i,x,t,v,clear,seed,nx:[次のマス],pv:[前のマス]}]}
+   t=マスの種類（NODES） v=通常マスの中身（VARS。入るまで画面には出さない） x=地図の横位置（0〜1）
+   ボスの階と中ボスの階（route.mids）は1マスだけの段＝必ず通る合流点。
+   ほかのダンジョンは DUNS に route と FLV（段の数ぶん）を足せば同じしくみで作られる。 */
+function genRoute(dun,seed){
+  const R=rngOf((seed^0x2c1b3c6d)>>>0),cf=dun.route||{},n=dun.floors;
+  const NW=cf.node||[['normal',1]],VW=cf.v||[['explore',1]],maxW=cf.maxW||3;
+  const one=new Set((cf.mids||[]).map(f=>f-1));if(dun.boss)one.add(dun.boss.floor-1);
+  const widths=[];
+  for(let L=0;L<n;L++)widths.push(one.has(L)?1:L===0||widths[L-1]===1?2:Math.min(maxW,R()<.8?3:2)); // 3→3 は道が分かれたまま、3→2 は合流
+  const nodes=[],layers=widths.map((w,L)=>Array.from({length:w},(_,i)=>{const o={id:nodes.length,L,i,x:(i+1)/(w+1),t:'normal',v:'explore',clear:'all',seed:0,nx:[],pv:[]};nodes.push(o);return o.id;}));
+  /* つなぐ：前の段のマスごとに、近い2マスへ（次が1マスなら1本） */
+  for(let L=0;L+1<n;L++){
+    const A=layers[L],B=layers[L+1],w=A.length,w2=B.length;
+    A.forEach((id,i)=>{
+      const c=w>1?i/(w-1)*(w2-1):(w2-1)/2;
+      const ord=B.map((b,j)=>[b,Math.abs(j-c)+R()*.01]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
+      nodes[id].nx=ord.slice(0,Math.min(2,w2));
+    });
+    for(const b of B)if(!A.some(a=>nodes[a].nx.includes(b))){const a=A[Math.min(A.length-1,Math.round(nodes[b].i/(Math.max(1,w2-1))*(w-1)))];nodes[a].nx[nodes[a].nx.length-1]=b;}
+    for(const a of A){nodes[a].nx.sort((p,q)=>nodes[p].x-nodes[q].x);for(const b of nodes[a].nx)nodes[b].pv.push(a);}
+  }
+  const special=id=>nodes[id].t!=='normal'&&nodes[id].t!=='boss';
+  /* マスの種類：1F はいつも通常。特別なマスは続かない。どのマスからも通常マスを1つは選べる */
+  for(let L=0;L<n;L++){
+    const ids=layers[L];
+    if(one.has(L)){for(const id of ids)nodes[id].t='boss';continue;} // 中ボスもボスのマス（final はボスの階だけ）
+    if(L>0)for(const id of ids){
+      if(nodes[id].pv.some(special))continue;
+      const pre=one.has(L+1)?cf.preBoss||1:1;
+      nodes[id].t=pickWR(NW.map(([k,w])=>[k,k==='heal'?w*pre:w]),R);
+    }
+    if(L>0)for(const a of layers[L-1]){const nx=nodes[a].nx;if(nx.length>1&&nx.every(special))nodes[nx[Math.floor(R()*nx.length)]].t='normal';}
+  }
+  /* 回復か工房が、どこかの道で必ず選べるようにする */
+  if(!nodes.some(o=>o.t==='heal'||o.t==='lab')){
+    const ok=nodes.filter(o=>o.L>0&&o.t==='normal'&&!one.has(o.L)&&!o.pv.some(special)&&o.nx.every(b=>!special(b))&&o.pv.every(a=>nodes[a].nx.length>1&&nodes[a].nx.some(b=>b!==o.id&&nodes[b].t==='normal')));
+    const any=ok.length?ok:nodes.filter(o=>o.L>0&&o.t==='normal'&&!one.has(o.L)&&!o.pv.some(special)&&o.nx.every(b=>!special(b)));
+    if(any.length){const o=any[Math.floor(R()*any.length)];o.t=R()<.5?'heal':'lab';
+      for(const a of o.pv)for(const b of nodes[a].nx)if(b!==o.id&&special(b))nodes[b].t='normal';}
+    else{const sp=nodes.filter(o=>special(o.id));if(sp.length)sp[Math.floor(R()*sp.length)].t=R()<.5?'heal':'lab';} // 闇市を回復か工房にかえる
+  }
+  /* 通常マスの中身とクリア条件・迷路のシード。1F はいつも探索 */
+  for(const o of nodes){
+    o.seed=(seed+o.id*7919+1)>>>0;
+    if(o.t==='boss'){o.clear='boss';continue;}
+    if(o.t!=='normal')continue;
+    o.v=o.L===0?'explore':pickWR(VW,R);
+    o.clear=o.L===0?dun.first:dun.clears[Math.floor(R()*dun.clears.length)];
+    if(o.v==='elite'&&o.clear==='guard')o.clear=dun.clears.find(c=>c!=='guard')||'all';
+  }
+  return {layers,nodes,n};
 }
-function makeFloorDef(dk,idx,kind,clear,seed){
+/* いまいるマスから選べる次のマス（左から順）。-1=出発前 */
+function routeOpts(rt,node){if(!rt)return [];return node<0?rt.layers[0].slice():(rt.nodes[node]?rt.nodes[node].nx.slice():[]);}
+/* 階層の定義（ルートマップのマスから作る）
+   kind=maze（迷路）|boss（ボス部屋） clear=クリア条件（CLEARS） grid=部屋の並び pool=出る敵 seed=迷路のシード lv=強さ（FLV）
+   v=通常マスの中身（VARS） final=たおすとダンジョンクリアになるボス */
+function makeFloorDef(dk,idx,kind,clear,seed,v,final){
   const dun=DUNS.find(d=>d.k===dk)||DUNS[0],L=FLV[dun.k],lv=L[clamp(idx,0,L.length-1)];
-  return {dun:dun.k,idx,no:idx+1,kind:kind==='boss'?'boss':'maze',clear:HAS(CLEARS,clear)?clear:'all',seed:seed>>>0,grid:lv.grid,lv,
-    pool:dun.pool.concat(idx>=2?dun.deep:[]),tier:idx+1,moves:kind==='boss'?dun.boss.moves:[],boss:kind==='boss'?dun.boss.hp:0,fast:1};
+  const boss=kind==='boss',vv=!boss&&HAS(VARS,v)?v:'explore';
+  return {dun:dun.k,idx,no:idx+1,kind:boss?'boss':'maze',clear:HAS(CLEARS,clear)?clear:'all',seed:seed>>>0,grid:lv.grid,lv,v:vv,foeMul:VARS[vv].foe,final:boss&&final!==false,
+    pool:dun.pool.concat(idx>=2?dun.deep:[]),tier:idx+1,moves:boss?dun.boss.moves:[],boss:boss?dun.boss.hp:0,fast:1};
 }
 /* 迷路を作る（シードだけで決まるので、ホストとゲストで同じ迷路になる）
    rooms[].kind = start|normal|chest（宝箱の小部屋）|key|switch|guard|exit|boss　ln=[北,東,南,西] のつながり */
 function genFloor(def){
-  const R=rngOf(def.seed),D=MZ.D,L={rooms:[],cors:[],walls:[],chests:[],switches:[],key:null,door:null,guard:null,W:1,H:1,start:{x:0,z:0}};
+  const R=rngOf(def.seed),D=MZ.D,vault=def.v==='vault',L={rooms:[],cors:[],walls:[],chests:[],switches:[],key:null,door:null,guard:null,elite:null,W:1,H:1,start:{x:0,z:0}};
   const addRoom=(i,j,x,z,hw,kind)=>{const r={id:L.rooms.length,i,j,x,z,hw,hd:hw,kind,ln:[0,0,0,0],foe:false,st:0,vis:false,alive:0,dist:0};L.rooms.push(r);return r;};
   if(def.kind==='boss'){
     const r=addRoom(0,0,0,0,MZ.boss,'boss');L.start={x:0,z:MZ.boss-3.5};r.st=2;
@@ -1637,9 +1901,10 @@ function genFloor(def){
   const pickFar=f=>{const a=free(),b=a.filter(c=>dist[c]>=maxD*f),s=b.length?b:a;return s[Math.floor(R()*Math.min(3,s.length))];};
   /* 行き止まりは宝箱の小部屋 */
   const dead=shuffleR(free().filter(c=>nbOf(c).length===1),R);
-  for(const c of dead.slice(0,N>=16?3:2))kinds[c]='chest';
+  for(const c of dead.slice(0,vault?(N>=16?5:3):(N>=16?3:2)))kinds[c]='chest';
   if(def.clear==='key')kinds[pickFar(.45)]='key';
   if(def.clear==='guard')kinds[pickFar(.55)]='guard';
+  if(def.v==='elite')kinds[pickFar(.6)]='elite'; // 強敵は迷路の奥
   if(def.clear==='switch'){
     const ch=[];const gd=(a,b)=>Math.abs(a%W-b%W)+Math.abs(((a/W)|0)-((b/W)|0));
     ch.push(pickFar(.3));kinds[ch[0]]='switch';
@@ -1649,7 +1914,7 @@ function genFloor(def){
     const i=c%W,j=(c/W)|0,k=kinds[c],hw=k==='chest'?MZ.small:k==='start'?MZ.start:MZ.hw;
     const r=addRoom(i,j,(i-(W-1)/2)*MZ.P,(j-(H-1)/2)*MZ.P,hw,k);r.dist=dist[c];
     for(const [,d] of nbOf(c))r.ln[d]=1;
-    r.foe=k==='normal'||k==='key'||k==='switch'||k==='guard'||k==='exit'||(k==='chest'&&R()<.35);
+    r.foe=k==='normal'||k==='key'||k==='switch'||k==='guard'||k==='elite'||k==='exit'||(k==='chest'&&R()<.35);
   }
   const t=MZ.wt;
   for(const a of L.rooms){
@@ -1671,10 +1936,11 @@ function genFloor(def){
     if(r.kind==='switch'){const a=R()*Math.PI*2;L.switches.push({room:r.id,x:r.x+Math.cos(a)*2.5,z:r.z+Math.sin(a)*2.5,on:false});}
     if(r.kind==='key')L.key={room:r.id,x:r.x,z:r.z,holder:R()<.5,st:0};
     if(r.kind==='guard')L.guard={room:r.id};
+    if(r.kind==='elite')L.elite={room:r.id,dead:false};
   }
   /* ほかにも、ふつうの部屋の角に宝箱 */
   const nr=shuffleR(L.rooms.filter(r=>r.kind==='normal'),R);
-  for(const r of nr.slice(0,N>=16?2:1)){const sx=r.pil?-r.pil[0]:R()<.5?-1:1,sz=r.pil?-r.pil[1]:R()<.5?-1:1;L.chests.push({id:cid++,room:r.id,x:r.x+sx*(r.hw-2),z:r.z+sz*(r.hd-2),open:false});}
+  for(const r of nr.slice(0,vault?(N>=16?4:2):(N>=16?2:1))){const sx=r.pil?-r.pil[0]:R()<.5?-1:1,sz=r.pil?-r.pil[1]:R()<.5?-1:1;L.chests.push({id:cid++,room:r.id,x:r.x+sx*(r.hw-2),z:r.z+sz*(r.hd-2),open:false});}
   if(L.key)L.key.st=L.key.holder?0:1; // 0=敵が持っている（まだ見えない） 1=落ちている 2=拾った
   finishGrid(L);
   return L;
@@ -1788,8 +2054,8 @@ function startRun(){
   if(NET.on&&NET.host)ui.joins=netJoins();
   if(!ui.joins.length)ui.joins=[{dev:'kbA',pi:save.cur}];
   const seed=1+Math.floor(Math.random()*2e9),n=ui.joins.length;
-  RUN={rid:Math.random().toString(36).slice(2,8),dun,seed,floors:floorDefs(dun,seed),fi:0,batt:PT('batt',n),n,t:0,joins:[],runners:[],phase:'floor',clear:false,reached:1,
-    ledger:{},gifts:[],giftId:0,mt:0,mp:[]};
+  RUN={rid:Math.random().toString(36).slice(2,8),dun,seed,route:genRoute(dun,seed),node:-1,path:[],ph:0,floors:[],fi:-1,batt:PT('batt',n),n,t:0,joins:[],runners:[],phase:'route',clear:false,reached:1,
+    ledger:{},gifts:[],giftId:0,mt:0,mp:[],lab:false};
   const used=new Set();
   ui.joins.forEach((j0,k)=>{
     const j=Object.assign({},j0,{k});
@@ -1802,12 +2068,12 @@ function startRun(){
     RUN.joins.push(j);
   });
   persist();ui.mr=0;
-  startFloor();
+  toRoute();
 }
 function startFloor(){
   if(M)cleanupFloor();
   const def=RUN.floors[RUN.fi],n=RUN.n,lv=def.lv;
-  M={def,fid:RUN.rid+'-'+RUN.fi,lay:genFloor(def),n,t:0,state:'intro',introT:3,lastCount:0,endT:0,paused:false,players:[],foes:[],shots:[],pshots:[],items:[],targets:[],shocks:[],platforms:[],queue:[],
+  M={def,fid:RUN.rid+'-'+RUN.fi,lay:genFloor(def),n,t:0,state:'intro',introT:def.v!=='explore'&&def.kind!=='boss'?3.8:3,lastCount:0,endT:0,paused:false,players:[],foes:[],shots:[],pshots:[],items:[],targets:[],shocks:[],platforms:[],queue:[],
     boss:null,clear:false,open:false,guardDead:false,hpMul:lv.hp*PT('hp',n),dmgMul:lv.dmg,revive:false,coinVal:Math.round(BAL.coinVal*(1+def.idx*.35))};
   buildFloor(M.lay,RUN.dun);
   for(const j of RUN.joins){
@@ -1821,10 +2087,11 @@ function startFloor(){
   acc=0;
   setOverlay(null);show('play');
   camLook.set(M.lay.start.x,-.5,M.lay.start.z);camPos.set(M.lay.start.x,18,M.lay.start.z+14);
-  $('mName').textContent=`${RUN.dun.name} ${def.no}F`;
+  $('mName').textContent=floorName(def);
   renderHud();
   showBig(`${def.no}F`,'#fff',1.2);
 }
+const floorName=def=>`${RUN.dun.name} ${def.no}F`+(def.kind==='boss'?'・ボス':def.v!=='explore'?'・'+VARS[def.v].name:'');
 function makePlayer(k,j){
   // j.run=この端末の持ち物 j.rp=オンラインのゲストが送ってきた装備の要約
   const src=j.remote?j.rp:j.run;
@@ -1857,8 +2124,8 @@ function spawnFoe(k,x,z,fromSky,room,opt){
   if(!d.boss){
     const bar=new THREE.Group();
     const bg=new THREE.Mesh(gm.plane,bmat(0x1d1b2e));bg.scale.set(1.1,.16,1);bar.add(bg);
-    const fg=new THREE.Mesh(gm.plane,bmat(k==='guard'?0xff9a3d:0xff4d5e));fg.position.z=.01;fg.scale.set(1.04,.1,1);bar.add(fg);
-    bar.visible=k==='guard';scene.add(bar);e.bar=bar;e.fg=fg;
+    const fg=new THREE.Mesh(gm.plane,bmat(k==='guard'?0xff9a3d:k==='elite'?0xc77dff:0xff4d5e));fg.position.z=.01;fg.scale.set(1.04,.1,1);bar.add(fg);
+    bar.visible=k==='guard'||k==='elite';if(k==='elite')bar.scale.setScalar(1.5);scene.add(bar);e.bar=bar;e.fg=fg;
   }
   M.foes.push(e);return e;
 }
@@ -1883,7 +2150,7 @@ function queueFoe(k,room,opt){
 }
 /* 部屋に入ったら敵が出る。人数が多いほど数が増える */
 function foeCount(r){
-  const base=M.def.lv.n*(1+PT('more',M.n))*(r.kind==='chest'?.6:r.kind==='exit'?1.2:1);
+  const base=M.def.lv.n*(1+PT('more',M.n))*(r.kind==='chest'?.6:r.kind==='exit'?1.2:1)*(M.def.foeMul||1);
   return Math.max(r.kind==='chest'?1:2,Math.round(base+rand(-.5,.5)));
 }
 function activateRoom(r){
@@ -1893,6 +2160,7 @@ function activateRoom(r){
   let n=foeCount(r);
   const K=M.lay.key;
   if(r.kind==='guard'){queueFoe('guard',r);n=Math.max(1,n-1);toast('番人があらわれた！');}
+  if(r.kind==='elite'){queueFoe('elite',r);n=Math.max(1,Math.round(n*.4));showBig('強敵があらわれた！','#e2b6ff',1.3);toast('アニキボだ！ たおすと近くにいた人みんなにレア以上のパーツ！',3);}
   for(let k=0;k<n;k++)queueFoe(pickW(M.def.pool),r,K&&K.holder&&K.room===r.id&&k===0?{key:1}:null);
   SFX.beep();
 }
@@ -1919,10 +2187,11 @@ function dropLoot(e){
     const at=(k,v)=>dropItem(k,e.pos.x,e.pos.y+.4,e.pos.z,v,p,R);
     const tot=e.d.coin*(e.boss?3:1),n=Math.min(e.boss?6:2,tot);
     for(let k=0;k<n;k++)at('coin',Math.max(1,Math.round(tot/n))*M.coinVal);
-    for(const m of MATS){const [a,b]=MAT_DROP[m.k];let c=(a+b*(lv-1))*(e.boss?6:e.k==='guard'?3:1)*(e.d.mass>2?1.5:1);while(c>0){if(Math.random()<Math.min(1,c))at(m.k,1);c-=1;}}
+    for(const m of MATS){const [a,b]=MAT_DROP[m.k];let c=(a+b*(lv-1))*(e.boss?6:e.k==='guard'||e.k==='elite'?3:1)*(e.d.mass>2?1.5:1);while(c>0){if(Math.random()<Math.min(1,c))at(m.k,1);c-=1;}}
     if(!e.boss&&Math.random()<.12)at('heal',1);
     const pc=e.boss?1:e.k==='guard'?.6:e.key?.35:.035;
-    if(Math.random()<pc)at('part',e.boss||e.k==='guard'?2:1);
+    if(e.k==='elite'){const a=rollPart(Math.min(4,M.def.lv.pt+1),1,true);gain(p,['p',...a]);if(!p.remote)quiet(()=>floater(p.pos.x,p.pos.y+2,p.pos.z,PARTS[a[0]].name,'#e2b6ff'));}
+    else if(Math.random()<pc)at('part',e.boss||e.k==='guard'?2:1);
   }
 }
 function rollColor(no){
@@ -1988,6 +2257,7 @@ function hurtFoe(e,dmg,by,silent,noElem){
     const K=M.lay.key;
     if(e.key&&K&&K.st===0){const R=e.room;K.x=R?clamp(e.pos.x,R.x-R.hw+1.2,R.x+R.hw-1.2):e.pos.x;K.z=R?clamp(e.pos.z,R.z-R.hd+1.2,R.z+R.hd-1.2):e.pos.z;K.st=1;toast('鍵を落とした！ 拾おう');}
     if(e.k==='guard'){M.guardDead=true;openDoor('番人をたおした！');}
+    if(e.k==='elite'){if(M.lay.elite)M.lay.elite.dead=true;showBig('強敵をたおした！','#e2b6ff',1.5);SFX.win();toast('近くにいた人に、レア以上のパーツ！',2.6);}
     if(e.boss)showBig('撃破！','#ffe066',1.2);
   }
 }
@@ -2117,6 +2387,7 @@ function moveFoe(e,h){
         if(e.shotT<=0&&d<13&&e.muteT<=0){e.state='wind';e.t=.5;}
       }
     }else{
+      if(e.d.fan&&e.state==='move'&&e.muteT<=0){e.shotT-=h;if(e.shotT<=0&&d>3&&d<12){e.shotT=e.d.fan*rand(.85,1.15);const a0=Math.atan2(ux,uz);for(let k=-2;k<=2;k++){const a=a0+k*.26;fireShot(e,Math.sin(a),Math.cos(a));}}}
       if(e.state==='move'){e.faceT=Math.atan2(ux,uz);ax=ux;az=uz;e.t-=h;if(e.t<=0){if(d<6.5&&e.muteT<=0){e.state='wind';e.t=.45;e.aim=[ux,uz];}else e.t=.3;}}
       else if(e.state==='wind'){e.aim[0]+=(ux-e.aim[0])*h*3;e.aim[1]+=(uz-e.aim[1])*h*3;e.faceT=Math.atan2(e.aim[0],e.aim[1]);
         e.t-=h;if(e.t<=0){e.state='dash';e.t=.38;const s=Math.max(12,e.spd*2.3),l=Math.hypot(e.aim[0],e.aim[1])||1;e.vel.x=e.aim[0]/l*s;e.vel.z=e.aim[1]/l*s;e.bot.punch=1;}}
@@ -2477,6 +2748,9 @@ function updateFloor(dt){
   for(let k=M.foes.length-1;k>=0;k--){const e=M.foes[k];if(e.dead){disposeRobo(e.bot);if(e.bar)scene.remove(e.bar);if(e.tel){scene.remove(e.tel);e.tel.material.dispose();}if(!e.boss)M.foes.splice(k,1);}}
   if(M.state==='intro'){
     M.introT-=dt;
+    /* 通常マスの中身は、入ってから分かる */
+    if(!M.saidV&&M.def.kind!=='boss'){M.saidV=true;M.vT=M.introT-.9;if(M.def.v==='explore')toast(`${VARS.explore.name}：${VARS.explore.desc}`,1.6);}
+    if(M.vT>0&&M.introT<=M.vT&&M.def.v!=='explore'){M.vT=0;const V=VARS[M.def.v];showBig(V.big,V.col,1.3);toast(`${V.name}：${V.desc}`,2.4);SFX.beep();}
     if(M.introT<=1.7&&!M.said){M.said=true;const C=CLEARS[M.def.clear];showBig(C.big,'#ffe066',1.6);toast(`${C.name}：${C.desc}`,3.4);}
     if(M.introT<=0){M.state='play';SFX.go();}
   }else if(play){
@@ -2499,7 +2773,7 @@ function updateFloor(dt){
       if(c==='switch'&&L.switches.length&&L.switches.every(s=>s.on))openDoor('スイッチ ぜんぶオン！');
       if((c==='all'||(c==='key'&&!L.key)||(c==='guard'&&!L.guard))&&L.rooms.every(r=>!r.foe||r.st===2))openDoor('敵をぜんぶたおした！');
     }
-    if(M.boss&&M.boss.dead){finishRun(true);return;}
+    if(M.boss&&M.boss.dead){if(M.def.final)finishRun(true);else if(!M.bossExit){M.bossExit=true;exitFloor(alivePlayers()[0]||M.players[0]);}return;} // 中ボスなら次の階へ
     if(!alivePlayers().length&&!M.revive){
       if(RUN.batt>0){RUN.batt--;M.revive=true;for(const p of M.players)if(!p.left)p.downT=Math.min(p.downT,2.5);showBig('予備電池で復帰！','#7dffb5',1.4);toast(`予備電池をつかった（のこり ${RUN.batt}）`);}
       else finishRun(false);
@@ -2535,7 +2809,7 @@ function objTick(){
 /* だれか1人が扉に入ったら、みんな扉の前にワープして次へ */
 function exitFloor(p){
   M.state='exit';M.endT=2.4;
-  const D=M.lay.door;
+  const D=M.lay.door||{x:M.lay.start.x,z:M.lay.start.z};
   M.players.forEach((q,i)=>{
     if(q.left)return;
     if(q.down){q.down=false;q.hp=Math.max(1,Math.round(q.maxHp*.4));q.bot.root.visible=true;}
@@ -2560,23 +2834,103 @@ function finishRun(clear){
 function toMaint(){
   for(const p of M.players)p.j.hpf=clamp(p.hp/p.maxHp+.35,.4,1);
   cleanupFloor();
-  RUN.phase='maint';RUN.mt=NET.on?90:0;
+  RUN.phase='maint';RUN.mt=NET.on?90:0;RUN.lab=false;RUN.ph++;
   for(const o of RUN.runners)o.ready=false;
   ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.giveArm=false;const o=curRunner();ui.sel=o?o.equip.body:null;
   show('shop');
   toast('階層クリア！ 整備して、準備ができたら「準備OK」',3);
 }
 let maintR=0;
+/* 準備OKの集計（オンラインはゲストの rdy＝いまの区切り番号 RUN.ph） */
+function collectReady(){
+  RUN.mp=RUN.joins.filter(j=>!j.left).map(j=>{
+    let rd;if(j.remote){const d=MGCNet.get(j.seat);rd=!!(d&&d.rid===RUN.rid&&d.rdy===RUN.ph);}else rd=!!(j.run&&j.run.ready);
+    return {seat:j.seat|0,name:j.name,color:j.color,ready:rd};});
+}
 function maintTick(dt){
-  if(NET.on){
-    RUN.mp=RUN.joins.filter(j=>!j.left).map(j=>{
-      let rd;if(j.remote){const d=MGCNet.get(j.seat);rd=!!(d&&d.rid===RUN.rid&&d.rdy===RUN.fi+1);}else rd=!!(j.run&&j.run.ready);
-      return {seat:j.seat|0,name:j.name,color:j.color,ready:rd};});
-    RUN.mt-=dt;
-  }
+  if(NET.on){collectReady();RUN.mt-=dt;}
   const all=NET.on?RUN.mp.every(m=>m.ready):RUN.runners.every(r=>r.ready);
-  if(all||(NET.on&&RUN.mt<=0)){RUN.fi++;startFloor();return;}
+  if(all||(NET.on&&RUN.mt<=0)){RUN.lab=false;toRoute();return;}
   maintR-=dt;if(maintR<=0){maintR=.25;renderMaintActs();}
+}
+/* ---------- ルートマップと多数決（ホスト） ----------
+   RUN.vote = {opts:[マス…], V:[{key,name,color,dev|seat,cur,vote}], t:のこり秒, res:決まった番号(-1), tied:[…], rou:ルーレットの秒, hold:決定後の秒} */
+function voters(){
+  return RUN.joins.filter(j=>!j.left).map((j,k)=>({key:NET.on?'s'+(j.seat|0):'l'+k,name:j.name,color:j.color,dev:NET.on?(j.me?'any':null):RUN.joins.filter(q=>!q.left).length>1?j.dev:'any',seat:j.remote?j.seat|0:-1,cur:0,vote:-1,j}));
+}
+function toRoute(){
+  if(M)cleanupFloor();
+  const opts=routeOpts(RUN.route,RUN.node);
+  if(!opts.length){finishRun0(true);return;}
+  RUN.phase='route';RUN.ph++;
+  RUN.vote={opts,V:voters(),t:opts.length>1?VOTE_T:2.6,res:opts.length>1?-1:0,tied:[],rou:0,hold:opts.length>1?0:2.6,solo:RUN.joins.filter(j=>!j.left).length<=1};
+  setOverlay(null);show('route');
+  if(opts.length>1)toast(RUN.vote.solo?'つぎに進む道を選ぼう':'つぎの道を多数決で決めよう！',2.4);
+}
+/* マスがもう無いとき（念のため）：クリア扱いで終わる */
+function finishRun0(clear){RUN.clear=clear;endRun();}
+function castVote(V,i){
+  const v=RUN.vote;if(!v||v.res>=0||!V)return;
+  i=clamp(i|0,0,v.opts.length-1);V.cur=i;
+  if(V.vote!==i){V.vote=i;SFX.click();}
+}
+function decideVote(){
+  const v=RUN.vote,cnt=v.opts.map((_,i)=>v.V.filter(x=>x.vote===i).length),mx=Math.max(...cnt);
+  const tied=mx>0?cnt.map((c,i)=>c===mx?i:-1).filter(i=>i>=0):v.opts.map((_,i)=>i);
+  v.res=tied[Math.floor(Math.random()*tied.length)];
+  if(tied.length>1){v.tied=tied;v.rou=1.8;SFX.beep();toast(mx>0?'同じ数！ ルーレットで決めるよ':'だれも選ばなかったので、ルーレット！',2);}
+  else{SFX.up();}
+  v.hold=1.1;
+}
+function routeTick(dt){
+  const v=RUN.vote;if(!v)return;
+  if(NET.on)for(const V of v.V){if(V.seat<0)continue;const d=MGCNet.get(V.seat);
+    if(d&&d.rid===RUN.rid&&Array.isArray(d.vt)&&d.vt[0]===RUN.ph){const c=vInt(d.vt[1],-1,v.opts.length-1);if(c!==V.vote&&v.res<0){V.vote=c;if(c>=0)SFX.click();}}}
+  if(v.res<0){
+    if(!v.solo)v.t-=dt;
+    if(v.V.every(x=>x.vote>=0||x.j.left)||v.t<=0)decideVote();
+  }else if(v.rou>0){v.rou-=dt;if(v.rou<=0){v.rou=0;SFX.up();}}
+  else{v.hold-=dt;if(v.hold<=0){const id=v.opts[v.res];RUN.vote=null;enterNode(id);return;}}
+  maintR-=dt;if(maintR<=0){maintR=.1;renderRoute();}
+}
+/* 選んだマスへ進む */
+function enterNode(id){
+  const rt=RUN.route,n=rt.nodes[id];if(!n){finishRun0(true);return;}
+  RUN.node=id;RUN.path.push(id);RUN.fi=n.L;RUN.reached=Math.max(RUN.reached,n.L+1);
+  if(n.t==='normal'||n.t==='boss'){
+    const final=n.t==='boss'&&(!RUN.dun.boss||n.L===RUN.dun.boss.floor-1);
+    RUN.floors[n.L]=makeFloorDef(RUN.dun.k,n.L,n.t==='boss'?'boss':'maze',n.clear,n.seed,n.v,final);
+    startFloor();return;
+  }
+  RUN.ph++;
+  for(const o of RUN.runners)o.ready=false;
+  if(n.t==='lab'){
+    /* 工房：整備画面をそのまま使う（合成1回無料・強化半額） */
+    RUN.phase='maint';RUN.lab=true;RUN.mt=NET.on?NODES.lab.T:0;
+    for(const o of RUN.runners)o.labFree=1;
+    ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.giveArm=false;const o=curRunner();ui.sel=o?o.equip.body:null;
+    show('shop');SFX.up();toast(`${n.L+1}F 工房：合成1回が無料、強化が半額！`,3);
+    return;
+  }
+  RUN.phase='node';RUN.nd={t:n.t,T:NODES[n.t].T||10,msg:''};
+  if(n.t==='heal'){
+    for(const j of RUN.joins)j.hpf=1;
+    RUN.batt++;RUN.nd.msg='全員の体力が全回復した！ 予備電池 +1';SFX.win();
+  }else if(n.t==='shop'){
+    /* 闇市（ステージ4で作る）：いまは準備中。おわびのコインを全員に */
+    const c=Math.round((20+n.L*10)*BAL.coinVal);
+    for(const j of RUN.joins)if(!j.left)gain({remote:!!j.remote,seat:j.seat|0,run:j.run},['c',c]);
+    RUN.nd.msg=`闇市はまだ準備中… 店主がおわびに ${c} コインくれた！`;SFX.coin();
+  }
+  show('node');toast(RUN.nd.msg,3);
+}
+function nodeTick(dt){
+  const nd=RUN.nd;if(!nd)return;
+  if(NET.on)collectReady();
+  nd.T-=dt;
+  const all=NET.on?RUN.mp.every(m=>m.ready):RUN.runners.every(r=>r.ready);
+  if(all||nd.T<=0){RUN.nd=null;toRoute();return;}
+  maintR-=dt;if(maintR<=0){maintR=.25;renderNode();}
 }
 function recordRun(prof,dk,clear,reached,t){
   const r=prof.dun[dk]||(prof.dun[dk]={n:0,best:0,t:0}),msgs=[];
@@ -2623,7 +2977,7 @@ function leaveResult(again){
 function giveUpRun(){
   if(!RUN||NET.g)return;
   if(M&&(M.state==='play'||M.state==='intro')){M.state='play';M.paused=false;finishRun(false);}
-  else if(RUN.phase==='maint'){RUN.clear=false;endRun();}
+  else if(RUN.phase==='maint'||RUN.phase==='route'||RUN.phase==='node'){RUN.clear=false;RUN.vote=null;RUN.nd=null;endRun();}
 }
 function pause(on){
   if(!M||M.g)return;
@@ -2755,6 +3109,7 @@ function drawMap(){
   for(const ch of L.chests)if(!ch.open&&L.rooms[ch.room].vis){g.fillStyle='#ffc531';g.fillRect(X(ch.x)-3.5,Z(ch.z)-3,7,6);}
   for(const sw of L.switches)if(L.rooms[sw.room].vis)dot(sw.x,sw.z,4,sw.on?'#2ed39a':'#ff4d5e','#fff');
   if(L.key&&L.key.st===1&&L.rooms[L.key.room].vis)dot(L.key.x,L.key.z,4.5,'#ffe066','#7a5a00');
+  if(L.elite&&L.rooms[L.elite.room].vis&&L.rooms[L.elite.room].st!==2)dot(L.rooms[L.elite.room].x,L.rooms[L.elite.room].z,6,'#c77dff','#fff');
   if(L.guard&&!M.open&&L.rooms[L.guard.room].vis)dot(L.rooms[L.guard.room].x,L.rooms[L.guard.room].z,5,'#ff9a3d','#fff');
   if(L.door&&L.rooms[L.door.room].vis){g.fillStyle=M.open?'#7dffb5':'#ff4d5e';g.fillRect(X(L.door.x)-5,Z(L.door.z)-6,10,12);g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(X(L.door.x)-5,Z(L.door.z)-6,10,12);}
   const me=NET.on?M.players.find(p=>M.g?p.seat===NET.seat:p.me):null;
@@ -2886,17 +3241,20 @@ function netPublish(){
   const st={E:NET.evq.map(e=>[e.id,...e.a])},out={st};
   if(!RUN){st.s='g';MGCNet.publish(out);return;}
   out.rid=RUN.rid;out.gf=RUN.gifts;
-  st.run=[RUN.rid,RUN.dun.k,RUN.fi,RUN.batt,RUN.floors.length];
+  st.run=[RUN.rid,RUN.dun.k,Math.max(0,RUN.fi),RUN.batt,RUN.route.n,RUN.ph,RUN.seed,RUN.node,RUN.path.join('.')];
   /* 台帳：ゲストが受け取った番号より後の物だけ送る */
   const G={};let gn=0;
   for(const seat in RUN.ledger){const Lg=RUN.ledger[seat],d=MGCNet.get(+seat),ak=d&&d.rid===RUN.rid?vInt(d.ak,0,1e9):0;
     Lg.list=Lg.list.filter(e=>e[0]>ak);if(Lg.list.length){G[seat]=Lg.list.slice(0,24);gn++;}}
   if(gn)st.G=G;
-  if(RUN.phase==='maint'){st.s='m';st.mt=Math.max(0,Math.ceil(RUN.mt));st.mp=RUN.mp.map(m=>[m.seat,m.name,m.color,m.ready?1:0]);MGCNet.publish(out);return;}
+  if(RUN.phase==='maint'){st.s='m';st.lab=RUN.lab?1:0;st.mt=Math.max(0,Math.ceil(RUN.mt));st.mp=RUN.mp.map(m=>[m.seat,m.name,m.color,m.ready?1:0]);MGCNet.publish(out);return;}
+  /* ルートの多数決：選べるマス・だれがどこに投票したか・のこり時間・結果とルーレット */
+  if(RUN.phase==='route'&&RUN.vote){const v=RUN.vote;st.s='v';st.rt=[v.opts,v.V.map(x=>[x.key,x.name,x.color,x.vote,x.cur]),r1(Math.max(0,v.t)),v.res,v.tied,r2(v.rou),v.solo?1:0];MGCNet.publish(out);return;}
+  if(RUN.phase==='node'&&RUN.nd){st.s='n';st.nd=[RUN.nd.t,r1(Math.max(0,RUN.nd.T)),RUN.nd.msg];st.mp=(RUN.mp||[]).map(m=>[m.seat,m.name,m.color,m.ready?1:0]);MGCNet.publish(out);return;}
   if(RUN.phase==='result'){st.s='r';st.R=[RUN.clear?1:0,RUN.reached,r1(RUN.t)];MGCNet.publish(out);return;}
   if(!M){st.s='w';MGCNet.publish(out);return;}
   const d=M.def;
-  st.s='p';st.fid=M.fid;st.fl=[d.dun,d.idx,d.kind,d.clear,d.seed];st.ms=M.state;st.pa=M.paused?1:0;st.t=r1(M.t);
+  st.s='p';st.fid=M.fid;st.fl=[d.dun,d.idx,d.kind,d.clear,d.seed,d.v,d.final?1:0];st.ms=M.state;st.pa=M.paused?1:0;st.t=r1(M.t);
   NET.plN=((NET.plN|0)+1)%5;
   if(!NET.plN||M.state==='intro'){
     const sp=p=>{const o=p.spec;return o?[o.body,o.rb|0,o.booster,o.arm,o.ra|0,o.acc||'',o.rac|0,o.bc|0,o.ac|0,o.xc|0]:[];};
@@ -2921,7 +3279,8 @@ function netGuestInput(dt){
   if(M&&M.g&&scr==='play'&&!overlay)v=devAny();
   if(v.dash)NET.dc++;if(v.jump)NET.jc++;if(v.atk)NET.ac++;
   const msg={in:[r2(v.x),r2(v.z),NET.dc,NET.jc,NET.ac,v.held?1:0],pf:pfPack()};
-  if(RUN&&RUN.g){const o=RUN.runners[0];msg.rid=RUN.rid;msg.ak=NET.gSeq|0;msg.rdy=o&&o.ready&&RUN.phase==='maint'?RUN.fi+1:0;msg.gf=RUN.gifts;}
+  if(RUN&&RUN.g){const o=RUN.runners[0];msg.rid=RUN.rid;msg.ak=NET.gSeq|0;msg.rdy=o&&o.ready&&(RUN.phase==='maint'||RUN.phase==='node')?RUN.ph:0;msg.gf=RUN.gifts;
+    if(RUN.phase==='route')msg.vt=[RUN.ph,RUN.myVote==null?-1:RUN.myVote];}
   const key=JSON.stringify(msg);NET.inT-=dt;
   if(key!==NET.inKey||NET.inT<=0){NET.inKey=key;NET.inT=.25;MGCNet.publish(msg);}
 }
@@ -2929,7 +3288,10 @@ function netGuestFrame(dt){
   netGuestInput(dt);
   const d=window.MGCNet&&MGCNet.get(NET.hostSeat);
   if(d&&d.st&&d!==NET.applied){NET.applied=d;try{netApply(d.st);}catch(e){console.error(e);}}
-  if(RUN&&RUN.g){netGifts();if(RUN.phase==='maint'){maintR-=dt;if(maintR<=0){maintR=.25;renderMaintActs();}}}
+  if(RUN&&RUN.g){netGifts();
+    if(RUN.phase==='maint'){maintR-=dt;if(maintR<=0){maintR=.25;renderMaintActs();}}
+    else if(RUN.phase==='route'&&RUN.vote){const v=RUN.vote;if(v.res<0&&!v.solo)v.t-=dt;if(v.rou>0)v.rou=Math.max(0,v.rou-dt);maintR-=dt;if(maintR<=0){maintR=.1;renderRoute();}}
+    else if(RUN.phase==='node'&&RUN.nd){RUN.nd.T-=dt;maintR-=dt;if(maintR<=0){maintR=.25;renderNode();}}}
 }
 function netEvents(E){
   if(!Array.isArray(E))return;
@@ -2969,13 +3331,17 @@ function guestRun(run){
     NET.gSeq=0;NET.resRid='';
     if(p){p.runs++;persist();}
   }
-  RUN.fi=vInt(run[2],0,30);RUN.batt=vInt(run[3],0,9);RUN.nf=vInt(run[4],1,30);
+  RUN.fi=vInt(run[2],0,30);RUN.batt=vInt(run[3],0,9);RUN.nf=vInt(run[4],1,30);RUN.ph=vInt(run[5],0,1e6);
+  const seed=vInt(run[6],0,4294967295);
+  if(!RUN.route||RUN.seed!==seed){RUN.seed=seed;RUN.route=genRoute(RUN.dun,seed);RUN.myVote=-1;RUN.myCur=0;}
+  const nn=RUN.route.nodes.length;RUN.node=vInt(run[7],-1,nn-1);
+  RUN.path=String(run[8]||'').split('.').filter(x=>x!=='').map(x=>vInt(x,0,nn-1)).slice(0,40);
   if(RUN.floors.length!==RUN.nf)RUN.floors=Array.from({length:RUN.nf},(_,i)=>({no:i+1,kind:RUN.dun.boss&&i+1===RUN.dun.boss.floor?'boss':'maze'}));
 }
 function guestGainFx(g){if(!Array.isArray(g))return;if(g[0]==='c')SFX.coin();else if(g[0]==='m')SFX.mat();}
 function guestStartFloor(st){
   if(M)cleanupFloor();
-  const f=st.fl,def=makeFloorDef(String(f[0]),vInt(f[1],0,30),String(f[2]),String(f[3]),(+f[4])>>>0);
+  const f=st.fl,def=makeFloorDef(String(f[0]),vInt(f[1],0,30),String(f[2]),String(f[3]),(+f[4])>>>0,String(f[5]||'explore'),!!f[6]);
   M={g:true,fid:String(st.fid||''),def,lay:genFloor(def),n:1,t:0,state:'intro',paused:false,players:[],foes:[],shots:[],items:[],targets:[],shocks:[],platforms:[],queue:[],
     boss:null,clear:false,open:false,hpMul:1,dmgMul:1,coinVal:1,gf:new Map(),gi:new Map(),gs:[],gq:[],gw:[],gp:[],pshots:[]};
   buildFloor(M.lay,RUN.dun);
@@ -2983,7 +3349,7 @@ function guestStartFloor(st){
   const mine=M.players.find(p=>p.seat===NET.seat);if(mine&&RUN.runners[0])RUN.runners[0].color=mine.color;
   RUN.phase='floor';setOverlay(null);show('play');
   camLook.set(M.lay.start.x,-.5,M.lay.start.z);camPos.set(M.lay.start.x,18,M.lay.start.z+14);
-  $('mName').textContent=`${RUN.dun.name} ${def.no}F`;
+  $('mName').textContent=floorName(def);
   renderHud();
 }
 function gPool(list,n,make){while(list.length<n)list.push(make());list.forEach((o,j)=>{o.on=j<n;o.m.visible=o.on;});return list;}
@@ -3002,12 +3368,29 @@ function netApply(st){
   if(st.s==='m'){
     if(M&&M.g)cleanupFloor();
     RUN.mt=Math.max(0,vNum(st.mt,999));
-    RUN.mp=(Array.isArray(st.mp)?st.mp:[]).filter(Array.isArray).map(a=>({seat:vInt(a[0],0,3),name:String(a[1]||'').slice(0,12),color:vInt(a[2],0,3),ready:!!a[3]}));
-    if(RUN.phase!=='maint'){
-      RUN.phase='maint';const o=RUN.runners[0];o.ready=false;ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.sel=o.equip.body;
-      setOverlay(null);show('shop');toast('階層クリア！ 整備して「準備OK」を押そう',3);
+    RUN.mp=parseMp(st.mp);
+    if(RUN.phase!=='maint'||RUN.mph!==RUN.ph){
+      RUN.phase='maint';RUN.mph=RUN.ph;RUN.lab=!!st.lab;const o=RUN.runners[0];o.ready=false;o.labFree=RUN.lab?1:0;ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.sel=o.equip.body;ui.giveArm=false;
+      setOverlay(null);show('shop');toast(RUN.lab?'工房：合成1回が無料、強化が半額！':'階層クリア！ 整備して「準備OK」を押そう',3);
     }
     netEvents(st.E);return;
+  }
+  if(st.s==='v'&&Array.isArray(st.rt)){
+    if(M&&M.g)cleanupFloor();
+    const a=st.rt,nn=RUN.route.nodes.length,opts=(Array.isArray(a[0])?a[0]:[]).slice(0,4).map(x=>vInt(x,0,nn-1));
+    const V=(Array.isArray(a[1])?a[1]:[]).filter(Array.isArray).slice(0,4).map(x=>({key:String(x[0]).slice(0,4),name:String(x[1]||'').slice(0,12),color:vInt(x[2],0,3),vote:vInt(x[3],-1,3),cur:vInt(x[4],0,3),dev:null}));
+    const res=vInt(a[3],-1,opts.length-1),tied=(Array.isArray(a[4])?a[4]:[]).slice(0,4).map(x=>vInt(x,0,3)),prev=RUN.vote;
+    if(RUN.phase!=='route'||RUN.vph!==RUN.ph){RUN.phase='route';RUN.vph=RUN.ph;RUN.lab=false;RUN.myVote=-1;RUN.myCur=0;RUN.vote=null;setOverlay(null);show('route');}
+    const keep=RUN.vote&&RUN.vote.res>=0&&RUN.vote.res===res;
+    RUN.vote={opts,V,t:clamp(+a[2]||0,0,99),res,tied,rou:keep?prev.rou:clamp(+a[5]||0,0,5),solo:!!a[6],hold:0};
+    renderRoute();netEvents(st.E);return;
+  }
+  if(st.s==='n'&&Array.isArray(st.nd)){
+    if(M&&M.g)cleanupFloor();
+    RUN.mp=parseMp(st.mp);
+    const a=st.nd;RUN.nd={t:HAS(NODES,a[0])?String(a[0]):'heal',T:clamp(+a[1]||0,0,99),msg:String(a[2]||'').slice(0,80)};
+    if(RUN.phase!=='node'||RUN.nph!==RUN.ph){RUN.phase='node';RUN.nph=RUN.ph;RUN.runners[0].ready=false;ui.giveArm=false;setOverlay(null);show('node');}
+    renderNode();netEvents(st.E);return;
   }
   if(st.s==='r'){guestResult(st);netEvents(st.E);return;}
   if(st.s!=='p'){netEvents(st.E);return;}
@@ -3078,6 +3461,7 @@ function netApply(st){
   }
   netEvents(st.E);
 }
+function parseMp(mp){return (Array.isArray(mp)?mp:[]).filter(Array.isArray).slice(0,4).map(a=>({seat:vInt(a[0],0,3),name:String(a[1]||'').slice(0,12),color:vInt(a[2],0,3),ready:!!a[3]}));}
 function netGuestMission(dt){
   const now=performance.now(),k=1-Math.exp(-14*dt);
   const sm=(pos,n)=>{
@@ -3126,7 +3510,7 @@ function frame(now){
     if(NET.g)netGuestFrame(dt);
     if(M){if(M.g)netGuestMission(dt);else{EVON=NET.on&&NET.host;try{updateFloor(dt);}finally{EVON=false;}}if(M){floorVisuals(dt);updateHud();}}
     else updateGarage(dt);
-    if(RUN&&!RUN.g&&RUN.phase==='maint')maintTick(dt);
+    if(RUN&&!RUN.g){if(RUN.phase==='maint')maintTick(dt);else if(RUN.phase==='route')routeTick(dt);else if(RUN.phase==='node')nodeTick(dt);}
     if(NET.on&&NET.host){if(RUN&&!RUN.g)netGifts();NET.pubT-=dt;if(NET.pubT<=0){NET.pubT=M&&M.state!=='done'?.055:.2;netPublish();}
       if(scr==='join'&&!M){NET.joinT-=dt;if(NET.joinT<=0){NET.joinT=1;renderJoin();}}}
     updateFx(dt);updateCamera(dt);renderer.render(scene,camera);
