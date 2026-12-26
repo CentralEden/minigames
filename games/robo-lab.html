@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ロボ工房</title>
+<title>ガラクタ迷宮</title>
 <meta name="claude:search" content="迷路のダンジョンを最大4人で協力して探検する3Dアクション。宝箱や敵からパーツを集め、階の間の整備でボディ・アーム・アクセサリと、ついてきて手伝うペット（犬・鳥・猫・亀・ウサギ・ホタルのロボ）を装備・強化・合成して、ロボをその場で組み上げる。階ごとに鍵さがし・スイッチ起動・番人撃破・全滅などのクリア条件があり、最後に固定ボスのドカボが待つ。階と階の間は、ロボが横向きの道を歩いていき、分かれ道で上か下かを多数決で選ぶ（先は霧で見えず、回復・工房・闇市のマスだけ2つ先まで見える。通常マスは入るまで中身がわからない。強敵の階・宝物庫の階も）。攻撃は突進・ビームソード・ハンマー・ブラスター・ホーミング・ショットガン。パーツの色をそろえるとボーナスや属性攻撃（ほのお・こおり・かみなりなど）、ペットもふくめて4つそろえるとさらに強い属性。持ち物はダンジョンごとにリセットされ、パーツ図鑑はずっと残る。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -380,7 +380,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <div id="warn" class="hidden"></div>
 
   <section id="scrProfiles" class="side" aria-label="ロボを選ぶ">
-    <h1>ロボ工房</h1>
+    <h1>ガラクタ迷宮</h1>
     <p class="lead">ダンジョンの迷路を探検して、宝箱や敵からパーツを集め、その場で装備・強化・合成してロボを組み上げよう。1〜4人で協力プレイ。</p>
     <div id="profList" class="plist"></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="saveBtn1" data-k="save1">セーブコード</button></div>
@@ -545,6 +545,15 @@ const TIPK=Object.keys(TIPS);
 /* 動きと進行の基本値 */
 const BAL={g:-26,accel:34,fric:2.9,spd:7.6,dashSpd:18,dashT:.22,jumpV:9.8,r:.7,
   hitInv:.9,respawn:5,invMax:40,lvStep:.1,coinVal:2};
+/* v2.2 むずかしさの見なおし（A3。ボットで通しプレイを測って決めた）
+   目安：何も考えずに連打しても、スクラップ坑道はたいていクリアできる（ときどきダウンして予備電池を使う）。プラント→タワー→天空と少しずつきびしくなる。
+   ・近接が強すぎた（受けるダメージが射撃の約1/5、ボスを約2倍の速さでたおす）→ ソード・ハンマーを少し下げ、ブラスター・ホーミングを上げた（ARMK）。
+     ザコの技を止める「カット」は、ボスと同じく最後の一撃だけ（meleeKnock）。振っている間の守り・吹き飛ばしも少し弱く（MELEE）。
+     突進（はじめのショートアーム）は少し強くし、当てた直後は守りが付く（MELEE.ram・ramGuard）。
+   ・ハンマーの2重の衝撃波・小さいたたきつけ・ギガトンハンマーを下げ、ボスへの大きな一撃は効きにくくした（BOSS_A.cap）。
+   ・敵の攻撃（FOE_ATK）、1人のときのザコの体力（PARTY.hp）、ボスの体力（PARTY.boss）を上げた。人数ごとの比はそのまま。
+   ・持ち物はダンジョンごとにリセットなので、タワー・天空の1〜2階は少しやさしくした（FLV）。ヒートゴーレムの体力 2→1.8。
+     天空は4階から先の敵の攻撃を約1.12倍・マザーコアの体力 3→3.3（いちばんむずかしいダンジョンのままにする）。 */
 /* レア度：mul=性能倍率 cost=強化・合成コストの倍率 cap=強化の上限レベル roll=性能のぶれ幅 */
 const RAR=[
   {name:'ノーマル',mul:1,cost:1,cap:5,css:'#8d869a',trim:0xbfb6a6,roll:[.92,1.06]},
@@ -591,26 +600,30 @@ const ELEM_BAL={burn:.32,slow:.5,chain:.6,chainR:4.5,leech:.1,weak:1.3,bossCd:4}
    leech4=リーフの回復の割合 ally/allyR=仲間の回復（自分の回復に対する割合・距離） weakN=どくが重なるたびに足す倍率（3回まで） light=しびれの時間の倍率 erase=弾を消す距離 */
 const ELEM4={spreadR:3.6,spreadN:2,frzP:.3,frzT:1.6,frzCd:3.5,chain2:2,leech4:.15,ally:.5,allyR:7,weakN:.1,weakMax:3,light:1.6,erase:4.5};
 /* 近接アーム（ソード・ハンマー・突進）の強み。guard=振っている間に受けるダメージの倍率 kb=吹き飛ばし wall=壁にぶつかったときの追加ダメージ（当てたダメージに対する割合）
-   hs=ヒットストップ（当てた敵が止まる秒・とどめの一撃・プレイヤー） stun=かまえを止めたときのひるみ hitStun=ふつうに当てたときのひるみ（短くして、ずっと動けなくはしない） ram=突進のダメージ倍率 */
-const MELEE={guard:.7,kb:5,kbLast:14,kbHammer:1.35,wall:.5,wallSpd:6.5,hs:.06,hsFin:.1,hsPl:.05,stun:.35,hitStun:.12,ram:1.2};
+   hs=ヒットストップ（当てた敵が止まる秒・とどめの一撃・プレイヤー） stun=かまえを止めたときのひるみ hitStun=ふつうに当てたときのひるみ（短くして、ずっと動けなくはしない） ram=突進のダメージ倍率
+   ramGuard=突進が当たったあと、受けるダメージが減る秒（ほかの近接の「振っている間」と同じ守り） */
+const MELEE={guard:.8,kb:4,kbLast:10,kbHammer:1,wall:.5,wallSpd:6.5,hs:.06,hsFin:.1,hsPl:.05,stun:.35,hitStun:.1,ram:1.3,ramGuard:.45};
 /* ボスのハメ対策（v2.2）。kb=ボスが受ける吹き飛ばしの倍率（kbMid=中ボス） wall=壁ドンの追加ダメージの倍率 flinch=ひるみの倍率 tap=ハンマーの小さいたたきつけのひるみの倍率
    がまんゲージ：win 秒のあいだに hits 回当たると、arm 秒「かたい」（光る・ひるまない・止められない・飛ばない）→ まわりに衝撃波で反撃（cr=体の半径＋ cdmg=攻撃力に対する倍率）
-   → rec 秒たつと、またひるむようになる（そのあいだは数えない）。cut=最後の一撃で技を止めたあと、止められない秒 cutStun=止めたときのひるみ hs=ボスのヒットストップ（最後の一撃だけ） */
-const BOSS_A={kb:.15,kbMid:.3,wall:.5,flinch:.6,tap:1/3,hits:6,win:3,arm:2,rec:2.5,cr:5,cdmg:.7,cut:6,cutStun:.5,hs:.06};
+   → rec 秒たつと、またひるむようになる（そのあいだは数えない）。cut=最後の一撃で技を止めたあと、止められない秒 cutStun=止めたときのひるみ hs=ボスのヒットストップ（最後の一撃だけ）
+   cap=ボスへの1回のダメージがボスの最大体力のこの割合をこえると、こえたぶんは capOver 倍だけ効く（強い武器の一撃で一瞬でたおせないように） */
+const BOSS_A={kb:.15,kbMid:.3,wall:.5,flinch:.6,tap:1/3,hits:6,win:3,arm:2,rec:2.5,cr:5,cdmg:.7,cut:6,cutStun:.5,hs:.06,cap:.04,capOver:.4};
 /* ロックオン（v2.2）。range=これより離れるとはずれる hold=長押しで解除する秒 cone=「前方」とみなす向き（cos） */
 const LOCK={range:26,hold:.45,cone:Math.cos(1.3)}; // 部屋が 18→24m に広がったので、とどく距離も 20→26m
-/* 敵の攻撃（体当たりではダメージなし。かまえ → 攻撃のときだけ当たる）。mul=近接の攻撃の倍率 reach=当たりの広さ wind=かまえの秒 every=攻撃の間隔の倍率 */
-const FOE_ATK={mul:.7,reach:.3,wind:.5,windSwarm:.4,every:1.55,boss:1};
+/* 敵の攻撃（体当たりではダメージなし。かまえ → 攻撃のときだけ当たる）。mul=近接の攻撃の倍率 reach=当たりの広さ wind=かまえの秒 every=攻撃の間隔の倍率
+   boss=ボスの体当たり・弾の倍率 shot=ザコの弾の倍率（v2.2 A3 で mul .7→.9・boss 1→1.1） */
+const FOE_ATK={mul:.9,reach:.3,wind:.5,windSwarm:.4,every:1.55,boss:1.1,shot:1};
 /* ボディの系統 */
 const FAM={light:'軽量',std:'標準',heavy:'重装',hover:'ホバー'};
-/* アームの攻撃のしかた。m=パワーに対するダメージ倍率 cd=攻撃の間隔（秒） auto=押しっぱなしで連続 */
+/* アームの攻撃のしかた。m=パワーに対するダメージ倍率 cd=攻撃の間隔（秒） auto=押しっぱなしで連続
+   （v2.2 A3：ソード m .46/.46/.8→.42/.42/.72、ハンマー min/max .88/2.2→.8/2、cd .4→.5、ブラスター m .38→.55、ホーミング .29→.33、ショットガン .25→.22） */
 const ARMK={
   ram:    {name:'突進',desc:'攻撃ボタンで体当たり。吹き飛ばしが強い'},
-  sword:  {name:'ビームソード',desc:'押すたびに前を広い扇形に3連斬り。当てた敵を大きく吹き飛ばす',m:[.46,.46,.8],gap:.24,end:.46,rad:2.5,arc:1.31,auto:true},
-  hammer: {name:'ハンマー',desc:'押しっぱなしでためて、はなすと叩きつけの衝撃波。ため中は遅い',min:.88,max:2.2,r0:3,r1:5.1,full:.75,cd:.4,slow:.42},
-  blaster:{name:'ブラスター',desc:'前にいる敵を自動でねらう単発の弾。クセがない',m:.38,cd:.42,spd:20,range:13,n:1,spread:0,auto:true},
-  homing: {name:'ホーミング',desc:'追いかける弾を3発まとめて撃つ。弾は遅い',m:.29,cd:1,spd:9,range:14,n:3,spread:1.1,turn:4.5,life:2.4,auto:true},
-  shotgun:{name:'ショットガン',desc:'射程は短いが、散弾で近くの敵に大ダメージ',m:.25,cd:.82,spd:22,range:5.5,n:5,spread:.62,auto:true}
+  sword:  {name:'ビームソード',desc:'押すたびに前を広い扇形に3連斬り。当てた敵を大きく吹き飛ばす',m:[.42,.42,.72],gap:.24,end:.46,rad:2.5,arc:1.31,auto:true},
+  hammer: {name:'ハンマー',desc:'押しっぱなしでためて、はなすと叩きつけの衝撃波。ため中は遅い',min:.8,max:2,r0:3,r1:5.1,full:.75,cd:.5,slow:.42},
+  blaster:{name:'ブラスター',desc:'前にいる敵を自動でねらう単発の弾。クセがない',m:.55,cd:.42,spd:20,range:13,n:1,spread:0,auto:true},
+  homing: {name:'ホーミング',desc:'追いかける弾を3発まとめて撃つ。弾は遅い',m:.33,cd:1,spd:9,range:14,n:3,spread:1.1,turn:4.5,life:2.4,auto:true},
+  shotgun:{name:'ショットガン',desc:'射程は短いが、散弾で近くの敵に大ダメージ',m:.22,cd:.82,spd:22,range:5.5,n:5,spread:.62,auto:true}
 };
 /* パーツの種類：tier=この★からドロップ。look=見た目
    ボディ：hp=体力 spd=速さ wt=重さ cd=ダッシュの回復秒 dd=ダッシュの距離 air=落ちる速さ（小さいほど長く浮く） blook=背中の見た目
@@ -657,7 +670,7 @@ const PARTS={
      q=アクセサリの効果の倍率  ak.pierce=突進が敵をつらぬく（止まらない） */
   arm_gyro:  {slot:'arm',kind:'ram',name:'ジャイロドリル',look:'drill',tier:4,pow:24,kb:1.15,ak:{pierce:true},src:'fuse',fr:3,desc:'回転しながら突進し、敵をつらぬいて止まらない。'},
   arm_plasma:{slot:'arm',kind:'sword',name:'プラズマセイバー',look:'saber2',tier:3,pow:16,kb:.7,ak:{gap:.18,rad:2.95,arc:1.45},src:'fuse',fr:1,desc:'長く広い光の刃で、すばやく斬る。'},
-  arm_giga:  {slot:'arm',kind:'hammer',name:'ギガトンハンマー',look:'hammer2',tier:4,pow:24,kb:1.6,ak:{r1:6.6,full:.6,max:2.45},src:'fuse',fr:3,desc:'ためが速く、とても大きな衝撃波。'},
+  arm_giga:  {slot:'arm',kind:'hammer',name:'ギガトンハンマー',look:'hammer2',tier:4,pow:21,kb:1.6,ak:{r1:6.6,full:.7,max:2},src:'fuse',fr:3,desc:'ためが速く、とても大きな衝撃波。'},
   arm_gatling:{slot:'arm',kind:'blaster',name:'ガトリングブラスター',look:'laser',tier:3,pow:16,kb:.25,ak:{cd:.15,m:.17,spread:.12,range:12},evo:[null,{t:'連射がさらに速くなる',cd:.75}],src:'fuse',fr:1,desc:'おしっぱなしで弾を連射する。'},
   arm_star:  {slot:'arm',kind:'homing',name:'スターホーミング',look:'pod2',tier:3,pow:16,kb:.3,ak:{n:5,m:.2,turn:6,spd:11},src:'fuse',fr:1,desc:'5発の星ミサイルがどこまでも追いかける。'},
   arm_dragon:{slot:'arm',kind:'shotgun',name:'ドラゴンバスター',look:'shotgun2',tier:4,pow:24,kb:1.1,ak:{n:9,m:.15,spread:1,range:6.5},evo:[{t:'射程 +15%・吹き飛ばしが強い',range:1.15,kbm:1.3},null,{t:'連射が速くなる',cd:.85}],src:'fuse',fr:3,desc:'9発の散弾で正面をまるごと焼きはらう。'},
@@ -821,9 +834,11 @@ const MISK=Object.keys(MIS);
    star=むずかしさの★ [ふつう, むずかしい]（5段階・0.5きざみ） aud=目安のひとこと [ふつう, むずかしい]
      ★は FLV の敵の体力×攻撃×数（いちばん深いふつうの階）と、ボスの体力（FOES×boss.hp×その階の hp）を、そこまでの階数で装備が
      育つぶん（1階ごとに +30%）で割って比べたもの（坑道=1 として、プラント1.3・タワー1.55・坑道むず1.6・天空2.0・プラントむず2.1・
-     タワーむず2.5・天空むず3.3）。むずかしいは HARD で敵の圧力がほぼ2倍になるので、5階しかない坑道でもタワーと同じくらい */
+     タワーむず2.5・天空むず3.3）。むずかしいは HARD で敵の圧力がほぼ2倍になるので、5階しかない坑道でもタワーと同じくらい
+     v2.2 A3：調整のあと、ボットの通しプレイ（受けたダメージ・使った予備電池・クリア率）でも順番を確かめた。坑道むずは
+     プラントと同じくらいで、タワーよりははっきりやさしかったので ★3→★2.5（プラントより少し上）。ほかの順番は計算どおり */
 const DUNS=[
-  {k:'mine',name:'スクラップ坑道',floors:5,ready:true,star:[1,3],aud:['はじめての人向け','水没プラントまでクリアした人の腕だめし'],enemy:'群れ＋基本のザコ',bossName:'5F ドカボ（突進・ジャンプ叩きつけ）',
+  {k:'mine',name:'スクラップ坑道',floors:5,ready:true,star:[1,2.5],aud:['はじめての人向け','水没プラントまでクリアした人の腕だめし'],enemy:'群れ＋基本のザコ',bossName:'5F ドカボ（突進・ジャンプ叩きつけ）',
    desc:'くず鉄だらけの坑道。ザコボの群れが住みついている。',
    pool:[['grunt',6],['runner',3],['shooter',.6]],deep:[['shooter',1.4],['mite',.8]],first:'all',clears:['key','switch','guard'],colors:[3,5],
    boss:{floor:5,k:'boss',moves:['charge','slam','summon'],hp:.95,summon:['grunt','runner','shooter']},mid:[],
@@ -839,13 +854,13 @@ const DUNS=[
    theme:{floor:[0x6f9fae,0x5f8e9e],cor:0x4f7a88,wall:0x3f6474,wallTop:0x6aa4b4,ground:0x1c3e4e,fog:0x1f4a5c,hemi:[0xd8f4ff,0x5a8ab0,.78],sun:.62,deco:'plant',sky:'linear-gradient(#0f2a38 0%,#1f4a5c 55%,#3d7488 100%)'},tip:'飛ぶ敵には銃が当てやすい。近接ならジャンプ！'},
   {k:'tower',name:'溶鉱炉タワー',floors:8,ready:true,star:[3,4.5],aud:['水没プラントをクリアした人向け','天空の制御塔をクリアした人向け'],enemy:'重量級＋盾持ち',bossName:'4F ヒートブル／8F ヒートゴーレム',desc:'熱い溶鉱炉の塔。重いガンコボと、盾を持ったタテボが待っている。',need:'tower',needText:'水没プラントをクリア',
    pool:[['grunt',3.4],['shield',3],['heavy',1.2],['runner',1.2],['shooter',1]],deep:[['heavy',2.2],['shield',1.4],['flyer',.6]],first:'all',clears:['key','guard','all','key'],colors:[1,3],
-   boss:{floor:8,k:'golem',hp:2,summon:['shield','heavy']},mid:[{floor:4,k:'bull',hp:1.05}],
+   boss:{floor:8,k:'golem',hp:1.8,summon:['shield','heavy']},mid:[{floor:4,k:'bull',hp:1.05}],
    route:{node:[['normal',6],['heal',1.3],['lab',1.2],['shop',1]],v:[['explore',5],['elite',3],['vault',1.6]],mids:[4],maxW:3,preBoss:2.2},
    mis:[['time',2.2],['carry',2.2],['kill',1],['defend',.8],['nodmg',.8]],
    theme:{floor:[0x8a5a4a,0x7a4c3e],cor:0x6a4034,wall:0x4a3530,wallTop:0xd0582a,ground:0x3a1408,fog:0x40180c,hemi:[0xffe2c8,0xc8603a,.7],sun:.7,deco:'tower',sky:'linear-gradient(#2a0c06 0%,#5a1a0a 55%,#a8401a 100%)'},tip:'盾は横か後ろからねらおう。ハンマーや重いボディの突進なら正面からでも！'},
   {k:'sky',name:'天空の制御塔',floors:10,ready:true,star:[4,5],aud:['ほかの3つをクリアした人向け','ぜんぶクリアした人の、いちばんの腕だめし'],enemy:'すべてのタイプ',bossName:'3F ポンプガニ改／6F ヒートブル改／10F マザーコア',desc:'雲の上の制御塔。すべてのタイプの敵と、形を変える最後のボスが待つ。',need:'sky',needText:'上の3つをすべてクリア',
    pool:[['grunt',2.4],['flyer',1.8],['runner',1.6],['shield',1.4],['mite',1.2],['shooter',1.2],['heavy',.6]],deep:[['heavy',1.6],['shield',1.2],['flyer',.8],['mite',.6]],first:'guard',clears:['guard','guard','all','key','switch'],colors:[6,5],
-   boss:{floor:10,k:'core',hp:3,summon:['flyer','shield','mite']},mid:[{floor:3,k:'crab',hp:1.45,fast:1.05,name:'ポンプガニ改',summon:['flyer','mite']},{floor:6,k:'bull',hp:2.2,fast:1.15,name:'ヒートブル改'}],
+   boss:{floor:10,k:'core',hp:3.3,summon:['flyer','shield','mite']},mid:[{floor:3,k:'crab',hp:1.45,fast:1.05,name:'ポンプガニ改',summon:['flyer','mite']},{floor:6,k:'bull',hp:2.2,fast:1.15,name:'ヒートブル改'}],
    route:{node:[['normal',6],['heal',1.3],['lab',1.3],['shop',1.1]],v:[['explore',5],['elite',2.4],['vault',2]],mids:[3,6],maxW:3,preBoss:2.4},
    mis:[['kill',2.6],['defend',1],['time',1],['carry',.8],['nodmg',1]],
    theme:{floor:[0xe4e8f2,0xcfd6e6],cor:0xb4bed4,wall:0x8a96b4,wallTop:0xf4f6ff,ground:0x9fcaf0,fog:0xbfe2ff,hemi:[0xffffff,0xa8d4ff,.85],sun:.8,deco:'sky',sky:'linear-gradient(#5aa8f0 0%,#9fd0ff 55%,#e6f4ff 100%)'},tip:'いろいろな敵が出る。武器と色をよく考えて組み上げよう'}
@@ -866,8 +881,8 @@ const FLV={mine:[
   {hp:2.2, dmg:1.48,n:3.5,grid:[4,4],pt:4},
   {hp:2.5, dmg:1.62,n:0,  grid:[1,1],pt:4}
 ],tower:[
-  {hp:1.1, dmg:0.93,   n:2.4,grid:[3,3],pt:1},
-  {hp:1.3, dmg:1.04,n:2.8,grid:[4,3],pt:2},
+  {hp:1,   dmg:.8,  n:2.4,grid:[3,3],pt:1},
+  {hp:1.2, dmg:.9,  n:2.8,grid:[4,3],pt:2},
   {hp:1.55,dmg:1.13,n:3.1,grid:[4,4],pt:2},
   {hp:1.75,dmg:1.21, n:0,  grid:[1,1],pt:3},
   {hp:2,   dmg:1.3, n:3.3,grid:[4,4],pt:3},
@@ -875,16 +890,16 @@ const FLV={mine:[
   {hp:2.6, dmg:1.49, n:3.6,grid:[4,4],pt:4},
   {hp:2.9, dmg:1.62,n:0,  grid:[1,1],pt:4}
 ],sky:[
-  {hp:1.1, dmg:1,   n:2.4,grid:[3,3],pt:1},
-  {hp:1.3, dmg:1.1, n:2.8,grid:[4,3],pt:2},
+  {hp:1.1, dmg:.9,  n:2.4,grid:[3,3],pt:1},
+  {hp:1.3, dmg:1,   n:2.8,grid:[4,3],pt:2},
   {hp:1.5, dmg:1.2, n:0,  grid:[1,1],pt:2},
-  {hp:1.7, dmg:1.28,n:3.1,grid:[4,4],pt:3},
-  {hp:1.95,dmg:1.36,n:3.3,grid:[4,4],pt:3},
-  {hp:2.2, dmg:1.46,n:0,  grid:[1,1],pt:3},
-  {hp:2.4, dmg:1.54,n:3.4,grid:[4,4],pt:4},
-  {hp:2.7, dmg:1.64,n:3.5,grid:[4,4],pt:4},
-  {hp:3,   dmg:1.74,n:3.6,grid:[4,4],pt:4},
-  {hp:3.3, dmg:1.85,n:0,  grid:[1,1],pt:4}
+  {hp:1.7, dmg:1.43,n:3.1,grid:[4,4],pt:3},
+  {hp:1.95,dmg:1.52,n:3.3,grid:[4,4],pt:3},
+  {hp:2.2, dmg:1.6, n:0,  grid:[1,1],pt:3},
+  {hp:2.4, dmg:1.72,n:3.4,grid:[4,4],pt:4},
+  {hp:2.7, dmg:1.84,n:3.5,grid:[4,4],pt:4},
+  {hp:3,   dmg:1.95,n:3.6,grid:[4,4],pt:4},
+  {hp:3.3, dmg:2.05,n:0,  grid:[1,1],pt:4}
 ]};
 /* 階層のクリア条件（下り階段のシャッターが開く条件） */
 const CLEARS={
@@ -930,9 +945,9 @@ const kitOf=(prof)=>{const k=[...KITS,...MKITS].find(x=>x.k===(prof&&prof.kit))|
 /* 人数による難易度（ホストが「出発した人数」から計算）。並びは [1人, 2人, 3人, 4人]
    ザコは「数」で増やし、1体の固さは少しだけ。1体しかいないボスは固さで増やす。CPUの仲間はいないので、1人のときは本当に1人。 */
 const PARTY={
-  hp:    [.9,  1.05,1.15,1.25],  // ザコの体力
+  hp:    [1,   1.1, 1.2, 1.3],   // ザコの体力
   more:  [0,   .4,  .75, 1.1],   // 部屋ごとの敵の数を この割合だけ増やす
-  boss:  [.8,  1.6, 2.3, 3.0],   // ボスの体力
+  boss:  [1.5, 3,   4.3, 5.6],   // ボスの体力
   batt:  [2,   1,   1,   1]      // 予備電池：全員ダウンしたら1つ使って全員復帰
 };
 const PT=(k,n)=>PARTY[k][clamp(n|0,1,4)-1];
@@ -1144,7 +1159,7 @@ function loadSave(){
   try{
     localStorage.setItem(KEY+'test','1');localStorage.removeItem(KEY+'test');
     const t=localStorage.getItem(KEY+'save');
-    if(t){const d=JSON.parse(t),old=!d||d.v!==4;const s=normSave(d);if(s){save=s;const n=migNote();if(old){persist();if(n&&s.profiles.some(Boolean))setTimeout(()=>toast('新しいロボ工房へようこそ！ '+n,5),900);}}}
+    if(t){const d=JSON.parse(t),old=!d||d.v!==4;const s=normSave(d);if(s){save=s;const n=migNote();if(old){persist();if(n&&s.profiles.some(Boolean))setTimeout(()=>toast('新しいガラクタ迷宮へようこそ！ '+n,5),900);}}}
   }catch(e){storageOk=false;}
 }
 function persist(){
@@ -4643,6 +4658,7 @@ function hurtFoe(e,dmg,by,silent,noElem,src){
   else if(gd==='break'){e.guardT=3.5;e.stun=Math.max(e.stun,1.1);showBig('ガードブレイク！','#ffe066',.9);SFX.boom();burst(e.pos.x,e.pos.y+.4,e.pos.z,0xdfe6f0,16,8);}
   if(e.boss&&e.state==='stun')dmg*=1.5;
   if(e.weakT>0)dmg*=weakMul(e);
+  if(e.boss){const c=e.maxHp*BOSS_A.cap;if(dmg>c)dmg=c+(dmg-c)*BOSS_A.capOver;} // 大きな一撃はボスに効きにくい（強すぎる武器で一瞬でたおせないように）
   dmg=Math.max(1,Math.round(dmg));
   e.hp-=dmg;e.flash=.1;
   if(!silent)floater(e.pos.x,e.pos.y+e.r+.6,e.pos.z,String(dmg),e.boss&&e.state==='stun'?'#ffc531':e.weakT>0?'#e2b6ff':'#fff');
@@ -5058,7 +5074,7 @@ function fireShot(e,ux,uz,boss,o){
   const m=new THREE.Mesh(gm.sphL,bmat(SHC[c]));m.scale.setScalar(r);
   const y=o.y!=null?o.y:boss?1.1:e.d.fly?Math.min(e.pos.y,1.2):.75;m.position.set(e.pos.x+ux*e.r,y,e.pos.z+uz*e.r);scene.add(m);
   const s=o.spd||((boss?7:8)+Math.min(6,M.def.tier)*.5);
-  M.shots.push({m,pos:m.position,vx:ux*s,vz:uz*s,dmg:e.dmg*(o.dmg||(boss?.7:.9)),life:o.life||4,r,c});
+  M.shots.push({m,pos:m.position,vx:ux*s,vz:uz*s,dmg:e.dmg*(o.dmg||(boss?.7*FOE_ATK.boss:FOE_ATK.shot)),life:o.life||4,r,c});
   SFX.shoot();
 }
 /* ---------- アームの攻撃 ---------- */
@@ -5207,7 +5223,7 @@ function meleeKnock(e,p,dmg,fin){
   e.kbT=.5;e.kbBy=p;e.kbDmg=dmg*MELEE.wall*(e.boss?BOSS_A.wall:1);
   if(e.boss){if(fin&&!(e.armT>0))e.hsT=Math.max(e.hsT||0,BOSS_A.hs);bossCut(e,fin);return;} // ボスは最後の一撃だけ、止まる・技を止められる
   e.hsT=Math.max(e.hsT||0,fin?MELEE.hsFin:MELEE.hs);
-  if(!e.boss&&(e.state==='wind'||e.state==='dash')){e.state='move';e.t=.7;e.stun=Math.max(e.stun,MELEE.stun);if(!e.cut){e.cut=1;floater(e.pos.x,e.pos.y+e.r+1.1,e.pos.z,'カット！','#9be7ff');}}
+  if(!e.boss&&fin&&(e.state==='wind'||e.state==='dash')){e.state='move';e.t=.7;e.stun=Math.max(e.stun,MELEE.stun);if(!e.cut){e.cut=1;floater(e.pos.x,e.pos.y+e.r+1.1,e.pos.z,'カット！','#9be7ff');}}
 }
 function slashHit(p,rad,arc,dmg,kb,fin){
   const fa=p.faceT,fx=Math.sin(fa),fz=Math.cos(fa),c=Math.cos(arc);let hit=false;
@@ -5254,7 +5270,7 @@ function armStep(p,h){
         slashFx(p.pos.x,p.pos.y-.05,p.pos.z,p.faceT,rad,shotColor(p),last);
         /* 進化：最後の一撃（レジェンドは最後の2回）で飛ぶ斬撃 */
         if(A.wave&&(last||(A.wave>=2&&k===nC-2))){const a=p.faceT;volley('w',p.pos.x+Math.sin(a)*.6,p.pos.y-.05,p.pos.z+Math.cos(a)*.6,a,0,1,0,15,.5,shotColor(p),{p,dmg:st.pow*.55,kb:st.kb,pierce:true});}
-        p.bot.punch=1;p.swingT=.14;p.guardT=.45;p.combo=(k+1)%nC;p.comboT=.75;
+        p.bot.punch=1;p.swingT=.14;p.guardT=.35;p.combo=(k+1)%nC;p.comboT=.75;
         p.atkCd=(last?A.end:A.gap)*st.acd;
         SFX.swing(last?1.3:1);
       }
@@ -5264,15 +5280,15 @@ function armStep(p,h){
       if(p.charging){
         p.charge=Math.min(A.full,p.charge+h);if(p.charge>=A.full)p.chargeMax+=h;
         if(A.tap&&!p.inp.held&&p.charge<.16){ /* 進化：ためずに出せる小さな叩きつけ */
-          p.charging=false;p.atkCd=.22*st.acd;p.bot.punch=1;p.guardT=.25;
-          const rad=A.r0*.8;shockwave(p.pos.x,p.pos.z,rad,st.pow*A.min*.85,p,st.kb*.8).tap=1; // ボスへのひるみは 1/3
+          p.charging=false;p.atkCd=.4*st.acd;p.bot.punch=1;p.guardT=.25;
+          const rad=A.r0*.8;shockwave(p.pos.x,p.pos.z,rad,st.pow*A.min*.7,p,st.kb*.8).tap=1; // ボスへのひるみは 1/3
           wave(p.pos.x,p.pos.z,shotColor(p),rad*2,.2);shake=Math.max(shake,.15);SFX.boom();
         }
         else if((!p.inp.held&&p.charge>=.1)||p.chargeMax>.8){
           const f=p.charge/A.full,dmg=st.pow*(A.min+(A.max-A.min)*f),rad=A.r0+(A.r1-A.r0)*f;
           p.charging=false;p.atkCd=A.cd*st.acd;p.bot.punch=1;p.guardT=.35;p.hsT=MELEE.hsPl;
           shockwave(p.pos.x,p.pos.z,rad,dmg,p,st.kb*(1+f*.6)*MELEE.kbHammer).fin=f>=.5; // 半分以上ためた叩きつけは「最後の一撃」（ボスの技を止められる）
-          if(A.dbl)shockwave(p.pos.x,p.pos.z,rad*1.2,dmg*.5,p,st.kb*.8,.25); // 進化：2重の衝撃波
+          if(A.dbl)shockwave(p.pos.x,p.pos.z,rad*1.2,dmg*.25,p,st.kb*.8,.25); // 進化：2重の衝撃波
           wave(p.pos.x,p.pos.z,shotColor(p),rad*2.2,.2);burst(p.pos.x+fx*.8,.3,p.pos.z+fz*.8,0xffffff,10,6);
           shake=Math.max(shake,.25+f*.35);SFX.boom();
         }
@@ -5384,7 +5400,7 @@ function step(h){
       if(Math.abs(d-w.r)<.7&&p.pos.y-p.r<.45){w.hit.add(p);if(w.dash&&M.t-(p.dashAt==null?-9:p.dashAt)<.4)continue;hurtPlayer(p,w.dmg,(p.pos.x-w.x)/(d||1),(p.pos.z-w.z)/(d||1),9);}}}
     else{for(const e of M.foes){if(e.dead||w.hit.has(e)||(e.air&&e.pos.y>2.5)||(e.d.fly&&e.pos.y>1.7))continue;const d=Math.hypot(e.pos.x-w.x,e.pos.z-w.z);
       if(d<w.r+e.r){w.hit.add(e);const k=8*w.kb*kbMul(e)/Math.sqrt(e.mass);e.vel.x+=(e.pos.x-w.x)/(d||1)*k;e.vel.z+=(e.pos.z-w.z)/(d||1)*k;foeStun(e,.4,w.tap);hurtFoe(e,w.dmg,w.from,false,false,{x:w.x,z:w.z,area:true});
-        if(w.from&&w.from.arm&&w.from.arm.kind!=='ram'){meleeKnock(e,w.from,w.dmg,e.boss?!!w.fin:w.max>3);if(!w.smk){w.smk=1;SFX.smack(1.2);}}}}
+        if(w.from&&w.from.arm&&w.from.arm.kind!=='ram'){meleeKnock(e,w.from,w.dmg,!!w.fin);if(!w.smk){w.smk=1;SFX.smack(1.2);}}}}
       if(play)for(const t of M.targets){if(t.dead||w.hit.has(t))continue;if(Math.hypot(t.x-w.x,t.z-w.z)<w.r+.6&&t.y<3.2){w.hit.add(t);hitTarget(t,w.dmg,w.from,.05);}}}
     if(w.r>=w.max){scene.remove(w.m);w.m.material.dispose();M.shocks.splice(n,1);}
   }
@@ -5441,6 +5457,7 @@ function pfCollide(p,e){
     const kb=(6+4*p.st.kb)*Math.min(1.6,Math.sqrt(p.st.wt))/Math.sqrt(e.mass)*(gd==='block'?.35:1)*kbMul(e);
     e.vel.x+=nx*kb;e.vel.z+=nz*kb;e.vel.y+=3/Math.sqrt(e.mass)*kbMul(e);foeStun(e,e.boss?.1/BOSS_A.flinch:.4);
     if(!e.boss&&(e.state==='wind'||e.state==='dash')){e.state='move';e.t=1;}
+    p.guardT=Math.max(p.guardT,MELEE.ramGuard); // 突進が当たった直後は、ほかの近接と同じように受けるダメージが減る
     if(p.arm.pierce){e.hitCd=.3;} // ジャイロドリル：つらぬいて進む
     else{p.dashT=0;p.vel.x=-nx*4;p.vel.z=-nz*4;p.vel.y=Math.max(p.vel.y,3);}
     const rd=p.st.pow*clamp(.85+.15*p.st.wt,.9,1.25)*MELEE.ram;
