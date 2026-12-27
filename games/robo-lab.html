@@ -189,6 +189,16 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .bc2{display:flex;height:18px;border-radius:6px;background:#efe9de;overflow:hidden;box-shadow:inset 0 0 0 2px var(--rc)}.bc2 i{flex:1;margin:3px 0}.bc2 i:first-child{margin-left:3px}.bc2 i:last-child{margin-right:3px}
 .rlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;width:100%}.rl{padding:4px 10px;border-radius:999px;background:rgba(255,253,247,.95);font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.12);white-space:nowrap}.rl.ok{color:#13a57a}.rl.t{background:var(--ink);color:#fff}
 .mcard.lock{opacity:.62;cursor:default}
+/* v2.3 F5 研究 */
+.rsh{display:flex;align-items:center;gap:10px;margin:6px 0 8px;padding:8px 12px;border-radius:14px;background:#fff4d6;font-weight:800}
+.rsh .sv{font-size:22px;color:#8a5a00}
+.rscard{grid-template-columns:auto minmax(0,1fr) auto}
+.rscard.done{background:#e3fbef}
+.rscard.arm{border-color:#f0b000;background:#fff4d6}
+.rscard .pip{display:inline-flex;gap:3px;margin-left:6px;vertical-align:2px}.rscard .pip i{width:10px;height:10px;border-radius:50%;background:#d8ccb5}.rscard .pip i.on{background:#f0b000}
+.rscard .cost{font-weight:800;color:#8a5a00;font-size:14px}
+.rscard .cost.no{color:#b04050}
+.scrapl{color:#8a5a00;font-weight:800}
 #mmap{position:absolute;right:12px;top:62px;width:180px;height:180px;pointer-events:none}
 /* ルート選び（横スクロールの道。3D の上に、上の帯・行き先のカード・下の帯をのせる） */
 .rscr{position:absolute;inset:0;pointer-events:none}
@@ -573,7 +583,9 @@ const TIPS={
   bomber:'ボムボの赤い円には、少しあとで爆弾が落ちてくる！ 円の外へにげよう',
   sniper:'細い赤い線はスナイボのねらい！ 低い壁のうしろにかくれると、ビームをふせげる',
   healer:'ナオスボは仲間を回復する。先にたおそう！',
-  armor:'ヨロイボは正面がとてもかたい。うしろか横から、またはジャンプして上から攻撃しよう'
+  armor:'ヨロイボは正面がとてもかたい。うしろか横から、またはジャンプして上から攻撃しよう',
+  /* v2.3 F5 */
+  lab:'ガラクタを持ち帰った！「研究」タブで、ずっと使える便利なものを解放しよう'
 };
 const TIPK=Object.keys(TIPS);
 /* 動きと進行の基本値 */
@@ -901,6 +913,8 @@ const BOSSM={boss:['charge','slam','summon'],crab:['charge','jet','bubble','summ
   core:[['spr','beam','summon','charge'],['lava','beam','spr','summon','sweep'],['beam','lava','current','charge','spr','slam']]};
 /* むずかしいモードの倍率 */
 const HARD={hp:1.35,dmg:1.2,n:1.2,boss:1.35,rare:2,coin:1.15};
+/* v2.3 F5：ガラクタ研究で強くなる分、敵を全体に強くする（体力・攻撃とも ×1.07 → 圧力 hp×dmg は約 +14.5%）。ザコ・ボス・ギミックのダメージ（M.dmgMul）すべて */
+const DIFF={hp:1.07,dmg:1.07};
 /* レアドロップの確率（敵1体・1人ごと）。落とすパーツは PARTS の src:'rare' foe:敵 */
 const RARE_P={grunt:.02,runner:.025,shooter:.03,heavy:.03,guard:.2,elite:.2,flyer:.03,shield:.03,mite:.008,bomber:.03,sniper:.035,healer:.04,armor:.04};
 const RARE_OF=Object.fromEntries(Object.keys(PARTS).filter(k=>PARTS[k].src==='rare').map(k=>[PARTS[k].foe,k]));
@@ -1019,7 +1033,10 @@ const KITS=[
   {k:'std',name:'標準キット',need:0,p:[['body_std',0],['arm_std',0]],desc:'まるボディ・ショートアーム（突進）。いつもの出発'},
   {k:'red',name:'赤の軽量キット',need:12,p:[['body_light',1],['arm_saber',1]],desc:'赤いたまごシェル＋赤いビームソード。速くて攻撃 +15%'},
   {k:'blue',name:'青のホバーキット',need:25,p:[['body_hover',2],['arm_blaster',2]],desc:'青いふわりポッド＋青いブラスター。長く浮けてスピード +10%'},
-  {k:'green',name:'緑のガードキット',need:40,p:[['body_box',4],['arm_std',4]],desc:'緑のブロックボディ＋緑のショートアーム。体力 +20%'}
+  {k:'green',name:'緑のガードキット',need:40,p:[['body_box',4],['arm_std',4]],desc:'緑のブロックボディ＋緑のショートアーム。体力 +20%'},
+  /* v2.3 F5：研究キット（ガレージの「研究」で解放。res=研究のキー） */
+  {k:'hammer',name:'紫のハンマーキット',need:0,res:'kitH',p:[['body_std',5],['arm_hammer',5]],desc:'紫のまるボディ＋紫のハンマーアーム。ためて叩きつけ、まわりに衝撃波。吹き飛ばし +20%'},
+  {k:'shotgun',name:'白のショットガンキット',need:0,res:'kitS',p:[['body_light',6],['arm_shotgun',6]],desc:'白いたまごシェル＋白いショットガン。近くの敵を散弾でまとめて撃つ。ダッシュ回復 +15%'}
 ];
 /* 記念パーツのキット（そのダンジョンのラスボスをたおすと選べる。どれもノーマルで始まる。金色版はむずかしいでたおすと） */
 const MKITS=[];
@@ -1027,9 +1044,40 @@ for(const dk of['mine','plant','tower','sky'])for(const g of[0,1]){const b=MEMS[
   const p=sl==='arm'?[['body_std',0],[b,c]]:sl==='pet'?[['body_std',0],['arm_std',0],[b,c]]:[[b,c],['arm_std',0]];
   MKITS.push({k:(g?'g_':'m_')+dk,name:(g?'金の':'')+P.name+'キット',need:0,mem:dk,gold:g,p,
     desc:`${g?'金色の':''}${P.name}（ノーマル）＋${sl==='arm'?'まるボディ':sl==='pet'?'まるボディ・ショートアーム':'ショートアーム'}。${g?'ゴールドは色そろえでどの色にも数える。':''}強化や合成で育てよう`});}
-const kitOpen=(prof,K)=>K.need<=bookCount(prof)&&(!K.mem||!!(memBits(prof,K.mem)&(K.gold?2:1)));
+const kitOpen=(prof,K)=>K.need<=bookCount(prof)&&(!K.mem||!!(memBits(prof,K.mem)&(K.gold?2:1)))&&(!K.res||resLv(prof,K.res)>0);
 const kitList=prof=>[...KITS,...MKITS].filter(K=>kitOpen(prof,K));
 const kitOf=(prof)=>{const k=[...KITS,...MKITS].find(x=>x.k===(prof&&prof.kit))||KITS[0];return kitOpen(prof,k)?k:KITS[0];};
+/* v2.3 F5：ガラクタ研究（プロフィールごとにずっと残る）。cost=段階ごとのガラクタ。強さそのものより、選べることを増やす
+   値段の目安：ラスボスのコインが大きいので、クリア1回のガラクタは 坑道 約110〜200・プラント 約200〜320・タワー 約250〜350・
+   天空 約400〜500（ボットの通しプレイの残りコイン：坑道 630〜1230・プラント 1130〜1870 から。タワー・天空はボスのコインからの見こみ。
+   むずかしいは1.5倍）。それで1〜2個ずつ進み、ぜんぶで 1240 なので
+   4つのダンジョンを1回ずつクリアして、失敗の分も足したころにそろう */
+const RES=[
+  {k:'coin',name:'出発のコイン',max:2,cost:[60,160],ic:'coin',d:['出発のときのコイン +60','出発のときのコイン +120']},
+  {k:'hint',name:'合成のヒント',max:1,cost:[70],ic:'bp',d:['合成図鑑の「？？？」のレシピの、ベースのパーツが分かる']},
+  {k:'kitH',name:'研究キット：ハンマー',max:1,cost:[90],ic:'kit',d:['出発キット「紫のハンマーキット」が選べる']},
+  {k:'kitS',name:'研究キット：ショットガン',max:1,cost:[90],ic:'kit',d:['出発キット「白のショットガンキット」が選べる']},
+  {k:'bat',name:'予備電池',max:2,cost:[100,220],ic:'heart',d:['出発のときの予備電池 +1','出発のときの予備電池 +2']},
+  {k:'heal',name:'回復マス',max:1,cost:[120],ic:'heal',d:['回復の泉で、全回復のうえに体力 +20%（上限をこえる。次の階のあいだ）']},
+  {k:'shop',name:'お店',max:1,cost:[140],ic:'shop',d:['闇市の品数 +1・品がえ（無料）1回']},
+  {k:'chest',name:'宝箱',max:1,cost:[190],ic:'star',d:['宝箱のパーツが、ときどき2つから選べる（拾ったほうがもらえる）']}
+];
+const RESK=Object.fromEntries(RES.map(r=>[r.k,r]));
+const resLv=(p,k)=>p&&p.res&&RESK[k]?clamp(p.res[k]|0,0,RESK[k].max):0;
+const resAll=p=>RES.every(r=>resLv(p,r.k)>=r.max);
+/* ランの全体にかかる研究（ホストのプロフィール）。オンラインのゲストへは st.run[10] のビットで送る */
+const rwOf=p=>({shop:resLv(p,'shop')>0,chest:resLv(p,'chest')>0,heal:resLv(p,'heal')>0});
+const rwBits=w=>(w&&w.shop?1:0)|(w&&w.chest?2:0)|(w&&w.heal?4:0);
+const rwFrom=b=>({shop:!!(b&1),chest:!!(b&2),heal:!!(b&4)});
+const RES_COIN=[0,60,120],RES_HEAL=1.2,CHEST2=.4; // CHEST2=宝箱のパーツが2択になる確率
+/* ガラクタの持ち帰り：クリア=残りコインの15%＋ボスごとに20／失敗=8%（1階もクリアしていなければ0）。むずかしいは1.5倍。出発のコイン（研究）の分は数えない */
+const SCRAP={clear:.15,boss:20,fail:.08,hard:1.5};
+function scrapOf(coins,clear,bossN,hard,reached){
+  coins=Math.max(0,coins|0);let v=clear?coins*SCRAP.clear+SCRAP.boss*(bossN|0):(reached|0)>=2||(bossN|0)>0?coins*SCRAP.fail:0;
+  if(hard)v*=SCRAP.hard;return Math.max(0,Math.round(v));
+}
+/* 自分の分のガラクタ（この端末の持ち物から） */
+function runScrap(o,clear,bossN,hard,reached){return scrapOf((o?o.coins:0)-(o&&o.c0|0),clear,bossN,hard,reached);}
 /* 人数による難易度（ホストが「出発した人数」から計算）。並びは [1人, 2人, 3人, 4人]
    ザコは「数」で増やし、1体の固さは少しだけ。1体しかいないボスは固さで増やす。CPUの仲間はいないので、1人のときは本当に1人。 */
 const PARTY={
@@ -1198,7 +1246,7 @@ function learnBp(o,id){
   return id;
 }
 /* プロフィール：図鑑・ダンジョンの記録・解放だけがずっと残る（持ち物はダンジョンごとにリセット） */
-function newProfile(name,color){return {name,color,book:{},bp:{},bpm:0,kit:'std',dun:{},dunh:{},unlock:{},hard:{},runs:0,tips:{},mem:{},kz:{},ke:{h:'',m:'',p:''}};} // dunh=むずかしいの記録 tips=見たヒント mem=記念パーツ kz=持っているかざり ke=付けているかざり
+function newProfile(name,color){return {name,color,book:{},bp:{},bpm:0,kit:'std',dun:{},dunh:{},unlock:{},hard:{},runs:0,tips:{},mem:{},kz:{},ke:{h:'',m:'',p:''},scrap:0,scrapT:0,res:{}};} // scrap=いまのガラクタ scrapT=これまでに持ち帰った合計 res=研究の段階（v2.3） // dunh=むずかしいの記録 tips=見たヒント mem=記念パーツ kz=持っているかざり ke=付けているかざり
 function normProfile(p,old){
   if(!p||typeof p!=='object')return null;
   if((p.lv|0)>1)MIG.lv=true;
@@ -1225,6 +1273,10 @@ function normProfile(p,old){
   if(p.kz&&typeof p.kz==='object')for(const id in p.kz)if(HAS(KZK,id))o.kz[id]=1;
   if(p.ke&&typeof p.ke==='object')for(const t in KZT){const id=p.ke[t];if(typeof id==='string'&&o.kz[id]&&KZK[id].t===t)o.ke[t]=id;}
   kzBasic(o,null,true);
+  // v2.3 F5：ガラクタと研究（古いセーブ・ROBO1〜3 のコードにはないので 0 から）
+  o.scrap=clamp(Math.floor(+p.scrap||0),0,999999);o.scrapT=clamp(Math.floor(+p.scrapT||0),o.scrap,9999999);
+  if(p.res&&typeof p.res==='object')for(const r of RES){const v=clamp(p.res[r.k]|0,0,r.max);if(v)o.res[r.k]=v;}
+  if(o.kit&&[...KITS].some(K=>K.k===o.kit&&K.res)&&!resLv(o,KITS.find(K=>K.k===o.kit).res))o.kit='std';
   return o;
 
 }
@@ -2353,7 +2405,7 @@ function show(s){
   if(!RUN&&tipQ.length+tipT>0){tipQ.length=0;tipT=0;$('hint').classList.remove('on');} // ダンジョンの外では、残ったヒントを片づける
   if(s==='profiles')renderProfiles();
   if(s==='create')renderCreate();
-  if(s==='garage'){ui.kitHov=null;renderGarage();}
+  if(s==='garage'){ui.kitHov=null;ui.resArm=null;renderGarage();}
   if(s==='shop'){ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;renderShop();}
   if(s==='missions')renderDungeons();
   if(s==='join')renderJoin();
@@ -2460,7 +2512,8 @@ function bpHtml(p){
   const reqT=(b,r)=>`${PARTS[b].name}${r?`<small>（${RAR[r].name}以上）</small>`:''}`;
   return `<div class="bplist">${RECIPES.map(R=>{
     const P=PARTS[R.out],sl=SLOTS.find(s=>s.k===P.slot).name,Rr=RAR[P.fr];
-    if(!p.bp[R.id])return `<div class="bprow unk">${thumb(R.out,0,P.fr,{sil:1})}<span><b>？？？ ＋ ？？？</b><small>できるのは ${sl} のパーツ</small></span></div>`;
+    if(!p.bp[R.id])return resLv(p,'hint')?`<div class="bprow unk">${thumb(R.out,0,P.fr,{sil:1})}<span><b>${reqT(R.a,R.ra)} ＋ ？？？</b><small>できるのは ${sl} のパーツ（研究：合成のヒント）</small></span></div>`
+      :`<div class="bprow unk">${thumb(R.out,0,P.fr,{sil:1})}<span><b>？？？ ＋ ？？？</b><small>できるのは ${sl} のパーツ</small></span></div>`;
     return `<div class="bprow">${thumb(R.out,0,P.fr)}<span><b>${reqT(R.a,R.ra)} ＋ ${reqT(R.b,R.rb)}</b>
       <small>→ <b style="color:${Rr.css}">${P.name}</b>（${Rr.name}の${sl}）${P.desc}</small></span></div>`;}).join('')}</div>`;
 }
@@ -2479,21 +2532,24 @@ function kitHtml(p){
     return `<button class="mcard ${open?'':'lock'} ${sel?'kitsel':''}" data-k="kit${K.k}" data-act="kit" data-m="${K.k}" ${open?'':'disabled'}>
       <span class="ic kic">${open?icon(K.mem?'medal':'kit',{c:col}):icon('lock')}${sel?`<i class="kok">${icon('check',{c:'#fff'})}</i>`:''}</span>
       <span><b>${K.name}</b><br><span class="d">${K.desc}</span>${open?kitBars(K):''}</span>
-      <span class="r">${open?(sel?'<span class="ok">これで出発</span>':'えらぶ'):`図鑑 ${K.need} で解放<br>（いま ${n}）`}</span></button>`;}).join('');
+      <span class="r">${open?(sel?'<span class="ok">これで出発</span>':'えらぶ'):K.res?'「研究」で解放':`図鑑 ${K.need} で解放<br>（いま ${n}）`}</span></button>`;}).join('');
 }
 function renderGarage(){
   const p=curProf();if(!p){show('profiles');return;}
   keepFocus(()=>{
     $('gaChip').style.background=CSS[p.color];$('gaName').textContent=p.name;
     const mine=p.dun.mine;
-    $('gaSub').textContent=`図鑑 ${bookCount(p)}/${BOOK_N()}・坑道クリア ${mine?mine.n:0}回・挑戦 ${p.runs}回`;
-    const tabs=[['book','パーツ図鑑'],['bp','合成図鑑'],['kit','出発キット'],['kz','かざり'],['color','色のひみつ'],['rec','記録']];
+    $('gaSub').textContent=`図鑑 ${bookCount(p)}/${BOOK_N()}・坑道クリア ${mine?mine.n:0}回・挑戦 ${p.runs}回・ガラクタ ${p.scrap|0}`;
+    const canRes=RES.some(r=>resLv(p,r.k)<r.max&&(p.scrap|0)>=r.cost[resLv(p,r.k)]);
+    const tabs=[['book','パーツ図鑑'],['bp','合成図鑑'],['kit','出発キット'],['lab',canRes?'研究 ●':'研究'],['kz','かざり'],['color','色のひみつ'],['rec','記録']];
     if(Object.keys(p.mem||{}).length||Object.keys(p.kz||{}).length)tip('kazari');
+    if(canRes&&ui.gaTab!=='lab')tip('lab');
     $('gaTabs').innerHTML=tabs.map(([k,n])=>`<button class="btn ${ui.gaTab===k?'sel':''}" data-k="ga${k}" data-act="gatab" data-m="${k}">${n}</button>`).join('');
     let h='';
     const nm=(p.bpm|0)<BP_MS.length?`図鑑が ${BP_MS[p.bpm|0]} 種類になると設計図がもらえる（いま ${bookCount(p)}）`:'図鑑ボーナスの設計図はぜんぶもらった！';
     if(ui.gaTab==='book')h=`<div class="info"><h3>パーツ図鑑 ${bookCount(p)}/${BOOK_N()}</h3><p>ダンジョンで手に入れたパーツが、レア度（ノーマル・レア・エピック・レジェンド）と色ごとに記録されます。持ち物はダンジョンが終わるとリセットされますが、図鑑はずっと残ります。「？」のパーツは、ふつうには出ない特別なパーツ。<br><b>${nm}</b></p>${memHtml(p)}<h3 style="margin-top:10px">パーツ</h3>${bookHtml(p)}</div>`;
     else if(ui.gaTab==='kz')h=kzHtml(p);
+    else if(ui.gaTab==='lab')h=resHtml(p);
     else if(ui.gaTab==='bp')h=`<div class="info"><h3>合成図鑑 ${RECIPES.filter(R=>p.bp[R.id]).length}/${RECIPES.length}</h3><p>特殊合成のレシピ（設計図）。ベース＋素材で特別なパーツができます。できるパーツはベースと同じ枠・ベースの色。設計図は宝箱・撃破ミッション・強敵・ボス・図鑑ボーナスで手に入り、知らない組み合わせでも合成すれば載ります。1度載ったレシピはずっと残ります。<br><b>${nm}</b></p>${bpHtml(p)}</div>`;
     else if(ui.gaTab==='kit')h=`<div class="info"><h3>出発キット</h3><p>ダンジョンに出発するときのパーツ。パーツ図鑑の登録数が増えると、スターターキットが選べるようになります。ラスボスをたおして記念パーツが図鑑に載ると、その記念パーツのキット（ノーマルから）も選べます。<br><b>キットにカーソルを合わせると、ロボがそのキットの見た目になります。</b></p></div><div class="mlist" style="margin-top:8px">${kitHtml(p)}</div>`;
     else if(ui.gaTab==='color')h=`<div class="info"><h3>パーツの色</h3><p>パーツには6つの色か無色が付きます。同じ色のパーツを2つ装備すると能力アップ、3つそろえると攻撃に属性が付きます。ペットの色も数えるので、4つそろえると属性がもっと強くなります（ペットの攻撃にも属性が乗る）。無色はそろわない代わりに性能が少し高い。記念パーツの金色版（${colDot(GOLD)}ゴールド）は、どの色にも数えます。</p>${colorLegend()}</div>`;
@@ -2505,6 +2561,34 @@ function renderGarage(){
   });
 }
 
+/* v2.3 F5 研究のタブ：ガラクタで研究を進める。押すと「研究する？」→ もう一度押すと決定（B／Esc で取り消し） */
+function resHtml(p){
+  const sc=p.scrap|0,left=RES.reduce((a,r)=>a+r.cost.slice(resLv(p,r.k)).reduce((x,y)=>x+y,0),0);
+  let h=`<div class="info"><h3>ガラクタ研究</h3><p>ダンジョンの終わりに、残ったコインの一部がガラクタになります（クリア：15%＋ボスごとに20、失敗：8%、むずかしいは1.5倍）。研究で、ずっと使える便利なものが増えます。そのぶん敵は少し強くなりました。</p></div>
+    <div class="rsh">${icon('gear')}<span>ガラクタ <span class="sv">${sc}</span></span><span style="margin-left:auto;font-size:12px;color:#6a6478">${left?`のこりの研究 ぜんぶで ${left}`:'研究はぜんぶ終わった！'}　これまでに ${p.scrapT|0}</span></div><div class="mlist">`;
+  for(const r of RES){
+    const lv=resLv(p,r.k),done=lv>=r.max,cost=done?0:r.cost[lv],ok=!done&&sc>=cost,arm=ui.resArm===r.k&&ok;
+    const pip=r.max>1?`<span class="pip">${Array.from({length:r.max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span>`:'';
+    const now=lv?`<br><span class="d" style="color:#13805e">いま：${r.d[lv-1]}</span>`:'';
+    const nx=done?'':`<br><span class="d">${lv?'つぎ：':''}${r.d[lv]}</span>`;
+    h+=`<button class="mcard rscard ${done?'done':''} ${arm?'arm':''}" data-k="rs${r.k}" data-act="res" data-m="${r.k}" ${ok||arm?'':'aria-disabled="true"'}>
+      <span class="ic kic" style="background:${done?'#2ed39a':'#f4e6cc'}">${icon(r.ic,{c:done?'#fff':'#8a5a00'})}</span>
+      <span><b>${r.name}</b>${pip}${now}${nx}</span>
+      <span class="r">${done?'<span class="ok">研究ずみ</span>':arm?'<b style="color:#b06a00">研究する？<br>（もう一度）</b>':`<span class="cost ${ok?'':'no'}">${icon('gear')} ${cost}</span><br>${ok?'研究する':'ガラクタが足りない'}`}</span></button>`;
+  }
+  return h+'</div>';
+}
+function doRes(k){
+  const p=curProf(),r=RESK[k];if(!p||!r)return;
+  const lv=resLv(p,k);if(lv>=r.max){SFX.click();return;}
+  const cost=r.cost[lv];if((p.scrap|0)<cost){ui.resArm=null;toast(`ガラクタが足りない…（あと ${cost-(p.scrap|0)}）`);renderGarage();return;}
+  if(ui.resArm!==k){ui.resArm=k;SFX.click();renderGarage();return;}
+  ui.resArm=null;p.scrap-=cost;p.res[k]=lv+1;persist();SFX.up();sparkle(0xffc531);popBot();
+  toast(`研究完了！ ${r.name}${r.max>1?' Lv'+(lv+1):''}`,2.6);
+  if(r.k==='kitH'||r.k==='kitS')setTimeout(()=>toast('「出発キット」タブで選べるようになった！',2.6),1600);
+  if(resAll(p))setTimeout(()=>{showBig('研究コンプリート！','#ffe066',1.6);SFX.win();},900);
+  renderGarage();
+}
 /* かざりのタブ：ダンジョンごとの集まり具合と、付けかえ（同じ枠は1つ。付けているものを押すと外す） */
 function kzHtml(p){
   const eq=kzOf(p),eqN=Object.keys(KZT).map((t,i)=>`${KZT[t]}：${eq[i]?KZK[eq[i]].n:'なし'}`).join('・');
@@ -3007,12 +3091,15 @@ function rwCards(){
 /* 闇市の品ぞろえ：ランのシード・マス・人（オンラインは席、同じ画面は何人目か）で決まる。だれにも同じ物は見えない
    ふつうの品（パーツ2つ・素材2つ）と、とても高いレアパーツ（目玉商品）が1つ */
 const SHOP_MATS=[['scrap',6,30],['chip',3,55],['core',1,85]];
+/* v2.3 F5 お店の研究（ホスト）：品数 +1・品がえ（無料）1回。rr=品がえした回数（0か1）。品がえすると、品ぞろえと売り切れの印が新しくなる */
+const shopRR=o=>o&&o.rr&&o.rr[RUN.node]?1:0;
+const shopKey=(o,i)=>RUN.node+(shopRR(o)?'r':'')+':'+i;
 function shopGoods(o){
-  const n=RUN.route&&RUN.route.nodes[RUN.node],L=n?n.L:Math.max(0,RUN.fi),who=NET.on?NET.seat:Math.max(0,RUN.runners.indexOf(o));
-  const R=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+7,2654435761)^Math.imul(who+3,40503))>>>0);
+  const n=RUN.route&&RUN.route.nodes[RUN.node],L=n?n.L:Math.max(0,RUN.fi),who=NET.on?NET.seat:Math.max(0,RUN.runners.indexOf(o)),rr=shopRR(o),np=RUN.rw&&RUN.rw.shop?3:2;
+  const R=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+7,2654435761)^Math.imul(who+3,40503)^(rr?0x5bd1e995:0))>>>0);
   const fl=FLV[RUN.dun.k]||FLV.mine,pt=clamp((fl[clamp(L,0,fl.length-1)]||{pt:2}).pt+1,1,4),g=[];
-  const petR=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+11,2246822519)^Math.imul(who+5,3266489917))>>>0),pet=petR()<PET_SHOP; // ペットの品（ほかの品ぞろえは変えない）
-  for(let k=0;k<2;k++){const a=rollPart(pt,k,false,k===1&&pet?petR:R,false,k===1&&pet);g.push({k:'p',a,price:Math.round((26+22*PARTS[a[0]].tier)*RAR[a[1]].cost*(1+L*.15))});}
+  const petR=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+11,2246822519)^Math.imul(who+5,3266489917)^(rr?0x27d4eb2f:0))>>>0),pet=petR()<PET_SHOP; // ペットの品（ほかの品ぞろえは変えない）
+  for(let k=0;k<np;k++){const a=rollPart(pt,k,false,k===1&&pet?petR:R,false,k===1&&pet);g.push({k:'p',a,price:Math.round((26+22*PARTS[a[0]].tier)*RAR[a[1]].cost*(1+L*.15))});}
   const ms=shuffleR(SHOP_MATS.slice(),R).slice(0,2);
   for(const [m,c,pr] of ms)g.push({k:'m',m,n:c,price:Math.round(pr*(1+L*.1))});
   /* 目玉商品：レアドロップ限定（レア）か、宝箱限定・★3以上のエピック。ほかの買い物をがまんして3〜4階ぶん */
@@ -3030,7 +3117,7 @@ function shopGoods(o){
 const goodName=G=>G.k==='p'?PARTS[G.a[0]].name:`${MATS.find(m=>m.k===G.m).name} ×${G.n}`;
 function buyGood(o,i){
   if(!RUN||!RUN.nd||RUN.nd.t!=='shop')return;
-  const G=shopGoods(o)[i],key=RUN.node+':'+i;if(!G||o.bought[key])return;
+  const G=shopGoods(o)[i],key=shopKey(o,i);if(!G||o.bought[key])return;
   if(o.coins<G.price){toast('コインが足りない…');return;}
   if(G.k==='p'&&o.parts.length>=BAL.invMax){toast('持ち物がいっぱい！ 整備で分解してから');return;}
   o.coins-=G.price;o.bought[key]=1;
@@ -3042,7 +3129,7 @@ function shopHtml(o){
   const goods=shopGoods(o);
   const tabs=!NET.on&&RUN.runners.length>1?`<div class="tabs">${RUN.runners.map((r,i)=>`<button class="btn ${r===o?'sel':''}" data-k="nw${i}" data-act="nwho" data-i="${i}"><span class="cdot" style="background:${CSS[r.color]}"></span>${esc(r.name)}</button>`).join('')}</div>`:'';
   const rows=goods.map((G,i)=>{
-    const got=!!o.bought[RUN.node+':'+i],ok=!got&&o.coins>=G.price&&!(G.k==='p'&&o.parts.length>=BAL.invMax);
+    const got=!!o.bought[shopKey(o,i)],ok=!got&&o.coins>=G.price&&!(G.k==='p'&&o.parts.length>=BAL.invMax);
     let name,sub,rc='#b3a28c';
     let th;
     if(G.k==='p'){const [b,r,roll,c]=G.a,P=PARTS[b],it={b,r,roll,lvl:1,c};rc=RAR[r].css;th=thumb(b,c,r);
@@ -3051,7 +3138,8 @@ function shopHtml(o){
     else{name=matTxt(G.m,G.n);sub='強化や合成に使う素材';th=`<span class="th mt">${icon(G.m)}</span>`;}
     return `<button class="prow good ${G.rare?'rare':''}" style="--rc:${rc}" data-k="buy${i}" data-act="buy" data-i="${i}" ${ok?'':'disabled'}>${th}
       <span class="pn">${G.rare?'<span class="rtag">目玉商品</span>':''}${name}<small>${sub}</small></span><span class="price">${got?'売り切れ':coinTxt(G.price)}</span></button>`;}).join('');
-  return `${tabs}<div class="phead" style="margin:6px 0"><b style="font-size:16px">${esc(o.name)} の品ぞろえ</b><div class="wallet">${coinTxt(o.coins)}</div></div><div class="parts shopl">${rows}</div>`;
+  const rr=RUN.rw&&RUN.rw.shop?`<button class="btn" style="margin-top:6px;width:100%" data-k="srr" data-act="reroll" ${shopRR(o)?'disabled':''}>${shopRR(o)?'品がえ ずみ':'品がえ（無料・1回だけ）'}</button>`:'';
+  return `${tabs}<div class="phead" style="margin:6px 0"><b style="font-size:16px">${esc(o.name)} の品ぞろえ</b><div class="wallet">${coinTxt(o.coins)}</div></div><div class="parts shopl">${rows}</div>${rr}`;
 }
 function renderNode(){
   const nd=RUN&&RUN.nd;if(!nd||scr!=='node')return;
@@ -3333,7 +3421,8 @@ function onClick(e){
   }else if(scr==='create'){
     if(act==='color')ui.createColor=i;SFX.click();renderCreate();
   }else if(scr==='garage'){
-    if(act==='gatab'){ui.gaTab=b.dataset.m;ui.kitHov=null;SFX.click();renderGarage();}
+    if(act==='gatab'){ui.gaTab=b.dataset.m;ui.kitHov=null;ui.resArm=null;SFX.click();renderGarage();}
+    if(act==='res')doRes(b.dataset.m);
     if(act==='kit'){const p=curProf(),K=[...KITS,...MKITS].find(x=>x.k===b.dataset.m);if(p&&K&&kitOpen(p,K)){p.kit=K.k;persist();SFX.join();toast(`${K.name}で出発するよ`);renderGarage();}}
     if(act==='kz'){const p=curProf(),z=KZK[b.dataset.m];if(p&&z&&p.kz[z.id]){const on=p.ke[z.t]===z.id;p.ke[z.t]=on?'':z.id;persist();SFX.click();popBot();toast(on?`${z.n} をはずした`:`${z.n} を付けた！`);renderGarage();}}
   }else if(scr==='shop')shopAct(act,b);
@@ -3341,6 +3430,7 @@ function onClick(e){
   else if(scr==='node'){
     if(act==='nwho'){ui.mr=clamp(i,0,RUN.runners.length-1);SFX.click();popBot();renderNode();}
     if(act==='buy'){const o=curRunner();if(o){buyGood(o,i);renderNode();}}
+    if(act==='reroll'){const o=curRunner();if(o&&RUN.rw&&RUN.rw.shop&&RUN.nd&&RUN.nd.t==='shop'&&!shopRR(o)){(o.rr||(o.rr={}))[RUN.node]=1;SFX.coin();popBot();toast('品ぞろえを入れかえた！');renderNode();}}
   }
   else if(scr==='missions'){
     if((act==='dun'||act==='dunh')&&!NET.g)openJoin(b.dataset.d,act==='dunh',e.detail>0?null:lastDev);
@@ -3404,6 +3494,8 @@ function back(){
   if(overlay==='pause'){pause(false);return;}
   if(overlay==='result'){$('resShop').click();return;}
   if(scr==='create')show('profiles');
+  else if(scr==='garage'&&ui.gaTab==='lab'&&ui.resArm){ui.resArm=null;renderGarage();}
+  else if(scr==='garage'&&ui.gaTab==='lab'){ui.gaTab='book';renderGarage();}
   else if(scr==='garage')show('profiles');
   else if(scr==='missions')show('garage');
   else if(scr==='join')show('missions');
@@ -4381,6 +4473,7 @@ function newRunner(j){
   const prof=j.pi>=0?save.profiles[j.pi]:null;
   const o={name:j.name,color:j.color,pi:prof?j.pi:-1,parts:[],equip:{body:null,arm:null,acc:null,pet:null},coins:0,mats:{scrap:2,chip:0,core:0},nid:1,nb:[],nbp:[],nm:[],nz:[],bpr:{},bought:{},ready:false};
   const kit=kitOf(prof);o.kit=kit.k;
+  o.coins=o.c0=RES_COIN[resLv(prof,'coin')]; // v2.3 F5 出発のコイン（自分の研究）。c0 はガラクタの計算で引く
   for(const [b,c] of kit.p){const it=makeItem(o,b,0,1,1,c);o.parts.push(it);o.equip[PARTS[b].slot]=it.id;}
   if(prof)bookBonus(o,prof); // 図鑑ボーナスのもらいそびれ（古いセーブから来たときなど）
   return o;
@@ -4392,8 +4485,11 @@ function startRun(){
   if(NET.on&&NET.host)ui.joins=netJoins();
   if(!ui.joins.length)ui.joins=[{dev:'kbA',pi:save.cur}];
   const seed=1+Math.floor(Math.random()*2e9),n=ui.joins.length,hp=curProf();
-  RUN={rid:Math.random().toString(36).slice(2,8),dun,hard:!!(ui.hard&&hp&&hp.hard[dun.k]),seed,route:genRoute(dun,seed),node:-1,path:[],ph:0,floors:[],fi:-1,batt:PT('batt',n),n,t:0,joins:[],runners:[],phase:'route',clear:false,reached:1,
-    ledger:{},gifts:[],giftId:0,mt:0,mp:[],lab:false};
+  /* v2.3 F5 予備電池の研究：それぞれのプロフィールの研究（ゲストは要約の rb）。チームの予備電池は共通なので、いちばん進んだ人の分だけ足す */
+  const rb=Math.max(0,...ui.joins.map(j=>j.remote?(j.rp&&!j.rp.g?vInt(j.rp.rb,0,2):0):resLv(j.pi>=0?save.profiles[j.pi]:null,'bat')));
+  RUN={rid:Math.random().toString(36).slice(2,8),dun,hard:!!(ui.hard&&hp&&hp.hard[dun.k]),seed,route:genRoute(dun,seed),node:-1,path:[],ph:0,floors:[],fi:-1,batt:PT('batt',n)+rb,n,t:0,joins:[],runners:[],phase:'route',clear:false,reached:1,
+    ledger:{},gifts:[],giftId:0,mt:0,mp:[],lab:false,rw:rwOf(hp),bossN:0};
+  RUN.batt0=RUN.batt;
   const cols=pickColors(ui.joins.map(joinWant)),moved=[];
   ui.joins.forEach((j0,k)=>{
     const j=Object.assign({},j0,{k});
@@ -4413,7 +4509,7 @@ function startFloor(){
   if(M)cleanupFloor();
   const def=RUN.floors[RUN.fi],n=RUN.n,lv=def.lv;
   M={def,fid:RUN.rid+'-'+RUN.fi,lay:genFloor(def),n,t:0,state:'intro',introT:def.v!=='explore'&&def.kind!=='boss'?3.8:3,lastCount:0,endT:0,paused:false,players:[],foes:[],shots:[],pshots:[],items:[],targets:[],shocks:[],pl:[],platforms:[],queue:[],
-    boss:null,clear:false,open:false,guardDead:false,hpMul:lv.hp*PT('hp',n)*(def.hard?HARD.hp:1),dmgMul:lv.dmg*(def.hard?HARD.dmg:1),revive:false,coinVal:Math.round(BAL.coinVal*(1+def.idx*.35)*(def.hard?HARD.coin:1)),
+    boss:null,clear:false,open:false,guardDead:false,hpMul:lv.hp*PT('hp',n)*(def.hard?HARD.hp:1)*DIFF.hp,dmgMul:lv.dmg*(def.hard?HARD.dmg:1)*DIFF.dmg,revive:false,coinVal:Math.round(BAL.coinVal*(1+def.idx*.35)*(def.hard?HARD.coin:1)),
     hz:[],cur:null,hzId:0};
   M.platforms=M.lay.plat;
   buildFloor(M.lay,RUN.dun);
@@ -4648,7 +4744,7 @@ function spawnFoe(k,x,z,fromSky,room,opt){
 function spawnBoss(def){
   const room=M.lay.rooms[0],k=def.bk||'boss';
   const e=spawnFoe(k,room.x,room.z-room.hd*(k==='kraken'?.5:.45),true,room);
-  e.boss=true;e.mid=!def.final;e.hp=e.maxHp=FOES[k].hp*def.boss*PT('boss',M.n);e.state='move';e.t=2.5;e.armT=0;e.recT=0;e.cutCd=0;
+  e.boss=true;e.mid=!def.final;e.hp=e.maxHp=FOES[k].hp*def.boss*PT('boss',M.n)*DIFF.hp;e.state='move';e.t=2.5;e.armT=0;e.recT=0;e.cutCd=0;
   bossSize(e,!!def.final);
   bossTel(e);
   M.boss=e;room.alive=1;
@@ -4711,6 +4807,8 @@ function dropItem(kind,x,y,z,val,owner,box){
   else if(kind==='part'){const c=new THREE.Group();g.add(c);mesh(gm.box,mat(0x6c7385),0,0,0,.5,.4,.4,c);mesh(gm.box,mat(0xffc531,.4),0,0,0,.54,.1,.44,c);mesh(gm.box,mat(0xffc531,.4),0,0,0,.1,.44,.44,c);}
   else if(kind==='rare'){const c=new THREE.Group();g.add(c);mesh(gm.box,mat(0x9b4dff,.5),0,0,0,.6,.48,.48,c);mesh(gm.box,mat(0xffe066,.6),0,0,0,.64,.12,.52,c);mesh(gm.box,mat(0xffe066,.6),0,0,0,.12,.52,.52,c);
     const h=new THREE.Mesh(gm.ring,bmat(0xe2b6ff));h.rotation.x=-Math.PI/2;h.position.y=-.3;h.scale.setScalar(.7);c.add(h);}
+  else if(kind==='pick'){const c=new THREE.Group();g.add(c);mesh(gm.box,mat(0xffc531,.45),0,0,0,.6,.48,.48,c);mesh(gm.box,mat(0x6c7385),0,0,0,.64,.12,.52,c);mesh(gm.box,mat(0x6c7385),0,0,0,.12,.52,.52,c);
+    const h=new THREE.Mesh(gm.ring,bmat(0xffe066));h.rotation.x=-Math.PI/2;h.position.y=-.3;h.scale.setScalar(.8);c.add(h);}
   else if(kind==='rbox'){const c=new THREE.Group();g.add(c);mesh(gm.box,mat(0x38b6d8,.35),0,0,0,.62,.5,.5,c);mesh(gm.box,mat(0xffffff,.4),0,0,0,.66,.12,.54,c);mesh(gm.box,mat(0xffffff,.4),0,0,0,.12,.54,.54,c);}
   else{const m=MATS.find(q=>q.k===kind);mesh(gm.box,mat(parseInt(m.css.slice(1),16),.3),0,0,0,.26,.26,.26,g).rotation.set(.6,.6,0);}
   // 同じ画面で2人以上のときは、だれのドロップか分かるように足元に持ち主の色の輪
@@ -4825,9 +4923,26 @@ function openChest(ch,p){
   burst(ch.x,1,ch.z,0xffc531,20,7);SFX.fuse();
   const pt=Math.min(4,M.def.lv.pt+(Math.random()<.45?1:0));
   if(Math.random()<.14){gain(p,['b']);gain(p,['c',Math.round(rand(8,14)*M.coinVal)]);floater(ch.x,1.9,ch.z,'設計図！','#9be7ff');} // ときどき設計図
-  else if(Math.random()<.78){const a=rollPart(pt,0,true,null,true,Math.random()<PET_CHEST);gain(p,['p',...a]);floater(ch.x,1.9,ch.z,PARTS[a[0]].name,'#ffe066');}
+  else if(Math.random()<.78){const a=rollPart(pt,0,true,null,true,Math.random()<PET_CHEST);
+    if(RUN.rw&&RUN.rw.chest&&Math.random()<CHEST2){chestPair(ch,p,a,pt);toast(`${p.name} が宝箱をあけた！ どちらか1つを拾おう`,2.4);return;} // v2.3 F5 宝箱の研究（ホスト）：2つから選ぶ
+    gain(p,['p',...a]);floater(ch.x,1.9,ch.z,PARTS[a[0]].name,'#ffe066');}
   else{const c=Math.round(rand(18,30)*M.coinVal);gain(p,['c',c]);gain(p,['m','scrap',2+(Math.random()*3|0)]);if(M.def.no>=2)gain(p,['m','chip',1+(Math.random()*2|0)]);if(M.def.no>=3&&Math.random()<.5)gain(p,['m','core',1]);floater(ch.x,1.9,ch.z,'コインと素材','#ffe066');}
   toast(`${p.name} が宝箱をあけた！`);
+}
+/* 宝箱の2択：宝箱の左右に、中身の名前つきの箱を2つ置く。片方を拾うと、もう片方は消える（持ち主だけが拾える） */
+function chestPair(ch,p,a,pt){
+  let b=null;for(let k=0;k<4&&(!b||b[0]===a[0]);k++)b=rollPart(pt,0,true,null,true,Math.random()<PET_CHEST);
+  const box=roomAt(ch.x,ch.z,0),dx=ch.x-p.pos.x,dz=ch.z-p.pos.z,l=Math.hypot(dx,dz)||1,ux=-dz/l,uz=dx/l,pair=++NID;
+  [a,b].forEach((sp,k)=>{const sg=k?1:-1,it=dropItem('pick',ch.x+ux*2.7*sg+dx/l*.6,1.2,ch.z+uz*2.7*sg+dz/l*.6,1,p,box);
+    it.vel.set(0,3,0);it.spec=sp;it.pair=pair;it.life=99;it.lab=[PARTS[sp[0]].name,sp[1]];pickLabel(it);});
+  burst(ch.x,1.4,ch.z,0xffe066,14,6);floater(ch.x,2.1,ch.z,'どちらか1つ！','#ffe066');
+}
+const PICK_C=['#ffffff','#7fd4ff','#d9a8ff','#ffe066'];
+function pickLabel(it){
+  if(!it.lab||it.labM)return;const nm=String(it.lab[0]).slice(0,10),r=clamp(it.lab[1]|0,0,RAR.length-1),key='pick|'+nm+'|'+r;
+  const tx=canvasTex(key,256,72,(g,w,h)=>{g.fillStyle='rgba(29,27,46,.82)';const rr=18;g.beginPath();g.moveTo(rr,4);g.arcTo(w-4,4,w-4,h-4,rr);g.arcTo(w-4,h-4,4,h-4,rr);g.arcTo(4,h-4,4,4,rr);g.arcTo(4,4,w-4,4,rr);g.closePath();g.fill();
+    g.font='800 24px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=PICK_C[r];g.fillText(RAR[r].name,w/2,22);g.font='900 26px sans-serif';g.fillStyle='#fff';g.fillText(nm,w/2,50);});
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));sp.scale.set(2.6,.73,1);sp.position.y=1.25;sp.renderOrder=5;it.g.add(sp);it.labM=sp;
 }
 function openDoor(msg){if(M.open)return;M.open=true;showBig(msg,'#7dffb5',1.5);SFX.win();const dr=M.lay.door&&M.lay.rooms[M.lay.door.room];toast('下り階段のシャッターが開いた！ '+(dr&&dr.vis?`階段は ${rName(dr)}`:'地図の階段をめざそう'),2.6);}
 /* 盾の向き（タテボ）。src={x,z:攻撃の来た位置, area:範囲攻撃, brk:盾をくずせる重い突進} → 'open'|'block'|'break' */
@@ -5752,9 +5867,9 @@ function step(h){
       if(p.down||p.left)continue;
       const dx=p.pos.x-it.pos.x,dz=p.pos.z-it.pos.z,dy=p.pos.y-it.pos.y,d=Math.hypot(dx,dz),mag=p.fx==='magnet';
       if(it.home){if(d>.1){const s=Math.min(d,PICK.home*h);it.pos.x+=dx/d*s;it.pos.z+=dz/d*s;}it.pos.y+=(p.pos.y+.2-it.pos.y)*Math.min(1,h*6);}
-      else{const pr=cm?PICK.pull+(mag?p.fxv.rad:0):mag&&it.kind!=='gear'?p.fxv.rad:0; // コイン・素材は 3m（＋マグネット）、ほかはマグネットの広さだけ
+      else{const pr=cm?PICK.pull+(mag?p.fxv.rad:0):mag&&it.kind!=='gear'&&it.kind!=='pick'?p.fxv.rad:0; // コイン・素材は 3m（＋マグネット）、ほかはマグネットの広さだけ（宝箱の2択は吸い寄せない）
         if(pr&&d>.1&&d<p.r+pr&&it.age>.25){const s=Math.min(d,(PICK.spd+Math.max(0,PICK.pull-d)*2.5)*h);it.pos.x+=dx/d*s;it.pos.z+=dz/d*s;}}
-      if(d<p.r+PICK.r&&Math.abs(dy)<(it.home?2.6:1.6)&&it.age>.3){taken=p;break;}
+      if(d<p.r+(it.kind==='pick'?.9:PICK.r)&&Math.abs(dy)<(it.home?2.6:1.6)&&it.age>(it.kind==='pick'?.8:.3)){taken=p;break;}
     }
     if(taken&&play)pickItem(taken,it);
     if((taken&&play)||it.life<=0||(it.owner&&it.owner.left)){scene.remove(it.g);M.items.splice(n,1);}
@@ -5876,8 +5991,10 @@ let HAUL=false,PICKQ=false; // HAUL=ボス戦の自動回収中（手に入れ�
 function pickItem(p,it){
   const fx=f=>{if(!p.remote&&!PICKQ)quiet(f);};
   if(it.kind==='coin'){const v=Math.round(it.val*(1+(p.fx==='magnet'?p.fxv.bonus:0)));gain(p,['c',v]);fx(()=>SFX.coin());}
-  else if(it.kind==='heal'){const v=Math.round(p.maxHp*.25);p.hp=Math.min(p.maxHp,p.hp+v);floater(p.pos.x,p.pos.y+1.4,p.pos.z,'+'+v,'#7dffb8');SFX.gear();}
+  else if(it.kind==='heal'){const v=Math.round(p.maxHp*.25);p.hp=Math.max(p.hp,Math.min(p.maxHp,p.hp+v));floater(p.pos.x,p.pos.y+1.4,p.pos.z,'+'+v,'#7dffb8');SFX.gear();}
   else if(it.kind==='part'){const a=rollPart(M.def.lv.pt+(it.val>1?1:0),it.val>1?1:0,it.val>1);gain(p,['p',...a]);fx(()=>{SFX.fuse();floater(it.pos.x,it.pos.y+.8,it.pos.z,PARTS[a[0]].name,'#ffe066');});}
+  else if(it.kind==='pick'&&it.spec){if(it.pair){M.pk=M.pk||new Set();if(M.pk.has(it.pair))return;M.pk.add(it.pair);for(const q of M.items)if(q!==it&&q.pair===it.pair)q.life=0;}
+    gain(p,['p',...it.spec]);fx(()=>{SFX.fuse();floater(it.pos.x,it.pos.y+.9,it.pos.z,PARTS[it.spec[0]].name,'#ffe066');});}
   else if(it.kind==='rare'&&it.spec){gain(p,['p',...it.spec]);fx(()=>{SFX.win();floater(it.pos.x,it.pos.y+.9,it.pos.z,'レアドロップ！ '+PARTS[it.spec[0]].name,'#e2b6ff');});}
   else if(it.kind==='rbox'&&Array.isArray(it.rw)){for(const g of it.rw)gain(p,g);fx(()=>{SFX.fuse();floater(it.pos.x,it.pos.y+.9,it.pos.z,it.amb?'待ちぶせ報酬！':'ミッション報酬！','#9be7ff');});}
   else if(MATS.some(m=>m.k===it.kind)){gain(p,['m',it.kind,1]);fx(()=>{SFX.mat();floater(it.pos.x,it.pos.y+.6,it.pos.z,MATS.find(m=>m.k===it.kind).name,'#ffe9a8');});}
@@ -6412,7 +6529,7 @@ function ambBuild3D(L){
    取り巻きと敵の弾は消える。BWIN 秒「撃破！」と、物が持ち主に吸いこまれる様子を見せてから、結果（ラスボス）か次の階（中ボス） */
 const BWIN=2.3;
 function bossWin(){
-  M.state='bwin';M.endT=BWIN;
+  M.state='bwin';M.endT=BWIN;RUN.bossN=(RUN.bossN|0)+1; // v2.3 F5 ガラクタの「ボスごとに +20」
   for(const e of M.foes)if(!e.dead&&!e.boss){e.dead=true;burst(e.pos.x,e.pos.y,e.pos.z,0xffffff,10,6);}
   for(const q of M.queue){scene.remove(q.m);q.m.material.dispose();}M.queue=[];
   for(const s of M.shots)scene.remove(s.m);M.shots=[];
@@ -6567,8 +6684,9 @@ function enterNode(id){
   }
   RUN.phase='node';RUN.nd={t:n.t,T:NODES[n.t].T||10,msg:''};
   if(n.t==='heal'){
-    for(const j of RUN.joins)j.hpf=1;
-    RUN.batt++;RUN.nd.msg='全員の体力が全回復した！ 予備電池 +1';SFX.win();
+    const hx=RUN.rw&&RUN.rw.heal; // v2.3 F5 回復マスの研究（ホスト）：全回復のうえに +20%（次の階のあいだ）
+    for(const j of RUN.joins)j.hpf=hx?RES_HEAL:1;
+    RUN.batt++;RUN.nd.msg=hx?'全員の体力が全回復＋20%！（研究）予備電池 +1':'全員の体力が全回復した！ 予備電池 +1';SFX.win();
   }else if(n.t==='shop'){
     /* 闇市：品ぞろえは各自の端末で作る（オンラインのゲストも自分のコインで買う。装備はいつもの要約でホストに届く）。1人で遊ぶときは時間制限なし */
     RUN.nd.T=NET.on?NODES.shop.T:1e9;ui.mr=0;ui.shopH='';
@@ -6626,22 +6744,26 @@ function nbHtml0(o){
   return `<b>図鑑に新しく ${o.nb.length}個 登録！</b><br>`+names.slice(0,8).join('<br>')+(names.length>8?`<br>ほか ${names.length-8}個`:'');
 }
 const chipS=c=>`<span class="chip" style="width:14px;height:14px;background:${CSS[c]}"></span>`;
+/* 結果画面のガラクタ（v2.3 F5） */
+const scrapHtml=(sc,prof)=>`<span class="scrapl">${icon('gear')} ガラクタ +${sc}（いま ${prof.scrap|0}）</span>${RES.some(r=>resLv(prof,r.k)<r.max&&(prof.scrap|0)>=r.cost[resLv(prof,r.k)])?'<span style="color:#6a6478">　ガレージの「研究」で使えます</span>':''}<br>`;
 /* ランの終わり：結果画面 → 持ち物はリセット（図鑑と記録だけ残る） */
 function endRun(){
   RUN.phase='result';
   const clear=RUN.clear,dk=RUN.dun.k,rows=[];
   for(const j of RUN.joins){
     if(j.remote){
-      const d=window.MGCNet&&MGCNet.get(j.seat),pf=d&&d.pf,nb=pf&&pf.rid===RUN.rid?vInt(pf.nb,0,999):0;
-      rows.push(`<tr><td class="pl">${chipS(j.color)} ${esc(j.name)}</td><td class="got">${j.left?'途中で部屋を出ました':`${haulHtml(j.haul)}図鑑に新しく ${nb}個`}</td></tr>`);continue;
+      const d=window.MGCNet&&MGCNet.get(j.seat),pf=d&&d.pf,ok=pf&&pf.rid===RUN.rid,nb=ok?vInt(pf.nb,0,999):0;
+      const sc=ok&&!pf.g?scrapOf(vInt(pf.coins,0,1e6)-vInt(pf.c0,0,999),clear,RUN.bossN,RUN.hard,RUN.reached):0; // 仲間の分は、その人の端末で同じ計算をして記録する（ここは表示だけ）
+      rows.push(`<tr><td class="pl">${chipS(j.color)} ${esc(j.name)}</td><td class="got">${j.left?'途中で部屋を出ました':`${ok&&!pf.g?`<span class="scrapl">${icon('gear')} ガラクタ +${sc}</span><br>`:''}${haulHtml(j.haul)}図鑑に新しく ${nb}個`}</td></tr>`);continue;
     }
     const o=j.run,prof=o.pi>=0?save.profiles[o.pi]:null,msgs=prof?recordRun(prof,dk,clear,RUN.reached,RUN.t,RUN.hard):[];
-    rows.push(`<tr><td class="pl">${chipS(j.color)} ${esc(j.name)}</td><td class="got">${haulHtml(j.haul)}${nbHtml(o)}${msgs.map(m=>`<br><span style="font-weight:800;color:#e0344b">${m}</span>`).join('')}</td></tr>`);
+    const sc=prof?runScrap(o,clear,RUN.bossN,RUN.hard,RUN.reached):0;if(prof&&!o.scDone){o.scDone=1;o.sc=sc;prof.scrap=(prof.scrap|0)+sc;prof.scrapT=(prof.scrapT|0)+sc;}
+    rows.push(`<tr><td class="pl">${chipS(j.color)} ${esc(j.name)}</td><td class="got">${prof?scrapHtml(o.sc|0,prof):''}${haulHtml(j.haul)}${nbHtml(o)}${msgs.map(m=>`<br><span style="font-weight:800;color:#e0344b">${m}</span>`).join('')}</td></tr>`);
   }
   persist();
   if(!M)show('none');
   $('resTitle').textContent=clear?'ダンジョンクリア！':'力つきた…';$('resTitle').style.color=clear?'#13a57a':'#e0344b';
-  $('resSub').textContent=`${RUN.dun.name}${RUN.hard?'（むずかしい）':''}・とうたつ ${RUN.reached}F・タイム ${fmtT(RUN.t)}　持ち物はリセットされ、図鑑だけが残ります。`;
+  $('resSub').textContent=`${RUN.dun.name}${RUN.hard?'（むずかしい）':''}・とうたつ ${RUN.reached}F・タイム ${fmtT(RUN.t)}　持ち物はリセットされ、図鑑とガラクタが残ります。`;
   $('resTable').innerHTML=rows.join('');
   scr='result';setOverlay('result');
 }
@@ -6665,7 +6787,7 @@ function suspendRun(){
   if(!canSusp()){if(!storageOk)toast('この環境では保存できないので、中断できません');return;}
   if(!ui.suspArm){ui.suspArm=true;SFX.click();renderRoute();return;}
   ui.suspArm=false;
-  const d={v:1,rid:RUN.rid,dun:RUN.dun.k,hard:!!RUN.hard,seed:RUN.seed,node:RUN.node,path:RUN.path.slice(),fi:RUN.fi,batt:RUN.batt,t:Math.round(RUN.t),reached:RUN.reached,online:NET.on,date:Date.now(),
+  const d={v:1,rid:RUN.rid,dun:RUN.dun.k,hard:!!RUN.hard,seed:RUN.seed,node:RUN.node,path:RUN.path.slice(),fi:RUN.fi,batt:RUN.batt,bossN:RUN.bossN|0,t:Math.round(RUN.t),reached:RUN.reached,online:NET.on,date:Date.now(),
     joins:RUN.joins.filter(j=>!j.left).map(j=>({remote:!!j.remote,me:!!j.me,dev:j.dev||null,pi:j.remote?-1:j.pi,name:j.name,color:j.color,seat:j.seat|0,hpf:j.hpf||1,run:j.remote?null:j.run}))};
   try{localStorage.setItem(SUSP_KEY,JSON.stringify(d));}catch(e){toast('中断データを保存できませんでした…');return;}
   RUN.phase='susp';RUN.vote=null;RUN.suspT=NET.on?2.4:.1;SFX.up();
@@ -6679,7 +6801,8 @@ function suspTick(dt){
 /* 保存した持ち物を、使える形にもどす（数値は範囲チェック） */
 function normRunner(o,j){
   if(!o||typeof o!=='object'||!Array.isArray(o.parts))return null;
-  const r={name:j.name,color:j.color,pi:j.pi,parts:[],equip:{body:null,arm:null,acc:null,pet:null},coins:vInt(o.coins,0,1e6),mats:{},nid:1,nb:[],nbp:[],bpr:{},bought:{},ready:false,kit:String(o.kit||'std'),labFree:0};
+  const r={name:j.name,color:j.color,pi:j.pi,parts:[],equip:{body:null,arm:null,acc:null,pet:null},coins:vInt(o.coins,0,1e6),c0:vInt(o.c0,0,999),mats:{},nid:1,nb:[],nbp:[],bpr:{},bought:{},rr:{},ready:false,kit:String(o.kit||'std'),labFree:0};
+  if(o.rr&&typeof o.rr==='object')for(const k in o.rr)r.rr[String(k).slice(0,6)]=1;
   for(const m of MATS)r.mats[m.k]=vInt(o.mats&&o.mats[m.k],0,9999);
   for(const it of o.parts.slice(0,BAL.invMax)){if(!it||typeof it.b!=='string'||!HAS(PARTS,it.b))continue;const rr=vInt(it.r,0,RAR.length-1),id=vInt(it.id,1,1e6);if(r.parts.some(q=>q.id===id))continue;
     const q={id,b:it.b,r:rr,roll:clamp(+it.roll||1,.8,1.25),lvl:vInt(it.lvl,1,RAR[rr].cap),spent:vInt(it.spent,0,1e6),c:vInt(it.c,0,PCOL.length-1)};if(it.fav)q.fav=1;r.parts.push(q);}
@@ -6698,7 +6821,7 @@ function resumeRun(){
   const d=loadSusp();if(!d){toast('中断データが見つかりませんでした');renderDungeons();return;}
   const dun=DUNS.find(x=>x.k===d.dun);
   RUN={rid:String(d.rid||'').slice(0,8)||Math.random().toString(36).slice(2,8),dun,hard:!!d.hard,seed:vInt(d.seed,0,4294967295),route:null,node:-1,path:[],ph:0,floors:[],fi:vInt(d.fi,-1,30),batt:vInt(d.batt,0,9),n:1,t:Math.max(0,+d.t||0),
-    joins:[],runners:[],phase:'route',clear:false,reached:vInt(d.reached,1,30),ledger:{},gifts:[],giftId:0,mt:0,mp:[],lab:false,resumed:true};
+    joins:[],runners:[],phase:'route',clear:false,reached:vInt(d.reached,1,30),ledger:{},gifts:[],giftId:0,mt:0,mp:[],lab:false,resumed:true,rw:rwOf(curProf()),bossN:vInt(d.bossN,0,9)};
   RUN.route=genRoute(dun,RUN.seed);const nn=RUN.route.nodes.length;
   RUN.node=vInt(d.node,-1,nn-1);RUN.path=(Array.isArray(d.path)?d.path:[]).map(x=>vInt(x,0,nn-1)).slice(0,40);
   const locals=(Array.isArray(d.joins)?d.joins:[]).filter(j=>j&&!j.remote&&j.run);
@@ -6717,7 +6840,7 @@ function resumeRun(){
     const j=Object.assign({},j0,{k});
     let pi=vInt(j.pi,-1,3);const prof=!j.remote&&pi>=0?save.profiles[pi]:null;if(!prof)pi=-1;
     const rp=j.remote&&j.rp&&!j.rp.g?j.rp:null;
-    j.color=cols[k];j.pi=pi;j.hpf=clamp(+j0.hpf||1,.4,1);
+    j.color=cols[k];j.pi=pi;j.hpf=clamp(+j0.hpf||1,.4,RES_HEAL);
     j.name=prof?prof.name:rp?rp.name:(j.nick?String(j.nick).slice(0,12):String(j.name||'ゲスト'+(k+1)).slice(0,12));
     if(!j.remote){let o=normRunner(j0.run,j);if(!o){o=newRunner(j);lost++;}j.run=o;RUN.runners.push(o);}
     RUN.joins.push(j);
@@ -6870,7 +6993,7 @@ function goalText(){
 function updateHud(){
   M.players.forEach((p,k)=>{
     const r=hudRefs[k];if(!r)return;
-    const f=p.hp/p.maxHp;r.hp.style.width=(f*100).toFixed(1)+'%';r.hp.style.background=f<.3?'#ff4d5e':f<.6?'#ffc531':'#2ed39a';
+    const f=p.hp/p.maxHp;r.hp.style.width=(Math.min(1,f)*100).toFixed(1)+'%';r.hp.style.background=f>1.001?'#38b6ff':f<.3?'#ff4d5e':f<.6?'#ffc531':'#2ed39a'; // 水色=回復マスの研究で上限をこえている
     r.cd.style.width=((1-p.dashCd/p.st.cd)*100).toFixed(0)+'%';
     r.el.classList.toggle('out',!!(p.down||p.left));
     const s=p.left?'いません':p.down?`ダウン ${Math.ceil(p.downT)}`:`${Math.ceil(p.hp)}/${p.maxHp}<br><span class="coin"></span>${coinsOf(p)}`;
@@ -7086,7 +7209,7 @@ function updateCamera(dt){
    迷路は両方で「階層の定義＋シード」から組み立てる。手に入れた物はホストの台帳から各ゲストへ届く。
    ===================================================================== */
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
-const FOEK=Object.keys(FOES),ITK=['coin','gear','heal','scrap','chip','core','part','rare','rbox'];
+const FOEK=Object.keys(FOES),ITK=['coin','gear','heal','scrap','chip','core','part','rare','rbox','pick'];
 const FST=['move','wind','dash','cWind','charge','stun','sWind','air','sum','spr','jWind','bWind','swWind','tWind','lWind','cuWind','bmWind','form','stWind','hWind','xWind'];
 function vInt(v,a,b){v=Math.floor(+v);return isFinite(v)?clamp(v,a,b):a;}
 function vNum(v,lim){v=+v;return isFinite(v)?clamp(v,-lim,lim):0;}
@@ -7114,14 +7237,14 @@ function remoteInput(i){
 function pfPack(){
   const p=curProf(),o=RUN&&RUN.g?RUN.runners[0]:null;
   const f=p?{g:0,name:p.name,color:p.color}:{g:1};
-  if(p){const kz=kzStr(p);if(kz)f.kz=kz;} // 付けているかざり（仲間にも見える）
-  if(o){f.rid=RUN.rid;f.coins=o.coins;f.nb=o.nb.length;f.eq=SLOTS.map(s=>{const it=findItem(o,o.equip[s.k]);return it?[it.b,it.r,it.roll,it.lvl,colOf(it)]:0;});}
+  if(p){const kz=kzStr(p);if(kz)f.kz=kz;const rb=resLv(p,'bat');if(rb)f.rb=rb;} // 付けているかざり（仲間にも見える）・予備電池の研究（v2.3）
+  if(o){f.rid=RUN.rid;f.coins=o.coins;if(o.c0)f.c0=o.c0;f.nb=o.nb.length;f.eq=SLOTS.map(s=>{const it=findItem(o,o.equip[s.k]);return it?[it.b,it.r,it.roll,it.lvl,colOf(it)]:0;});}
   return f;
 }
 /* 届いた要約を、階層で使える形にする（数値は範囲チェック）。ランがちがえば出発パーツ */
 function rpFrom(pf,rid){
   const o={g:1,name:'ゲスト',color:0,coins:0,parts:[],equip:{body:null,arm:null,acc:null,pet:null},nid:9};
-  if(pf&&typeof pf==='object'&&!pf.g){o.g=0;o.name=String(pf.name||'ロボ').slice(0,12);o.color=vInt(pf.color,0,3);o.kz3=kzClean(pf.kz).split('.').concat(['','','']).slice(0,3);}
+  if(pf&&typeof pf==='object'&&!pf.g){o.g=0;o.name=String(pf.name||'ロボ').slice(0,12);o.color=vInt(pf.color,0,3);o.kz3=kzClean(pf.kz).split('.').concat(['','','']).slice(0,3);o.rb=vInt(pf.rb,0,2);}
   if(pf&&typeof pf==='object'&&rid&&pf.rid===rid){
     o.coins=vInt(pf.coins,0,1e6);
     const eq=Array.isArray(pf.eq)?pf.eq:[];
@@ -7178,7 +7301,7 @@ function netPublish(){
   const st={E:NET.evq.map(e=>[e.id,...e.a])},out={st};
   if(!RUN){st.s='g';MGCNet.publish(out);return;}
   out.rid=RUN.rid;out.gf=RUN.gifts;
-  st.run=[RUN.rid,RUN.dun.k,Math.max(0,RUN.fi),RUN.batt,RUN.route.n,RUN.ph,RUN.seed,RUN.node,RUN.path.join('.'),RUN.hard?1:0];
+  st.run=[RUN.rid,RUN.dun.k,Math.max(0,RUN.fi),RUN.batt,RUN.route.n,RUN.ph,RUN.seed,RUN.node,RUN.path.join('.'),RUN.hard?1:0,rwBits(RUN.rw)]; // 10=ランの全体にかかる研究（ホスト。v2.3）
   if(RUN.phase==='susp'){st.s='x';MGCNet.publish(out);return;} // 中断：ゲストは自分の持ち物を自分の端末にとっておく
   /* 台帳：ゲストが受け取った番号より後の物だけ送る */
   const G={};let gn=0;
@@ -7189,7 +7312,7 @@ function netPublish(){
   /* ルートの多数決：選べるマス・だれがどこに投票したか・のこり時間・結果とルーレット */
   if(RUN.phase==='route'&&RUN.vote){const v=RUN.vote;st.s='v';st.rt=[v.opts,v.V.map(x=>[x.key,x.name,x.color,x.vote,x.cur,specPack(x.spec)]),r1(Math.max(0,v.t)),v.res,v.tied,r2(v.rou),v.solo?1:0];MGCNet.publish(out);return;}
   if(RUN.phase==='node'&&RUN.nd){st.s='n';st.nd=[RUN.nd.t,r1(Math.max(0,RUN.nd.T)),RUN.nd.msg];st.mp=(RUN.mp||[]).map(m=>[m.seat,m.name,m.color,m.ready?1:0]);MGCNet.publish(out);return;}
-  if(RUN.phase==='result'){st.s='r';st.R=[RUN.clear?1:0,RUN.reached,r1(RUN.t)];MGCNet.publish(out);return;}
+  if(RUN.phase==='result'){st.s='r';st.R=[RUN.clear?1:0,RUN.reached,r1(RUN.t),RUN.bossN|0];MGCNet.publish(out);return;}
   if(!M){st.s='w';MGCNet.publish(out);return;}
   const d=M.def;
   st.s='p';st.fid=M.fid;st.fl=[d.dun,d.idx,d.kind,d.clear,d.seed,d.v,d.final?1:0,d.hard?1:0,d.big?1:0];st.ms=M.state;st.pa=M.paused?1:0;st.t=r1(M.t);
@@ -7212,7 +7335,7 @@ function netPublish(){
   if(M.hz.length)st.HZ=(M.hz.length>16?M.hz.map(o=>[o.w>0?0:o.k==='lava'?2:1,o]).sort((a,b)=>a[0]-b[0]).slice(0,18).map(a=>a[1]):M.hz).map(o=>{const [cx,cz]=hzCenter(o);return [o.id,HZK.indexOf(o.k),r1(cx),r1(cz),r2(o.a||0),r1(o.k==='lava'||o.k==='bomb'?o.r:o.len),r1(o.wid||0),o.w>0?1:0,o.c|0];});
   if(M.cur)st.cu=[M.cur.dx,M.cur.dz,M.cur.w>0?1:0];
   /* ドロップは持ち主のゲストにだけ見える（ホストの分は送らない） */
-  st.I=M.items.filter(it=>it.owner&&it.owner.remote&&!it.owner.left).slice(0,24).map(it=>[it.id,ITK.indexOf(it.kind),r1(it.pos.x),r1(it.pos.y),r1(it.pos.z),it.life<3?1:0,it.owner.seat]);
+  st.I=M.items.filter(it=>it.owner&&it.owner.remote&&!it.owner.left).slice(0,24).map(it=>{const a=[it.id,ITK.indexOf(it.kind),r1(it.pos.x),r1(it.pos.y),r1(it.pos.z),it.life<3?1:0,it.owner.seat];if(it.lab)a.push(it.lab);return a;}); // 8つ目=宝箱の2択の名前とレア度
   st.Q=M.queue.slice(0,12).map(q=>[r1(q.x),r1(q.z)]);
   st.W=M.shocks.filter(w=>!(w.delay>0)).slice(0,8).map(w=>[r1(w.x),r1(w.z),r1(w.r),r1(w.max),w.spd,w.from==='boss'?1:0]);
   const L=M.lay;
@@ -7308,7 +7431,7 @@ function guestRun(run){
     if(o)toast('中断したときの持ち物で、つづきから！',3.4);
     else if(p){p.runs++;persist();}
   }
-  RUN.hard=!!run[9];
+  RUN.hard=!!run[9];RUN.rw=rwFrom(vInt(run[10],0,7));
   RUN.fi=vInt(run[2],0,30);RUN.batt=vInt(run[3],0,9);RUN.nf=vInt(run[4],1,30);RUN.ph=vInt(run[5],0,1e6);
   const seed=vInt(run[6],0,4294967295);
   if(!RUN.route||RUN.seed!==seed){RUN.seed=seed;RUN.route=genRoute(RUN.dun,seed);RUN.myVote=-1;RUN.myCur=-1;}
@@ -7401,7 +7524,7 @@ function netApply(st){
     p.vel.set(p.nt.vx,p.nt.vy,p.nt.vz);p.faceT=vNum(a[6],10);
     const f=a[7]|0;p.down=!!(f&1);p.dashT=f&2?.1:0;p.stun=f&4?.1:0;p.inv=f&8?.2:0;p.charging=!!(f&16);p.swingT=f&32?.1:0;p.left=!!(f&64);p.justB=f&128?1:0;
     if(Array.isArray(st.pl)){const pl=st.pl[k];p.maxHp=Math.max(1,Array.isArray(pl)?+pl[4]||1:1);}
-    p.hp=clamp(+a[8]||0,0,p.maxHp);p.dashCd=clamp(+a[9]||0,0,5);p.coins=vInt(a[10],0,1e6);p.downT=vInt(a[11],0,99);
+    p.hp=clamp(+a[8]||0,0,p.maxHp*RES_HEAL);p.dashCd=clamp(+a[9]||0,0,5);p.coins=vInt(a[10],0,1e6);p.downT=vInt(a[11],0,99);
   });
   /* 敵 */
   const seen=new Set();
@@ -7432,7 +7555,7 @@ function netApply(st){
   for(const a of Array.isArray(st.I)?st.I:[]){
     if(!Array.isArray(a)||(a[6]|0)!==NET.seat)continue;const id=a[0]|0,kind=ITK[a[1]|0];if(!kind)continue;seenI.add(id);
     const x=vNum(a[2],99),y=vNum(a[3],99),z=vNum(a[4],99);let it=M.gi.get(id);
-    if(!it){it=dropItem(kind,x,y,z,1,null,null);it.vel.set(0,0,0);it.id=id;M.gi.set(id,it);}
+    if(!it){it=dropItem(kind,x,y,z,1,null,null);it.vel.set(0,0,0);it.id=id;M.gi.set(id,it);if(kind==='pick'&&Array.isArray(a[7])){it.lab=[String(a[7][0]||'').slice(0,12),vInt(a[7][1],0,RAR.length-1)];pickLabel(it);}}
     it.nt={x,y,z};it.life=a[5]?2:99;
   }
   {const bw=st.ms==='bwin',me=bw?M.players.find(p=>p.seat===NET.seat):null;let nf=0; // ボスをたおしたときは、自分の物が自分に飛んでくる
@@ -7495,16 +7618,18 @@ function netGuestMission(dt){
 function guestResult(st){
   if(NET.resRid===RUN.rid)return;NET.resRid=RUN.rid;
   if(M)M.state='done';
-  const R=Array.isArray(st.R)?st.R:[],clear=!!R[0],reached=vInt(R[1],1,30),t=Math.max(0,+R[2]||0);
+  const R=Array.isArray(st.R)?st.R:[],clear=!!R[0],reached=vInt(R[1],1,30),t=Math.max(0,+R[2]||0),bossN=vInt(R[3],0,9);
   RUN.phase='result';RUN.clear=clear;
   const o=RUN.runners[0],prof=o.pi>=0?save.profiles[o.pi]:null;let msgs=[];
   if(prof&&NET.doneRid!==RUN.rid&&localStorage.getItem(KEY+'netrid')!==RUN.rid){
-    msgs=recordRun(prof,RUN.dun.k,clear,reached,t,RUN.hard);NET.doneRid=RUN.rid;try{localStorage.setItem(KEY+'netrid',RUN.rid);}catch(e){}persist();}
-  const rows=[`<tr><td class="pl">${chipS(o.color)} ${esc(o.name)}</td><td class="got">${haulHtml(RUN.haul)}${nbHtml(o)}${msgs.map(m=>`<br><span style="font-weight:800;color:#e0344b">${m}</span>`).join('')}</td></tr>`];
+    msgs=recordRun(prof,RUN.dun.k,clear,reached,t,RUN.hard);
+    o.sc=runScrap(o,clear,bossN,RUN.hard,reached);prof.scrap=(prof.scrap|0)+o.sc;prof.scrapT=(prof.scrapT|0)+o.sc; // v2.3 F5 自分の分のガラクタ（自分のコインから）
+    NET.doneRid=RUN.rid;try{localStorage.setItem(KEY+'netrid',RUN.rid);}catch(e){}persist();}
+  const rows=[`<tr><td class="pl">${chipS(o.color)} ${esc(o.name)}</td><td class="got">${prof?scrapHtml(o.sc|0,prof):''}${haulHtml(RUN.haul)}${nbHtml(o)}${msgs.map(m=>`<br><span style="font-weight:800;color:#e0344b">${m}</span>`).join('')}</td></tr>`];
   for(const m of RUN.mp.length?RUN.mp:(M?M.players:[]))if(m.seat!==NET.seat)rows.push(`<tr><td class="pl">${chipS(m.color)} ${esc(m.name)}</td><td class="got">いっしょにがんばった！</td></tr>`);
   if(!M)show('none');
   $('resTitle').textContent=clear?'ダンジョンクリア！':'力つきた…';$('resTitle').style.color=clear?'#13a57a':'#e0344b';
-  $('resSub').textContent=`${RUN.dun.name}${RUN.hard?'（むずかしい）':''}・とうたつ ${reached}F・タイム ${fmtT(t)}　持ち物はリセットされ、図鑑だけが残ります。次の操作はホストが選びます。`;
+  $('resSub').textContent=`${RUN.dun.name}${RUN.hard?'（むずかしい）':''}・とうたつ ${reached}F・タイム ${fmtT(t)}　持ち物はリセットされ、図鑑とガラクタが残ります。次の操作はホストが選びます。`;
   $('resTable').innerHTML=rows.join('');
   scr='result';setOverlay('result');
 }
