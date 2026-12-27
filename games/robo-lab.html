@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ガラクタ迷宮</title>
-<meta name="claude:search" content="迷路のダンジョンを最大4人で協力して探検する3Dアクション。宝箱や敵からパーツを集め、階の間の整備でボディ・アーム・アクセサリと、ついてきて手伝うペット（犬・鳥・猫・亀・ウサギ・ホタルのロボ）を装備・強化・合成して、ロボをその場で組み上げる。階ごとに鍵さがし・スイッチ起動・番人撃破・全滅などのクリア条件があり、最後に固定ボスのドカボが待つ。階と階の間は、ロボが横向きの道を歩いていき、分かれ道で上か下かを多数決で選ぶ（先は霧で見えず、回復・工房・闇市のマスだけ2つ先まで見える。通常マスは入るまで中身がわからない。強敵の階・宝物庫の階も）。攻撃は突進・ビームソード・ハンマー・ブラスター・ホーミング・ショットガン。パーツの色をそろえるとボーナスや属性攻撃（ほのお・こおり・かみなりなど）、ペットもふくめて4つそろえるとさらに強い属性。持ち物はダンジョンごとにリセットされ、パーツ図鑑はずっと残る。">
+<meta name="claude:search" content="迷路のダンジョンを最大4人で協力して探検する3Dアクション。宝箱や敵からパーツを集め、階の間の整備でボディ・アーム・アクセサリと、ついてきて手伝うペット（犬・鳥・猫・亀・ウサギ・ホタルのロボ）を装備し、工房のマスで強化・合成して、ロボをその場で組み上げる。階ごとに鍵さがし・スイッチ起動・番人撃破・全滅などのクリア条件があり、最後に固定ボスのドカボが待つ。階と階の間は、ロボが横向きの道を歩いていき、分かれ道で上か下かを多数決で選ぶ（先は霧で見えず、回復・工房・闇市のマスだけ2つ先まで見える。通常マスは入るまで中身がわからない。強敵の階・宝物庫の階も）。攻撃は突進・ビームソード・ハンマー・ブラスター・ホーミング・ショットガン。パーツの色をそろえるとボーナスや属性攻撃（ほのお・こおり・かみなりなど）、ペットもふくめて4つそろえるとさらに強い属性。持ち物はダンジョンごとにリセットされ、パーツ図鑑はずっと残る。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1d1b2e;--panel:#fffdf7;--soft:#f1ebdf;--line:#e6dccb;--accent:#ff4d8d;--sub:#6a6478}
@@ -145,14 +145,47 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .pacts .bsum{flex:1 1 100%;margin:0}
 .pacts .pnm{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--sub);margin:-4px 0 -2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pacts .pnm .up{color:#13a57a}.pacts .pnm .down{color:#e0344b}
-#scrShop .btools{margin:6px 0 0}
+/* v2.5 C 整備：ゲームのメニューのようなポップアップ（試し見のカードと同じ、半透明・角丸・光るカーソル）。3D のロボの上の左に出る */
+#scrShop.side{width:min(400px,calc(100% - 32px));bottom:auto;max-height:calc(100% - 32px);padding:12px 16px 14px;border-radius:20px;background:rgba(255,248,236,.88);border:3px solid #ffd7a8;box-shadow:0 8px 0 rgba(29,27,46,.16),0 0 26px rgba(255,160,80,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);scroll-padding-bottom:110px}
+#scrShop .titlebar h1{font-size:24px}
+#scrShop .phead b{font-size:19px}
+#scrShop .info,#scrShop .setbox{background:rgba(255,255,255,.72);border-color:#f3dcc0}
+#scrShop .prow{background:rgba(241,235,223,.85)}#scrShop .prow.sel{background:#fff}
+#scrShop .acts{bottom:-14px;margin:10px -16px -14px;padding:10px 16px 12px;background:rgba(255,248,236,.97);border-top-color:#ffd7a8;border-radius:0 0 17px 17px}
+#scrShop .acts.none{display:none}
+#scrShop button:focus-visible,.nav #scrShop button:focus{outline:none;box-shadow:0 0 0 3px #ff8a3d,0 0 16px 3px rgba(255,138,61,.75)}
+.menub{min-height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(29,27,46,.08);font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+.pmenu{display:grid;gap:8px;margin:10px 0 2px}
+.pmi{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:58px;padding:6px 14px 6px 40px;border:2px solid rgba(255,183,120,.7);border-radius:14px;background:rgba(255,255,255,.74);cursor:pointer;text-align:left;line-height:1.2;transition:box-shadow .15s,background .15s}
+.pmi b{font-size:21px;font-weight:800}
+.pmi small{font-size:12px;color:var(--sub);font-weight:500}
+.pmi::before{content:'▶';position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#ff8a3d;font-size:15px;opacity:0}
+.pmi:hover:not(:disabled),.pmi:focus{border-color:#ff8a3d;background:#fff;box-shadow:0 0 0 3px rgba(255,138,61,.35),0 0 18px 4px rgba(255,138,61,.55)!important;outline:none}
+.pmi:hover:not(:disabled)::before,.pmi:focus::before{opacity:1;animation:miblink .7s ease-in-out infinite alternate}
+@keyframes miblink{to{opacity:.3}}
+.pmi:disabled{opacity:.5;cursor:default}
+.pmi.go{background:rgba(29,27,46,.92);border-color:#1d1b2e;color:#fff}.pmi.go small{color:#dcd6ea}.pmi.go::before{color:#ffd27a}
+.pmi.go:hover:not(:disabled),.pmi.go:focus{background:#1d1b2e}
+.pmi.go.on{background:rgba(255,255,255,.74);border-color:#2ed39a;color:var(--ink)}.pmi.go.on small{color:var(--sub)}
+.crumb{display:flex;align-items:center;gap:8px;margin:8px 0 2px}
+.crumb b{font-size:18px}
+.crumb .menub{background:rgba(29,27,46,.85);color:#fff}
+.slotbar{display:flex;align-items:stretch;gap:4px;margin:6px 0}
+.slotbar .tabs{flex:1;margin:0;flex-wrap:nowrap;gap:4px}
+.slotbar .tabs .btn{padding:0 1px;font-size:11.5px;white-space:nowrap;letter-spacing:-1px}
+.slotbar .lr{flex:none;width:26px;min-height:40px;border:0;border-radius:10px;background:rgba(29,27,46,.85);color:#fff;font-weight:800;font-size:12px;line-height:1;cursor:pointer;padding:0}
+.slotbar .lr small{display:block;font-size:9px;font-weight:500;opacity:.85;margin-top:2px}
+.slotbar .bkb{flex:none;min-height:40px;padding:0 8px;font-size:12px;line-height:1.1}
+.labhint{margin:2px 0 4px;padding:4px 10px;border-radius:10px;background:#fff0cc;color:#8a5a00;font-size:12px;font-weight:800}
+.labhint.on{background:#ffe08a;color:#6a4200}
+.lrhint{font-size:11px;color:var(--sub);text-align:center;margin:-2px 0 2px}
 .dcard .abox .n2{display:none}
 /* 試し見のカード：3D のロボの上に出るふきだし */
 .dcard{position:absolute;left:0;top:0;width:292px;pointer-events:none;z-index:3;filter:drop-shadow(0 4px 0 rgba(29,27,46,.16))}
 .dcard.hidden{display:none}
 .dcard .abox{margin:0;background:#fff8ec}
 .dcard::after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-11px;border:11px solid transparent;border-top-color:#ffd7a8;border-bottom:0}
-@media(max-height:620px){.pacts .btn{min-height:40px;font-size:12px}.pacts .btn .cost{font-size:10px}.dcard{width:252px}.dcard .abox{padding:5px 9px}.dcard .abox .note{display:none}#scrShop .parts{max-height:200px}}
+@media(max-height:620px){.pacts .btn{min-height:40px;font-size:12px}.pacts .btn .cost{font-size:10px}.dcard{width:252px}.dcard .abox{padding:5px 9px}.dcard .abox .note{display:none}#scrShop .parts{max-height:170px}.pmi{min-height:48px}.pmi b{font-size:18px}#scrShop .titlebar h1{font-size:20px}#scrShop .mats{margin-top:2px}#scrShop .stats{margin:8px 0;gap:2px 10px}#scrShop[data-mode=root] #statBars{display:none}}
 @media(max-width:720px){.dcard{width:240px}.dcard .abox .note{display:none}}
 @media(max-height:620px){.side.hasacts{scroll-padding-bottom:90px}.acts{padding:8px 20px 12px;margin-top:10px}.acts .big{flex:2 1 auto;order:0;min-height:48px;font-size:17px}.acts .btn{min-height:44px}}
 /* 名前の入力 */
@@ -185,7 +218,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .jmis{padding:10px 12px;border-radius:14px;background:#fff4d6;font-size:14px}
 #goBtn{width:100%;min-height:54px;font-size:19px}
 #goBtn.wait{background:#5a566c}
-.net-guest #resShop,.net-guest #resAgain,.net-guest #giveUp{display:none}
+.net-guest #resShop,.net-guest #resAgain{display:none}
 .bc2{display:flex;height:18px;border-radius:6px;background:#efe9de;overflow:hidden;box-shadow:inset 0 0 0 2px var(--rc)}.bc2 i{flex:1;margin:3px 0}.bc2 i:first-child{margin-left:3px}.bc2 i:last-child{margin-right:3px}
 .rlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;width:100%}.rl{padding:4px 10px;border-radius:999px;background:rgba(255,253,247,.95);font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.12);white-space:nowrap}.rl.ok{color:#13a57a}.rl.t{background:var(--ink);color:#fff}
 .mcard.lock{opacity:.62;cursor:default}
@@ -473,11 +506,16 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   </section>
 
   <section id="scrShop" class="side hasacts hidden" aria-label="整備">
-    <div class="titlebar"><h1 class="s">整備</h1><span class="sub" id="mtFloor" style="font-weight:800;color:#13a57a"></span></div>
+    <div class="titlebar"><h1 class="s">整備</h1><span class="sub" id="mtFloor" style="font-weight:800;color:#13a57a;margin-right:auto"></span><button class="menub" id="shMenu" data-k="shmenu" title="メニュー（Start / Esc）">メニュー</button></div>
     <div class="tabs" id="whoTabs"></div>
     <div class="phead"><span class="chip" id="shChip"></span><div><b id="shName"></b><div class="sub" id="shSub"></div></div><div class="wallet" id="shWallet"></div></div>
     <div class="mats" id="shMats"></div>
-    <div class="tabs" id="modeTabs"></div>
+    <div id="rootMenu" class="pmenu">
+      <button class="pmi" id="miEquip" data-k="mequip" data-act="mode" data-m="parts"><b>装備</b><small></small></button>
+      <button class="pmi" id="miGive" data-k="mgive" data-act="mode" data-m="give"><b>わたす</b><small></small></button>
+      <button class="pmi go" id="readyBtn" data-k="ready"><b>準備OK！</b><small>Enter</small></button>
+    </div>
+    <div id="modeTabs"></div>
     <div id="shopBody"></div>
     <div class="nextu" id="shNext"></div>
     <div id="statBars" class="stats"></div>
@@ -485,8 +523,6 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div id="shopActs" class="acts hidden">
       <div id="partActs" class="pacts"></div>
       <div id="readyList" class="rlist"></div>
-      <button class="btn primary big" id="readyBtn" data-k="ready">準備OK！ <small>Enter</small></button>
-      <button class="btn" id="giveUp" data-k="giveup">あきらめる</button>
     </div>
   </section>
 
@@ -498,7 +534,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   </section>
 
   <section id="scrNode" class="side hasacts hidden" aria-label="休けい">
-    <div class="titlebar"><h1 class="s" id="ndTitle"></h1><span class="sub" id="ndFloor" style="font-weight:800;color:#13a57a"></span></div>
+    <div class="titlebar"><h1 class="s" id="ndTitle"></h1><span class="sub" id="ndFloor" style="font-weight:800;color:#13a57a;margin-right:auto"></span><button class="menub" id="ndMenu" data-k="ndmenu" title="メニュー（Start / Esc）">メニュー</button></div>
     <div class="nodebig" id="ndIc"></div>
     <p class="lead" id="ndMsg" style="text-align:center;font-weight:800"></p>
     <p class="note" id="ndDesc"></p>
@@ -507,7 +543,6 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div id="nodeActs" class="acts hidden">
       <div id="ndList" class="rlist"></div>
       <button class="btn primary big" id="nodeReady" data-k="nready">つぎへ <small>Enter</small></button>
-      <button class="btn" id="giveUp2" data-k="giveup2">あきらめる</button>
     </div>
   </section>
 
@@ -583,12 +618,12 @@ const TIPS={
   stairs:'これが下り階段。クリア条件を満たすとシャッターが開くよ',
   open:'シャッターが開いた！ 階段に入ると次の階へ。仲間もいっしょに来るよ',
   down:'ダウンしても、仲間が生きていれば5秒で復帰。みんなダウンしたら予備電池をつかうよ',
-  shop:'整備の時間！ パーツの付けかえ・強化・合成でロボを強くしよう。終わったら「準備OK」',
-  sp:'光っているパーツは特殊合成できる！「合成」で組み合わせてみよう',
+  shop:'整備の時間！「装備」でパーツを付けかえよう（LB / RB で枠を切りかえ）。強化と合成は工房のマスでできるよ。終わったら「準備OK」',
+  sp:'光っているパーツは特殊合成できる！ 工房のマスで「装備」→「合成」から組み合わせてみよう',
   route:'分かれ道！ 上か下か、行きたい道を選ぼう。みんなで遊ぶときは多数決',
   market:'闇市では、自分のコインでパーツや素材が買えるよ',
   kazari:'記念パーツやかざりを手に入れた！「出発キット」と「かざり」のタブを見てみよう',
-  pet:'ペットを手に入れた！ 整備の「ペット」で装備すると、ついてきて手伝ってくれるよ',
+  pet:'ペットを手に入れた！ 整備の「装備」→「ペット」で装備すると、ついてきて手伝ってくれるよ',
   lock:'Q でロックオン。にげながら撃てるよ',
   gHaz:'光る床の上にいると、少しずつダメージ！ ジャンプ中は平気。敵をふっとばして乗せるのもあり',
   gCov:'低い壁は敵の弾をふせぐよ。木の箱の壁は、攻撃するとこわせる',
@@ -1122,7 +1157,7 @@ const CLEARS={
 const NODES={
   normal:{name:'通常',ic:'？',css:'#b3a28c',ink:'#1d1b2e',ahead:false,desc:'迷路の階。中身は入ってからのお楽しみ'},
   heal:  {name:'回復',ic:'回',css:'#2ed39a',ink:'#fff',ahead:true,T:20,desc:'全員の体力が全回復＋予備電池が1つ増える'},
-  lab:   {name:'工房',ic:'工',css:'#f0b000',ink:'#fff',ahead:true,T:45,desc:'合成1回が無料、強化が半額になる'},
+  lab:   {name:'工房',ic:'工',css:'#f0b000',ink:'#fff',ahead:true,T:60,desc:'強化と合成ができるのはここだけ。合成1回が無料・強化が半額・塗装も'}, // v2.5 J（マルチで全員が強化・合成できるよう 45→60秒）
   shop:  {name:'闇市',ic:'市',css:'#9b5cff',ink:'#fff',ahead:true,T:45,desc:'自分のコインでパーツや素材を買える。高いレアパーツが1つ並ぶ'},
   boss:  {name:'ボス',ic:'ボス',css:'#ff4d5e',ink:'#fff',ahead:true,desc:'固定ボスの部屋。どの道からでも必ず通る'}
 };
@@ -1269,7 +1304,8 @@ const KEYS_HELP=`<span>キーボード左</span><span><kbd>W</kbd><kbd>A</kbd><k
   <span>キーボード右</span><span><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 移動　<kbd>.</kbd> 攻撃　<kbd>,</kbd> ダッシュ　<kbd>/</kbd> ジャンプ　<kbd>M</kbd> ロックオン</span>
   <span>パッド</span><span>スティック 移動　X 攻撃　B ダッシュ　A ジャンプ　RB / LB ロックオン</span>
   <span>ロックオン</span><span>押すと近くの敵をねらう（ボスが先）・もう一度で次の敵・長押しで解除</span>
-  <span>メニュー</span><span><kbd>Enter</kbd> / Start 決定　<kbd>Esc</kbd> もどる・一時停止（パッドは A 決定・B もどる）</span>`;
+  <span>メニュー</span><span><kbd>Enter</kbd> 決定　<kbd>Esc</kbd> もどる・一時停止（パッドは A 決定・B もどる・Start 一時停止）</span>
+  <span>整備</span><span>LB / RB（<kbd>Q</kbd> <kbd>E</kbd>・<kbd>,</kbd> <kbd>.</kbd>）で ボディ・アーム・アクセサリ・ペット を切りかえ</span>`;
 const keys=new Set(),pressed=new Set();
 const typing=e=>{const t=e.target;return t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT');};
 addEventListener('keydown',e=>{
@@ -2631,7 +2667,7 @@ function floater(x,y,z,text,color){
    画面（メニュー）
    ===================================================================== */
 let scr='profiles',overlay=null;
-const ui={kitHov:null,bulk:false,bsel:new Set(),bulkArm:false,hover:-1,createName:'',createColor:0,editIdx:0,delArm:-1,shopMode:'parts',slot:'body',sel:null,sellArm:-1,fuse:[null,null],dun:'mine',joins:[],loadArm:false,mr:0,gaTab:'book',giveTo:null,giveArm:false};
+const ui={kitHov:null,bulk:false,bsel:new Set(),bulkArm:false,hover:-1,createName:'',createColor:0,editIdx:0,delArm:-1,shopMode:'root',slot:'body',sel:null,sellArm:-1,fuse:[null,null],dun:'mine',joins:[],loadArm:false,mr:0,gaTab:'book',giveTo:null,giveArm:false};
 let lastDev='kbA',bigTimer=0,toastTimer=0;
 function toast(t,hold){if(EVON)netEv('t',t);const el=$('toast');el.textContent=t;el.classList.toggle('wrap',String(t).length>52);el.classList.add('on');toastTimer=hold||2;}
 function showBig(text,color,hold,sm){ // sm=小さめの字（2行まで。v2.5 E ミッションの開始）
@@ -2648,11 +2684,12 @@ function show(s){
   $('hudTop').classList.toggle('hidden',!playing);$('hud').classList.toggle('hidden',!playing);$('mmap').classList.toggle('hidden',!playing);
   if(!playing){$('bossBar').classList.add('hidden');$('misBand').classList.add('hidden');app.classList.remove('mband','mboss');}
   ui.delArm=-1;ui.sellArm=-1;ui.giveArm=false;
+  if(overlay==='pause'&&!M)setOverlay(null); // 整備のメニューを開いたまま時間になったとき
   if(!RUN&&tipQ.length+tipT>0){tipQ.length=0;tipT=0;$('hint').classList.remove('on');} // ダンジョンの外では、残ったヒントを片づける
   if(s==='profiles')renderProfiles();
   if(s==='create')renderCreate();
   if(s==='garage'){ui.kitHov=null;ui.resArm=null;renderGarage();}
-  if(s==='shop'){ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;renderShop();}
+  if(s==='shop'){ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;renderShop();if(ui.shopMode==='root')setTimeout(()=>{if(scr==='shop'&&!overlay)shopFocus('#miEquip');},0);}
   if(s==='missions')renderDungeons();
   if(s==='join')renderJoin();
   if(s==='route'){ui.rkey='';ui.rcards='';renderRoute();}
@@ -2806,7 +2843,7 @@ function renderGarage(){
     else h=`<div class="info"><h3>ダンジョンの記録</h3>${DUNS.map(d=>{const r=p.dun[d.k],open=dunOpen(p,d);
       const rh=p.dunh&&p.dunh[d.k];
       return `<p><b>${d.name}</b>（${d.floors}階）：${!open?'まだ入れません（'+d.needText+'）':r?`クリア ${r.n}回・最高 ${r.best}F${r.n?'・最速 '+fmtT(r.t):''}`:'まだ挑戦していません'}${p.hard[d.k]?`<br>　<b>むずかしい</b>：${rh?`クリア ${rh.n}回・最高 ${rh.best}F${rh.n?'・最速 '+fmtT(rh.t):''}`:'まだ挑戦していません'}`:''}</p>`;}).join('')}
-      <p style="margin-top:10px">ダンジョンでは、出発キットのパーツから始まります（はじめはまるボディ・ショートアーム）。宝箱や敵からパーツを集め、階層の間の「整備」で装備・強化・合成してロボを組み上げよう。</p></div>`;
+      <p style="margin-top:10px">ダンジョンでは、出発キットのパーツから始まります（はじめはまるボディ・ショートアーム）。宝箱や敵からパーツを集め、階層の間の「整備」で装備を付けかえ、「工房」のマスで強化・合成してロボを組み上げよう。</p></div>`;
     $('gaBody').innerHTML=h;
   });
 }
@@ -2890,27 +2927,27 @@ function sortedParts(p,slot){
 function partRow(p,it,act,extra,bulk){
   const P=PARTS[it.b],R=RAR[it.r],sp=/\bspg\b/.test(extra||''),eq=isEquipped(p,it),fav=!!it.fav;
   const nm=`${colDot(colOf(it))}${P.name} <span class="badge">${R.name}</span>${P.src==='mem'?' <span class="gtag">記念</span>':''}`;
-  /* まとめて解体：チェックをつけたり外したり（装備中・お気に入りは選べない） */
+  /* まとめて分解：チェックをつけたり外したり（装備中・お気に入りは選べない） */
   if(bulk){const lk=eq||fav,on=!lk&&ui.bsel.has(it.id);
     return `<button class="prow bk ${on?'on':''}" style="--rc:${R.css}" data-k="bk${it.id}" data-act="bsel" data-id="${it.id}" ${lk?'disabled':''} aria-pressed="${on}">
-    <span class="ck">${on?icon('check',{c:'#fff'}):''}</span>${thumbIt(it,{cls:'sm'})}<span class="pn">${nm}<small>Lv${it.lvl}・解体で ${costTxt(sellVal(it))}</small></span>${eq?'<span class="eq">装備中</span>':fav?'<span class="fv">★お気に入り</span>':''}</button>`;}
+    <span class="ck">${on?icon('check',{c:'#fff'}):''}</span>${thumbIt(it,{cls:'sm'})}<span class="pn">${nm}<small>Lv${it.lvl}・分解で ${costTxt(sellVal(it))}</small></span>${eq?'<span class="eq">装備中</span>':fav?'<span class="fv">★お気に入り</span>':''}</button>`;}
   return `<button class="prow ${extra||''}" style="--rc:${R.css}" data-k="${act}${it.id}" data-act="${act}" data-id="${it.id}">${thumbIt(it)}
     <span class="pn">${fav?'<span class="fv" title="お気に入り">★</span> ':''}${nm}${sp?' <span class="spm">合成できる！</span>':''}
 ${evoNext(it)&&evoNext(it).left===1?' <span class="evo">あと1回で進化</span>':''}<small>${PCOL[colOf(it)].name}・Lv${it.lvl}/${capOf(it)}・${itemLine(it)}</small></span>${eq?'<span class="eq">装備中</span>':''}</button>`;
 }
-/* まとめて解体でもらえるもの（コインと素材の合計） */
+/* まとめて分解でもらえるもの（コインと素材の合計） */
 function bulkTotal(L){const t={coins:0,m:{}};for(const it of L){const v=sellVal(it);t.coins+=v.coins;for(const x of MATS)t.m[x.k]=(t.m[x.k]||0)+(v.m[x.k]||0);}return t;}
 const bulkOk=(p,it)=>!!it&&!isEquipped(p,it)&&!it.fav;
 function renderBulk(p){
   for(const id of[...ui.bsel])if(!bulkOk(p,findItem(p,id)))ui.bsel.delete(id);
   const all=SLOTS.flatMap(s=>sortedParts(p,s.k)),sel=all.filter(it=>ui.bsel.has(it.id)),tot=bulkTotal(sel);
   const list=SLOTS.map(s=>{const L=all.filter(it=>slotOf(it)===s.k);return L.length?`<b class="bgh">${s.name}</b>`+L.map(it=>partRow(p,it,'bsel','',true)).join(''):'';}).join('');
-  $('shopBody').innerHTML=`<div class="info bulkh"><h3>${icon('gear')} えらんで解体</h3><p>解体するパーツにチェックをつけよう（クリック／パッドは A）。<b>装備中</b>と<b>★お気に入り</b>は選べません。</p>
+  $('shopBody').innerHTML=`<div class="info bulkh"><h3>${icon('gear')} まとめて分解</h3><p>分解するパーツにチェックをつけよう（クリック／パッドは A）。<b>装備中</b>と<b>★お気に入り</b>は選べません。</p>
     <div class="row bq"><button class="btn" data-k="bqn" data-act="bq" data-m="normal">ノーマルを全部</button><button class="btn" data-k="bqd" data-act="bq" data-m="dup">同じパーツの2こ目以降</button><button class="btn" data-k="bqc" data-act="bq" data-m="clear" ${sel.length?'':'disabled'}>全部はずす</button></div>
     <p class="note" style="margin:4px 0 0">「同じパーツの2こ目以降」：同じ種類・同じ色のパーツは、いちばんよい1こ（装備中・お気に入りがあればそれ）を残して選ぶ</p></div>
     <div class="parts">${list||'<p class="note">パーツがありません。</p>'}</div>`;
   $('partActs').innerHTML=`<p class="bsum ${sel.length?'on':''}">${sel.length?`${sel.length}こ選択中 → ${costTxt(tot)}`:'まだ選んでいません'}</p>
-    <button class="btn ${ui.bulkArm?'danger':'primary'}" data-k="bgo" data-act="bgo" ${sel.length?'':'disabled'}>${ui.bulkArm?`本当に ${sel.length}こ 解体する？`:'まとめて解体'}</button><button class="btn" data-k="bend" data-act="bend">やめる <small>Esc</small></button>`;
+    <button class="btn ${ui.bulkArm?'danger':'primary'}" data-k="bgo" data-act="bgo" ${sel.length?'':'disabled'}>${ui.bulkArm?`本当に ${sel.length}こ 分解する？`:'まとめて分解'}</button><button class="btn" data-k="bend" data-act="bend">やめる <small>B</small></button>`;
 }
 function renderShop(){
   const p=curRunner();if(!p)return;
@@ -2918,18 +2955,29 @@ function renderShop(){
   keepFocus(()=>renderShopInner(p));
   renderMaintActs();
 }
+/* v2.5 C：整備のポップアップ。ui.shopMode = root（最初のメニュー：装備・わたす・準備OK）/ parts（装備）/ fuse（装備→合成。工房だけ）/ give（わたす） */
+const SHOP_TTL={parts:'装備',fuse:'装備 › 合成',give:'わたす'};
 function renderShopInner(p){
+  if(ui.shopMode==='fuse'&&!RUN.lab)ui.shopMode='parts'; // v2.5 J 合成は工房だけ
+  if(ui.shopMode==='give'&&!giveTargets(p).length)ui.shopMode='root';
+  if(!SHOP_TTL[ui.shopMode])ui.shopMode='root';
+  const md=ui.shopMode,root=md==='root',tg=giveTargets(p);
+  $('scrShop').dataset.mode=md;
   const st=statsFor(p);
   $('mtFloor').textContent=RUN.lab?`${RUN.dun.name} ${RUN.fi+1}F 工房`:`${RUN.dun.name} ${RUN.fi+1}F クリア！`;
   document.querySelector('#scrShop h1').textContent=RUN.lab?'工房':'整備';
   $('whoTabs').innerHTML=RUN.runners.length>1?RUN.runners.map((r,i)=>`<button class="btn ${i===ui.mr?'sel':''}" data-k="who${i}" data-act="who" data-i="${i}"><span class="cdot" style="background:${CSS[r.color]}"></span>${esc(r.name)}${r.ready?' ✔':''}</button>`).join(''):'';
   $('shChip').style.background=CSS[p.color];
   $('shName').textContent=p.name;
-  $('shSub').textContent=`戦力 ${st.rating}・パーツ ${p.parts.length}個`;
+  $('shSub').textContent=`戦力 ${st.rating}・装備品 ${p.parts.length}個`;
   $('shWallet').innerHTML=coinTxt(p.coins);
   $('shMats').innerHTML=MATS.map(m=>`<span>${matTxt(m.k,p.mats[m.k]||0)}</span>`).join('');
-  $('shNext').innerHTML=(RUN.lab?`<b style="color:#b07a00">工房：合成1回が無料（のこり ${p.labFree?1:0}回）・強化が半額・塗装ができる！</b><br>`:'')+
-    (anySp(p)?'<b class="spn">★ 特殊合成できる組み合わせがあります！「合成」タブへ</b><br>':'')+`${nextHtml()}・予備電池 ×${RUN.batt}`;
+  $('shNext').innerHTML=(RUN.lab?`<b style="color:#b07a00">工房：強化・合成ができる！ 合成1回が無料（のこり ${p.labFree?1:0}回）・強化が半額・塗装も</b><br>`:'<b style="color:#8a5a00">強化・合成は工房で（分かれ道の「工」のマス）</b><br>')+
+    (anySp(p)?`<b class="spn">★ 特殊合成できる組み合わせがあります！${RUN.lab?'「装備」→「合成」へ':'（合成は工房で）'}</b><br>`:'')+`${nextHtml()}・予備電池 ×${RUN.batt}`;
+  /* 最初のメニュー */
+  $('rootMenu').classList.toggle('hidden',!root);$('shNext').classList.toggle('hidden',!root);
+  {const e=$('miEquip'),h=`<b>装備${RUN.lab&&anySp(p)?' <span class="spm">！</span>':''}</b><small>${RUN.lab?'付けかえ・強化・合成・塗装・分解':'付けかえ・分解（強化・合成は工房で）'}</small>`;if(e.innerHTML!==h)e.innerHTML=h;
+   const g=$('miGive'),gh=`<b>わたす</b><small>${tg.length?'仲間にパーツ・コイン・素材をわたす':'いっしょに遊ぶ仲間がいるときに使える'}</small>`;if(g.innerHTML!==gh)g.innerHTML=gh;g.disabled=!tg.length;}
   /* 試着中の比較 */
   let pv=null,sel=findItem(p,ui.sel);
   if(ui.shopMode==='parts'&&sel&&!isEquipped(p,sel))pv=statsFor(p,{[slotOf(sel)]:sel});
@@ -2948,12 +2996,16 @@ function renderShopInner(p){
   }).join('')+`<b>攻撃</b><span style="grid-column:2/4;font-weight:800">${ARMK[(pv||st).kind].name}${pv&&pv.kind!==st.kind?` <span style="color:#8a6500">（いま ${ARMK[st.kind].name}）</span>`:''}</span>`
     +(()=>{const nm=s=>s.pet?`${PARTS[s.pet.b].name}（${PETK[s.pet.pk].name}）`:'なし',a=nm(pv||st),b=nm(st);return `<b>ペット</b><span style="grid-column:2/4;font-weight:800">${a}${pv&&a!==b?` <span style="color:#8a6500">（いま ${b}）</span>`:''}</span>`;})();
   $('setBox').innerHTML=setBoxHtml(st,pv);
+  $('statBars').classList.toggle('hidden',md==='give'||md==='fuse'||(md==='parts'&&ui.bulk));$('setBox').classList.toggle('hidden',md!=='parts'||ui.bulk);
   ui.cardH='';$('partActs').innerHTML='';
-  const modes=[['parts','パーツ'],['fuse',anySp(p)?'合成 <span class="spm">！</span>':'合成'],['give','わたす']];
-  $('modeTabs').innerHTML=modes.map(([k,n])=>`<button class="btn ${ui.shopMode===k?'sel':''}" data-k="m${k}" data-act="mode" data-m="${k}">${n}</button>`).join('');
-  if(ui.shopMode==='parts')renderPartsTab(p,sel);
-  else if(ui.shopMode==='fuse')renderFuseTab(p);
+  /* 上の見出し（もどる） */
+  const ttl=md==='parts'&&ui.bulk?'装備 › まとめて分解':SHOP_TTL[md]||'';
+  $('modeTabs').innerHTML=root?'':`<div class="crumb"><button class="menub" data-k="mroot" data-act="mroot">◀ もどる <small>B</small></button><b>${ttl}</b></div>`;
+  if(root)$('shopBody').innerHTML='';
+  else if(md==='parts')renderPartsTab(p,sel);
+  else if(md==='fuse')renderFuseTab(p);
   else renderGiveTab(p);
+  $('shopActs').classList.toggle('none',!$('partActs').innerHTML&&!$('readyList').innerHTML);
   const dc=$('demoCard');if(dc.innerHTML!==ui.cardH)dc.innerHTML=ui.cardH;
 }
 /* 試し見のカードを 3D のロボの上へ（整備画面のパーツ一覧で、アームかペットを見ているとき） */
@@ -2970,12 +3022,13 @@ function demoCardTick(){
 }
 function renderPartsTab(p,sel){
   if(ui.bulk){renderBulk(p);return;}
-  const tabs=SLOTS.map(s=>{const it=findItem(p,p.equip[s.k]);return `<button class="btn ${ui.slot===s.k?'sel':''}" data-k="s${s.k}" data-act="slot" data-s="${s.k}">${s.name}<small>${it?PARTS[it.b].name:'なし'}</small></button>`;}).join('');
+  const tabs=slotBar(p,'slot',s=>{const it=findItem(p,p.equip[s.k]);return `${s.name}<small>${it?PARTS[it.b].name:'なし'}</small>`;},ui.slot,
+    `<button class="btn bkb" data-k="bulk" data-act="bulk" ${p.parts.some(it=>bulkOk(p,it))?'':'disabled'} title="まとめて分解">${icon('gear')}分解</button>`);
   const list=sortedParts(p,ui.slot);
   const eqArm=findItem(p,p.equip.arm)||DEFP.arm,dItem=ui.slot==='arm'?(sel&&slotOf(sel)==='arm'?sel:eqArm):null;
   const eqPet=findItem(p,p.equip.pet),pItem=ui.slot==='pet'?(sel&&slotOf(sel)==='pet'?sel:eqPet):null;
   ui.cardH=dItem?armDemoHtml(dItem,eqArm):pItem?petDemoHtml(pItem,eqPet):''; // 射程・範囲・連射は 3D のロボの上のカードに（v2.3）
-  let info='<p>パーツを選ぶと、詳しい性能の比較・強化・分解ができます。強化と合成には、自分のコインと素材を使います。</p>',acts='';
+  let info=RUN.lab?'<p>パーツを選ぶと、詳しい性能の比較・強化・合成・分解ができます。強化と合成には、自分のコインと素材を使います。</p>':'<p>パーツを選ぶと、詳しい性能の比較・付けかえ・分解ができます。強化と合成は工房のマスでできます。</p>',acts='';
   if(sel&&slotOf(sel)===ui.slot){
     const P=PARTS[sel.b],R=RAR[sel.r],eq=isEquipped(p,sel),cap=capOf(sel),c=upCost(sel),sv=sellVal(sel),sc=colOf(sel);
     const canUp=sel.lvl<cap&&p.coins>=c.coins&&hasMats(p,c.m);
@@ -2986,19 +3039,27 @@ function renderPartsTab(p,sel){
     const dl=eq?'':(()=>{const a=statsFor(p),b=statsFor(p,{[slotOf(sel)]:sel}),t=[];for(const r of STATROWS){if(r.k==='wt')continue;const g=s=>r.get?r.get(s):s[r.k],v=g(a),v2=g(b);if(Math.abs(v2-v)>1e-6)t.push(`<span class="${v2>v?'up':'down'}">${r.name}${v2>v?'↑':'↓'}</span>`);}return t.slice(0,4).join(' ');})();
     acts=`<span class="pnm">${P.name}${eq?'（装備中）':''}${dl?'　'+dl:''}</span>
         ${eq?(OPT_SLOT(ui.slot)?`<button class="btn" data-k="unequip" data-act="unequip">はずす</button>`:`<button class="btn" disabled>装備中</button>`):`<button class="btn primary" data-k="equip" data-act="equip">装備する</button>`}
-        <button class="btn" data-k="up" data-act="up" ${canUp?'':'disabled'}>${sel.lvl>=cap?'強化 上限':'強化 Lv'+(sel.lvl+1)}${c.half&&sel.lvl<cap?' <small style="color:#13a57a">半額</small>':''}${evoNext(sel)&&evoNext(sel).left===1?' <span class="evo">あと1回で進化！</span>':''}<br><span class="cost">${sel.lvl>=cap?'合成でレア度を上げると上限アップ':costTxt(c)}</span></button>
+        ${RUN.lab?`<button class="btn" data-k="up" data-act="up" ${canUp?'':'disabled'}>${sel.lvl>=cap?'強化 上限':'強化 Lv'+(sel.lvl+1)}${c.half&&sel.lvl<cap?' <small style="color:#13a57a">半額</small>':''}${evoNext(sel)&&evoNext(sel).left===1?' <span class="evo">あと1回で進化！</span>':''}<br><span class="cost">${sel.lvl>=cap?'合成でレア度を上げると上限アップ':costTxt(c)}</span></button>
+        <button class="btn" data-k="fuseit" data-act="fuseit">合成${hasSp(p,sel)?' <span class="spm">！</span>':''}<br><span class="cost">${p.labFree?'1回無料':'ベースにする'}</span></button>`
+        :`<button class="btn" data-k="up" data-act="up" disabled>強化・合成<br><span class="cost">工房でできる</span></button>`}
         <button class="btn ${ui.sellArm===sel.id?'danger':''}" data-k="sell" data-act="sell" ${eq||lastOfSlot||sel.fav?'disabled':''}>${ui.sellArm===sel.id?'本当に分解？':'分解'}<br><span class="cost">${sel.fav?'お気に入りは分解しない':costTxt(sv)}</span></button>
         <button class="btn ${sel.fav?'favon':''}" data-k="fav" data-act="fav" aria-pressed="${!!sel.fav}">${sel.fav?'★ お気に入り':'☆ お気に入り'}<br><span class="cost">${sel.fav?'押すとはずす':'分解から守る'}</span></button>`;
     info+=(RUN.lab?`<p style="margin-top:8px"><b>塗装</b>（工房だけ）：${costTxt(PAINT_COST)} で色をぬりかえる</p>
       ${sc===GOLD?'<p class="note" style="margin:2px 0">ゴールドのパーツは、ぬりかえられません。</p>':`<div class="row paint">${PCOL.slice(0,NCOL).map((c,i)=>`<button class="pb ${i?'':'none'} ${i===sc?'sel':''}" data-k="pt${i}" data-act="paint" data-i="${i}" style="background:${c.css}" ${i===sc||!hasMats(p,PAINT_COST.m)?'disabled':''} aria-label="${c.name}にぬる" title="${c.name}">${i?'':'無'}</button>`).join('')}</div>`}`:'')
-      +(hasSp(p,sel)?'<p class="spn" style="margin-top:6px">★ このパーツは特殊合成できる相手を持っています！「合成」タブへ</p>':'');
+      +(hasSp(p,sel)?`<p class="spn" style="margin-top:6px">★ このパーツは特殊合成できる相手を持っています！${RUN.lab?'下の「合成」へ':'（合成は工房で）'}</p>`:'');
   }
-  $('shopBody').innerHTML=`<div class="tabs">${tabs}</div>
+  $('shopBody').innerHTML=`${tabs}${labHint()}
     <div class="parts">${list.length?list.map(it=>partRow(p,it,'sel',(it.id===ui.sel?'sel ':'')+(hasSp(p,it)?'spg':''))).join(''):ui.slot==='pet'?'<p class="note">ペットはまだいません。宝箱・闇市・レアドロップで手に入ります。</p>':'<p class="note">この部位のパーツはまだありません。宝箱や敵から手に入ります。</p>'}</div>
-    <div class="btools"><button class="btn" data-k="bulk" data-act="bulk" ${p.parts.some(it=>bulkOk(p,it))?'':'disabled'}>${icon('gear')}えらんで解体</button></div>
     <div class="info">${info}</div>`;
   $('partActs').innerHTML=acts;
 }
+/* v2.5 C：枠の切りかえ（L / R。キーボードは Q / E か , / .）。lab=タブの中身 extra=右に置くボタン */
+const lrKeys=()=>/^pad/.test(lastDev)?['LB','RB']:['Q','E'];
+function slotBar(p,act,lab,cur,extra){
+  const k=lrKeys();
+  return `<div class="slotbar"><button class="lr" data-k="${act}L" data-act="slotlr" data-d="-1" aria-label="前の枠">◀<small>${k[0]}</small></button><div class="tabs">${SLOTS.map(s=>`<button class="btn ${cur===s.k?'sel':''}" data-k="${act==='slot'?'s':'fsl'}${s.k}" data-act="${act}" data-s="${s.k}">${lab(s)}</button>`).join('')}</div><button class="lr" data-k="${act}R" data-act="slotlr" data-d="1" aria-label="次の枠">▶<small>${k[1]}</small></button>${extra||''}</div>`;
+}
+const labHint=()=>RUN.lab?`<p class="labhint on">工房：強化・合成・塗装ができる！（合成1回無料・強化半額）</p>`:'<p class="labhint">強化・合成は工房で（分かれ道の「工」のマス）</p>';
 function renderFuseTab(p){
   const f=ui.fuse.map(id=>findItem(p,id));
   const slot=f[0]?slotOf(f[0]):ui.slot;
@@ -3026,7 +3087,7 @@ function renderFuseTab(p){
 `;
     ui.fuseActs=`<button class="btn primary" data-k="fusego" data-act="fusego" ${ok&&!blk?'':'disabled'}>${plan.sp?'特殊合成する':'合成する'}</button><button class="btn" data-k="fuseclr" data-act="fuseclr">選び直す</button>`;
   }
-  const tabs=f[0]?'':`<div class="tabs">${SLOTS.map(s=>`<button class="btn ${slot===s.k?'sel':''}" data-k="fsl${s.k}" data-act="fslot" data-s="${s.k}">${s.name}${p.parts.some(it=>slotOf(it)===s.k&&hasSp(p,it))?' <span class="spm">！</span>':''}</button>`).join('')}</div>`;
+  const tabs=f[0]?'':slotBar(p,'fslot',s=>`${s.name}${p.parts.some(it=>slotOf(it)===s.k&&hasSp(p,it))?' <span class="spm">！</span>':''}`,slot);
   let list;
   if(f[0]){
     // 素材：同じ合成の相手（同じ枠）＋特殊合成の相手（どの枠でも）。特殊合成の相手は光る
@@ -3051,7 +3112,7 @@ function renderGiveTab(p){
   if(!tg.length){$('shopBody').innerHTML='<div class="info"><p>いっしょに遊んでいる仲間がいないので、わたせる相手がいません。</p></div>';return;}
   if(!tg.some(t=>t.key===ui.giveTo))ui.giveTo=tg[0].key;
   const cur=tg.find(t=>t.key===ui.giveTo);
-  const tabs=tg.map(t=>`<button class="btn ${t.key===ui.giveTo?'sel':''}" data-k="gt${t.key}" data-act="gto" data-g="${t.key}"><span class="cdot" style="background:${CSS[t.color]}"></span>${esc(t.name)}</button>`).join('');
+  const tabs=tg.map(t=>`<button class="btn ${t.key===ui.giveTo?'sel':''}" data-k="gt${t.key}" data-act="gto" data-g="${t.key}"><span class="cdot" style="background:${CSS[t.color]}"></span>${esc(t.name)}</button>`).join('')+(tg.length>1?`</div><p class="lrhint">${lrKeys().join(' / ')} でも相手を切りかえ</p><div>`:'');
   const list=p.parts.filter(it=>!isEquipped(p,it));
   $('shopBody').innerHTML=`<div class="tabs">${tabs}</div>
     <div class="info" style="margin:0 0 8px"><h3>${esc(cur.name)} にわたす</h3><p>わたした物はもどってきません。装備中のパーツはわたせません。</p>
@@ -3086,16 +3147,16 @@ function renderMaintActs(){
   const h=(L.length>1?L.map(m=>`<span class="rl ${m.ready?'ok':''}"><span class="cdot" style="background:${CSS[m.color]}"></span>${esc(m.name)} ${m.ready?'準備OK':'整備中…'}</span>`).join(''):'')
     +(NET.on&&RUN.mt>0?`<span class="rl t">のこり ${Math.ceil(RUN.mt)}秒</span>`:'');
   if($('readyList').innerHTML!==h)$('readyList').innerHTML=h;
-  const rb=$('readyBtn'),t=o&&o.ready?'準備OKを取り消す':`準備OK！ ${L.length>1?'':'つぎへ '}<small>Enter</small>`;
+  const rb=$('readyBtn'),t=o&&o.ready?'<b>準備OKを取り消す</b><small>みんながそろうのを待っています</small>':`<b>準備OK！</b><small>${L.length>1?'みんながそろうと次の道へ':'次の道へ進む'}（Enter）</small>`;
   if(rb.innerHTML!==t)rb.innerHTML=t;
-  rb.classList.toggle('primary',!(o&&o.ready));
-  const gu=$('giveUp');gu.classList.toggle('hidden',NET.g);gu.classList.toggle('danger',ui.giveArm);gu.textContent=ui.giveArm?'本当にあきらめる？':'あきらめる';
+  rb.classList.toggle('on',!!(o&&o.ready));
+  const sa=$('shopActs');if(sa)sa.classList.toggle('none',!$('partActs').innerHTML&&!h);
 }
 function toggleReady(){
   const o=curRunner();if(!o)return;
   o.ready=!o.ready;SFX.click();
-  if(o.ready){const k=RUN.runners.findIndex(r=>!r.ready);if(k>=0){ui.mr=k;ui.sel=RUN.runners[k].equip[ui.slot];}}
-  renderShop();
+  if(o.ready){const k=RUN.runners.findIndex(r=>!r.ready);if(k>=0){ui.mr=k;ui.sel=RUN.runners[k].equip[ui.slot];ui.shopMode='root';ui.bulk=false;ui.fuse=[null,null];}} // 次の人は最初のメニューから
+  renderShop();if(scr==='shop'&&ui.shopMode==='root')shopFocus('#readyBtn');
 }
 /* ---------- ルート選びの画面（ホストもゲストも同じ表示。ゲストは RUN.vote をホストの送信から作る） ----------
    横向きの道を、みんなのロボが歩いていく。分かれ道では「上の道（選べるマスの0番）」と「下の道（1番）」。
@@ -3408,7 +3469,6 @@ function renderNode(){
   const h=(Lr.length>1?Lr.map(m=>`<span class="rl ${m.ready?'ok':''}"><span class="cdot" style="background:${CSS[m.color]}"></span>${esc(m.name)} ${m.ready?'OK':'…'}</span>`).join(''):'')+(nd.T<999?`<span class="rl t">のこり ${Math.max(0,Math.ceil(nd.T))}秒</span>`:'');
   if($('ndList').innerHTML!==h)$('ndList').innerHTML=h;
   const b=$('nodeReady'),t=rd?'取り消す':'つぎへ <small>Enter</small>';if(b.innerHTML!==t)b.innerHTML=t;b.classList.toggle('primary',!rd);
-  const gu=$('giveUp2');gu.classList.toggle('hidden',NET.g);gu.classList.toggle('danger',ui.giveArm);gu.textContent=ui.giveArm?'本当にあきらめる？':'あきらめる';
 }
 function nodeReady(){
   if(!RUN||RUN.phase!=='node')return;
@@ -3421,7 +3481,13 @@ function shopAct(act,el){
   const sel=findItem(p,ui.sel);
   switch(act){
     case 'who':ui.mr=+el.dataset.i;ui.fuse=[null,null];ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;ui.sel=curRunner().equip[ui.slot];SFX.click();popBot();break;
-    case 'mode':ui.shopMode=el.dataset.m;if(ui.shopMode==='fuse')ui.fuse=[null,null];ui.bulk=false;ui.bulkArm=false;break;
+    case 'mode':{const m=el.dataset.m;if(m==='fuse'&&!RUN.lab)break;if(m==='give'&&!giveTargets(p).length)break;
+      ui.shopMode=m;if(m==='fuse')ui.fuse=[null,null];ui.bulk=false;ui.bulkArm=false;
+      if(m==='parts'&&!(sel&&slotOf(sel)===ui.slot))ui.sel=p.equip[ui.slot];SFX.click();renderShop();shopFocusIn();return;}
+    case 'mroot':shopBack(false);return;
+    case 'slotlr':shopLR(+el.dataset.d);return;
+    case 'fuseit':if(!RUN.lab||!sel)break; // v2.5 J：工房で、選んでいるパーツをベースにして合成へ
+      ui.shopMode='fuse';ui.bulk=false;ui.fuse=[p.parts.some(o=>o!==sel&&(fuseOk(sel,o)||recipeFor(sel,o)))?sel.id:null,null];if(!ui.fuse[0])ui.slot=slotOf(sel);SFX.click();renderShop();shopFocusIn();return;
     case 'slot':ui.slot=el.dataset.s;ui.sel=p.equip[ui.slot];ui.sellArm=-1;break;
     case 'sel':ui.sel=+el.dataset.id;ui.sellArm=-1;SFX.click();break;
     case 'equip':if(sel){const before=statsFor(p);p.equip[slotOf(sel)]=sel.id;SFX.join();popBot();const st=statsFor(p);
@@ -3430,14 +3496,14 @@ function shopAct(act,el){
       else if(st.c2&&st.c2!==before.c2&&!st.c3){toast(`${PCOL[st.c2].name}が2つそろった！ ${PCOL[st.c2].two}`);sparkle(PCOL[st.c2].hex);}
       else toast(PARTS[sel.b].name+' を装備した');}break;
     case 'unequip':if(sel&&OPT_SLOT(slotOf(sel))){p.equip[slotOf(sel)]=null;SFX.click();popBot();}break;
-    case 'up':if(sel){const c=upCost(sel);if(sel.lvl<capOf(sel)&&p.coins>=c.coins&&hasMats(p,c.m)){p.coins-=c.coins;payMats(p,c.m);sel.spent+=c.coins;sel.lvl++;
+    case 'up':if(sel&&RUN.lab){const c=upCost(sel);if(sel.lvl<capOf(sel)&&p.coins>=c.coins&&hasMats(p,c.m)){p.coins-=c.coins;payMats(p,c.m);sel.spent+=c.coins;sel.lvl++;
       const ei=EVO_LV.indexOf(sel.lvl),ev=hasEvo(sel)&&ei>=0?evoOf(sel.b)[ei]:null;
       if(ev){SFX.fuse();sparkle(0x2ed39a);popBot();toast(`進化！ ${PARTS[sel.b].name}：${ev.t}`,3);}
       else{SFX.up();sparkle(0xffc531);toast(`${PARTS[sel.b].name} を Lv${sel.lvl} に強化！`);}}}break;
     case 'fav':if(sel){if(sel.fav)delete sel.fav;else sel.fav=1;ui.sellArm=-1;SFX.click();toast(sel.fav?`${PARTS[sel.b].name} をお気に入りにした（分解から守る）`:`${PARTS[sel.b].name} のお気に入りをはずした`);}break;
-    /* まとめて解体 */
-    case 'bulk':ui.bulk=true;ui.bsel.clear();ui.bulkArm=false;ui.sellArm=-1;SFX.click();break;
-    case 'bend':ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;SFX.click();break;
+    /* まとめて分解 */
+    case 'bulk':ui.bulk=true;ui.bsel.clear();ui.bulkArm=false;ui.sellArm=-1;SFX.click();renderShop();shopFocusIn();return;
+    case 'bend':ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;SFX.click();renderShop();shopFocusIn();return;
     case 'bsel':{const it=findItem(p,+el.dataset.id);if(bulkOk(p,it)){if(ui.bsel.has(it.id))ui.bsel.delete(it.id);else ui.bsel.add(it.id);SFX.click();}ui.bulkArm=false;break;}
     case 'bq':{const m=el.dataset.m;ui.bulkArm=false;SFX.click();
       if(m==='clear')ui.bsel.clear();
@@ -3449,7 +3515,7 @@ function shopAct(act,el){
       if(!ui.bulkArm){ui.bulkArm=true;SFX.click();break;}
       const t=bulkTotal(L),ids=new Set(L.map(it=>it.id));p.coins+=t.coins;payMats(p,t.m,-1);p.parts=p.parts.filter(x=>!ids.has(x.id));
       if(ids.has(ui.sel))ui.sel=p.equip[ui.slot];ui.fuse=ui.fuse.map(id=>ids.has(id)?null:id);
-      ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;SFX.coin();sparkle(0xffc531);toast(`${L.length}こ まとめて解体！ コイン ${t.coins} と素材になった`,2.6);break;}
+      ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;SFX.coin();sparkle(0xffc531);toast(`${L.length}こ まとめて分解！ コイン ${t.coins} と素材になった`,2.6);break;}
     case 'sell':if(sel&&!isEquipped(p,sel)&&!sel.fav){
       if(ui.sellArm!==sel.id){ui.sellArm=sel.id;break;}
       const v=sellVal(sel);p.coins+=v.coins;payMats(p,v.m,-1);p.parts=p.parts.filter(x=>x!==sel);ui.sel=p.equip[ui.slot];ui.sellArm=-1;SFX.coin();toast('分解してコインと素材になった');
@@ -3468,7 +3534,39 @@ function shopAct(act,el){
   }
   renderShop();
 }
+/* v2.5 C：L / R で枠（わたすでは相手）を切りかえ */
+function shopLR(d){
+  const p=curRunner();if(!p||scr!=='shop'||overlay)return;
+  const md=ui.shopMode;
+  if((md==='parts'&&!ui.bulk)||(md==='fuse'&&!ui.fuse[0])){
+    const i=Math.max(0,SLOTS.findIndex(s=>s.k===ui.slot)),k=SLOTS[(i+d+SLOTS.length)%SLOTS.length].k;
+    ui.slot=k;if(md==='parts'){ui.sel=p.equip[k];ui.sellArm=-1;}
+  }else if(md==='give'){const tg=giveTargets(p);if(tg.length<2)return;const i=Math.max(0,tg.findIndex(t=>t.key===ui.giveTo));ui.giveTo=tg[(i+d+tg.length)%tg.length].key;}
+  else return;
+  SFX.click();renderShop();
+  const a=document.activeElement;if(!a||!a.offsetParent||!$('scrShop').contains(a)||a.closest('.parts'))shopFocusIn();
+}
+/* もどる：合成→装備、まとめて分解→装備、装備・わたす→最初のメニュー */
+function shopBack(esc){
+  if(ui.bulk){ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;renderShop();shopFocusIn();return true;}
+  if(ui.shopMode==='fuse'){ui.shopMode='parts';ui.fuse=[null,null];renderShop();shopFocusIn();return true;}
+  if(ui.shopMode!=='root'){const m=ui.shopMode;ui.shopMode='root';SFX.click();renderShop();shopFocus(m==='give'?'#miGive':'#miEquip');return true;}
+  if(esc)pause(true);
+  return false;
+}
+/* キー・パッドで操作しているときだけ、カーソルを合わせる */
+function shopFocus(q){if(!app.classList.contains('nav'))return;const n=typeof q==='string'?document.querySelector(q):q;if(n&&n.offsetParent&&!n.disabled){n.focus();n.scrollIntoView({block:'nearest'});}}
+function shopFocusIn(){
+  const md=ui.shopMode;
+  if(md==='root'){shopFocus('#miEquip');return;}
+  const B='#shopBody ';
+  const n=md==='parts'?document.querySelector(B+'.prow.sel')||document.querySelector(B+'.prow:not([disabled])')||document.querySelector(B+'.slotbar .btn.sel'):
+    md==='give'?document.querySelector(B+'.info button:not([disabled])')||document.querySelector(B+'button:not([disabled])'):
+    document.querySelector(B+'.prow:not([disabled])')||document.querySelector(B+'button:not([disabled])');
+  shopFocus(n);
+}
 function doFuse(p){
+  if(!RUN||!RUN.lab)return; // v2.5 J：合成（特殊・上級もふくむ）は工房だけ
   const f=ui.fuse.map(id=>findItem(p,id));if(!f[0]||!f[1])return;
   const plan=fusePlan(p,f[0],f[1])||specialPlan(p,f[0],f[1]);
   if(!plan||matBlock(p,f[0],f[1])||p.coins<plan.cost.coins||!hasMats(p,plan.cost.m))return;
@@ -3659,8 +3757,7 @@ function onClick(e){
     case 'resShop':if(NET.g)return;leaveResult(false);return;
     case 'resAgain':if(NET.g)return;leaveResult(true);return;
     case 'readyBtn':toggleReady();return;
-    case 'giveUp':if(NET.g)return;if(!ui.giveArm){ui.giveArm=true;renderMaintActs();return;}ui.giveArm=false;giveUpRun();return;
-    case 'giveUp2':if(NET.g)return;if(!ui.giveArm){ui.giveArm=true;renderNode();return;}ui.giveArm=false;giveUpRun();return;
+    case 'shMenu':case 'ndMenu':pause(true);return;
     case 'nodeReady':nodeReady();return;
   }
   if(!act)return;
@@ -3720,7 +3817,7 @@ function navMove(dx,dy){
   const els=roots.flatMap(r=>[...r.querySelectorAll('button:not([disabled])')]).filter(el=>el.offsetParent);
   if(!els.length)return;
   const cur=document.activeElement;
-  if(!els.includes(cur)){els[0].focus();return;}
+  if(!els.includes(cur)){if(scr==='shop'&&!overlay){shopFocusIn();if(els.includes(document.activeElement))return;}els[0].focus();return;} // 整備：最初はメニューの先頭（装備）か、選んでいるパーツ
   const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   let best=null,bs=1e9;
   for(const el of els){if(el===cur)continue;const q=el.getBoundingClientRect(),vx=q.left+q.width/2-cx,vy=q.top+q.height/2-cy;
@@ -3739,7 +3836,7 @@ function primary(){
   else if(scr==='shop')toggleReady();
   else if(scr==='node')nodeReady();
 }
-function back(){
+function back(esc){
   if(overlay==='save'){setOverlay(null);return;}
   if(overlay==='pause'){pause(false);return;}
   if(overlay==='result'){$('resShop').click();return;}
@@ -3749,8 +3846,8 @@ function back(){
   else if(scr==='garage')show('profiles');
   else if(scr==='missions')show('garage');
   else if(scr==='join')show('missions');
-  else if(scr==='shop'&&ui.bulk){ui.bulk=false;ui.bsel.clear();ui.bulkArm=false;renderShop();}
-  else if(scr==='shop'&&ui.shopMode!=='parts'){ui.shopMode='parts';renderShop();}
+  else if(scr==='shop')shopBack(esc);
+  else if(scr==='node'&&esc)pause(true);
 }
 function menuFrame(){
   const enter=pressed.has('Enter')||pressed.has('NumpadEnter'),escK=pressed.has('Escape');
@@ -3761,6 +3858,12 @@ function menuFrame(){
   if(scr==='join'&&!overlay){joinFrame(start,escK);return;}
   if(scr==='route'&&!overlay){if((escK||padStart>=0)&&!NET.g)suspendRun();routeFrame();return;}
   if(overlay==='pause'&&(escK||padStart>=0)){pause(false);return;}
+  if((scr==='shop'||scr==='node')&&!overlay&&padStart>=0){pause(true);return;} // v2.5 C：整備・休けいでも Start でメニュー（あきらめるはここ）
+  if(scr==='shop'&&!overlay){ // v2.5 C：L / R（LB / RB・Q / E・, / .）で枠の切りかえ
+    let d=0;if(pressed.has('KeyQ')||pressed.has('Comma'))d=-1;if(pressed.has('KeyE')||pressed.has('Period'))d=1;
+    for(let i=0;i<4;i++){if(padEdge(i,[4])){d=-1;lastDev='pad'+i;}if(padEdge(i,[5])){d=1;lastDev='pad'+i;}}
+    if(d){app.classList.add('nav');shopLR(d);}
+  }
   const ae=document.activeElement;
   if(ae&&ae.tagName==='TEXTAREA'){if(escK){ae.blur();}return;}
   let dx=0,dy=0,ok=false,bk=escK;
@@ -3772,11 +3875,12 @@ function menuFrame(){
     if(padEdge(i,[1])){bk=true;lastDev='pad'+i;}
   }
   if(dx||dy)navMove(dx,dy);
+  if(bk&&scr==='shop'&&!overlay)app.classList.add('nav'); // v2.5 C：もどったときもカーソルを出す
   const f=focusedBtn();
   if(ok){app.classList.add('nav');if(f)f.click();else navMove(0,1);}
   else if(enter&&f)f.click();
   else if(start)primary();
-  else if(bk)back();
+  else if(bk)back(escK&&!ok);
 }
 function joinFrame(start,escK){
   if(NET.on){if(start&&NET.host)startRun();else if(escK)show('missions');return;}
@@ -7550,9 +7654,9 @@ function toMaint(){
   cleanupFloor();
   RUN.phase='maint';RUN.mt=NET.on?90:0;RUN.lab=false;RUN.ph++;
   for(const o of RUN.runners)o.ready=false;
-  ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.giveArm=false;const o=curRunner();ui.sel=o?o.equip.body:null;
+  ui.mr=0;ui.shopMode='root';ui.slot='body';ui.fuse=[null,null];ui.giveArm=false;const o=curRunner();ui.sel=o?o.equip.body:null;
   show('shop');
-  toast(RUN.runners.some(anySp)?'階層クリア！ 特殊合成できる組み合わせがあります！':'階層クリア！ 整備して、準備ができたら「準備OK」',3);
+  toast(RUN.runners.some(anySp)?'階層クリア！ 特殊合成できる組み合わせがあります！（合成は工房で）':'階層クリア！「装備」で付けかえて、準備ができたら「準備OK」',3);
 }
 let maintR=0;
 /* 準備OKの集計（オンラインはゲストの rdy＝いまの区切り番号 RUN.ph） */
@@ -7631,11 +7735,11 @@ function enterNode(id){
   RUN.ph++;
   for(const o of RUN.runners)o.ready=false;
   if(n.t==='lab'){
-    /* 工房：整備画面をそのまま使う（合成1回無料・強化半額） */
+    /* 工房：整備画面をそのまま使う。強化・合成ができるのはここだけ（v2.5 J。合成1回無料・強化半額・塗装） */
     RUN.phase='maint';RUN.lab=true;RUN.mt=NET.on?NODES.lab.T:0;
     for(const o of RUN.runners)o.labFree=1;
-    ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.giveArm=false;const o=curRunner();ui.sel=o?o.equip.body:null;
-    show('shop');SFX.up();toast(`${n.L+1}F 工房：合成1回が無料・強化が半額・塗装ができる！`,3);
+    ui.mr=0;ui.shopMode='root';ui.slot='body';ui.fuse=[null,null];ui.giveArm=false;const o=curRunner();ui.sel=o?o.equip.body:null;
+    show('shop');SFX.up();toast(`${n.L+1}F 工房：強化・合成ができる！ 合成1回が無料・強化が半額・塗装も`,3);
     return;
   }
   RUN.phase='node';RUN.nd={t:n.t,T:NODES[n.t].T||10,msg:''};
@@ -7807,7 +7911,14 @@ function resumeRun(){
   toRoute();
 }
 function pause(on){
-  if(!M)return;
+  if(!M){ // v2.5 C：整備・休けいマスのメニュー（時間は止まらない。あきらめるのはホストだけ）
+    if(!on){if(overlay==='pause')setOverlay(null);return;}
+    if(!RUN||(scr!=='shop'&&scr!=='node')||overlay)return;
+    $('bmap').classList.add('hidden');$('quitBtn').classList.toggle('hidden',!!NET.g);
+    $('psTitle').textContent='メニュー';
+    $('psNote').textContent=NET.g?'あきらめるのはホストだけです。'+(RUN.mt>0||scr==='node'?'時間は止まっていません。':''):(NET.on?'時間は止まっていません。':'')+'あきらめると、ここまでで図鑑に載ったものだけが残ります。';
+    SFX.click();setOverlay('pause');return;
+  }
   const mz=M.lay&&M.lay.rooms.length>1;
   $('bmap').classList.toggle('hidden',!mz);$('quitBtn').classList.toggle('hidden',!!M.g);
   $('psTitle').textContent=M.g?'地図':'一時停止';$('psNote').textContent=M.g?'ゲームは止まっていません（一時停止はホストだけ）。':'あきらめると、ここまでで図鑑に載ったものだけが残ります。';
@@ -8477,8 +8588,8 @@ function netApply(st){
     RUN.mt=Math.max(0,vNum(st.mt,999));
     RUN.mp=parseMp(st.mp);{const m=RUN.mp.find(x=>x.seat===NET.seat);if(m)gMine(m.color);}
     if(RUN.phase!=='maint'||RUN.mph!==RUN.ph){
-      RUN.phase='maint';RUN.mph=RUN.ph;RUN.lab=!!st.lab;const o=RUN.runners[0];o.ready=false;o.labFree=RUN.lab?1:0;ui.mr=0;ui.shopMode='parts';ui.slot='body';ui.fuse=[null,null];ui.sel=o.equip.body;ui.giveArm=false;
-      setOverlay(null);show('shop');toast(RUN.lab?'工房：合成1回が無料・強化が半額・塗装ができる！':anySp(o)?'階層クリア！ 特殊合成できる組み合わせがあります！':'階層クリア！ 整備して「準備OK」を押そう',3);
+      RUN.phase='maint';RUN.mph=RUN.ph;RUN.lab=!!st.lab;const o=RUN.runners[0];o.ready=false;o.labFree=RUN.lab?1:0;ui.mr=0;ui.shopMode='root';ui.slot='body';ui.fuse=[null,null];ui.sel=o.equip.body;ui.giveArm=false;
+      setOverlay(null);show('shop');toast(RUN.lab?'工房：強化・合成ができる！ 合成1回が無料・強化が半額・塗装も':anySp(o)?'階層クリア！ 特殊合成できる組み合わせがあります！（合成は工房で）':'階層クリア！「装備」で付けかえて「準備OK」を押そう',3);
     }
     netEvents(st.E);return;
   }
