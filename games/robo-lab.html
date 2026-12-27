@@ -704,7 +704,16 @@ const ARMOR={front:1.05,back:2.1,f:.15,fa:.45,bk:1.3,top:1.3,turn:1.6};
    k2/k3=1回の数（ふつうの部屋の数に対する倍率） gap=つぎの波までの秒 elite=最後の波にエリートが出る確率（2階から） */
 const AMB={n16:16,k2:.7,k3:.6,gap:1,elite:.5};
 /* ボディの系統 */
-const FAM={light:'軽量',std:'標準',heavy:'重装',hover:'ホバー'};
+const FAM={light:'軽量',std:'標準',heavy:'重装',hover:'ホバー',wheel:'ホイール'};
+/* v2.4 B ホイール系統：走り続けると速くなる（ramp 秒で最大 +max）。止まる・ぶつかると元の速さ。
+   in=走っているとみなすスティックの倒し具合 bonk=壁にぶつかったとみなす速さの残り（これより落ちたら元の速さ）
+   いちばん速いとき（full 以上）に敵にぶつかると、パワー×bump のダメージと吹き飛ばし kb（同じ敵には cd 秒に1回。ボスはひるまず、吹き飛びも小さい＝pushFoe/kbMul）
+   grip=曲がるときの横の力（小さいほどすべる） fric=止まるときの摩擦の倍率 */
+const WHEEL={ramp:2,max:.25,in:.5,bonk:.6,full:.98,bump:.55,kb:9,cd:.6,grip:.5,fric:.7,poise:.5};
+/* v2.4 C 新しいアクセサリ：デコイ（ボスはねらわない）・ピンチ・リフレクター（はね返す弾の数 max・速さ spd）・バリア */
+const DECOY={r:8},PINCH={th:.35},REFL={max:8,spd:18,life:1.3};
+/* v2.4 F：新しいアクセサリとペットは、宝箱と闇市で出やすい（重み ×w） */
+const NEWX={w:2};
 /* アームの攻撃のしかた。m=パワーに対するダメージ倍率 cd=攻撃の間隔（秒） auto=押しっぱなしで連続
    （v2.2 A3：ソード m .46/.46/.8→.42/.42/.72、ハンマー min/max .88/2.2→.8/2、cd .4→.5、ブラスター m .38→.55、ホーミング .29→.33、ショットガン .25→.22） */
 const ARMK={
@@ -738,6 +747,9 @@ const PARTS={
   body_wing: {slot:'body',fam:'hover',name:'スカイウィング',look:'dome',blook:'wing',tier:3,hp:185,spd:1.08,wt:.85,cd:.9,dd:1,air:.45,desc:'翼でふわりと長く浮く。ダッシュの回復も早い。'},
   body_dome: {slot:'body',fam:'std',name:'スタードーム',look:'dome',blook:'twin',tier:4,hp:250,spd:1.12,wt:1.05,cd:.9,dd:1,air:1,desc:'軽さと体力を両立した上級ボディ。'},
   body_fort: {slot:'body',fam:'heavy',name:'フォートレス',look:'tank',blook:'jet',tier:4,hp:340,spd:.92,wt:2,cd:1.2,dd:.8,air:1,desc:'動く要塞。体力がとても多いが遅い。'},
+  /* v2.4 B ホイール系統（ふつうのドロップ。タワーで出やすい＝DROP_FAV）。bump=いちばん速いときの体当たりの強さの倍率 */
+  body_wheel:{slot:'body',fam:'wheel',name:'ホイールボディ',look:'wheel',blook:'wheel',tier:2,hp:135,spd:1.02,wt:1.1,cd:1.05,dd:1,air:1,desc:'大きな車輪1つで走る。走り続けると速くなり（2秒で +25%）、いちばん速いときに敵にぶつかると吹き飛ばす。曲がるときに少しすべる。'},
+  body_turbo:{slot:'body',fam:'wheel',name:'ターボホイール',look:'wheel2',blook:'wheel2',tier:4,hp:235,spd:1.1,wt:1.2,cd:.92,dd:1.05,air:1,bump:1.35,desc:'ターボつきの大きな車輪。走り続けると速くなり、いちばん速いときの体当たりがとても強い。'},
   arm_std:   {slot:'arm',kind:'ram',name:'ショートアーム',look:'nub',tier:1,pow:10,kb:1,desc:'小さな腕。体当たりの基本。'},
   arm_glove: {slot:'arm',kind:'ram',name:'パンチグローブ',look:'glove',tier:2,pow:14,kb:1.35,desc:'よく吹き飛ばすグローブ。'},
   arm_drill: {slot:'arm',kind:'ram',name:'ドリルアーム',look:'drill',tier:3,pow:21,kb:1,desc:'貫く一撃。威力が高い。'},
@@ -767,6 +779,11 @@ const PARTS={
   acc_repair:{slot:'acc',name:'リペアキット',look:'repair',tier:2,fx:'repair',desc:'少しずつ体力が回復する。'},
   acc_spike: {slot:'acc',name:'トゲトゲリング',look:'spike',tier:3,fx:'spike',desc:'ふれた敵にダメージを与える。'},
   acc_shock: {slot:'acc',name:'ショックコア',look:'shock',tier:4,fx:'shock',desc:'ジャンプの着地で衝撃波が出る。'},
+  /* v2.4 C 新しいアクセサリ（nx=宝箱・闇市で出やすい＝NEWX） */
+  acc_holo:  {slot:'acc',name:'ホログラムデコイ',look:'holo',tier:2,fx:'decoy',nx:1,desc:'ダッシュした場所に、自分の分身が2秒間残る。近くの敵は分身をねらう（ボスはだまされない）。'},
+  acc_pinch: {slot:'acc',name:'ピンチエンジン',look:'pinch',tier:2,fx:'pinch',nx:1,desc:'体力が35%以下のあいだ、攻撃 +30%・スピード +10%。'},
+  acc_refl:  {slot:'acc',name:'リフレクター',look:'refl',tier:3,fx:'refl',nx:1,desc:'ジャスト回避したとき、まわりの敵の弾をはね返す。'},
+  acc_barrier:{slot:'acc',name:'バリアジェネレーター',look:'barrier',tier:4,fx:'barrier',nx:1,desc:'敵を5体たおすごとに、1回だけダメージを防ぐバリアがつく（1つまで）。'},
   /* ペット（4つ目の枠）：攻撃を受けない小さなロボ。pk=手伝いのしかた（PETK） pc=PETK の値の上書き。
      敵がふつうに落とすパーツには出ない（宝箱・闇市・レアドロップ・特殊合成で手に入る） */
   pet_dog:   {slot:'pet',pk:'bite',name:'ワンボ',look:'dog',tier:1,desc:'犬のペットロボ。近くの敵にかみつく。'},
@@ -775,6 +792,9 @@ const PARTS={
   pet_cat:   {slot:'pet',pk:'claw',name:'ニャンボ',look:'cat',tier:2,desc:'猫のペットロボ。ひっかいて、敵をしびれさせる。'},
   pet_turtle:{slot:'pet',pk:'heal',name:'カメボ',look:'turtle',tier:2,desc:'亀のペットロボ。ときどき、近くの仲間の体力を回復する。'},
   pet_fly:   {slot:'pet',pk:'glow',name:'ホタボ',look:'firefly',tier:2,desc:'ホタルのペットロボ。近くの宝箱とレアドロップを光らせて、地図にも出す。'},
+  /* v2.4 D 新しいペット（nx=宝箱・闇市で出やすい） */
+  pet_mouse: {slot:'pet',pk:'fetch',name:'ネズボ',look:'mouse',tier:1,nx:1,desc:'ネズミのペットロボ。部屋に落ちているコインや素材を拾ってきてくれる。ボスの部屋では、ボスが落としたものも拾う。'},
+  pet_bee:   {slot:'pet',pk:'sting',name:'ハチボ',look:'bee',tier:2,nx:1,desc:'ハチのペットロボ。敵を刺して弱らせる（受けるダメージが増える。ボスには短く効く）。'},
   /* ---- ここから下は、ふつうのドロップでは出ないパーツ ----
      src: fuse=特殊合成でしか作れない（fr=できあがりのレア度） rare=敵のレアドロップ限定（foe=落とす敵） chest=宝箱限定
      q=アクセサリの効果の倍率  ak.pierce=突進が敵をつらぬく（止まらない） */
@@ -830,7 +850,11 @@ const PETK={
   heal:{name:'かいふく',desc:'ときどき、近くの仲間（自分もふくむ）の体力を回復する',t:7,h:.03,r:6.5},
   luck:{name:'ラッキー',desc:'いつも、自分のドロップ率がアップ（パーツ・レアドロップ・素材）',part:.3,rare:.3,mat:.15,coin:0},
   glow:{name:'ひかり',desc:'近くの宝箱とレアドロップを光らせて、地図にも出す',r:24,rare:0},
-  core:{name:'3つの形',desc:'8秒ごとに こうげき → かいふく → ドロップアップ と形を切りかえる',ft:8,n:1,h:1,rare:0}
+  core:{name:'3つの形',desc:'8秒ごとに こうげき → かいふく → ドロップアップ と形を切りかえる',ft:8,n:1,h:1,rare:0},
+  /* v2.4 D fetch（ネズボ）：r=拾いに行く距離（自分のロボから・同じ部屋） n=1回に拾う数 parts=パーツ・レアドロップ・報酬の箱も
+     sting（ハチボ）：wk=弱らせる秒（ふつうの敵） wkB=ボスの秒（ボスは bossCd 秒に1回だけ） aoe=まわりも弱らせる半径。弱りは毒の「弱り」と同じ（weakMul） */
+  fetch:{name:'おつかい',desc:'部屋に落ちているコインや素材を拾ってきてくれる（ボスの部屋では、ボスが落としたものも）',t:1.6,r:10,n:1,parts:0},
+  sting:{name:'どく針',desc:'敵を刺して弱らせる（受けるダメージが増える。ボスには短く効く）',t:2.2,d:1.8,r:7.5,n:1,wk:3,wkB:1.2,bossCd:4}
 };
 /* ミニコアの形（こうげき：PETK.shot と同じ動き／かいふく：PETK.heal と同じ動き／ドロップ：PETK.luck と同じ） */
 const CORE_F=[{k:'atk',name:'こうげき',col:0xff6a7a,t:1.2,d:3.2,r:11,spd:16},{k:'heal',name:'かいふく',col:0x5fdc7a,t:3.5,h:.025,r:6.5},{k:'drop',name:'ドロップアップ',col:0xffd24a,part:.5,rare:.5,mat:.3,coin:.15}];
@@ -843,7 +867,9 @@ const PEVO={
   heal:[{t:'回復量 +30%',h:1.3},{t:'回復の間隔が短くなる',cd:.75},{t:'体力が少ない仲間は2倍回復',low:1},{t:'回復量がさらに +30%',h:1.3}],
   luck:[{t:'素材がもっと落ちる',mat:.2},{t:'コイン +15%',coin:.15},{t:'レアドロップがさらに出やすい',rare:.4},{t:'パーツがさらに出やすい',part:.3}],
   glow:[{t:'光らせる範囲が広い',r:1.5},{t:'地図に鍵とスイッチも出る',keys:1},{t:'階の宝箱がぜんぶ地図に出る・レアドロップ +20%',all:1,rare:.2},{t:'範囲がさらに広い',r:1.3}],
-  core:[{t:'こうげきの形：弾が3発',n:1},{t:'かいふくの形：回復量 +40%',h:1.4},{t:'ドロップの形：レアドロップがさらに出やすい',rare:.4},{t:'形の切りかえが速くなる',ft:.75}]
+  core:[{t:'こうげきの形：弾が3発',n:1},{t:'かいふくの形：回復量 +40%',h:1.4},{t:'ドロップの形：レアドロップがさらに出やすい',rare:.4},{t:'形の切りかえが速くなる',ft:.75}],
+  fetch:[{t:'拾いに行く間隔が短くなる',cd:.7},{t:'パーツとレアドロップも拾ってくる',parts:1},{t:'一度に2つ拾ってくる',n:1},{t:'拾いに行ける範囲が広い',r:1.4}],
+  sting:[{t:'弱らせる時間 +40%',wk:1.4},{t:'刺す間隔が短くなる',cd:.75},{t:'まわりの敵もまとめて弱らせる',aoe:2.6},{t:'2回つづけて刺す',n:1}]
 };
 /* ペットのレアドロップ（敵1体・1人ごと。番人・強敵は guard）。落ちるのはレアの、ふつうのペット */
 const PET_RARE={p:.006,guard:.06};
@@ -892,7 +918,7 @@ const rRange=b=>{const P=PARTS[b];return P.src==='mem'?[0,RAR.length-1]:P.src===
 /* 図鑑の登録数でもらえるもの：設計図（BP_MS の数に届くたび）とスターターキット */
 const BP_MS=[8,20,35,55,80,110];
 /* ロボの胴体ごとの寸法（bw=横幅 fz=顔の前後位置 top=頭の高さ） */
-const LOOK={round:{bw:.7,fz:.5,top:.7},egg:{bw:.6,fz:.42,top:.82},box:{bw:.6,fz:.5,top:.56},tank:{bw:.84,fz:.68,top:.62},dome:{bw:.68,fz:.52,top:.76},golem:{bw:.64,fz:.54,top:.6}};
+const LOOK={wheel:{bw:.58,fz:.46,top:.82},wheel2:{bw:.58,fz:.5,top:.88},round:{bw:.7,fz:.5,top:.7},egg:{bw:.6,fz:.42,top:.82},box:{bw:.6,fz:.5,top:.56},tank:{bw:.84,fz:.68,top:.62},dome:{bw:.68,fz:.52,top:.76},golem:{bw:.64,fz:.54,top:.6}};
 /* 敵：hp/dmgは1Fの値。階層ごとに倍率がかかる */
 /* 改の体の色（光るラインは buildBoss） */
 const KAI_COL={crab:0x1e4a7a,bull:0x3a2f4a};
@@ -1476,6 +1502,7 @@ function petConf(b,lvl){
   const P=PARTS[b]&&PARTS[b].slot==='pet'?PARTS[b]:PARTS.pet_dog,A=Object.assign({pk:P.pk,low:0,aoe:0,pierce:0,keys:0,all:0},PETK[P.pk],P.pc||{});
   for(const ev of evoOf(b).slice(0,evoCount(lvl)))for(const k in ev){const v=ev[k];if(k==='t')continue;
     if(k==='cd'||k==='stun'||k==='h'||k==='r'||k==='ft')A[k==='cd'?'t':k]=(A[k==='cd'?'t':k]||1)*v;
+    else if(k==='wk'){A.wk=(A.wk||1)*v;A.wkB=(A.wkB||1)*v;} // ハチボ：ボスの弱りも同じだけのびる
     else if(k==='n'||k==='part'||k==='rare'||k==='mat'||k==='coin')A[k]=(A[k]||0)+v;
     else A[k]=Math.max(A[k]||0,v);}
   return A;
@@ -1503,7 +1530,7 @@ function armScore(A){
 }
 function partStats(it){
   const P=PARTS[it.b],Q=quality(it),o={};
-  if(P.slot==='body'){o.hp=Math.round(P.hp*Q);o.wt=P.wt;o.spd=P.spd*(1+(Q-1)*.1);o.cd=P.cd/(1+(Q-1)*.15);o.dd=P.dd;o.air=P.air;o.lava=P.lava|0;}
+  if(P.slot==='body'){o.hp=Math.round(P.hp*Q);o.wt=P.wt;o.spd=P.spd*(1+(Q-1)*.1);o.cd=P.cd/(1+(Q-1)*.15);o.dd=P.dd;o.air=P.air;o.lava=P.lava|0;o.fam=P.fam;o.bump=P.bump||1;}
   if(P.slot==='arm'){o.pow=Math.round(P.pow*Q*10)/10;o.kb=P.kb;o.kind=P.kind;}
   if(P.slot==='acc'){o.fx=P.fx;o.v=Q*(P.q||1);}
   if(P.slot==='pet'){o.pk=P.pk;o.pv=Q;}
@@ -1517,6 +1544,11 @@ function fxVal(fx,v){
     case 'repair':return {regen:.006*v};
     case 'spike':return {mul:.22*v};
     case 'shock':return {mul:.5*v,rad:2.4+.3*v};
+    /* v2.4 C：デコイ t=分身の秒 ／ ピンチ atk・spd=攻撃・スピードの増え方 ／ リフレクター r=はね返す範囲 mul=はね返した弾の倍率 ／ バリア n=何体たおすごとか */
+    case 'decoy':return {t:Math.min(3.5,1.6+.4*v),r:DECOY.r};
+    case 'pinch':return {th:PINCH.th,atk:Math.min(.6,.22+.08*v),spd:.1};
+    case 'refl':return {r:Math.min(7,4+v),mul:Math.min(1.4,.4+.2*v)};
+    case 'barrier':return {n:clamp(Math.round(6-v),3,5)};
   }
   return {};
 }
@@ -1529,13 +1561,18 @@ function fxText(fx,v){
     case 'repair':return `毎秒 体力の ${(f.regen*100).toFixed(1)}% 回復`;
     case 'spike':return `ふれた敵に パワーの ${Math.round(f.mul*100)}%`;
     case 'shock':return `着地衝撃波 パワーの ${Math.round(f.mul*100)}%・半径${f.rad.toFixed(1)}m`;
+    case 'decoy':return `ダッシュで分身 ${f.t.toFixed(1)}秒・まわり${f.r}mの敵をひきつける`;
+    case 'pinch':return `体力 ${Math.round(f.th*100)}%以下で 攻撃 +${Math.round(f.atk*100)}%・スピード +${Math.round(f.spd*100)}%`;
+    case 'refl':return `ジャスト回避で ${f.r.toFixed(1)}m の弾をはね返す（パワーの ${Math.round(f.mul*100)}%）`;
+    case 'barrier':return `敵を ${f.n}体たおすごとに バリア（1回防ぐ・1つまで）`;
   }
   return '';
 }
 function itemLine(it){
   const s=partStats(it),P=PARTS[it.b];
   switch(slotOf(it)){
-    case 'body':return `${FAM[P.fam]}・体力 ${s.hp}・速さ ×${s.spd.toFixed(2)}・ダッシュ ${s.cd.toFixed(2)}秒`;
+    case 'body':return P.fam==='wheel'?`${FAM[P.fam]}・体力 ${s.hp}・速さ ×${s.spd.toFixed(2)}→×${(s.spd*(1+WHEEL.max)).toFixed(2)}（走り続けると）・ダッシュ ${s.cd.toFixed(2)}秒${s.bump>1?'・体当たり ×'+s.bump.toFixed(2):''}`
+      :`${FAM[P.fam]}・体力 ${s.hp}・速さ ×${s.spd.toFixed(2)}・ダッシュ ${s.cd.toFixed(2)}秒`;
     case 'arm':return `${ARMK[s.kind].name}・パワー ${s.pow.toFixed(1)}`;
     case 'acc':return fxText(s.fx,s.v);
     case 'pet':return petText(it);
@@ -1553,6 +1590,8 @@ function petText(it){
     case 'luck':{const L=petLuckOf(A,Q);return `${K.name}・パーツ +${Math.round(L.part*100)}%・レア +${Math.round(L.rare*100)}%・素材 +${Math.round(L.mat*100)}%${L.coin?'・コイン +'+Math.round(L.coin*100)+'%':''}`;}
     case 'glow':return `${K.name}・${Math.round(A.r*(1+(Q-1)*.3))}m の宝箱を光らせる${A.all?'・階の宝箱がぜんぶ地図に':''}`;
     case 'core':return `${K.name}・${A.ft.toFixed(0)}秒ごとに切りかえ（こうげき・かいふく・ドロップ）`;
+    case 'fetch':return `${K.name}・${Math.round(A.r*(1+(Q-1)*.3))}m のコイン・素材${A.parts?'・パーツ':''}を拾う・${A.t.toFixed(1)}秒ごと${A.n>1?'に'+A.n+'こ':''}`;
+    case 'sting':return `${K.name}・弱り ${A.wk.toFixed(1)}秒（ボス ${A.wkB.toFixed(1)}秒）・ダメージ ${(A.d*Q).toFixed(1)}${A.n>1?'×'+A.n:''}・${A.t.toFixed(1)}秒ごと${A.aoe?'・まわりも':''}`;
   }
   return '';
 }
@@ -1571,7 +1610,7 @@ function statsFor(prof,over){
   const get=s=>over&&(s in over)?over[s]:findItem(prof,prof.equip[s]);
   const bi=get('body')||DEFP.body,ai=get('arm')||DEFP.arm,ac=get('acc'),pt=get('pet');
   const sb=partStats(bi),sa=partStats(ai);
-  const st={hp:sb.hp,wt:sb.wt,spd:sb.spd,cd:sb.cd,dd:sb.dd,air:sb.air,lava:sb.lava|0,pow:sa.pow,kb:sa.kb,kind:sa.kind,arm:ai.b,alv:ai.lvl|0,acd:1,fx:null,v:0};
+  const st={hp:sb.hp,wt:sb.wt,spd:sb.spd,cd:sb.cd,dd:sb.dd,air:sb.air,lava:sb.lava|0,fam:sb.fam,bump:sb.bump||1,pow:sa.pow,kb:sa.kb,kind:sa.kind,arm:ai.b,alv:ai.lvl|0,acd:1,fx:null,v:0};
 
   if(ac){const s=partStats(ac);st.fx=s.fx;st.v=s.v;}
   st.pet=pt?{b:pt.b,pk:PARTS[pt.b].pk,v:petQ(quality(pt)),lvl:pt.lvl|0,c:colOf(pt)}:null; // ペット（手伝いの強さは品質 v と強化レベル）
@@ -1905,12 +1944,15 @@ function buildRobo(o){
     case 'box':B(gm.box,0,0,0,1.18,1.06,1.04);add(gm.box,tr(o.rb),0,-.24,0,1.24,.14,1.1);add(gm.box,tr(o.rb),0,.56,-.05,.6,.08,.5);break;
     case 'tank':B(gm.sph,0,0,0,.84,.68,.82);add(gm.tor,tr(o.rb),0,-.3,0,.74,.74,.8).rotation.x=Math.PI/2;add(gm.box,tr(o.rb),0,.12,-.72,.7,.46,.2);break;
     case 'dome':B(gm.sph,0,.08,0,.68,.72,.68);add(gm.cyl,tr(o.rb),0,-.34,0,.6,.24,.6);{const f=add(gm.box,tr(o.rb),0,.62,-.3,.06,.36,.44);f.rotation.x=-.5;}break;
+    /* v2.4 B ホイール：小さめの体を高めにのせて、下に大きな車輪（ブースターの wheel） */
+    case 'wheel':B(gm.sph,0,.2,0,.58,.56,.58);add(gm.tor,tr(o.rb),0,-.06,0,.56,.56,.6).rotation.x=Math.PI/2;break;
+    case 'wheel2':B(gm.sph,0,.22,0,.56,.6,.64);add(gm.tor,tr(o.rb),0,-.05,0,.55,.55,.6).rotation.x=Math.PI/2;{const f=add(gm.box,tr(o.rb),0,.66,-.4,.06,.3,.36);f.rotation.x=-.6;}break;
     case 'golem':B(gm.box,0,0,0,1.26,1.08,1.1);add(gm.box,tr(o.rb),0,-.26,0,1.32,.14,1.16); // ゴーレムハート：岩のかたまりと、光る溶岩のひび
       for(const [x,y,z,sz] of[[-.5,.48,-.2,.3],[.48,.44,.05,.26],[.05,.56,-.4,.28],[-.42,-.05,.5,.2],[.5,-.08,-.45,.22]])add(gm.box,mat(0x3a2a24),x,y,z,sz,sz*.8,sz).rotation.set(.4,.7,.2);
       for(const [x,z] of[[-.34,.56],[.34,.56],[0,-.56],[.64,0],[-.64,0]]){const c=add(gm.box,mat(0xff6a1e,.85),x,.02,z,Math.abs(x)>.6?.04:.06,.5,Math.abs(x)>.6?.06:.04);c.castShadow=false;}break;
     default:B(gm.sph,0,0,0,.7,.7,.7);if(!o.foe)add(gm.tor,tr(o.rb),0,-.12,0,.7,.7,.5).rotation.x=Math.PI/2;
   }
-  const vy=o.body==='egg'?.1:o.body==='box'||o.body==='golem'?.05:0;
+  const vy=o.body==='egg'?.1:o.body==='box'||o.body==='golem'?.05:o.body==='wheel'||o.body==='wheel2'?.16:0;
   add(gm.sph,dark,0,.14+vy,L.fz,.45,.28,.25);
   const eyes=new THREE.Group();eyes.position.set(0,.16+vy,L.fz+.235);rig.add(eyes);
   for(const s of[-1,1]){const e=mesh(gm.sphL,o.foe?bmat(0xff5a4a):bmat(0xffffff),s*.16,0,0,.056,.1,.04,eyes);if(o.foe)e.rotation.z=s*.6;}
@@ -1920,7 +1962,18 @@ function buildRobo(o){
   const hover=add(gm.tor,dark,0,-.58,0,.42,.42,.6);hover.rotation.x=Math.PI/2;
   /* 背中のブースター（ボディに付いている。ふち取りはボディのレア度） */
   const rbo=o.foe?o.rbo:o.rb;
+  let wheel=null;
   switch(o.booster){
+    /* v2.4 B：足のかわりの大きな車輪1つ（一輪車）。wheel2（ターボ）は大きく、うしろにターボの火 */
+    case 'wheel':case 'wheel2':{const k=o.booster==='wheel2'?1.12:1,R=.34*k;hover.visible=false;
+      const wg=new THREE.Group();wg.position.set(0,-.7+R,0);rig.add(wg);
+      for(const s of[-1,1])add(gm.box,dark,s*.14*k,.15,0,.05,.34,.1,wg);
+      wheel=new THREE.Group();wg.add(wheel);
+      add(gm.tire,dark,0,0,0,R/.7,R/.7,.4*k,wheel).rotation.y=Math.PI/2;
+      add(gm.cyl,tr(rbo),0,0,0,.11*k,.26*k,.11*k,wheel).rotation.z=Math.PI/2;
+      for(let q=0;q<3;q++){const sp=add(gm.box,tr(rbo),0,0,0,.05,R*1.5,.05,wheel);sp.rotation.x=q*Math.PI/3;}
+      if(o.booster==='wheel2'){const j=add(gm.cyl,tr(rbo),0,.1,-L.bw-.06,.16,.4,.16);j.rotation.x=1.1;const f=add(gm.cone,fire,0,-.04,-L.bw-.32,.11,.3,.11);f.rotation.x=Math.PI+1.1;flames.push(f);}
+      break;}
     case 'twin':for(const s of[-1,1]){add(gm.cyl,tr(rbo),s*.27,0,-L.bw*.88,.13,.5,.13).rotation.x=.35;const f=add(gm.cone,fire,s*.27,-.32,-L.bw*.88-.12,.09,.3,.09);f.rotation.x=Math.PI+.35;flames.push(f);}break;
     case 'wing':for(const s of[-1,1]){const w=add(gm.box,o.foe?tr(rbo):bodyMat,s*(L.bw+.22),.12,-.3,.62,.06,.34);w.rotation.z=s*.35;w.rotation.y=s*.35;add(gm.box,tr(rbo),s*(L.bw+.5),.22,-.42,.2,.07,.36).rotation.z=s*.35;if(rbo>=2)glows.push(w);}break;
     case 'jet':{const j=add(gm.cyl,tr(rbo),0,.06,-L.bw-.1,.24,.66,.24);j.rotation.x=.25;add(gm.cone,dark,0,-.32,-L.bw-.2,.2,.24,.2).rotation.x=Math.PI+.25;
@@ -1929,7 +1982,7 @@ function buildRobo(o){
   /* アーム（左右のグループ。攻撃で前に突き出す） */
   const arms=[];
   for(const s of[-1,1]){
-    const g=new THREE.Group();g.position.set(s*(L.bw+.06),-.06,.08);rig.add(g);arms.push(g);
+    const g=new THREE.Group();g.position.set(s*(L.bw+.06),o.body==='wheel'||o.body==='wheel2'?.12:-.06,.08);rig.add(g);arms.push(g);
     switch(o.arm){
       case 'glove':{const st=add(gm.cyl,dark,s*.1,0,0,.05,.26,.05,g);st.rotation.z=Math.PI/2;add(gm.sph,armM,s*.26,0,.1,.24,.22,.26,g);add(gm.tor,o.ac?tr(o.ra):mat(0xff4d5e),s*.26,0,-.06,.17,.17,.6,g);break;}
       /* ドカボナックル：大きなこぶしに金のトゲ */
@@ -1990,6 +2043,15 @@ function buildRobo(o){
     case 'spike':for(let k=0;k<8;k++){const a=k/8*Math.PI*2+Math.PI/8;if(Math.abs(Math.atan2(Math.cos(a),Math.sin(a)))<.6)continue;
       const pv=new THREE.Group();pv.rotation.y=a;pv.position.y=-.02;rig.add(pv);const c=add(gm.cone,o.foe?mat(0xbfc3cf):accM,L.bw+.06,0,0,.09,.3,.09,pv);c.rotation.z=-Math.PI/2;}break;
     case 'shock':{pulse=add(gm.tor,o.xc?mat(PCOL[o.xc].hex,.6):mat(0xff8a3d,.6),0,-.3,0,L.bw+.08,L.bw+.08,1);pulse.rotation.x=Math.PI/2;break;}
+    /* v2.4 C：ホログラムデコイ＝背中の投影機と水色のレンズ ピンチエンジン＝赤い2本のマフラー リフレクター＝頭の上のななめの鏡 バリアジェネレーター＝背中の光る球と輪 */
+    case 'holo':{add(gm.box,o.xc?accM:mat(0x3a3650),0,.22,-L.bw-.12,.36,.32,.24);const ln=add(gm.cyl,bmat(0x7be0ff),0,.22,-L.bw-.25,.11,.04,.11);ln.rotation.x=Math.PI/2;ln.castShadow=false;
+      const cn=add(gm.cone,wmat(0x7be0ff),0,.22,-L.bw-.5,.2,.44,.2);cn.rotation.x=Math.PI/2;cn.castShadow=false;if(o.rac)add(gm.box,tr(o.rac),0,.4,-L.bw-.12,.38,.05,.26);break;}
+    case 'pinch':{add(gm.box,o.xc?accM:mat(0x4a4458),0,.08,-L.bw-.1,.44,.36,.24);for(const s of[-1,1]){const pp=add(gm.cyl,mat(0xff4d3d,.25),s*.14,.0,-L.bw-.3,.07,.34,.07);pp.rotation.x=1.25;
+      const f=add(gm.cone,fire,s*.14,-.06,-L.bw-.48,.06,.18,.06);f.rotation.x=Math.PI+1.25;flames.push(f);}if(o.rac)add(gm.box,tr(o.rac),0,.28,-L.bw-.1,.46,.05,.26);break;}
+    case 'refl':{const mr=new THREE.Group();mr.position.set(0,L.top+.08,-.28);mr.rotation.x=-.75;rig.add(mr);
+      add(gm.cyl,mat(0xe8f2ff,.35),0,0,0,.36,.04,.36,mr);add(gm.tor,o.xc||o.rac?accM:mat(0x8f97a8),0,0,0,.37,.37,.8,mr).rotation.x=Math.PI/2;add(gm.cyl,dark,0,-.16,.12,.03,.3,.03,mr).rotation.x=.6;break;}
+    case 'barrier':{const orb=add(gm.sphL,bmat(0x9be7ff),0,.3,-L.bw-.22,.17,.17,.17);orb.castShadow=false;add(gm.box,o.xc?accM:mat(0x4a4458),0,.3,-L.bw-.06,.3,.3,.12);
+      pulse=add(gm.tor,o.xc||o.rac?accM:mat(0x5ac8f0,.4),0,.3,-L.bw-.22,.27,.27,.8);break;}
   }
   if(o.horns)for(const s of[-1,1]){const h=add(gm.cone,mat(0xffc531),s*.42,L.top-.05,.1,.12,.42,.12);h.rotation.z=-s*.5;}
   if(o.cannon){const c=add(gm.cyl,dark,0,.62,.15,.12,.6,.12);c.rotation.x=Math.PI/2;}
@@ -2015,11 +2077,12 @@ function buildRobo(o){
   if(o.pet&&!o.noPet&&!o.foe&&HAS(PARTS,o.pet)){pet=buildPet(o.pet,o.pc);pet.root.position.set(-.9,pet.fly?.5:-.66,.62);pet.root.scale.setScalar(1.05);root.add(pet.root);own.push(...pet.own);}
   scene.add(root);
 
-  return {root,rig,eyes,bulbMat,hover,bodies,bodyMat,own,flames,arms,pulse,glows,punch:0,blink:2,prop,plate,core,coreM,form:1,pet};
+  return {root,rig,eyes,bulbMat,hover,bodies,bodyMat,own,flames,arms,pulse,glows,punch:0,blink:2,prop,plate,core,coreM,form:1,pet,wheel};
 }
 function disposeRobo(b){if(!b)return;if(b.falls)for(const f of b.falls)if(f.o.parent)f.o.parent.remove(f.o);if(b.root.parent)b.root.parent.remove(b.root);if(b.pet&&b.pet.root.parent)b.pet.root.parent.remove(b.pet.root);for(const m of b.own)m.dispose();if(b.geos)for(const g of b.geos)g.dispose();}
 function animRobo(b,dt,s){
   b.hover.rotation.z+=dt*(4+(s.spd||0));
+  if(b.wheel)b.wheel.rotation.x+=dt*((s.spd||0)/.36+.8); // v2.4 B：車輪が転がる
   b.blink-=dt;if(b.blink<-.12)b.blink=1.5+Math.random()*3;
   b.eyes.scale.y=s.hurt?.25:(b.blink<0?.15:1);
   for(const f of b.flames){const k=.8+Math.random()*.5+(s.dash?.8:0);f.scale.y=.3*k;}
@@ -3154,7 +3217,7 @@ function shopGoods(o){
   const R=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+7,2654435761)^Math.imul(who+3,40503)^(rr?0x5bd1e995:0))>>>0);
   const fl=FLV[RUN.dun.k]||FLV.mine,pt=clamp((fl[clamp(L,0,fl.length-1)]||{pt:2}).pt+1,1,4),g=[];
   const petR=rngOf(((RUN.seed>>>0)^Math.imul(RUN.node+11,2246822519)^Math.imul(who+5,3266489917)^(rr?0x27d4eb2f:0))>>>0),pet=petR()<PET_SHOP; // ペットの品（ほかの品ぞろえは変えない）
-  for(let k=0;k<np;k++){const a=rollPart(pt,k,false,k===1&&pet?petR:R,false,k===1&&pet);g.push({k:'p',a,price:Math.round((26+22*PARTS[a[0]].tier)*RAR[a[1]].cost*(1+L*.15))});}
+  for(let k=0;k<np;k++){const a=rollPart(pt,k,false,k===1&&pet?petR:R,false,k===1&&pet,true);g.push({k:'p',a,price:Math.round((26+22*PARTS[a[0]].tier)*RAR[a[1]].cost*(1+L*.15))});}
   const ms=shuffleR(SHOP_MATS.slice(),R).slice(0,2);
   for(const [m,c,pr] of ms)g.push({k:'m',m,n:c,price:Math.round(pr*(1+L*.1))});
   /* 目玉商品：レアドロップ限定（レア）か、宝箱限定・★3以上のエピック。ほかの買い物をがまんして3〜4階ぶん */
@@ -3657,7 +3720,7 @@ function thBuild(b,c){
   const R=take(Object.assign(base,{acc:P.look,xc:c})),keep=new Set(R.rig.children.slice(thN0));
   if(P.look==='shield'){const a=R.arms[0];keep.add(a);a.remove(a.children[0]);}
   for(const x of[...R.rig.children])if(!keep.has(x))R.rig.remove(x);
-  const V={shield:[-1.25,.3],magnet:[2.6,.35],wings:[2.5,.4],repair:[2.7,.3],spike:[.5,.75],shock:[.5,.85]}[P.look]||[.6,.4];
+  const V={shield:[-1.25,.3],magnet:[2.6,.35],wings:[2.5,.4],repair:[2.7,.3],spike:[.5,.75],shock:[.5,.85],holo:[2.3,.3],pinch:[2.5,.35],refl:[2.6,.75],barrier:[2.4,.35]}[P.look]||[.6,.4];
   return {root:R.root,own:R.own,yaw:V[0],pitch:V[1]};
 }
 function thMake(k){
@@ -4667,6 +4730,7 @@ function petStep(p,h){
   let pk=A.pk,F=null;
   if(pk==='core'){const i=coreForm(A);F=CORE_F[i];pk=['shot','heal','luck'][i];}
   if(pk==='luck'||pk==='glow'){P.t=1;return;}
+  if(pk==='fetch'){petFetch(p,P,A,Q);return;}
   const pv=p.pv,ox=pv?pv.x:p.pos.x,oz=pv?pv.z:p.pos.z,oy=pv?pv.y+.4:p.pos.y+.6;
   if(pk==='heal'){
     const hh=(F?F.h*A.h:A.h)*Q,r=F?F.r:A.r;P.t=F?F.t:A.t;let any=false;
@@ -4686,6 +4750,7 @@ function petStep(p,h){
     if(pv)pv.face=a;
     return;
   }
+  if(pk==='sting'){petSting(p,P,A,Q,sc);return;}
   /* かみつき・ひっかき：近くの敵に飛びかかる */
   const T=petTargets(p,A.r,false);if(!T.length){P.t=.25;return;}
   P.t=A.t;const e=T[0];
@@ -4703,6 +4768,37 @@ function petStep(p,h){
   burst(e.pos.x,e.pos.y+.3,e.pos.z,pk==='claw'?0xfff2a8:0xffffff,pk==='claw'?10:6,4);SFX.hit(.5);
 }
 function petLunge(p,x,z){p.pvL={x,z,t:.3};if(EVON)netEv('pt',p.seat|0,r1(x),r1(z));}
+/* v2.4 D ネズボ：同じ部屋（通路なら近く）に落ちている、自分の分か持ち主のいないコイン・素材（進化でパーツ・レア・報酬の箱も）を、
+   持ち主のところへ飛ばす（部屋クリアのときと同じ「飛んでくる」動き it.home。ゲストにも見える）。ボスの部屋では部屋じゅう（ボスが落とした物も） */
+const FETCHK=new Set(['coin','scrap','chip','core']),FETCHP=new Set(['part','rare','rbox']);
+function petFetch(p,P,A,Q){
+  const R=roomAt(p.pos.x,p.pos.z,1.5),boss=M.def.kind==='boss'||!!(R&&R.kind==='boss'),r=boss?99:A.r*(1+(Q-1)*.3),L=[]; // ボスの部屋は部屋じゅう
+  for(const it of M.items){if(it.home||(it.owner&&it.owner!==p)||(it.age||0)<.4||!(FETCHK.has(it.kind)||(A.parts&&FETCHP.has(it.kind))))continue;
+    const d=Math.hypot(it.pos.x-p.pos.x,it.pos.z-p.pos.z);if(d>r||(R&&!inRect(it.pos,R,.5)))continue;L.push([d,it]);}
+  if(!L.length){P.t=.4;return;}
+  L.sort((a,b)=>a[0]-b[0]);P.t=A.t;
+  const n=Math.min(L.length,Math.max(1,A.n|0));
+  for(let i=0;i<n;i++){const it=L[i][1];it.owner=p;it.home=1;it.box=null;it.life=Math.max(it.life,10);it.fetch=1;}
+  const f=L[n-1][1];petLunge(p,f.pos.x,f.pos.z);P.nf=(P.nf|0)+n;
+}
+/* v2.4 D ハチボ：刺して弱らせる（毒の「弱り」と同じ weakT。ボスは wkB 秒だけ、bossCd 秒に1回）。まだ弱っていない敵を先にねらう */
+function petSting(p,P,A,Q,sc){
+  const T=petTargets(p,A.r,true);if(!T.length){P.t=.25;return;}
+  P.t=A.t;const e=T.find(q=>!(q.weakT>0)&&!(q.boss&&q.stgT>M.t))||T[0];
+  const hits=A.aoe?T.filter(q=>Math.hypot(q.pos.x-e.pos.x,q.pos.z-e.pos.z)<A.aoe+q.r):[e];
+  petLunge(p,e.pos.x,e.pos.z);
+  const src={x:p.pos.x,z:p.pos.z};
+  for(const q of hits){
+    if(q.dead)continue;
+    const k=Math.max(1,A.n|0);
+    for(let i=0;i<k&&!q.dead;i++)hurtFoe(q,A.d*Q*sc*(i?.6:1),p,false,true,src);
+    if(q.dead)continue;
+    if(q.boss){if(q.stgT>M.t)continue;q.stgT=M.t+A.bossCd;q.weakT=Math.max(q.weakT,A.wkB);}
+    else q.weakT=Math.max(q.weakT,A.wk);
+    floater(q.pos.x,q.pos.y+q.r+1.1,q.pos.z,'弱った！','#e2b6ff');
+  }
+  burst(e.pos.x,e.pos.y+.3,e.pos.z,0xc77dff,8,4);SFX.hit(.5);
+}
 const petHex=c=>c===GOLD?0xffc531:c?PCOL[c].hex:0xc4c8d4;
 /* ペットの見た目。b=ペットの種類 c=色 */
 function buildPet(b,c){
@@ -4740,6 +4836,20 @@ function buildPet(b,c){
     for(const sx of[-1,1]){const w=new THREE.Group();w.position.set(sx*.08,.09,0);rig.add(w);const m=mesh(gm.box,wmat(0xdff6ff),sx*.12,0,0,.24,.01,.12,w);m.castShadow=false;w.userData.sx=sx;O.wings.push(w);}
     for(const sx of[-1,1]){const a=mesh(gm.box,dk,sx*.04,.14,.16,.015,.12,.015,rig);a.rotation.x=-.5;}
     const ring=mesh(gm.box,bm,0,0,.06,.27,.04,.04,rig);ring.castShadow=false;
+  }else if(lk==='mouse'){ // v2.4 D ネズボ：大きな丸い耳と長いしっぽ。せなかに拾った物を入れる袋
+    mesh(gm.sph,bm,0,.2,0,.2,.18,.28,rig);mesh(gm.sph,bm,0,.27,.25,.14,.13,.15,rig);
+    const ns=mesh(gm.cone,bm,0,.25,.4,.06,.1,.06,rig);ns.rotation.x=Math.PI/2;mesh(gm.sphL,mat(0xff7a9a),0,.25,.46,.028,.028,.028,rig);eyes(.31,.36,.055,.032);
+    for(const sx of[-1,1]){mesh(gm.cyl,bm,sx*.12,.42,.22,.1,.025,.1,rig).rotation.x=Math.PI/2;mesh(gm.cyl,mat(0xff9fb2),sx*.12,.42,.235,.07,.02,.07,rig).rotation.x=Math.PI/2;}
+    for(const sx of[-1,1])for(const sz of[-1,1])O.legs.push(mesh(gm.box,dk,sx*.1,.06,sz*.14,.07,.12,.08,rig));
+    mesh(gm.sphL,mat(0xc9a36a),0,.37,-.1,.12,.1,.12,rig);
+    O.tail=mesh(gm.box,mat(0xff9fb2),0,.2,-.42,.03,.03,.36,rig);O.tail.rotation.x=-.35;
+  }else if(lk==='bee'){ // v2.4 D ハチボ：しまもようの体・はり・はね
+    O.fly=true;mesh(gm.sph,bm,0,0,-.04,.16,.15,.22,rig);
+    for(const z of[-.0,-.12]){const r=mesh(gm.cyl,dk,0,0,z,.162,.04,.162,rig);r.rotation.x=Math.PI/2;r.scale.set(.152,.04,.142);}
+    mesh(gm.sph,dk,0,.03,.19,.11,.1,.1,rig);eyes(.06,.27,.05,.03);
+    const sg=mesh(gm.cone,dk,0,-.01,-.3,.04,.12,.04,rig);sg.rotation.x=-Math.PI/2;
+    for(const sx of[-1,1]){const a=mesh(gm.box,dk,sx*.05,.13,.24,.015,.12,.015,rig);a.rotation.x=-.5;a.rotation.z=sx*.3;}
+    for(const sx of[-1,1]){const w=new THREE.Group();w.position.set(sx*.08,.12,0);rig.add(w);const m=mesh(gm.box,wmat(0xdff6ff),sx*.13,0,0,.26,.01,.14,w);m.castShadow=false;w.userData.sx=sx;O.wings.push(w);}
   }else{ // core（ミニコア）
     O.fly=true;O.coreM=new THREE.MeshToonMaterial({color:0x7be0ff,emissive:new THREE.Color(0x7be0ff),emissiveIntensity:.6});own.push(O.coreM);
     O.core=mesh(gm.sph,O.coreM,0,0,0,.22,.22,.22,rig);
@@ -4771,7 +4881,7 @@ function petVisual(p,dt){
   v.hop+=dt*(mv>.15?14:4);
   if(!g.fly){g.rig.position.y=mv>.15?Math.abs(Math.sin(v.hop))*.12:0;for(let i=0;i<g.legs.length;i++)g.legs[i].rotation.x=mv>.15?Math.sin(v.hop+(i%2?Math.PI:0))*.6:0;}
   else g.rig.rotation.x=Math.min(.4,mv*.15);
-  for(const w of g.wings)w.rotation.z=w.userData.sx*Math.sin(clock*(g.look==='firefly'?40:18))*.6;
+  for(const w of g.wings)w.rotation.z=w.userData.sx*Math.sin(clock*(g.look==='firefly'||g.look==='bee'?40:18))*.6;
   if(g.tail)g.tail.rotation.y=Math.sin(clock*9)*.5;
   if(g.glow){const b=.6+.4*Math.sin(clock*4);g.glow.scale.setScalar(.12+.03*b);if(Math.random()<dt*6)particle(v.x+rand(-.2,.2),v.y+rand(0,.2),v.z+rand(-.2,.2),0xfff27a,0,.6,0,.5,false,1);}
   if(g.core){const P=petOf(p),f=P?coreForm(P.A):0,c=CORE_F[f].col;if(g.cf!==f){g.cf=f;g.coreM.color.setHex(c);g.coreM.emissive.setHex(c);}
@@ -4810,7 +4920,8 @@ function makePlayer(k,j){
     atkCd:0,atkBuf:0,combo:0,comboT:0,charging:false,charge:0,chargeMax:0,swingT:0,zapCd:0,mvSlow:1,guardT:0,hsT:0,d2T:0,trT:0,
     pos:new THREE.Vector3(S.x+Math.cos(a)*1.8,3,S.z+Math.sin(a)*1.8),vel:new THREE.Vector3(),face:Math.PI,faceT:Math.PI,r:BAL.r,hp:Math.max(1,Math.round(st.hp*(j.hpf||1))),maxHp:st.hp,
     dashT:0,dashCd:0,inv:0,grounded:false,airDash:true,airJumps:0,jumped:false,down:false,downT:0,kills:0,
-    squash:0,trail:0,shockCd:0,stun:0,wantDash:false,wantJump:false,inp:{x:0,z:0,held:false},prevBottom:0,regen:0};
+    squash:0,trail:0,shockCd:0,stun:0,wantDash:false,wantJump:false,inp:{x:0,z:0,held:false},prevBottom:0,regen:0,
+    whT:0,whF:0,whM:false,pinch:false,bar:j.bar|0,barK:j.barK|0}; // v2.4：ホイールの加速（whT 秒・whF 0〜1）・ピンチ・バリア（階をまたいで持ちこす＝j）
   if(st.pet)p.pet={b:st.pet.b,A:petConf(st.pet.b,st.pet.lvl),Q:st.pet.v,c:st.pet.c,t:1.5}; // ペット（手伝いはホストが決める）
   return p;
 }
@@ -4950,14 +5061,15 @@ function rollColor(no,R){
 /* パーツを1つ決める（★pt までの種類。rare=宝箱・強い敵でレア度が上がりやすい）→ [種類, レア度, 品質, 色]
    ふつうは src のない（どこでも出る）パーツだけ。chest=宝箱：ときどき宝箱限定のパーツ */
 /* v2.4 F：ダンジョンごとに出やすいアームの系統（ふつうのドロップの重みにかける。いまの系統はどこでも出る） */
-const DROP_FAV={mine:{boomer:2,anchor:2},plant:{turret:2,beam:2}};
-function rollPart(pt,minR,rare,R,chest,pet){
+const DROP_FAV={mine:{boomer:2,anchor:2},plant:{turret:2,beam:2},tower:{wheel:2}}; // アームは kind、ボディは fam（v2.4 B：タワーはホイール）
+/* shop=闇市（v2.4 F：宝箱と闇市では、新しいアクセサリ・ペット nx が NEWX.w 倍出やすい） */
+function rollPart(pt,minR,rare,R,chest,pet,shop){
   R=R||Math.random;pt=clamp(pt|0,1,4);
   let pool=Object.keys(PARTS).filter(k=>!PARTS[k].src&&PARTS[k].tier<=pt&&PARTS[k].slot!=='pet');
   if(pet)pool=Object.keys(PARTS).filter(k=>!PARTS[k].src&&PARTS[k].slot==='pet'&&PARTS[k].tier<=Math.max(1,pt));
   else if(chest&&pt>=2&&R()<.08)pool=Object.keys(PARTS).filter(k=>PARTS[k].src==='chest');
   const fav=DROP_FAV[RUN&&RUN.dun?RUN.dun.k:'']||{};
-  const w=pool.map(k=>(PARTS[k].tier===pt?1.4:1)*(fav[PARTS[k].kind]||1));
+  const w=pool.map(k=>(PARTS[k].tier===pt?1.4:1)*(fav[PARTS[k].kind||PARTS[k].fam]||1)*(PARTS[k].nx&&(chest||shop)?NEWX.w:1));
   let x=R()*w.reduce((a,b)=>a+b,0),b=pool[0];
   for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0){b=pool[i];break;}}
   const e=.015+.02*(pt-1)+(rare?.05:0),r=.13+.05*(pt-1)+(rare?.22:0);
@@ -5071,6 +5183,7 @@ function hurtFoe(e,dmg,by,silent,noElem,src){
   else if(am>1&&!silent&&!(e.kinT>M.t)){e.kinT=M.t+.4;floater(e.pos.x,e.pos.y+e.r+1.2,e.pos.z,e.amWhy==='top'?'上から！':'うしろ！','#ffe066');}
   if(e.boss&&e.state==='stun')dmg*=1.5;
   if(e.weakT>0)dmg*=weakMul(e);
+  if(by&&typeof by==='object'&&by.pinch)dmg*=1+(by.fxv.atk||0); // v2.4 C ピンチエンジン
   if(e.boss){const c=e.maxHp*BOSS_A.cap;if(dmg>c)dmg=c+(dmg-c)*BOSS_A.capOver;} // 大きな一撃はボスに効きにくい（強すぎる武器で一瞬でたおせないように）
   dmg=Math.max(1,Math.round(dmg));
   e.hp-=dmg;e.flash=.1;
@@ -5079,7 +5192,7 @@ function hurtFoe(e,dmg,by,silent,noElem,src){
   if(e.boss&&!noElem&&by&&typeof by==='object'&&by.st)bossPoise(e,by); // （以前は by.prof を見ていて、属性が付かなかった）
   if(e.bar){e.bar.visible=true;}
   if(e.hp<=0){
-    e.dead=true;if(by)by.kills++;
+    e.dead=true;if(by)by.kills++;if(by&&typeof by==='object'&&by.fx==='barrier')barKill(by);
     burst(e.pos.x,e.pos.y,e.pos.z,e.d.color,e.boss?60:18,e.boss?14:9);burst(e.pos.x,e.pos.y,e.pos.z,0xffc531,8,6);
     SFX.boom();shake=Math.max(shake,e.boss?1:.3);
     dropLoot(e);
@@ -5091,6 +5204,23 @@ function hurtFoe(e,dmg,by,silent,noElem,src){
     if(e.k==='elite'){if(M.lay.elite)M.lay.elite.dead=true;showBig('強敵をたおした！','#e2b6ff',1.5);SFX.win();toast('近くにいた人に、レア以上のパーツ！',2.6);}
     if(e.boss){showBig('撃破！','#ffe066',1.2);clearHz(true);M.cur=null;if(e.tel)e.tel.visible=false;if(M.def.final)bossReward(e);}
   }
+}
+/* v2.4 C バリアジェネレーター：n 体たおすごとにバリア（1つまで。持っている間は数えない）。階をまたいで持ちこす（j） */
+function barKill(p){
+  if(!p.bar){p.barK=(p.barK|0)+1;if(p.barK>=(p.fxv.n||5)){p.barK=0;p.bar=1;floater(p.pos.x,p.pos.y+2,p.pos.z,'バリア！','#9be7ff');burst(p.pos.x,p.pos.y+.4,p.pos.z,0x9be7ff,12,4);SFX.up();}}
+  if(p.j){p.j.bar=p.bar;p.j.barK=p.barK;}
+}
+/* v2.4 C リフレクター：ジャスト回避のとき、まわり r m の敵の弾をはね返す（近くの敵へ飛ぶプレイヤーの弾になる。ボスの弾も）。
+   弾のループの中でジャストになることがあるので、はね返すのは次のステップ（p.reflQ） */
+function reflShots(p){
+  const F=p.fxv;let n=0;
+  for(let i=M.shots.length-1;i>=0&&n<REFL.max;i--){const s=M.shots[i];if(Math.hypot(s.pos.x-p.pos.x,s.pos.z-p.pos.z)>F.r)continue;
+    let tg=null,bd=16;for(const e of M.foes){if(e.dead||(e.air&&e.pos.y>3))continue;const d=Math.hypot(e.pos.x-s.pos.x,e.pos.z-s.pos.z);if(d<bd){bd=d;tg=e;}}
+    const a=tg?Math.atan2(tg.pos.x-s.pos.x,tg.pos.z-s.pos.z):Math.atan2(-s.vx,-s.vz),y=Math.max(.5,s.pos.y),vy=tg?clamp((tg.pos.y-y)/Math.max(.1,bd/REFL.spd),-8,8):0;
+    volley('b',s.pos.x,y,s.pos.z,a,vy,1,0,REFL.spd,REFL.life,0xbff0ff,{p,dmg:p.st.pow*F.mul,kb:.6,tgt:tg});
+    scene.remove(s.m);M.shots.splice(i,1);n++;}
+  if(n){floater(p.pos.x,p.pos.y+2.4,p.pos.z,'はね返し！'+(n>1?'×'+n:''),'#bff0ff');SFX.coin();}
+  p.reflN=(p.reflN|0)+n;return n;
 }
 /* 属性攻撃（3つそろい）。ボスは効き目が短く、bossCd 秒に1回だけ。4つそろい（ELEM4）だと、さらに強い効き目 */
 function applyElem(e,p,dmg){
@@ -5130,6 +5260,7 @@ function hurtPlayer(p,dmg,nx,nz,kb){
   if(p.down||p.inv>0||M.state!=='play')return false;
   if(p.dashT>0&&p.fx==='shield')return false;
   if(p.ancF&&p.arm&&p.arm.ainv)return false; // アンカーの進化：飛びこみ中は無敵
+  if(p.bar){p.bar=0;if(p.j)p.j.bar=0;p.inv=Math.max(p.inv,.6);burst(p.pos.x,p.pos.y+.3,p.pos.z,0x9be7ff,18,7);floater(p.pos.x,p.pos.y+1.6,p.pos.z,'バリアで防いだ！','#9be7ff');SFX.coin();return false;} // v2.4 C バリア
   if(p.fx==='shield')dmg*=1-p.fxv.cut;
   if(p.guardT>0||p.charging)dmg*=MELEE.guard; // 近接アームを振っている間は、受けるダメージが減る
   dmg=Math.max(1,Math.round(dmg));
@@ -5195,7 +5326,7 @@ function platformCol(e,wasG,isP){
 }
 function movePlayer(p,h){
   if(p.hsT>0){p.hsT-=h;return;} // ヒットストップ（ほんの一瞬止まる）
-  const st=p.st,maxS=BAL.spd*st.spd*p.mvSlow;
+  const st=p.st,wh=st.fam==='wheel',sm=(wh?1+WHEEL.max*p.whF:1)*(p.pinch?1+(p.fxv.spd||0):1),maxS=BAL.spd*st.spd*p.mvSlow*sm; // v2.4：ホイールの加速・ピンチのスピード
   let ix=p.inp.x,iz=p.inp.z,m=Math.hypot(ix,iz);
   if(p.stun>0){ix=iz=m=0;}
   if(m>1){ix/=m;iz/=m;m=1;}
@@ -5213,6 +5344,7 @@ function movePlayer(p,h){
       const ra=p.arm.kind==='ram'?p.arm:null,ds=BAL.dashSpd*(1+(st.spd-1)*.6)*(st.dd||1)*(ra&&ra.dd||1);
       p.vel.x=dx*ds;p.vel.z=dz*ds;p.vel.y=Math.max(p.vel.y,p.grounded?1.5:4.5);
       if(!p.grounded)p.airDash=false;
+      if(p.fx==='decoy'&&M.state==='play')decoyDrop(p); // v2.4 C：ダッシュした場所に分身
       p.dashT=BAL.dashT;p.dashCd=st.cd*(ra&&ra.dcd||1);p.dashAt=M.t;
       /* 進化（突進）：2回続けてダッシュできる */
       if(ra&&ra.dash2){if(p.d2T>0)p.d2T=0;else{p.d2T=p.dashCd;p.dashCd=.24;p.airDash=true;}}if(!lt)p.faceT=p.face=Math.atan2(dx,dz);p.squash=.18;if(p.arm.kind==='ram')p.bot.punch=1;p.charging=false;SFX.dash();
@@ -5222,8 +5354,10 @@ function movePlayer(p,h){
   else if(p.ancF){} // アンカーで飛んでいる間は、引っぱる向きと速さのまま（armStep が決める）
   else{
     const c=p.grounded?1:.55;
-    p.vel.x+=ix*BAL.accel*st.spd*p.mvSlow*c*h;p.vel.z+=iz*BAL.accel*st.spd*p.mvSlow*c*h;
-    const f=Math.exp(-(p.grounded?BAL.fric:.5)*h);p.vel.x*=f;p.vel.z*=f;
+    let ax=ix*BAL.accel*st.spd*p.mvSlow*sm*c,az=iz*BAL.accel*st.spd*p.mvSlow*sm*c;
+    if(wh){const v0=Math.hypot(p.vel.x,p.vel.z);if(v0>3){const ux=p.vel.x/v0,uz=p.vel.z/v0,al=ax*ux+az*uz;ax=al*ux+(ax-al*ux)*WHEEL.grip;az=al*uz+(az-al*uz)*WHEEL.grip;}} // ホイール：曲がるときは横の力が弱い（すべる）
+    p.vel.x+=ax*h;p.vel.z+=az*h;
+    const f=Math.exp(-(p.grounded?BAL.fric*(wh?WHEEL.fric:1):.5)*h);p.vel.x*=f;p.vel.z*=f;
     const hs=Math.hypot(p.vel.x,p.vel.z);
     if(hs>maxS){const k=Math.max(maxS/hs,Math.exp(-8*h));p.vel.x*=k;p.vel.z*=k;}
   }
@@ -5233,7 +5367,12 @@ function movePlayer(p,h){
   p.pos.addScaledVector(p.vel,h);
   if(M.cur&&M.cur.w<=0){const s=4.6/Math.sqrt(st.wt)*(p.grounded?1:.7)*(M.cur.s||1);p.pos.x+=M.cur.dx*s*h;p.pos.z+=M.cur.dz*s*h;} // 水流：重いほど流されにくい
   if(M.lay&&M.lay.gm.length&&p.pos.y-p.r<.15){const f=gFlow(p.pos.x,p.pos.z);if(f){const s=1/Math.sqrt(st.wt);p.pos.x+=f[0]*s*h;p.pos.z+=f[1]*s*h;}} // 流れる床（乗っているときだけ）
-  wallCol(p,p.r);
+  const hs0=wh?Math.hypot(p.vel.x,p.vel.z):0;
+  const wHit=wallCol(p,p.r);
+  /* v2.4 B ホイール：スティックを倒して走り続けると whT がたまる（ramp 秒で最大）。止まる・しびれる・壁にぶつかって速さが落ちると 0 に */
+  if(wh){const hs1=Math.hypot(p.vel.x,p.vel.z),run=m>WHEEL.in&&p.stun<=0&&(hs1>BAL.spd*st.spd*.5||p.dashT>0);
+    if(!run||(wHit&&hs0>3&&hs1<hs0*WHEEL.bonk))p.whT=0;else p.whT=Math.min(WHEEL.ramp,p.whT+h);
+    p.whF=p.whT/WHEEL.ramp;p.whM=p.whF>=WHEEL.full;}
   if(p.pos.y<-6&&M.lay){p.pos.set(M.lay.start.x,3,M.lay.start.z);p.vel.set(0,0,0);}
   const wasG=p.grounded;p.grounded=false;
   if(p.pos.y-p.r<=0&&p.vel.y<=0){p.pos.y=p.r;land(p,wasG);}
@@ -5241,7 +5380,32 @@ function movePlayer(p,h){
 }
 const alivePlayers=()=>M.players.filter(p=>!p.down);
 /* 敵がねらうのは、同じ部屋（と入口のあたり）にいるプレイヤーだけ */
-function foeTarget(e){let b=null,bd=1e9;for(const p of alivePlayers()){if(e.room&&!inRect(p.pos,e.room,1.5))continue;const d=Math.hypot(p.pos.x-e.pos.x,p.pos.z-e.pos.z);if(d<bd){bd=d;b=p;}}return b;}
+function foeTarget(e){let b=null,bd=1e9;for(const p of alivePlayers()){if(e.room&&!inRect(p.pos,e.room,1.5))continue;const d=Math.hypot(p.pos.x-e.pos.x,p.pos.z-e.pos.z);if(d<bd){bd=d;b=p;}}
+  /* v2.4 C ホログラムデコイ：近く（DECOY.r）に分身があれば、そちらをねらう。ボスはだまされない（技の予告がプレイヤーの位置で決まるので、だますと簡単になりすぎる） */
+  if(!e.boss&&M.dec&&M.dec.length){let dd=DECOY.r;for(const q of M.dec){if(!(q.end>M.t)||(e.room&&!inRect(q.pos,e.room,1.5)))continue;const d=Math.hypot(q.pos.x-e.pos.x,q.pos.z-e.pos.z);if(d<dd){dd=d;b=q;}}}
+  return b;}
+/* 分身を置く（ホスト）。1人1つ（新しいダッシュで置きなおす）。ゲストへはイベント 'dc' */
+function decoyDrop(p){const x=p.pos.x,z=p.pos.z,t=p.fxv.t||2;decoyAdd(p,x,z,p.face,M.t+t);if(EVON)netEv('dc',p.seat|0,r1(x),r1(z),r2(p.face),r1(t));}
+function decoyAdd(p,x,z,face,end){
+  const L=M.dec||(M.dec=[]);let d=L.find(q=>q.p===p);
+  if(!d){d={p,pos:new THREE.Vector3(),vel:{x:0,y:0,z:0},decoy:true,V:null};L.push(d);}
+  d.pos.set(x,BAL.r,z);d.face=face;d.end=end;d.t0=M.t;
+  if(ready){if(!d.V)d.V=decoyMesh(p);d.V.g.position.set(x,BAL.r,z);d.V.g.rotation.y=face;d.V.g.visible=true;
+    for(let k=0;k<10;k++)particle(x+rand(-.5,.5),.3+Math.random()*1.2,z+rand(-.5,.5),0x7be0ff,0,1.5,0,.45,false,1.3);}
+}
+/* 分身の見た目：そのロボを水色の半とうめいで（ロボごとに1つ作って使い回す） */
+function decoyMesh(p){
+  const R=buildRobo(Object.assign({},p.spec||{},{noPet:true}));if(R.root.parent)R.root.parent.remove(R.root);
+  const m=new THREE.MeshBasicMaterial({color:0x7be0ff,transparent:true,opacity:.45,depthWrite:false});
+  R.root.traverse(o=>{if(o.isMesh){o.material=m;o.castShadow=false;}});for(const x of R.own)x.dispose();
+  const ring=new THREE.Mesh(gm.ring,m);ring.rotation.x=-Math.PI/2;ring.position.y=-BAL.r+.04;ring.scale.setScalar(.9);R.root.add(ring);
+  scene.add(R.root);return {g:R.root,m,R};
+}
+function decoyVis(dt){
+  for(const d of M.dec||[]){if(!d.V)continue;const left=d.end-M.t,on=left>0&&!(d.p&&d.p.left);d.V.g.visible=on;if(!on)continue;
+    d.V.m.opacity=(.32+.14*Math.sin(clock*14))*Math.min(1,left/.4);d.V.g.position.y=BAL.r+Math.sin(clock*3)*.05;d.V.R.rig.position.x=Math.random()<dt*6?rand(-.06,.06):0;
+    if(Math.random()<dt*8)particle(d.pos.x+rand(-.5,.5),.2,d.pos.z+rand(-.5,.5),0x7be0ff,0,1.6,0,.5,false,1);}
+}
 function nearestPlayer(e){let b=null,bd=1e9;for(const p of alivePlayers()){const d=Math.hypot(p.pos.x-e.pos.x,p.pos.z-e.pos.z);if(d<bd){bd=d;b=p;}}return b;}
 /* 構えている（予告中の）状態。体が赤く光り、頭のランプが点滅する */
 const WINDS=new Set(['wind','cWind','sWind','jWind','bWind','swWind','tWind','lWind','cuWind','bmWind','stWind','xWind']);
@@ -6256,6 +6420,9 @@ function step(h){
   const play=M.state==='play';
   for(const p of M.players){
     p.dashCd=Math.max(0,p.dashCd-h);p.inv-=h;p.stun-=h;p.shockCd-=h;p.d2T-=h;if(p.justB>0)p.justB-=h;
+    {const on=p.fx==='pinch'&&!p.down&&!p.left&&p.hp>0&&p.hp<=p.maxHp*p.fxv.th;if(on&&!p.pinch&&play){floater(p.pos.x,p.pos.y+2,p.pos.z,'ピンチエンジン！','#ff6a4a');SFX.up();}p.pinch=on;} // v2.4 C
+    if(p.reflQ){p.reflQ=false;if(!p.down&&play)reflShots(p);}
+    if(p.down)p.whT=p.whF=0,p.whM=false;
     if(!p.down)movePlayer(p,h);
     armStep(p,h);
     if(p.pet)petStep(p,h);
@@ -6374,6 +6541,8 @@ function pfCollide(p,e){
   }
   const ip=1/p.st.wt,ie=1/e.mass,s=ip+ie,ov=min-d;
   p.pos.x-=nx*ov*ip/s;p.pos.z-=nz*ov*ip/s;e.pos.x+=nx*ov*ie/s;e.pos.z+=nz*ov*ie/s;
+  /* v2.4 B ホイール：いちばん速いときにぶつかると体当たり。ぶつかったら（速くなくても）元の速さにもどる */
+  if(p.st.fam==='wheel'&&p.whT>0){if(p.whM&&p.dashT<=0&&!(e.whCd>M.t))wheelBump(p,e,nx,nz);p.whT=0;p.whF=0;p.whM=false;}
   if(p.dashT>0&&p.arm.kind!=='ram')return; // 突進アーム以外のダッシュは回避用（当たってもダメージなし）
   if(p.dashT>0){
     if(e.hitCd>0)return;
@@ -6395,6 +6564,16 @@ function pfCollide(p,e){
   }
   /* 敵の体にふれただけではダメージなし（押し合うだけ）。敵の攻撃は foeAttacks で当たる */
   if(p.fx==='spike'&&e.spikeCd<=0){e.spikeCd=.5;hurtFoe(e,p.st.pow*p.fxv.mul,p,false,false,{x:p.pos.x,z:p.pos.z});}
+}
+/* v2.4 B ホイールの体当たり：パワー×bump の小さなダメージと吹き飛ばし。同じ敵は WHEEL.cd 秒に1回。
+   ボスは pushFoe/kbMul でひるまず・吹き飛びも小さく、がまんゲージは弾と同じ半分（BOSS_A のルールのまま）。加速は 0 にもどるので続けては当たらない */
+function wheelBump(p,e,nx,nz){
+  e.whCd=M.t+WHEEL.cd;
+  const src={x:p.pos.x,z:p.pos.z},dmg=p.st.pow*WHEEL.bump*(p.st.bump||1)*justUse(p);
+  poiseW=WHEEL.poise;try{hurtFoe(e,dmg,p,false,false,src);}finally{poiseW=1;}
+  pushFoe(e,nx,nz,WHEEL.kb*Math.min(1.5,Math.sqrt(p.st.wt))*(p.st.bump||1),.35);if(!e.boss)e.vel.y+=2.5/Math.sqrt(e.mass);
+  p.vel.x*=.35;p.vel.z*=.35;
+  const cx=p.pos.x+nx*p.r,cz=p.pos.z+nz*p.r;burst(cx,p.pos.y,cz,0xffe066,10,6);SFX.hit(1.1);shake=Math.max(shake,.22);
 }
 /* 敵の攻撃の当たり（ホスト）。ザコの「かまえ → 突撃」とボスの突進だけがダメージになる。ダッシュ中のプレイヤーにはよけられる */
 function foeAttacks(){
@@ -6816,7 +6995,7 @@ function justTry(p){
   if(!M||M.state!=='play'||p.down||p.left||p.dashAt==null)return false;
   const t=M.t-p.dashAt;if(t<0||t>JUST.win+.017)return false;
   if(p.jCd>M.t)return true; // 同じダッシュで2回目：よけるだけ
-  p.jCd=M.t+JUST.cd;p.justB=JUST.buff;p.inv=Math.max(p.inv,JUST.inv);p.jN=(p.jN|0)+1;
+  p.jCd=M.t+JUST.cd;p.justB=JUST.buff;p.inv=Math.max(p.inv,JUST.inv);p.jN=(p.jN|0)+1;if(p.fx==='refl')p.reflQ=true; // v2.4 C リフレクター
   for(const e of M.foes)if(!e.dead&&Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z)<JUST.r+e.r)e.jsT=JUST.slow;
   for(const s of M.shots)if(Math.hypot(s.pos.x-p.pos.x,s.pos.z-p.pos.z)<JUST.r)s.js=JUST.slow;
   floater(p.pos.x,p.pos.y+2,p.pos.z,'ジャスト！','#7be0ff');wave(p.pos.x,p.pos.z,0x7be0ff,JUST.r*2.2);burst(p.pos.x,p.pos.y+.4,p.pos.z,0xbff0ff,12,6);SFX.just();
@@ -7353,7 +7532,8 @@ function foeGone(e){disposeRobo(e.bot);if(e.stRing){scene.remove(e.stRing);e.stR
 function cleanupFloor(){
   if(!M)return;
   for(const g of lockMk){g.visible=false;g.userData.e=null;}
-  for(const p of M.players){disposeRobo(p.bot);if(p.pv)disposePet(p.pv.g);p.pv=null;scene.remove(p.ring);p.ring.material.dispose();p.tag.remove();if(p.rope)scene.remove(p.rope.g);if(p.bmV)beamDrop(p.bmV);}
+  for(const p of M.players){disposeRobo(p.bot);if(p.pv)disposePet(p.pv.g);p.pv=null;scene.remove(p.ring);p.ring.material.dispose();p.tag.remove();if(p.rope)scene.remove(p.rope.g);if(p.bmV)beamDrop(p.bmV);if(p.barV){scene.remove(p.barV);p.barV.material.dispose();p.barV=null;}}
+  for(const d of M.dec||[])if(d.V){scene.remove(d.V.g);d.V.m.dispose();d.V=null;}M.dec=[];
   for(const b of M.br||[])scene.remove(b.m);
   for(const t of[...(M.tu||[])])turretGone(t,false,true);
   for(const e of M.foes)foeGone(e);
@@ -7497,6 +7677,15 @@ function updateHud(){
   $('mTime').textContent=fmtT(M.t);
   if(M.boss)$('bossBar').querySelector('i').style.width=Math.max(0,M.boss.hp/M.boss.maxHp*100).toFixed(1)+'%';
 }
+/* v2.4 の見た目（ホスト・ゲストどちらも。ゲストは st.P の印 256/512/1024 から）：バリアの泡・ピンチの赤い光・ホイールのいちばん速いときの火花 */
+function p4Vis(p,dt){
+  const on=!p.down&&!p.left;
+  if(p.bar&&on){if(!p.barV){p.barV=new THREE.Mesh(gm.sphL,new THREE.MeshBasicMaterial({color:0x9be7ff,transparent:true,opacity:.22,depthWrite:false}));p.barV.castShadow=false;scene.add(p.barV);}
+    p.barV.visible=true;p.barV.position.set(p.pos.x,p.pos.y+.1,p.pos.z);p.barV.scale.setScalar(1.08+.04*Math.sin(clock*5));p.barV.material.opacity=.18+.06*Math.sin(clock*7);}
+  else if(p.barV)p.barV.visible=false;
+  if(p.pinch&&on&&Math.random()<dt*16){const a=Math.random()*Math.PI*2;particle(p.pos.x+Math.cos(a)*.7,p.pos.y+rand(-.3,.5),p.pos.z+Math.sin(a)*.7,Math.random()<.6?0xff4d3d:0xffa040,0,2.4,0,.35,false,1.2);}
+  if(p.whM&&on&&p.pos.y<1.2&&Math.random()<dt*30){const fx=Math.sin(p.face),fz=Math.cos(p.face);particle(p.pos.x-fx*.35+rand(-.15,.15),.08,p.pos.z-fz*.35+rand(-.15,.15),Math.random()<.5?0xffe066:0xffffff,-fx*2+rand(-1,1),rand(1,2.5),-fz*2+rand(-1,1),.25,true,1);}
+}
 function angDiff(a,b){let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;}
 let mapT=0;
 function floorVisuals(dt){
@@ -7524,8 +7713,10 @@ function floorVisuals(dt){
     petVisual(p,dt);
     ancVis(p);
     beamVis(p,dt);
+    p4Vis(p,dt);
   }
   turretVis(dt);
+  decoyVis(dt);
   for(const b of M.br||[]){b.tr=(b.tr||0)-dt;if(b.tr<=0){b.tr=.035;particle(b.pos.x,b.pos.y,b.pos.z,b.col,0,.3,0,.22,false,1.3);}} // ブーメランの光の跡
   glowVisuals(dt);
   for(const e of M.foes){
@@ -7815,7 +8006,7 @@ function netPublish(){
   if(!NET.plN||M.state==='intro'){
     st.pl=M.players.map(p=>[p.name,p.color,specPack(p.spec),r2(p.st.cd),p.maxHp,p.seat|0]);
   }
-  st.P=M.players.map(p=>[r1(p.pos.x),r1(p.pos.y),r1(p.pos.z),r1(p.vel.x),r1(p.vel.y),r1(p.vel.z),r2(p.faceT),(p.down?1:0)|(p.dashT>0?2:0)|(p.stun>0?4:0)|(p.inv>0?8:0)|(p.charging?16:0)|(p.swingT>0?32:0)|(p.left?64:0)|(p.justB>0?128:0),Math.ceil(p.hp),r2(p.dashCd),coinsOf(p),Math.min(99,Math.ceil(p.downT)),p.anc?[r1(p.anc.x),r1(p.anc.y),r1(p.anc.z)]:0,p.bm?beamPk(p):0]); // 12=アンカーの位置 13=ビームの先（v2.4）
+  st.P=M.players.map(p=>[r1(p.pos.x),r1(p.pos.y),r1(p.pos.z),r1(p.vel.x),r1(p.vel.y),r1(p.vel.z),r2(p.faceT),(p.down?1:0)|(p.dashT>0?2:0)|(p.stun>0?4:0)|(p.inv>0?8:0)|(p.charging?16:0)|(p.swingT>0?32:0)|(p.left?64:0)|(p.justB>0?128:0)|(p.bar?256:0)|(p.pinch?512:0)|(p.whM?1024:0),Math.ceil(p.hp),r2(p.dashCd),coinsOf(p),Math.min(99,Math.ceil(p.downT)),p.anc?[r1(p.anc.x),r1(p.anc.y),r1(p.anc.z)]:0,p.bm?beamPk(p):0]); // 12=アンカーの位置 13=ビームの先（v2.4）
   if(M.tu&&M.tu.length)st.TU=M.tu.slice(0,12).map(t=>[t.id,r1(t.x),r1(t.z),r2(t.a),t.fc]); // タレット（v2.4）
   /* 敵：状態の番号（下5けた）＋しるし。盾がさがっている・形態（マザーコア）も送る */
   let fl=M.foes.filter(e=>!e.dead);
@@ -7902,6 +8093,7 @@ function netEvents(E){
     else if(t==='TU'&&inM){const id=e[3]|0,L=M.tu||(M.tu=[]),o=L.find(q=>q.id===id);if(o)turretGone(o,false,true); // タレット（v2.4）：置いたときの色・大きさ・もつ秒
       const q=M.players.find(x=>x.seat===(e[2]|0)),tt=turretAdd(q||null,null,e[7]|0,id,vNum(e[4],99),vNum(e[5],99),vNum(e[6],99),!!e[8],clamp(+e[9]||8,1,30));tt.bornT=performance.now();if(o){tt.fcSeen=o.fcSeen;tt.a=o.a;tt.t=Math.min(tt.t,o.t);}}
     else if(t==='pt'&&inM){const q=M.players.find(o=>o.seat===(e[2]|0));if(q)q.pvL={x:vNum(e[3],99),z:vNum(e[4],99),t:.3};}
+    else if(t==='dc'&&inM){const q=M.players.find(o=>o.seat===(e[2]|0));if(q)decoyAdd(q,vNum(e[3],99),vNum(e[4],99),vNum(e[5],10),M.t+clamp(+e[6]||2,.3,5));} // ホログラムデコイ（v2.4）
   }
 }
 function guestPlayer(k,a){
@@ -8023,7 +8215,7 @@ function netApply(st){
     p.nt={x,y,z,vx:vNum(a[3],60),vy:vNum(a[4],60),vz:vNum(a[5],60),t:now};
     if(!p.seen){p.pos.set(x,y,z);p.seen=true;}
     p.vel.set(p.nt.vx,p.nt.vy,p.nt.vz);p.faceT=vNum(a[6],10);
-    const f=a[7]|0;p.down=!!(f&1);p.dashT=f&2?.1:0;p.stun=f&4?.1:0;p.inv=f&8?.2:0;p.charging=!!(f&16);p.swingT=f&32?.1:0;p.left=!!(f&64);p.justB=f&128?1:0;
+    const f=a[7]|0;p.down=!!(f&1);p.dashT=f&2?.1:0;p.stun=f&4?.1:0;p.inv=f&8?.2:0;p.charging=!!(f&16);p.swingT=f&32?.1:0;p.left=!!(f&64);p.justB=f&128?1:0;p.bar=f&256?1:0;p.pinch=!!(f&512);p.whM=!!(f&1024); // v2.4：バリア・ピンチ・ホイールのいちばん速いとき
     if(Array.isArray(st.pl)){const pl=st.pl[k];p.maxHp=Math.max(1,Array.isArray(pl)?+pl[4]||1:1);}
     p.hp=clamp(+a[8]||0,0,p.maxHp*RES_HEAL);p.dashCd=clamp(+a[9]||0,0,5);p.coins=vInt(a[10],0,1e6);p.downT=vInt(a[11],0,99);
     p.hk=Array.isArray(a[12])?[vNum(a[12][0],99),vNum(a[12][1],99),vNum(a[12][2],99)]:null; // アンカー（v2.4）
