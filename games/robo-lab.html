@@ -709,11 +709,21 @@ const FAM={light:'軽量',std:'標準',heavy:'重装',hover:'ホバー',wheel:'�
    in=走っているとみなすスティックの倒し具合 bonk=壁にぶつかったとみなす速さの残り（これより落ちたら元の速さ）
    いちばん速いとき（full 以上）に敵にぶつかると、パワー×bump のダメージと吹き飛ばし kb（同じ敵には cd 秒に1回。ボスはひるまず、吹き飛びも小さい＝pushFoe/kbMul）
    grip=曲がるときの横の力（小さいほどすべる） fric=止まるときの摩擦の倍率 */
-const WHEEL={ramp:2,max:.25,in:.5,bonk:.6,full:.98,bump:.55,kb:9,cd:.6,grip:.5,fric:.7,poise:.5};
+const WHEEL={ramp:2,max:.25,in:.5,bonk:.6,full:.98,bump:.55,kb:9,cd:.6,grip:.5,fric:.7,poise:.5,dgrip:.85,drun:.3}; // dgrip/drun=ドリフトマシン（曲がる力が強く、曲がって遅くなっても加速が続く）
 /* v2.4 C 新しいアクセサリ：デコイ（ボスはねらわない）・ピンチ・リフレクター（はね返す弾の数 max・速さ spd）・バリア */
 const DECOY={r:8},PINCH={th:.35},REFL={max:8,spd:18,life:1.3};
 /* v2.4 F：新しいアクセサリとペットは、宝箱と闇市で出やすい（重み ×w） */
 const NEWX={w:2};
+/* v2.4 E 特殊合成のパーツの動き（値はボットの的あてで決めた）
+   CYC サイクロンブーメラン：r=ねらった敵のまわりを回る半径（敵の体のふちから） hr=回っている間の当たりの広さに足す。回り始めと1/3周ごとに当たる（1周で3回）
+   PRISM プリズムビーム：a=左右のビームの開き（ラジアン） side=左右のビームの1回の倍率（当て続けても強くならない） w=左右の太さ len=左右の長さの倍率
+   WIRE ワイヤーハンマー：r=着いたところの大きな衝撃波の半径 m=攻撃力に対する倍率 kb=吹き飛ばし
+   GHOST ゴーストデコイ：off=2体の分身の左右の間かく r/m=時間切れで消えるときの爆発の半径・攻撃力に対する倍率（置きなおして消えたときは爆発しない）
+   TGAT サンダーガトリング：m=雷の弾の倍率（5発に1発・つらぬく） col=色
+   KING キングタイタン：ダッシュの体当たりで敵がひるむ秒 stun・同じ敵には cd 秒に1回・押す強さ kb（ボスはひるまない）
+   FORT フォートレスタレット：r=敵の弾を止める半径（砲台の中心から） */
+const CYC={r:.9,hr:.6},PRISM={a:.34,side:.5,w:.6,len:.85},WIRE={r:4.6,m:.4,kb:1.4},GHOST={off:1.1,r:2.8,m:1.1},TGAT={m:2.2,col:0xfff36a},KING={stun:.7,cd:.6,kb:5},FORT={r:1.05};
+const WHEELB=new Set(['wheel','wheel2','wheel3']); // ホイールの見た目（車輪のボディ）
 /* アームの攻撃のしかた。m=パワーに対するダメージ倍率 cd=攻撃の間隔（秒） auto=押しっぱなしで連続
    （v2.2 A3：ソード m .46/.46/.8→.42/.42/.72、ハンマー min/max .88/2.2→.8/2、cd .4→.5、ブラスター m .38→.55、ホーミング .29→.33、ショットガン .25→.22） */
 const ARMK={
@@ -770,7 +780,7 @@ const PARTS={
   arm_ganchor:{slot:'arm',kind:'anchor',name:'ギガアンカー',look:'anchor2',tier:4,pow:27,kb:1.35,ak:{range:14,m:1.45,cd:.85},desc:'遠くまでとどくアンカー。飛びこみの一撃がとても重い。'},
   /* v2.4 A2 タレット・A3 ビーム（ふつうのドロップ。プラントで出やすい＝DROP_FAV） */
   arm_turret:{slot:'arm',kind:'turret',name:'ミニタレット',look:'turret',tier:2,pow:14,kb:.4,desc:'足もとに小さな砲台を置く。砲台は8秒間、近くの敵を自動で撃つ（2台まで）。'},
-  arm_turret2:{slot:'arm',kind:'turret',name:'ツインタレット',look:'turret2',tier:4,pow:27,kb:.45,ak:{tmax:3,m:.25,big:1},desc:'2本の砲身の砲台を、3台まで置ける。'},
+  arm_turret2:{slot:'arm',kind:'turret',name:'ツインタレット',look:'turret2',tier:4,pow:27,kb:.45,ak:{tmax:3,m:.25,big:1},evo:[{t:'砲台が長くもつ（+50%）',tlife:1.5},{t:'置ける数 +1',tmax:1}],desc:'2本の砲身の砲台を、3台まで置ける。'},
   arm_beam:  {slot:'arm',kind:'beam',name:'ビームキャノン',look:'beam',tier:2,pow:14,kb:.3,desc:'おしっぱなしで太いビーム。同じ敵に当て続けるほど強くなる。'},
   arm_mbeam: {slot:'arm',kind:'beam',name:'メガビーム',look:'beam2',tier:4,pow:27,kb:.35,ak:{bw:.65,range:10},desc:'太くて長いビーム。'},
   acc_shield:{slot:'acc',name:'シールドバッジ',look:'shield',tier:1,fx:'shield',desc:'ダッシュ中は無敵。受けるダメージも減る。'},
@@ -813,6 +823,21 @@ const PARTS={
   acc_thunder:{slot:'acc',name:'サンダーコア',look:'shock',tier:4,fx:'shock',q:1.3,src:'fuse',fr:2,desc:'着地で、雷のような大きな衝撃波。'},
   pet_hawk:  {slot:'pet',pk:'shot',name:'タカボ',look:'hawk',tier:3,pc:{d:3,t:1.15,home:1},src:'fuse',fr:1,desc:'ピヨボの進化形。追いかける弾で、遠くの敵をねらう。'},
   pet_wolf:  {slot:'pet',pk:'bite',name:'オオカミボ',look:'wolf',tier:4,pc:{d:3.6,t:.95,r:6.5},evo:[null,{t:'3回つづけてかみつく',n:2},null,null],src:'fuse',fr:3,desc:'ワンボの進化形。すばやく、何度もかみつく。'},
+  /* v2.4 E1 新しい系統の特殊合成（レアの材料を使うものはレジェンド、ほかはレア） */
+  arm_cyclone:{slot:'arm',kind:'boomer',name:'サイクロンブーメラン',look:'boomer3',tier:3,pow:16,kb:.5,ak:{cyc:1,m:.45},src:'fuse',fr:1,desc:'3枚刃のブーメラン。戻る前に、ねらった敵のまわりを1周して、まわりの敵もまきこむ。'},
+  arm_fortress:{slot:'arm',kind:'turret',name:'フォートレスタレット',look:'turret3',tier:4,pow:20,kb:.5,ak:{wall:1,big:1},src:'fuse',fr:3,desc:'盾つきの砲台を置く。砲台は敵の弾を止める壁にもなる。'},
+  arm_prism: {slot:'arm',kind:'beam',name:'プリズムビーム',look:'beam3',tier:3,pow:16,kb:.3,ak:{prism:1},src:'fuse',fr:1,desc:'ビームが3本に分かれて広がる。まん中のビームは、当て続けるほど強くなる。'},
+  arm_wire:  {slot:'arm',kind:'anchor',name:'ワイヤーハンマー',look:'anchor3',tier:4,pow:22,kb:1.4,ak:{wire:1,m:1},src:'fuse',fr:3,desc:'ワイヤーの先にハンマー。飛びこんで着いたところで、大きな衝撃波。'},
+  body_drift:{slot:'body',fam:'wheel',name:'ドリフトマシン',look:'wheel3',blook:'wheel3',tier:3,hp:150,spd:1.1,wt:1.15,cd:.9,dd:1.05,air:1,bump:2,drift:1,src:'fuse',fr:1,desc:'ドリルの車輪。すべりながらでも曲がれて、加速が続く。いちばん速いときの体当たりがとても強い。'},
+  acc_mirror:{slot:'acc',name:'ミラーシールド',look:'mirror',tier:3,fx:'shield',fx2:'refl',q:1.15,src:'fuse',fr:1,desc:'鏡の盾。ダッシュ中は無敵。ジャスト回避で、まわりの敵の弾をはね返す。'},
+  acc_ghost: {slot:'acc',name:'ゴーストデコイ',look:'ghost',tier:3,fx:'decoy',ghost:1,q:1.1,src:'fuse',fr:1,desc:'ダッシュした場所の左右に、分身が2体残る。分身は時間切れで消えるときに爆発する。'},
+  pet_queen: {slot:'pet',pk:'sting',name:'クイーンハチボ',look:'queen',tier:3,pc:{swarm:3,d:1.5,t:2.4,r:8},src:'fuse',fr:1,desc:'ハチボの女王。小さなハチを3匹出して、まわりの敵をまとめて弱らせる。'},
+  /* v2.4 E2 上級合成（adv）：特殊合成のパーツ＋レアドロップ → レジェンド。強さは、いちばん強いふつうのパーツ（エピックの最大レベル）の約1.15倍まで */
+  arm_omega: {slot:'arm',kind:'sword',name:'オメガセイバー',look:'saber3',tier:4,pow:15.5,kb:.75,ak:{gap:.2,rad:2.95,arc:1.45,waveAll:1,wm:.24,m:[.31,.31,.54]},src:'fuse',fr:3,adv:1,desc:'伝説の光の剣。斬るたびに、飛ぶ斬撃が出る。'},
+  arm_galaxy:{slot:'arm',kind:'homing',name:'ギャラクシーミサイル',look:'pod3',tier:4,pow:22,kb:.3,ak:{n:8,m:.17,turn:6.5,spd:11.5,boom:1,star:1},src:'fuse',fr:3,adv:1,desc:'8発の星ミサイルがどこまでも追いかける。当たると星がはじけて、まわりにもダメージ。'},
+  body_king: {slot:'body',fam:'heavy',name:'キングタイタン',look:'tank2',blook:'jet',tier:4,hp:305,spd:.92,wt:3.2,cd:1.12,dd:.85,air:1,kdash:1,src:'fuse',fr:3,adv:1,desc:'王さまの装甲。ほとんど吹き飛ばされず、ダッシュの体当たりで敵がひるむ。'},
+  body_heaven:{slot:'body',fam:'hover',name:'ヘブンウィング',look:'dome2',blook:'wing2',tier:4,hp:172,spd:1.16,wt:.8,cd:.78,dd:1.05,air:.2,adash:1,src:'fuse',fr:3,adv:1,desc:'天使の翼。空中で2回ダッシュでき、浮いている時間がさらに長い。'},
+  arm_tgat:  {slot:'arm',kind:'blaster',name:'サンダーガトリング',look:'laser2',tier:4,pow:17,kb:.3,ak:{cd:.15,m:.145,spread:.12,range:12.5,thunder:5},evo:[null,{t:'連射がさらに速くなる',cd:.75}],src:'fuse',fr:3,adv:1,desc:'おしっぱなしで連射。5発に1発が、敵をつらぬく雷の弾になる。'},
   acc_lucky: {slot:'acc',name:'ラッキーバッジ',look:'magnet',tier:2,fx:'magnet',q:1.25,src:'rare',foe:'grunt',col:3,desc:'ザコボがまれに落とす。コインがよく集まる。'},
   body_hayabo:{slot:'body',fam:'light',name:'ハヤボシェル',look:'egg',blook:'twin',tier:3,hp:130,spd:1.22,wt:.75,cd:.75,dd:1.1,air:1,src:'rare',foe:'runner',col:2,desc:'ハヤボがまれに落とす。とても軽くて速い。'},
   arm_utsubo:{slot:'arm',kind:'blaster',name:'ウツボカノン',look:'blaster',tier:3,pow:15,kb:.5,ak:{spd:24,m:.46,cd:.5},evo:[null,{t:'当たると小さく爆発する',boom:1}],src:'rare',foe:'shooter',col:4,desc:'ウツボがまれに落とす。重い一発を撃つ大砲。'},
@@ -892,7 +917,7 @@ const KZ=[
   {id:'sh1',t:'h',d:'sky',hd:1,n:'金の王冠'},{id:'sh2',t:'p',d:'sky',hd:1,n:'虹メタリック'},{id:'sh3',t:'h',d:'sky',hd:1,n:'光の翼'}
 ];
 const KZK=Object.fromEntries(KZ.map(z=>[z.id,z]));
-const KZ_BASIC_MS=[10,25,45,70,100]; // 図鑑の登録数がここに届くたびに、基本のかざりを1つ（KZ の base の順）
+const KZ_BASIC_MS=[14,36,64,100,143]; // v2.4 F：図鑑の数が v2.3 の約1.43倍（1099→1568）になったので、同じ割合で後ろへ（v2.3 は 10,25,45,70,100。もらったかざりはなくならない） // 図鑑の登録数がここに届くたびに、基本のかざりを1つ（KZ の base の順）
 const kzLine=(d,hd)=>KZ.filter(z=>z.d===d&&!!z.hd===!!hd);
 /* 特殊合成のレシピ（合成図鑑）。a=ベース b=素材 ra/rb=必要なレア度 out=できるパーツ（ベースと同じ枠・色はベースの色） */
 const RECIPES=[
@@ -910,15 +935,30 @@ const RECIPES=[
   {id:'zero',   a:'body_wing',  b:'acc_wing',   ra:1,rb:0,out:'body_zero'},
   {id:'thunder',a:'acc_shock',  b:'arm_hammer', ra:0,rb:1,out:'acc_thunder'},
   {id:'hawk',   a:'pet_bird',   b:'arm_homing', ra:0,rb:0,out:'pet_hawk'},
-  {id:'wolf',   a:'pet_dog',    b:'arm_saber',  ra:1,rb:1,out:'pet_wolf'}
+  {id:'wolf',   a:'pet_dog',    b:'arm_saber',  ra:1,rb:1,out:'pet_wolf'},
+  /* v2.4 E1 */
+  {id:'cyclone',a:'arm_boomer', b:'acc_wing',   ra:0,rb:0,out:'arm_cyclone'},
+  {id:'fortress',a:'arm_turret',b:'body_tank',  ra:1,rb:1,out:'arm_fortress'},
+  {id:'prism',  a:'arm_beam',   b:'arm_blaster',ra:0,rb:0,out:'arm_prism'},
+  {id:'wire',   a:'arm_anchor', b:'arm_hammer', ra:1,rb:0,out:'arm_wire'},
+  {id:'drift',  a:'body_wheel', b:'arm_drill',  ra:0,rb:0,out:'body_drift'},
+  {id:'mirror', a:'acc_refl',   b:'acc_shield', ra:0,rb:0,out:'acc_mirror'},
+  {id:'ghost',  a:'acc_holo',   b:'body_light', ra:0,rb:0,out:'acc_ghost'},
+  {id:'queen',  a:'pet_bee',    b:'arm_homing', ra:0,rb:0,out:'pet_queen'},
+  /* v2.4 E2 上級合成（adv）：ベース＝特殊合成のパーツ 素材＝レアドロップ。ra はベースのできあがりのレア度（どれでもよい） */
+  {id:'omega',  a:'arm_plasma', b:'arm_banhammer',ra:1,rb:1,out:'arm_omega',adv:1},
+  {id:'galaxy', a:'arm_star',   b:'arm_mushi',  ra:1,rb:1,out:'arm_galaxy',adv:1},
+  {id:'king',   a:'body_titan', b:'body_ganko', ra:3,rb:1,out:'body_king',adv:1},
+  {id:'heaven', a:'body_zero',  b:'body_haneb', ra:3,rb:1,out:'body_heaven',adv:1},
+  {id:'tgat',   a:'arm_gatling',b:'arm_snipe',  ra:1,rb:1,out:'arm_tgat',adv:1}
 ];
 const RECIPE=Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 /* パーツ図鑑のレア度の範囲（特殊合成のパーツはできあがりのレア度から。レアドロップ限定はレアから） */
 const rRange=b=>{const P=PARTS[b];return P.src==='mem'?[0,RAR.length-1]:P.src==='fuse'?[P.fr,Math.max(P.fr,MAXR_FUSE)]:P.src==='rare'?[1,MAXR_FUSE]:[0,MAXR_FUSE];};
 /* 図鑑の登録数でもらえるもの：設計図（BP_MS の数に届くたび）とスターターキット */
-const BP_MS=[8,20,35,55,80,110];
+const BP_MS=[11,29,50,78,114,157]; // v2.4 F：v2.3 は 8,20,35,55,80,110（図鑑の数の増えた割合 約1.43倍で後ろへ。もらった回数 bpm はそのまま）
 /* ロボの胴体ごとの寸法（bw=横幅 fz=顔の前後位置 top=頭の高さ） */
-const LOOK={wheel:{bw:.58,fz:.46,top:.82},wheel2:{bw:.58,fz:.5,top:.88},round:{bw:.7,fz:.5,top:.7},egg:{bw:.6,fz:.42,top:.82},box:{bw:.6,fz:.5,top:.56},tank:{bw:.84,fz:.68,top:.62},dome:{bw:.68,fz:.52,top:.76},golem:{bw:.64,fz:.54,top:.6}};
+const LOOK={wheel:{bw:.58,fz:.46,top:.82},wheel2:{bw:.58,fz:.5,top:.88},wheel3:{bw:.6,fz:.5,top:.74},tank2:{bw:.9,fz:.72,top:.72},dome2:{bw:.68,fz:.52,top:.76},round:{bw:.7,fz:.5,top:.7},egg:{bw:.6,fz:.42,top:.82},box:{bw:.6,fz:.5,top:.56},tank:{bw:.84,fz:.68,top:.62},dome:{bw:.68,fz:.52,top:.76},golem:{bw:.64,fz:.54,top:.6}};
 /* 敵：hp/dmgは1Fの値。階層ごとに倍率がかかる */
 /* 改の体の色（光るラインは buildBoss） */
 const KAI_COL={crab:0x1e4a7a,bull:0x3a2f4a};
@@ -1077,9 +1117,9 @@ const VOTE_T=10; // 多数決の秒数
    p=[[種類,色]…]（どれもノーマル） */
 const KITS=[
   {k:'std',name:'標準キット',need:0,p:[['body_std',0],['arm_std',0]],desc:'まるボディ・ショートアーム（突進）。いつもの出発'},
-  {k:'red',name:'赤の軽量キット',need:12,p:[['body_light',1],['arm_saber',1]],desc:'赤いたまごシェル＋赤いビームソード。速くて攻撃 +15%'},
-  {k:'blue',name:'青のホバーキット',need:25,p:[['body_hover',2],['arm_blaster',2]],desc:'青いふわりポッド＋青いブラスター。長く浮けてスピード +10%'},
-  {k:'green',name:'緑のガードキット',need:40,p:[['body_box',4],['arm_std',4]],desc:'緑のブロックボディ＋緑のショートアーム。体力 +20%'},
+  {k:'red',name:'赤の軽量キット',need:17,need0:12,p:[['body_light',1],['arm_saber',1]],desc:'赤いたまごシェル＋赤いビームソード。速くて攻撃 +15%'},
+  {k:'blue',name:'青のホバーキット',need:36,need0:25,p:[['body_hover',2],['arm_blaster',2]],desc:'青いふわりポッド＋青いブラスター。長く浮けてスピード +10%'},
+  {k:'green',name:'緑のガードキット',need:57,need0:40,p:[['body_box',4],['arm_std',4]],desc:'緑のブロックボディ＋緑のショートアーム。体力 +20%'},
   /* v2.3 F5：研究キット（ガレージの「研究」で解放。res=研究のキー） */
   {k:'hammer',name:'紫のハンマーキット',need:0,res:'kitH',p:[['body_std',5],['arm_hammer',5]],desc:'紫のまるボディ＋紫のハンマーアーム。ためて叩きつけ、まわりに衝撃波。吹き飛ばし +20%'},
   {k:'shotgun',name:'白のショットガンキット',need:0,res:'kitS',p:[['body_light',6],['arm_shotgun',6]],desc:'白いたまごシェル＋白いショットガン。近くの敵を散弾でまとめて撃つ。ダッシュ回復 +15%'}
@@ -1090,7 +1130,7 @@ for(const dk of['mine','plant','tower','sky'])for(const g of[0,1]){const b=MEMS[
   const p=sl==='arm'?[['body_std',0],[b,c]]:sl==='pet'?[['body_std',0],['arm_std',0],[b,c]]:[[b,c],['arm_std',0]];
   MKITS.push({k:(g?'g_':'m_')+dk,name:(g?'金の':'')+P.name+'キット',need:0,mem:dk,gold:g,p,
     desc:`${g?'金色の':''}${P.name}（ノーマル）＋${sl==='arm'?'まるボディ':sl==='pet'?'まるボディ・ショートアーム':'ショートアーム'}。${g?'ゴールドは色そろえでどの色にも数える。':''}強化や合成で育てよう`});}
-const kitOpen=(prof,K)=>K.need<=bookCount(prof)&&(!K.mem||!!(memBits(prof,K.mem)&(K.gold?2:1)))&&(!K.res||resLv(prof,K.res)>0);
+const kitOpen=(prof,K)=>(K.need<=bookCount(prof)||!!(prof.kitU&&prof.kitU[K.k]))&&(!K.mem||!!(memBits(prof,K.mem)&(K.gold?2:1)))&&(!K.res||resLv(prof,K.res)>0);
 const kitList=prof=>[...KITS,...MKITS].filter(K=>kitOpen(prof,K));
 const kitOf=(prof)=>{const k=[...KITS,...MKITS].find(x=>x.k===(prof&&prof.kit))||KITS[0];return kitOpen(prof,k)?k:KITS[0];};
 /* v2.3 F5：ガラクタ研究（プロフィールごとにずっと残る）。cost=段階ごとのガラクタ。強さそのものより、選べることを増やす
@@ -1292,7 +1332,7 @@ function learnBp(o,id){
   return id;
 }
 /* プロフィール：図鑑・ダンジョンの記録・解放だけがずっと残る（持ち物はダンジョンごとにリセット） */
-function newProfile(name,color){return {name,color,book:{},bp:{},bpm:0,kit:'std',dun:{},dunh:{},unlock:{},hard:{},runs:0,tips:{},mem:{},kz:{},ke:{h:'',m:'',p:''},scrap:0,scrapT:0,res:{}};} // scrap=いまのガラクタ scrapT=これまでに持ち帰った合計 res=研究の段階（v2.3） // dunh=むずかしいの記録 tips=見たヒント mem=記念パーツ kz=持っているかざり ke=付けているかざり
+function newProfile(name,color){return {name,color,book:{},bp:{},bpm:0,kit:'std',dun:{},dunh:{},unlock:{},hard:{},runs:0,tips:{},mem:{},kz:{},ke:{h:'',m:'',p:''},scrap:0,scrapT:0,res:{},kitU:{},ms:2};} // scrap=いまのガラクタ scrapT=これまでに持ち帰った合計 res=研究の段階（v2.3） // dunh=むずかしいの記録 tips=見たヒント mem=記念パーツ kz=持っているかざり ke=付けているかざり
 function normProfile(p,old){
   if(!p||typeof p!=='object')return null;
   if((p.lv|0)>1)MIG.lv=true;
@@ -1311,6 +1351,9 @@ function normProfile(p,old){
   // v4：合成図鑑（設計図）・図鑑ボーナスの回数・出発キット。v3 までのセーブはここで空から始まる
   if(p.bp&&typeof p.bp==='object')for(const k in p.bp)if(HAS(RECIPE,k))o.bp[k]=1;
   o.bpm=clamp(p.bpm|0,0,BP_MS.length);
+  /* v2.4 F：図鑑の節目をのばした。ms がない（v2.3 まで）セーブは、前の数（need0）で解放ずみのキットを kitU に残す */
+  if(p.kitU&&typeof p.kitU==='object')for(const K of KITS)if(p.kitU[K.k])o.kitU[K.k]=1;
+  if(!((p.ms|0)>=2)){const n=Object.keys(o.book).length;for(const K of KITS)if(K.need0!=null&&n>=K.need0)o.kitU[K.k]=1;}
   if(typeof p.kit==='string'&&[...KITS,...MKITS].some(x=>x.k===p.kit))o.kit=p.kit;
   // v2.1：見たヒント（古いセーブにはないので、最初から出る）
   if(p.tips&&typeof p.tips==='object')for(const k of TIPK)if(p.tips[k])o.tips[k]=1;
@@ -1473,8 +1516,8 @@ function armConf(b,lvl){
       else if(k==='r'){A.r0*=v;A.r1*=v;}
       else A[k]=Math.max(A[k]||0,v);}
   }
-  if((A.n||1)!==n0){A.n=Math.min(9,A.n);if(n0===1&&!A.spread)A.spread=.16;A.m*=Math.min(1,(A.kind==='boomer'?1.15:1.4)*n0/A.n);A.spread*=Math.min(1.5,Math.sqrt(A.n/n0));} // 弾が増えたぶん1発の威力は少し下げる（合計は最大1.4倍。ブーメランは行き・帰りとも当たるので 1.15倍）
-  if(A.kind==='turret'&&A.tmax!==t0)A.m*=Math.min(1,1.25*t0/A.tmax); // 置ける数が増えたぶん1発は少し下げる（合計は最大1.25倍）
+  if((A.n||1)!==n0){A.n=Math.min(9,A.n);if(n0===1&&!A.spread)A.spread=.16;A.m*=Math.min(1,(A.cyc?.85:A.kind==='boomer'?1.15:1.4)*n0/A.n);A.spread*=Math.min(1.5,Math.sqrt(A.n/n0));} // 弾が増えたぶん1発の威力は少し下げる（合計は最大1.4倍。ブーメランは行き・帰りとも当たるので 1.15倍）
+  if(A.kind==='turret'&&A.tmax!==t0)A.m*=Math.min(1,(A.tall?1.5:1.25)*t0/A.tmax); // 置ける数が増えたぶん1発は少し下げる（合計は最大1.25倍。v2.4 E：ふつうの進化の「置ける数 +1」は1.5倍）
   return A;
 }
 /* アームの進化（強化レベル 3・6・9、レジェンドは 12 も）。t=表示 その他=ARMK の値の変化
@@ -1492,8 +1535,8 @@ const EVO={
   boomer: [{t:'飛ぶ距離 +30%',range:1.3,spd:1.3},{t:'2本になる',n:1},{t:'戻りが速くなり、戻りのダメージ +50%',ret:1.25,rdm:1.5},{t:'戻ったらすぐ次を投げられる',quick:1}],
   anchor: [{t:'届く距離 +30%',range:1.3},{t:'着いたところに衝撃波',shock:1},{t:'飛びこみ中は無敵',ainv:1},{t:'2回続けて撃てる',twice:1}],
   /* tlife=砲台がもつ秒の倍率 tmax=置ける数を足す tboom=消えるときに爆発 rate=砲台が撃つ間隔の倍率／bw=太さの倍率 ramp=2倍になるまでの秒の倍率 pierce=つらぬく noslow=出している間も遅くならない */
-  turret: [{t:'砲台が長くもつ（+50%）',tlife:1.5},{t:'置ける数 +1',tmax:1},{t:'消えるときに爆発',tboom:1},{t:'連射が速くなる',rate:.7}],
-  beam:   [{t:'太さ +30%',bw:1.3},{t:'ダメージの上がり方が速くなる',ramp:.5},{t:'敵をつらぬく',pierce:1},{t:'出している間も遅くならない',noslow:1}]
+  turret: [{t:'砲台が長くもち（+50%）、少し速く撃つ',tlife:1.5,rate:.87},{t:'置ける数 +1',tmax:1,tall:1},{t:'消えるときに爆発',tboom:1},{t:'連射が速くなる',rate:.7}], // v2.4 E：置ける数 +1 の合計 1.25→1.5倍・砲台が少し速く撃つ（ミニタレットの Lv10 が弱かった。ツインタレットは evo で元のまま）
+  beam:   [{t:'太さ +30%',bw:1.3},{t:'ダメージの上がり方が速くなり、最大2.4倍に',ramp:.5,bmx:1.4},{t:'敵をつらぬく',pierce:1},{t:'出している間も遅くならない',noslow:1}]
 };
 function evoOf(b){const P=PARTS[b];if(!P||(P.slot!=='arm'&&P.slot!=='pet'))return [];const base=(P.slot==='pet'?PEVO[P.pk]:EVO[P.kind])||[];return base.map((e,i)=>P.evo&&P.evo[i]?P.evo[i]:e);}
 const hasEvo=it=>!!it&&(slotOf(it)==='arm'||slotOf(it)==='pet');
@@ -1530,9 +1573,9 @@ function armScore(A){
 }
 function partStats(it){
   const P=PARTS[it.b],Q=quality(it),o={};
-  if(P.slot==='body'){o.hp=Math.round(P.hp*Q);o.wt=P.wt;o.spd=P.spd*(1+(Q-1)*.1);o.cd=P.cd/(1+(Q-1)*.15);o.dd=P.dd;o.air=P.air;o.lava=P.lava|0;o.fam=P.fam;o.bump=P.bump||1;}
+  if(P.slot==='body'){o.hp=Math.round(P.hp*Q);o.wt=P.wt;o.spd=P.spd*(1+(Q-1)*.1);o.cd=P.cd/(1+(Q-1)*.15);o.dd=P.dd;o.air=P.air;o.lava=P.lava|0;o.fam=P.fam;o.bump=P.bump||1;o.drift=P.drift|0;o.kdash=P.kdash|0;o.adash=P.adash|0;}
   if(P.slot==='arm'){o.pow=Math.round(P.pow*Q*10)/10;o.kb=P.kb;o.kind=P.kind;}
-  if(P.slot==='acc'){o.fx=P.fx;o.v=Q*(P.q||1);}
+  if(P.slot==='acc'){o.fx=P.fx;o.v=Q*(P.q||1);o.fx2=P.fx2||null;o.ghost=P.ghost|0;}
   if(P.slot==='pet'){o.pk=P.pk;o.pv=Q;}
   return o;
 }
@@ -1572,9 +1615,9 @@ function itemLine(it){
   const s=partStats(it),P=PARTS[it.b];
   switch(slotOf(it)){
     case 'body':return P.fam==='wheel'?`${FAM[P.fam]}・体力 ${s.hp}・速さ ×${s.spd.toFixed(2)}→×${(s.spd*(1+WHEEL.max)).toFixed(2)}（走り続けると）・ダッシュ ${s.cd.toFixed(2)}秒${s.bump>1?'・体当たり ×'+s.bump.toFixed(2):''}`
-      :`${FAM[P.fam]}・体力 ${s.hp}・速さ ×${s.spd.toFixed(2)}・ダッシュ ${s.cd.toFixed(2)}秒`;
+      :`${FAM[P.fam]}・体力 ${s.hp}・速さ ×${s.spd.toFixed(2)}・ダッシュ ${s.cd.toFixed(2)}秒${s.kdash?'・体当たりでひるむ':''}${s.adash?'・空中ダッシュ2回':''}`;
     case 'arm':return `${ARMK[s.kind].name}・パワー ${s.pow.toFixed(1)}`;
-    case 'acc':return fxText(s.fx,s.v);
+    case 'acc':return fxText(s.fx,s.v)+(s.fx2?'・'+fxText(s.fx2,s.v):'')+(s.ghost?'・分身2体（時間切れで爆発）':'');
     case 'pet':return petText(it);
   }
 }
@@ -1610,9 +1653,9 @@ function statsFor(prof,over){
   const get=s=>over&&(s in over)?over[s]:findItem(prof,prof.equip[s]);
   const bi=get('body')||DEFP.body,ai=get('arm')||DEFP.arm,ac=get('acc'),pt=get('pet');
   const sb=partStats(bi),sa=partStats(ai);
-  const st={hp:sb.hp,wt:sb.wt,spd:sb.spd,cd:sb.cd,dd:sb.dd,air:sb.air,lava:sb.lava|0,fam:sb.fam,bump:sb.bump||1,pow:sa.pow,kb:sa.kb,kind:sa.kind,arm:ai.b,alv:ai.lvl|0,acd:1,fx:null,v:0};
+  const st={hp:sb.hp,wt:sb.wt,spd:sb.spd,cd:sb.cd,dd:sb.dd,air:sb.air,lava:sb.lava|0,fam:sb.fam,bump:sb.bump||1,drift:sb.drift|0,kdash:sb.kdash|0,adash:sb.adash|0,pow:sa.pow,kb:sa.kb,kind:sa.kind,arm:ai.b,alv:ai.lvl|0,acd:1,fx:null,v:0};
 
-  if(ac){const s=partStats(ac);st.fx=s.fx;st.v=s.v;}
+  if(ac){const s=partStats(ac);st.fx=s.fx;st.v=s.v;st.fx2=s.fx2;st.ghost=s.ghost;} // v2.4 E：ミラーシールド（fx2）・ゴーストデコイ
   st.pet=pt?{b:pt.b,pk:PARTS[pt.b].pk,v:petQ(quality(pt)),lvl:pt.lvl|0,c:colOf(pt)}:null; // ペット（手伝いの強さは品質 v と強化レベル）
   const cs=colorSet([bi,ai,ac,pt].filter(Boolean));
   st.c2=cs.c2;st.c3=cs.c3;st.c4=cs.c4;st.elem=cs.elem;st.cn=cs.n;
@@ -1670,7 +1713,7 @@ function specialPlan(prof,base,mt){
   const R=recipeFor(base,mt);if(!R)return null;
   const P=PARTS[R.out],r=P.fr,rr=RAR[r].roll;
   const lvl=Math.min(RAR[r].cap,Math.max(1,Math.floor(Math.max(base.lvl,mt.lvl)*.5)));
-  const cost={coins:Math.round(50*RAR[r].cost),m:{scrap:5,chip:r>=3?3:2,core:r>=3?1:0}};
+  const cost=R.adv?{coins:Math.round(80*RAR[r].cost),m:{scrap:8,chip:4,core:2}}:{coins:Math.round(50*RAR[r].cost),m:{scrap:5,chip:r>=3?3:2,core:r>=3?1:0}}; // 上級合成は少し高い
   const free=!!(RUN&&RUN.lab&&prof&&prof.labFree);
   return {sp:true,rec:R,r,kind:R.out,lo:rr[0],hi:rr[1],lvl,cost:free?{coins:0,m:{}}:cost,up:true,c:colOf(base),free,known:knowsBp(prof,R.id)};
 }
@@ -1896,7 +1939,7 @@ function drawKz(o,L,rig,add,bodies,vy,own){
   if(mk&&MARKS[mk]){
     const m=kzMat('mk'+mk,()=>new THREE.MeshBasicMaterial({map:markTex(mk),transparent:true}));
     const e=new THREE.Mesh(gm.circle,m);e.scale.setScalar(.2);
-    const ELL={round:[.7,.7,0],egg:[.6,.78,.06],tank:[.82,.68,0],dome:[.68,.72,.08]}[o.body];
+    const ELL={round:[.7,.7,0],egg:[.6,.78,.06],tank:[.82,.68,0],dome:[.68,.72,.08],tank2:[.88,.72,0],dome2:[.68,.72,.08]}[o.body];
     if(ELL){const y=-.2+ELL[2],k=(y-ELL[2])/ELL[1];e.position.set(0,y,ELL[0]*Math.sqrt(Math.max(0,1-k*k))+.015);e.rotation.x=Math.asin(clamp(-k*.9,-1,1));}
     else e.position.set(0,-.2,o.body==='golem'?.565:.535);
     rig.add(e);
@@ -1946,13 +1989,24 @@ function buildRobo(o){
     case 'dome':B(gm.sph,0,.08,0,.68,.72,.68);add(gm.cyl,tr(o.rb),0,-.34,0,.6,.24,.6);{const f=add(gm.box,tr(o.rb),0,.62,-.3,.06,.36,.44);f.rotation.x=-.5;}break;
     /* v2.4 B ホイール：小さめの体を高めにのせて、下に大きな車輪（ブースターの wheel） */
     case 'wheel':B(gm.sph,0,.2,0,.58,.56,.58);add(gm.tor,tr(o.rb),0,-.06,0,.56,.56,.6).rotation.x=Math.PI/2;break;
+    /* v2.4 E1 ドリフトマシン：低い流線形の体とうしろの羽 */
+    case 'wheel3':B(gm.sph,0,.14,.04,.6,.48,.7);add(gm.tor,tr(o.rb),0,-.04,0,.57,.57,.6).rotation.x=Math.PI/2;
+      {const sp=add(gm.box,tr(o.rb),0,.52,-.52,.7,.05,.22);sp.rotation.x=.25;for(const s of[-1,1])add(gm.box,dark,s*.3,.38,-.5,.05,.24,.1);}
+      for(const s of[-1,1]){const c=add(gm.cone,mat(0xbfc6d4,.15),s*.34,.05,.42,.07,.26,.07);c.rotation.x=Math.PI/2;}break;
+    /* v2.4 E2 キングタイタン：大きな重装の体に金のふちと王冠 */
+    case 'tank2':B(gm.sph,0,0,0,.9,.72,.88);add(gm.tor,mat(0xffc531,.25),0,-.3,0,.8,.8,.85).rotation.x=Math.PI/2;add(gm.box,tr(o.rb),0,.12,-.76,.76,.5,.2);
+      {const gd=mat(0xffc531,.35);add(gm.cyl,gd,0,.66,0,.32,.1,.32);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;add(gm.cone,gd,Math.sin(a)*.28,.8,Math.cos(a)*.28,.06,.18,.06);}
+       add(gm.sphL,bmat(0xff4d5e),0,.68,.33,.06,.06,.06);for(const s of[-1,1])add(gm.sph,mat(0xffc531,.2),s*.84,.3,0,.26,.2,.3);}break;
+    /* v2.4 E2 ヘブンウィング：ドームの体に光の輪 */
+    case 'dome2':B(gm.sph,0,.08,0,.68,.72,.68);add(gm.cyl,tr(o.rb),0,-.34,0,.6,.24,.6);
+      {const r=add(gm.tor,bmat(0xfff2a8),0,.98,-.05,.26,.26,.6);r.rotation.x=Math.PI/2-.3;r.castShadow=false;}break;
     case 'wheel2':B(gm.sph,0,.22,0,.56,.6,.64);add(gm.tor,tr(o.rb),0,-.05,0,.55,.55,.6).rotation.x=Math.PI/2;{const f=add(gm.box,tr(o.rb),0,.66,-.4,.06,.3,.36);f.rotation.x=-.6;}break;
     case 'golem':B(gm.box,0,0,0,1.26,1.08,1.1);add(gm.box,tr(o.rb),0,-.26,0,1.32,.14,1.16); // ゴーレムハート：岩のかたまりと、光る溶岩のひび
       for(const [x,y,z,sz] of[[-.5,.48,-.2,.3],[.48,.44,.05,.26],[.05,.56,-.4,.28],[-.42,-.05,.5,.2],[.5,-.08,-.45,.22]])add(gm.box,mat(0x3a2a24),x,y,z,sz,sz*.8,sz).rotation.set(.4,.7,.2);
       for(const [x,z] of[[-.34,.56],[.34,.56],[0,-.56],[.64,0],[-.64,0]]){const c=add(gm.box,mat(0xff6a1e,.85),x,.02,z,Math.abs(x)>.6?.04:.06,.5,Math.abs(x)>.6?.06:.04);c.castShadow=false;}break;
     default:B(gm.sph,0,0,0,.7,.7,.7);if(!o.foe)add(gm.tor,tr(o.rb),0,-.12,0,.7,.7,.5).rotation.x=Math.PI/2;
   }
-  const vy=o.body==='egg'?.1:o.body==='box'||o.body==='golem'?.05:o.body==='wheel'||o.body==='wheel2'?.16:0;
+  const vy=o.body==='egg'?.1:o.body==='box'||o.body==='golem'?.05:o.body==='wheel3'?.1:WHEELB.has(o.body)?.16:0;
   add(gm.sph,dark,0,.14+vy,L.fz,.45,.28,.25);
   const eyes=new THREE.Group();eyes.position.set(0,.16+vy,L.fz+.235);rig.add(eyes);
   for(const s of[-1,1]){const e=mesh(gm.sphL,o.foe?bmat(0xff5a4a):bmat(0xffffff),s*.16,0,0,.056,.1,.04,eyes);if(o.foe)e.rotation.z=s*.6;}
@@ -1965,16 +2019,19 @@ function buildRobo(o){
   let wheel=null;
   switch(o.booster){
     /* v2.4 B：足のかわりの大きな車輪1つ（一輪車）。wheel2（ターボ）は大きく、うしろにターボの火 */
-    case 'wheel':case 'wheel2':{const k=o.booster==='wheel2'?1.12:1,R=.34*k;hover.visible=false;
+    case 'wheel':case 'wheel2':case 'wheel3':{const k=o.booster==='wheel2'?1.12:1,R=.34*k;hover.visible=false;
       const wg=new THREE.Group();wg.position.set(0,-.7+R,0);rig.add(wg);
       for(const s of[-1,1])add(gm.box,dark,s*.14*k,.15,0,.05,.34,.1,wg);
       wheel=new THREE.Group();wg.add(wheel);
       add(gm.tire,dark,0,0,0,R/.7,R/.7,.4*k,wheel).rotation.y=Math.PI/2;
       add(gm.cyl,tr(rbo),0,0,0,.11*k,.26*k,.11*k,wheel).rotation.z=Math.PI/2;
       for(let q=0;q<3;q++){const sp=add(gm.box,tr(rbo),0,0,0,.05,R*1.5,.05,wheel);sp.rotation.x=q*Math.PI/3;}
+      if(o.booster==='wheel3')for(const s of[-1,1]){const dr=add(gm.cone,mat(0xbfc6d4,.2),s*.24,0,0,.09,.22,.09,wg);dr.rotation.z=-s*Math.PI/2;} // ドリルの車軸
       if(o.booster==='wheel2'){const j=add(gm.cyl,tr(rbo),0,.1,-L.bw-.06,.16,.4,.16);j.rotation.x=1.1;const f=add(gm.cone,fire,0,-.04,-L.bw-.32,.11,.3,.11);f.rotation.x=Math.PI+1.1;flames.push(f);}
       break;}
     case 'twin':for(const s of[-1,1]){add(gm.cyl,tr(rbo),s*.27,0,-L.bw*.88,.13,.5,.13).rotation.x=.35;const f=add(gm.cone,fire,s*.27,-.32,-L.bw*.88-.12,.09,.3,.09);f.rotation.x=Math.PI+.35;flames.push(f);}break;
+    /* ヘブンウィング：白と金の大きな3枚羽 */
+    case 'wing2':for(const s of[-1,1])for(let k=0;k<3;k++){const w=add(gm.box,k?mat(0xffffff,.15):mat(0xffe680,.3),s*(L.bw+.3+k*.08),.3-k*.16,-.34-k*.04,.78-k*.16,.05,.3);w.rotation.z=s*(.5-k*.28);w.rotation.y=s*.35;glows.push(w);}break;
     case 'wing':for(const s of[-1,1]){const w=add(gm.box,o.foe?tr(rbo):bodyMat,s*(L.bw+.22),.12,-.3,.62,.06,.34);w.rotation.z=s*.35;w.rotation.y=s*.35;add(gm.box,tr(rbo),s*(L.bw+.5),.22,-.42,.2,.07,.36).rotation.z=s*.35;if(rbo>=2)glows.push(w);}break;
     case 'jet':{const j=add(gm.cyl,tr(rbo),0,.06,-L.bw-.1,.24,.66,.24);j.rotation.x=.25;add(gm.cone,dark,0,-.32,-L.bw-.2,.2,.24,.2).rotation.x=Math.PI+.25;
       const f=add(gm.cone,fire,0,-.55,-L.bw-.27,.15,.4,.15);f.rotation.x=Math.PI+.25;flames.push(f);}break;
@@ -1982,7 +2039,7 @@ function buildRobo(o){
   /* アーム（左右のグループ。攻撃で前に突き出す） */
   const arms=[];
   for(const s of[-1,1]){
-    const g=new THREE.Group();g.position.set(s*(L.bw+.06),o.body==='wheel'||o.body==='wheel2'?.12:-.06,.08);rig.add(g);arms.push(g);
+    const g=new THREE.Group();g.position.set(s*(L.bw+.06),WHEELB.has(o.body)?.12:-.06,.08);rig.add(g);arms.push(g);
     switch(o.arm){
       case 'glove':{const st=add(gm.cyl,dark,s*.1,0,0,.05,.26,.05,g);st.rotation.z=Math.PI/2;add(gm.sph,armM,s*.26,0,.1,.24,.22,.26,g);add(gm.tor,o.ac?tr(o.ra):mat(0xff4d5e),s*.26,0,-.06,.17,.17,.6,g);break;}
       /* ドカボナックル：大きなこぶしに金のトゲ */
@@ -1999,6 +2056,21 @@ function buildRobo(o){
         const h=add(gm.cyl,dark,s*.07,0,.16,.05,.22,.05,g);h.rotation.x=Math.PI/2;add(gm.cyl,armM,s*.07,0,.27,.08,.04,.08,g).rotation.x=Math.PI/2;
         const bl=add(gm.cyl,bmat(glowC),s*.07,0,.29+len/2,.045,len,.045,g);bl.rotation.x=Math.PI/2;bl.castShadow=false;
         if(o.arm==='saber2'){const b2=add(gm.cyl,bmat(0xffffff),s*.07,0,.29+len/2,.02,len*.96,.02,g);b2.rotation.x=Math.PI/2;b2.castShadow=false;}break;}
+      /* v2.4 E2 オメガセイバー：長い金のつばと、白い芯の太い刃 */
+      case 'saber3':{const len=1.15;add(gm.sph,armM,s*.05,0,0,.14,.14,.14,g);
+        const h=add(gm.cyl,dark,s*.07,0,.16,.055,.22,.055,g);h.rotation.x=Math.PI/2;add(gm.box,mat(0xffc531,.35),s*.07,0,.28,.3,.07,.07,g);
+        const bl=add(gm.cyl,bmat(glowC),s*.07,0,.31+len/2,.06,len,.06,g);bl.rotation.x=Math.PI/2;bl.castShadow=false;
+        const b2=add(gm.cyl,bmat(0xffffff),s*.07,0,.31+len/2,.028,len*.96,.028,g);b2.rotation.x=Math.PI/2;b2.castShadow=false;
+        const tp=add(gm.cone,bmat(0xffffff),s*.07,0,.31+len+.06,.05,.14,.05,g);tp.rotation.x=Math.PI/2;tp.castShadow=false;break;}
+      /* v2.4 E2 サンダーガトリング：3本の回る砲身と、黄色い雷の先 */
+      case 'laser2':{add(gm.sph,armM,s*.06,0,.02,.18,.18,.2,g);add(gm.cyl,tr(o.ra),s*.06,0,.16,.12,.08,.12,g).rotation.x=Math.PI/2;
+        for(let q=0;q<3;q++){const a=q/3*Math.PI*2,br=add(gm.cyl,dark,s*.06+Math.sin(a)*.06,Math.cos(a)*.06,.36,.035,.42,.035,g);br.rotation.x=Math.PI/2;}
+        const tip=add(gm.cyl,bmat(0xfff36a),s*.06,0,.58,.11,.05,.11,g);tip.rotation.x=Math.PI/2;tip.castShadow=false;
+        for(const q of[-1,1]){const z=add(gm.box,bmat(0xfff36a),s*.06+q*.1,.08,.44,.02,.02,.16,g);z.rotation.y=q*.6;z.castShadow=false;}break;}
+      /* v2.4 E2 ギャラクシーミサイル：紺の箱に金の星と8つの弾 */
+      case 'pod3':{const k=1.22;add(gm.box,mat(0x2a3a6a),s*.1,.04,.12,.32*k,.32*k,.42*k,g);add(gm.box,mat(0xffc531,.25),s*.1,.04,-.06*k,.34*k,.34*k,.06,g);
+        for(let q=0;q<8;q++){const ox=((q%4)-1.5)*.075,oy=q<4?-.06:.07;const c=add(gm.cone,mat(0xffe066,.4),s*.1+ox*k,.04+oy*k,.36*k,.03,.1,.03,g);c.rotation.x=Math.PI/2;}
+        for(let q=0;q<2;q++){const st=add(gm.box,bmat(0xffe066),s*(.1+.21*k),.06,.14,.02,.14,.04,g);st.rotation.x=q*Math.PI/2+.4;st.castShadow=false;}break;}
       case 'blaster':case 'laser':{const lz=o.arm==='laser';add(gm.sph,armM,s*.06,0,.02,.17,.17,.2,g);
         const br=add(gm.cyl,dark,s*.06,0,.28,lz?.06:.085,lz?.5:.36,lz?.06:.085,g);br.rotation.x=Math.PI/2;
         const tip=add(gm.cyl,lz?bmat(glowC):armM,s*.06,0,lz?.54:.46,lz?.08:.1,.06,lz?.08:.1,g);tip.rotation.x=Math.PI/2;break;}
@@ -2008,24 +2080,37 @@ function buildRobo(o){
         for(const q of[-1,1]){const br=add(gm.cyl,dark,s*.07+q*.055*k,0,.3*k,.05*k,.36*k,.05*k,g);br.rotation.x=Math.PI/2;}
         add(gm.box,tr(o.ra),s*.07,-.09*k,.04,.08,.12,.16,g);break;}
       /* v2.4 ブーメラン：手に持った「く」の字の刃（boomer2 は大きく、ふちが光る） */
+      /* v2.4 E1 サイクロンブーメラン：3枚刃と、まん中の光る輪 */
+      case 'boomer3':{add(gm.sph,armM,s*.05,0,0,.13,.13,.13,g);const v=new THREE.Group();v.position.set(s*.1,.02,.32);v.rotation.z=s*.3;g.add(v);
+        for(let q=0;q<3;q++){const a=q/3*Math.PI*2,bl=add(gm.box,armM,Math.sin(a)*.15,0,Math.cos(a)*.15,.09,.06,.34,v);bl.rotation.y=a+.5;}
+        const rg=add(gm.tor,bmat(glowC),0,0,0,.09,.09,.6,v);rg.rotation.x=Math.PI/2;rg.castShadow=false;add(gm.cyl,tr(o.ra),0,0,0,.07,.08,.07,v);break;}
       case 'boomer':case 'boomer2':{const k=o.arm==='boomer2'?1.22:1;add(gm.sph,armM,s*.05,0,0,.13,.13,.13,g);
         const v=new THREE.Group();v.position.set(s*.1,.02,.3*k);v.rotation.z=s*.3;g.add(v);
         for(const q of[-1,1]){const bl=add(gm.box,armM,q*.13*k,0,0,.1*k,.06,.42*k,v);bl.rotation.y=q*.85;}
         add(gm.box,tr(o.ra),0,0,-.14*k,.13*k,.08,.1,v);
         if(o.arm==='boomer2')for(const q of[-1,1]){const e=add(gm.box,bmat(glowC),q*.17*k,.035,.04,.03,.02,.4*k,v);e.rotation.y=q*.85;e.castShadow=false;}break;}
       /* v2.4 アンカー：発射筒と、先のいかり（anchor2 は大きく金色） */
+      /* v2.4 E1 ワイヤーハンマー：発射筒の先に、ワイヤーでつながったハンマー */
+      case 'anchor3':{add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);const br=add(gm.cyl,dark,s*.06,0,.22,.08,.3,.08,g);br.rotation.x=Math.PI/2;add(gm.tor,tr(o.ra),s*.06,0,.12,.12,.12,.5,g);
+        const wr=add(gm.cyl,mat(0x8f97a8),s*.06,0,.43,.02,.18,.02,g);wr.rotation.x=Math.PI/2;
+        const hd=add(gm.cyl,mat(0xffc531,.25),s*.06,0,.6,.15,.3,.15,g);hd.rotation.z=Math.PI/2;add(gm.cyl,dark,s*.06,0,.6,.16,.06,.16,g).rotation.z=Math.PI/2;break;}
       case 'anchor':case 'anchor2':{const k=o.arm==='anchor2'?1.22:1,hm=o.arm==='anchor2'?mat(0xffc531,.25):mat(0xbfc6d4);add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);
         const br=add(gm.cyl,dark,s*.06,0,.22,.075*k,.3*k,.075*k,g);br.rotation.x=Math.PI/2;add(gm.tor,tr(o.ra),s*.06,0,.12,.11*k,.11*k,.5,g);
         const sh=add(gm.cyl,hm,s*.06,0,.43*k,.03,.2*k,.03,g);sh.rotation.x=Math.PI/2;
         const hd=add(gm.cone,hm,s*.06,0,.6*k,.075*k,.16*k,.075*k,g);hd.rotation.x=Math.PI/2;
         for(const q of[-1,1]){const pr=add(gm.box,hm,s*.06+q*.085*k,0,.47*k,.045,.045,.18*k,g);pr.rotation.y=-q*.6;}break;}
       /* v2.4 タレット：腕にのせた小さな砲台の発射台（turret2 は砲身が2本） */
-      case 'turret':case 'turret2':{const k=o.arm==='turret2'?1.18:1;add(gm.sph,armM,s*.06,0,0,.15,.15,.15,g);
+      case 'turret':case 'turret2':case 'turret3':{const k=o.arm==='turret'?1:1.18;add(gm.sph,armM,s*.06,0,0,.15,.15,.15,g);
+        if(o.arm==='turret3'){add(gm.box,mat(0xbfc6d4),s*.08,.04,.38,.3,.24,.04,g);add(gm.box,mat(0xffc531,.2),s*.08,.17,.38,.32,.04,.05,g);} // フォートレス：正面の盾
         add(gm.box,dark,s*.08,-.03,.17,.2*k,.12*k,.32*k,g);add(gm.box,tr(o.ra),s*.08,-.03,.02,.22*k,.14*k,.05,g);
         add(gm.dome,armM,s*.08,.03,.2,.12*k,.11*k,.12*k,g);
-        for(const q of(o.arm==='turret2'?[-1,1]:[0])){const br=add(gm.cyl,dark,s*.08+q*.045*k,.08,.34*k,.028*k,.24*k,.028*k,g);br.rotation.x=Math.PI/2;}
+        for(const q of(o.arm!=='turret'?[-1,1]:[0])){const br=add(gm.cyl,dark,s*.08+q*.045*k,.08,.34*k,.028*k,.24*k,.028*k,g);br.rotation.x=Math.PI/2;}
         const lp=add(gm.sphL,bmat(glowC),s*.08,.13,.13,.032,.032,.032,g);lp.castShadow=false;break;}
       /* v2.4 ビーム：太い砲身と、光るレンズ（beam2 は大きく、リングが2つ） */
+      /* v2.4 E1 プリズムビーム：砲身の先に、光る三角の結晶 */
+      case 'beam3':{add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);const br=add(gm.cyl,armM,s*.07,0,.26,.1,.32,.1,g);br.rotation.x=Math.PI/2;add(gm.tor,tr(o.ra),s*.07,0,.22,.11,.11,.5,g);
+        for(const q of[-1,1]){const c=add(gm.cone,wmat(0xdff6ff),s*.07,0,.5+q*.07,.12,.14,.12,g);c.rotation.x=q*Math.PI/2;c.castShadow=false;}
+        const ln=add(gm.sphL,bmat(glowC),s*.07,0,.5,.05,.05,.05,g);ln.castShadow=false;break;}
       case 'beam':case 'beam2':{const k=o.arm==='beam2'?1.22:1;add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);
         const br=add(gm.cyl,armM,s*.07,0,.26*k,.11*k,.36*k,.11*k,g);br.rotation.x=Math.PI/2;
         for(const zz of(o.arm==='beam2'?[.17,.31]:[.24]))add(gm.tor,tr(o.ra),s*.07,0,zz*k,.12*k,.12*k,.5,g);
@@ -2048,6 +2133,11 @@ function buildRobo(o){
       const cn=add(gm.cone,wmat(0x7be0ff),0,.22,-L.bw-.5,.2,.44,.2);cn.rotation.x=Math.PI/2;cn.castShadow=false;if(o.rac)add(gm.box,tr(o.rac),0,.4,-L.bw-.12,.38,.05,.26);break;}
     case 'pinch':{add(gm.box,o.xc?accM:mat(0x4a4458),0,.08,-L.bw-.1,.44,.36,.24);for(const s of[-1,1]){const pp=add(gm.cyl,mat(0xff4d3d,.25),s*.14,.0,-L.bw-.3,.07,.34,.07);pp.rotation.x=1.25;
       const f=add(gm.cone,fire,s*.14,-.06,-L.bw-.48,.06,.18,.06);f.rotation.x=Math.PI+1.25;flames.push(f);}if(o.rac)add(gm.box,tr(o.rac),0,.28,-L.bw-.1,.46,.05,.26);break;}
+    /* v2.4 E1 ミラーシールド：左腕の鏡の盾（ふちは色） ゴーストデコイ：背中の2つのレンズの投影機 */
+    case 'mirror':{const d=add(gm.cyl,mat(0xe8f2ff,.4),-.27,0,.1,.38,.06,.38,arms[0]);d.rotation.z=Math.PI/2;const r=add(gm.tor,accM,-.3,0,.1,.38,.38,.8,arms[0]);r.rotation.y=Math.PI/2;
+      add(gm.sphL,bmat(0x9be7ff),-.31,0,.1,.08,.08,.08,arms[0]);break;}
+    case 'ghost':{add(gm.box,o.xc?accM:mat(0x4a3a6a),0,.22,-L.bw-.12,.48,.32,.24);for(const s of[-1,1]){const ln=add(gm.cyl,bmat(0xb9a8ff),s*.13,.22,-L.bw-.25,.09,.04,.09);ln.rotation.x=Math.PI/2;ln.castShadow=false;
+      const cn=add(gm.cone,wmat(0xb9a8ff),s*.16,.22,-L.bw-.48,.16,.38,.16);cn.rotation.x=Math.PI/2;cn.rotation.z=-s*.25;cn.castShadow=false;}if(o.rac)add(gm.box,tr(o.rac),0,.4,-L.bw-.12,.5,.05,.26);break;}
     case 'refl':{const mr=new THREE.Group();mr.position.set(0,L.top+.08,-.28);mr.rotation.x=-.75;rig.add(mr);
       add(gm.cyl,mat(0xe8f2ff,.35),0,0,0,.36,.04,.36,mr);add(gm.tor,o.xc||o.rac?accM:mat(0x8f97a8),0,0,0,.37,.37,.8,mr).rotation.x=Math.PI/2;add(gm.cyl,dark,0,-.16,.12,.03,.3,.03,mr).rotation.x=.6;break;}
     case 'barrier':{const orb=add(gm.sphL,bmat(0x9be7ff),0,.3,-L.bw-.22,.17,.17,.17);orb.castShadow=false;add(gm.box,o.xc?accM:mat(0x4a4458),0,.3,-L.bw-.06,.3,.3,.12);
@@ -2602,7 +2692,7 @@ function createOk(){
 function colorLegend(){return `<div class="clegend">${PCOL.slice(1,NCOL).map((c,i)=>
 `<span>${colDot(i+1)}<b>${c.name}</b></span><span>2つ：${c.two}</span><span>3つ：<b>${icon(c.el)}${ELEM[c.el].name}</b> ${ELEM[c.el].desc}<br>4つ：${ELEM[c.el].d4}</span>`).join('')}</div>`;}
 /* 入手方法のヒント（ふつうのドロップでは出ないパーツ） */
-function srcHint(P){return P.src==='fuse'?'特殊合成で作る':P.src==='rare'?`レアドロップ：${FOES[P.foe].name}`:P.src==='chest'?'宝箱でしか出ない':'';}
+function srcHint(P){return P.adv?'上級合成で作る':P.src==='fuse'?'特殊合成で作る':P.src==='rare'?`レアドロップ：${FOES[P.foe].name}`:P.src==='chest'?'宝箱でしか出ない':'';}
 /* 記念パーツ（図鑑のいちばん上）。まだのものは「？？？」 */
 function memHtml(p){
   return `<h3 style="margin-top:10px">記念パーツ ${Object.keys(MEMS).filter(dk=>memBits(p,dk)).length}/${Object.keys(MEMS).length}</h3>`+Object.keys(MEMS).map(dk=>{
@@ -2627,13 +2717,17 @@ function bookHtml(p){
 }
 /* 合成図鑑：知っているレシピは中身、知らないレシピは「？？？」とできる枠だけ */
 function bpHtml(p){
-  const reqT=(b,r)=>`${PARTS[b].name}${r?`<small>（${RAR[r].name}以上）</small>`:''}`;
-  return `<div class="bplist">${RECIPES.map(R=>{
+  const reqT=(b,r)=>`${PARTS[b].name}${r>rRange(b)[0]?`<small>（${RAR[r].name}以上）</small>`:''}`; // いちばん低いレア度でもよいとき（特殊合成のパーツ・レアドロップ）は書かない
+  const row=R=>{
     const P=PARTS[R.out],sl=SLOTS.find(s=>s.k===P.slot).name,Rr=RAR[P.fr];
     if(!p.bp[R.id])return resLv(p,'hint')?`<div class="bprow unk">${thumb(R.out,0,P.fr,{sil:1})}<span><b>${reqT(R.a,R.ra)} ＋ ？？？</b><small>できるのは ${sl} のパーツ（研究：合成のヒント）</small></span></div>`
       :`<div class="bprow unk">${thumb(R.out,0,P.fr,{sil:1})}<span><b>？？？ ＋ ？？？</b><small>できるのは ${sl} のパーツ</small></span></div>`;
     return `<div class="bprow">${thumb(R.out,0,P.fr)}<span><b>${reqT(R.a,R.ra)} ＋ ${reqT(R.b,R.rb)}</b>
-      <small>→ <b style="color:${Rr.css}">${P.name}</b>（${Rr.name}の${sl}）${P.desc}</small></span></div>`;}).join('')}</div>`;
+      <small>→ <b style="color:${Rr.css}">${R.adv?'★':''}${P.name}</b>（${Rr.name}の${sl}）${P.desc}</small></span></div>`;};
+  /* v2.4 E2：上級合成は「★」の別の行 */
+  const N=RECIPES.filter(R=>!R.adv),A=RECIPES.filter(R=>R.adv);
+  return `<div class="bplist">${N.map(row).join('')}</div><h3 class="bpadv" style="margin-top:10px;color:#d46a00">★ 上級合成 ${A.filter(R=>p.bp[R.id]).length}/${A.length}</h3>
+    <p class="note" style="margin:0 0 6px">特殊合成でできたパーツ＋敵のレアドロップ → いちばん上のレジェンド。どちらの材料も、ふつうのドロップでは手に入りません。</p><div class="bplist">${A.map(row).join('')}</div>`;
 }
 /* キットのアームの試し見のバー（整備画面と同じ射程・範囲・連射の5段階） */
 function kitBars(K){
@@ -2876,14 +2970,14 @@ function renderFuseTab(p){
   const plan=f[0]&&f[1]?(fusePlan(p,f[0],f[1])||specialPlan(p,f[0],f[1])):null;ui.fuseActs=f[0]||f[1]?'<button class="btn" data-k="fuseclr" data-act="fuseclr">選び直す</button>':'';
   const nKnown=RECIPES.filter(R=>knowsBp(p,R.id)).length;
   let res=`<p><b>同じ合成：</b>同じ種類・同じレア度の2つ → 次のレア度（エピックまで）。強化レベルは半分だけ引き継ぎます。</p>
-    <p><b>特殊合成：</b>決まった組み合わせ（ベース＋素材）で、特別なパーツができます。<b class="spn">光っているパーツ</b>は特殊合成の相手を持っています。できるパーツは<b>ベースと同じ枠・ベースの色</b>。合成図鑑（設計図 ${nKnown}/${RECIPES.length}）に載っていない組み合わせは「？？？」。作ると図鑑に載ります。</p>`;
+    <p><b>特殊合成：</b>決まった組み合わせ（ベース＋素材）で、特別なパーツができます。<b class="spn">光っているパーツ</b>は特殊合成の相手を持っています。できるパーツは<b>ベースと同じ枠・ベースの色</b>。合成図鑑（設計図 ${nKnown}/${RECIPES.length}）に載っていない組み合わせは「？？？」。作ると図鑑に載ります。<br><b>★上級合成：</b>特殊合成でできたパーツ＋敵のレアドロップで、レジェンドのパーツができます。</p>`;
   if(plan){
     const R=RAR[plan.r],ok=p.coins>=plan.cost.coins&&hasMats(p,plan.cost.m),blk=matBlock(p,f[0],f[1]),P=PARTS[plan.kind];
     const lo={b:plan.kind,r:plan.r,roll:plan.lo,lvl:plan.lvl,c:plan.c},hi={b:plan.kind,r:plan.r,roll:plan.hi,lvl:plan.lvl,c:plan.c};
     const sl=SLOTS.find(s=>s.k===P.slot).name;
     let body;
-    if(plan.sp&&!plan.known)body=`<div class="sphead">${thumb(plan.kind,plan.c,plan.r,{sil:1,cls:'lg'})}<div><h3>できあがり：？？？</h3><p>できるのは <b>${sl}</b> のパーツ（色 ${PCOL[plan.c].name}）。正体は合成してのお楽しみ！</p></div></div>`;
-    else if(plan.sp)body=`<h3 style="color:${R.css}">できあがり：${colDot(plan.c)}${P.name} <span class="badge" style="--rc:${R.css}">${R.name}</span> <span class="spm">特殊合成</span></h3>
+    if(plan.sp&&!plan.known)body=`<div class="sphead">${thumb(plan.kind,plan.c,plan.r,{sil:1,cls:'lg'})}<div><h3>できあがり：？？？${plan.rec.adv?' <span class="spm">★上級合成</span>':''}</h3><p>できるのは <b>${sl}</b> のパーツ（色 ${PCOL[plan.c].name}）。正体は合成してのお楽しみ！</p></div></div>`;
+    else if(plan.sp)body=`<h3 style="color:${R.css}">できあがり：${colDot(plan.c)}${P.name} <span class="badge" style="--rc:${R.css}">${R.name}</span> <span class="spm">${plan.rec.adv?'★上級合成':'特殊合成'}</span></h3>
       <p>${P.desc}${P.slot==='arm'?' （'+ARMK[P.kind].name+'）':''}</p><p>${sl}・色 ${PCOL[plan.c].name}・Lv${plan.lvl}・強化上限 Lv${R.cap}</p>
       <p>合成後のはば：<b>${itemLine(lo)}</b><br>〜 <b>${itemLine(hi)}</b></p>`;
     else body=`<h3 style="color:${R.css}">できあがり：${colDot(plan.c)}${P.name} <span class="badge" style="--rc:${R.css}">${R.name}</span></h3>
@@ -3718,9 +3812,9 @@ function thBuild(b,c){
   /* アクセサリ：アクセサリなしのロボの部品の数（thN0）より後ろに足されたものだけ残す（シールドは左腕に付く） */
   if(thN0<0){const R0=take(Object.assign({},base));thN0=R0.rig.children.length;disposeRobo(R0);}
   const R=take(Object.assign(base,{acc:P.look,xc:c})),keep=new Set(R.rig.children.slice(thN0));
-  if(P.look==='shield'){const a=R.arms[0];keep.add(a);a.remove(a.children[0]);}
+  if(P.look==='shield'||P.look==='mirror'){const a=R.arms[0];keep.add(a);a.remove(a.children[0]);}
   for(const x of[...R.rig.children])if(!keep.has(x))R.rig.remove(x);
-  const V={shield:[-1.25,.3],magnet:[2.6,.35],wings:[2.5,.4],repair:[2.7,.3],spike:[.5,.75],shock:[.5,.85],holo:[2.3,.3],pinch:[2.5,.35],refl:[2.6,.75],barrier:[2.4,.35]}[P.look]||[.6,.4];
+  const V={shield:[-1.25,.3],magnet:[2.6,.35],wings:[2.5,.4],repair:[2.7,.3],spike:[.5,.75],shock:[.5,.85],holo:[2.3,.3],pinch:[2.5,.35],refl:[2.6,.75],barrier:[2.4,.35],mirror:[-1.25,.3],ghost:[2.4,.3]}[P.look]||[.6,.4];
   return {root:R.root,own:R.own,yaw:V[0],pitch:V[1]};
 }
 function thMake(k){
@@ -3864,12 +3958,12 @@ function demoAct(e){
     case 'slash':{const k=e[2],n=e[3],last=k===n-1,rad=A.rad*(last?1.15:1);
       slashFx(demo.x,DEMO.y-.12,0,F,rad,demo.col,last);b.punch=1;
       if(DEMO.x-.4-demo.x<=rad)demoHit(P*(last?A.m[2]:A.m[Math.min(k,1)]),last);
-      if(A.wave&&(last||(A.wave>=2&&k===n-2)))demoShot('w',F,15,.5,{pierce:true,dmg:P*.55});break;}
+      {const evw=A.wave&&(last||(A.wave>=2&&k===n-2));if(evw||A.waveAll)demoShot('w',F,15,.5,{pierce:true,dmg:P*(evw?.55:A.wm||.4)});}break;}
     case 'boom':{const n=A.n||1,R=Math.min(A.range,7.5);
       for(let i=0;i<n;i++){const m=boomMesh(demo.col,!!A.big);m.position.set(demo.x+.7,DEMO.y-.05,n>1?(i/(n-1)*2-1)*.45:0);demo.shots.push({k:'r',m,vx:A.spd,vz:0,spd:A.spd,life:5,R,d:0,ret:(A.ret||1)*BOOM.ret,info:{dmg:P*A.m,rdm:A.rdm||1},hit:false});}
       b.punch=1;break;}
     case 'hook':demo.anc={ph:'shot',x:demo.x+.6,t:0};b.punch=.7;break;
-    case 'tur':{if(demo.tur)demoTurDrop(demo.tur);const V=turretMesh(demo.col,!!A.big),x=demo.x+.95;V.g.position.set(x,.3,0);V.hd.rotation.y=F;demo.tur={V,x,t:0,cd:.45,T:demo.L-.4};b.punch=.7;break;}
+    case 'tur':{if(demo.tur)demoTurDrop(demo.tur);const V=turretMesh(demo.col,!!A.big,!!A.wall),x=demo.x+.95;V.g.position.set(x,.3,0);V.hd.rotation.y=F;demo.tur={V,x,t:0,cd:.45,T:demo.L-.4};b.punch=.7;break;}
     case 'bmOn':demo.bm={t:0,tk:0,acc:0,ft:BEAM.el};break;
     case 'bmOff':demo.bm=null;if(demo.bmV)demo.bmV.g.visible=false;break;
     case 'charge':demo.rT=A.full;break;
@@ -3904,7 +3998,7 @@ function demoTick(dt){
   const an=demo.anc;
   if(an){const hx=DEMO.x-.45;
     if(an.ph==='shot'){an.x+=A.spd*dt;if(an.x>=hx){an.x=hx;an.ph='pull';}}
-    else if(an.ph==='pull'){demo.x+=A.fly*dt;if(demo.x>=hx-1){demo.x=hx-1;an.ph='done';an.t=0;demoHit(demo.pow*A.m,true);b.punch=1;if(A.shock)demoWave(demo.x+.6,ANC.shockR,demo.col);}}
+    else if(an.ph==='pull'){demo.x+=A.fly*dt;if(demo.x>=hx-1){demo.x=hx-1;an.ph='done';an.t=0;demoHit(demo.pow*A.m,true);b.punch=1;if(A.shock)demoWave(demo.x+.6,ANC.shockR,demo.col);if(A.wire)demoWave(demo.x+.6,WIRE.r,0xffc531);}}
     else{an.t+=dt;if(an.t>.3)demo.anc=null;}
     if(!demo.rope)demo.rope=ropeMake();
     if(demo.anc)ropeSet(demo.rope,demo.x+.5,DEMO.y-.05,0,an.x,DEMO.y-.05,0);else demo.rope.g.visible=false;}
@@ -4784,9 +4878,13 @@ function petFetch(p,P,A,Q){
 /* v2.4 D ハチボ：刺して弱らせる（毒の「弱り」と同じ weakT。ボスは wkB 秒だけ、bossCd 秒に1回）。まだ弱っていない敵を先にねらう */
 function petSting(p,P,A,Q,sc){
   const T=petTargets(p,A.r,true);if(!T.length){P.t=.25;return;}
-  P.t=A.t;const e=T.find(q=>!(q.weakT>0)&&!(q.boss&&q.stgT>M.t))||T[0];
-  const hits=A.aoe?T.filter(q=>Math.hypot(q.pos.x-e.pos.x,q.pos.z-e.pos.z)<A.aoe+q.r):[e];
+  P.t=A.t;const fresh=q=>!(q.weakT>0)&&!(q.boss&&q.stgT>M.t),e=T.find(fresh)||T[0];
+  /* v2.4 E1 クイーンハチボ：小さなハチ swarm 匹が、それぞれ別の敵を刺す（まだ弱っていない敵から） */
+  const prim=[e];if(A.swarm){for(const q of T){if(prim.length>=A.swarm)break;if(!prim.includes(q)&&fresh(q))prim.push(q);}for(const q of T){if(prim.length>=A.swarm)break;if(!prim.includes(q))prim.push(q);}}
+  const hs=new Set();for(const c of prim){if(A.aoe){for(const q of T)if(Math.hypot(q.pos.x-c.pos.x,q.pos.z-c.pos.z)<A.aoe+q.r)hs.add(q);}else hs.add(c);}
+  const hits=[...hs];
   petLunge(p,e.pos.x,e.pos.z);
+  if(A.swarm)for(const c of prim)if(c!==e)burst(c.pos.x,c.pos.y+.3,c.pos.z,0xffc531,5,3);
   const src={x:p.pos.x,z:p.pos.z};
   for(const q of hits){
     if(q.dead)continue;
@@ -4843,6 +4941,15 @@ function buildPet(b,c){
     for(const sx of[-1,1])for(const sz of[-1,1])O.legs.push(mesh(gm.box,dk,sx*.1,.06,sz*.14,.07,.12,.08,rig));
     mesh(gm.sphL,mat(0xc9a36a),0,.37,-.1,.12,.1,.12,rig);
     O.tail=mesh(gm.box,mat(0xff9fb2),0,.2,-.42,.03,.03,.36,rig);O.tail.rotation.x=-.35;
+  }else if(lk==='queen'){ // v2.4 E1 クイーンハチボ：大きなハチに金の王冠。まわりを小さなハチが3匹飛ぶ（O.minis）
+    O.fly=true;const k=1.25,gd=mat(0xffc531,.3);mesh(gm.sph,bm,0,0,-.05*k,.16*k,.15*k,.24*k,rig);
+    for(const z of[0,-.13]){const r=mesh(gm.cyl,dk,0,0,z*k,.162,.04,.162,rig);r.rotation.x=Math.PI/2;r.scale.set(.152*k,.045,.142*k);}
+    mesh(gm.sph,dk,0,.03,.2*k,.11*k,.1*k,.1*k,rig);eyes(.07,.3*k,.06,.035);
+    const sg=mesh(gm.cone,dk,0,-.01,-.36*k,.05,.14,.05,rig);sg.rotation.x=-Math.PI/2;
+    mesh(gm.cyl,gd,0,.17*k,.2*k,.09,.05,.09,rig);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;mesh(gm.cone,gd,Math.sin(a)*.08,.23*k,.2*k+Math.cos(a)*.08,.025,.07,.025,rig);}
+    for(const sx of[-1,1]){const w=new THREE.Group();w.position.set(sx*.09,.14,0);rig.add(w);const m=mesh(gm.box,wmat(0xfff2c0),sx*.17,0,0,.34,.01,.17,w);m.castShadow=false;w.userData.sx=sx;O.wings.push(w);}
+    O.minis=[];for(let i=0;i<3;i++){const g=new THREE.Group();root.add(g);mesh(gm.sph,bm,0,0,0,.07,.065,.09,g);mesh(gm.sph,dk,0,0,.06,.05,.045,.045,g);
+      const w=mesh(gm.box,wmat(0xdff6ff),0,.06,0,.16,.01,.06,g);w.castShadow=false;const a=i/3*Math.PI*2;g.position.set(Math.sin(a)*.5,.1,Math.cos(a)*.5);O.minis.push(g);}
   }else if(lk==='bee'){ // v2.4 D ハチボ：しまもようの体・はり・はね
     O.fly=true;mesh(gm.sph,bm,0,0,-.04,.16,.15,.22,rig);
     for(const z of[-.0,-.12]){const r=mesh(gm.cyl,dk,0,0,z,.162,.04,.162,rig);r.rotation.x=Math.PI/2;r.scale.set(.152,.04,.142);}
@@ -4881,7 +4988,8 @@ function petVisual(p,dt){
   v.hop+=dt*(mv>.15?14:4);
   if(!g.fly){g.rig.position.y=mv>.15?Math.abs(Math.sin(v.hop))*.12:0;for(let i=0;i<g.legs.length;i++)g.legs[i].rotation.x=mv>.15?Math.sin(v.hop+(i%2?Math.PI:0))*.6:0;}
   else g.rig.rotation.x=Math.min(.4,mv*.15);
-  for(const w of g.wings)w.rotation.z=w.userData.sx*Math.sin(clock*(g.look==='firefly'||g.look==='bee'?40:18))*.6;
+  for(const w of g.wings)w.rotation.z=w.userData.sx*Math.sin(clock*(g.look==='firefly'||g.look==='bee'||g.look==='queen'?40:18))*.6;
+  if(g.minis)g.minis.forEach((m,i)=>{const a=clock*3.2+i*Math.PI*2/3;m.position.set(Math.sin(a)*.55,.12+Math.sin(clock*7+i)*.08,Math.cos(a)*.55);m.rotation.y=a+Math.PI/2;});
   if(g.tail)g.tail.rotation.y=Math.sin(clock*9)*.5;
   if(g.glow){const b=.6+.4*Math.sin(clock*4);g.glow.scale.setScalar(.12+.03*b);if(Math.random()<dt*6)particle(v.x+rand(-.2,.2),v.y+rand(0,.2),v.z+rand(-.2,.2),0xfff27a,0,.6,0,.5,false,1);}
   if(g.core){const P=petOf(p),f=P?coreForm(P.A):0,c=CORE_F[f].col;if(g.cf!==f){g.cf=f;g.coreM.color.setHex(c);g.coreM.emissive.setHex(c);}
@@ -4908,7 +5016,7 @@ function glowVisuals(dt){
 function makePlayer(k,j){
   // j.run=この端末の持ち物 j.rp=オンラインのゲストが送ってきた装備の要約
   const src=j.remote?j.rp:j.run;
-  const st=statsFor(src),fxv=st.fx?fxVal(st.fx,st.v):{};
+  const st=statsFor(src),fxv=st.fx?Object.assign({},st.fx2?fxVal(st.fx2,st.v):{},fxVal(st.fx,st.v)):{}; // ミラーシールド：盾とリフレクターの値を両方
   const color=j.color;
   const spec=Object.assign(specOf(src),{color:COL[color]});
   const bot=buildRobo(Object.assign({},spec,{noPet:true}));
@@ -4921,7 +5029,7 @@ function makePlayer(k,j){
     pos:new THREE.Vector3(S.x+Math.cos(a)*1.8,3,S.z+Math.sin(a)*1.8),vel:new THREE.Vector3(),face:Math.PI,faceT:Math.PI,r:BAL.r,hp:Math.max(1,Math.round(st.hp*(j.hpf||1))),maxHp:st.hp,
     dashT:0,dashCd:0,inv:0,grounded:false,airDash:true,airJumps:0,jumped:false,down:false,downT:0,kills:0,
     squash:0,trail:0,shockCd:0,stun:0,wantDash:false,wantJump:false,inp:{x:0,z:0,held:false},prevBottom:0,regen:0,
-    whT:0,whF:0,whM:false,pinch:false,bar:j.bar|0,barK:j.barK|0}; // v2.4：ホイールの加速（whT 秒・whF 0〜1）・ピンチ・バリア（階をまたいで持ちこす＝j）
+    whT:0,whF:0,whM:false,pinch:false,bar:j.bar|0,barK:j.barK|0,fx2:st.fx2||null,ghost:st.ghost|0}; // v2.4：ホイールの加速（whT 秒・whF 0〜1）・ピンチ・バリア（階をまたいで持ちこす＝j）
   if(st.pet)p.pet={b:st.pet.b,A:petConf(st.pet.b,st.pet.lvl),Q:st.pet.v,c:st.pet.c,t:1.5}; // ペット（手伝いはホストが決める）
   return p;
 }
@@ -5306,7 +5414,7 @@ function land(p,wasG){
     if(p.vel.y<-6)p.squash=Math.min(.3,-p.vel.y*.02);
     if(p.jumped&&p.fx==='shock'&&p.shockCd<=0&&p.vel.y<-7&&M.state==='play'){p.shockCd=.5;shockwave(p.pos.x,p.pos.z,p.fxv.rad,p.st.pow*p.fxv.mul,p);SFX.boom();}
   }
-  p.vel.y=0;p.grounded=true;p.airDash=true;p.airJumps=p.fxv.jumps||0;p.jumped=false;
+  p.vel.y=0;p.grounded=true;p.airDash=true;p.ad2=false;p.airJumps=p.fxv.jumps||0;p.jumped=false;
 }
 function platformCol(e,wasG,isP){
   let hit=false;
@@ -5342,8 +5450,8 @@ function movePlayer(p,h){
       let dx=ix,dz=iz;if(m<.15){dx=Math.sin(p.face);dz=Math.cos(p.face);}else{dx/=m;dz/=m;}
       if(ra0&&lt){dx=Math.sin(p.faceT);dz=Math.cos(p.faceT);} // 突進アームの攻撃は、ロックした敵へ
       const ra=p.arm.kind==='ram'?p.arm:null,ds=BAL.dashSpd*(1+(st.spd-1)*.6)*(st.dd||1)*(ra&&ra.dd||1);
-      p.vel.x=dx*ds;p.vel.z=dz*ds;p.vel.y=Math.max(p.vel.y,p.grounded?1.5:4.5);
-      if(!p.grounded)p.airDash=false;
+      p.vel.x=dx*ds;p.vel.z=dz*ds;p.vel.y=Math.max(p.vel.y,p.grounded?1.5:p.ad2?2.5:4.5);
+      if(!p.grounded){if(st.adash&&!p.ad2)p.ad2=true;else p.airDash=false;} // v2.4 E2 ヘブンウィング：空中で2回ダッシュできる（2回目は上へは少しだけ）
       if(p.fx==='decoy'&&M.state==='play')decoyDrop(p); // v2.4 C：ダッシュした場所に分身
       p.dashT=BAL.dashT;p.dashCd=st.cd*(ra&&ra.dcd||1);p.dashAt=M.t;
       /* 進化（突進）：2回続けてダッシュできる */
@@ -5355,7 +5463,7 @@ function movePlayer(p,h){
   else{
     const c=p.grounded?1:.55;
     let ax=ix*BAL.accel*st.spd*p.mvSlow*sm*c,az=iz*BAL.accel*st.spd*p.mvSlow*sm*c;
-    if(wh){const v0=Math.hypot(p.vel.x,p.vel.z);if(v0>3){const ux=p.vel.x/v0,uz=p.vel.z/v0,al=ax*ux+az*uz;ax=al*ux+(ax-al*ux)*WHEEL.grip;az=al*uz+(az-al*uz)*WHEEL.grip;}} // ホイール：曲がるときは横の力が弱い（すべる）
+    if(wh){const v0=Math.hypot(p.vel.x,p.vel.z),gr=st.drift?WHEEL.dgrip:WHEEL.grip;if(v0>3){const ux=p.vel.x/v0,uz=p.vel.z/v0,al=ax*ux+az*uz;ax=al*ux+(ax-al*ux)*gr;az=al*uz+(az-al*uz)*gr;}} // ホイール：曲がるときは横の力が弱い（すべる）。ドリフトマシンは曲がる力が強い
     p.vel.x+=ax*h;p.vel.z+=az*h;
     const f=Math.exp(-(p.grounded?BAL.fric*(wh?WHEEL.fric:1):.5)*h);p.vel.x*=f;p.vel.z*=f;
     const hs=Math.hypot(p.vel.x,p.vel.z);
@@ -5370,7 +5478,7 @@ function movePlayer(p,h){
   const hs0=wh?Math.hypot(p.vel.x,p.vel.z):0;
   const wHit=wallCol(p,p.r);
   /* v2.4 B ホイール：スティックを倒して走り続けると whT がたまる（ramp 秒で最大）。止まる・しびれる・壁にぶつかって速さが落ちると 0 に */
-  if(wh){const hs1=Math.hypot(p.vel.x,p.vel.z),run=m>WHEEL.in&&p.stun<=0&&(hs1>BAL.spd*st.spd*.5||p.dashT>0);
+  if(wh){const hs1=Math.hypot(p.vel.x,p.vel.z),run=m>WHEEL.in&&p.stun<=0&&(hs1>BAL.spd*st.spd*(st.drift?WHEEL.drun:.5)||p.dashT>0);
     if(!run||(wHit&&hs0>3&&hs1<hs0*WHEEL.bonk))p.whT=0;else p.whT=Math.min(WHEEL.ramp,p.whT+h);
     p.whF=p.whT/WHEEL.ramp;p.whM=p.whF>=WHEEL.full;}
   if(p.pos.y<-6&&M.lay){p.pos.set(M.lay.start.x,3,M.lay.start.z);p.vel.set(0,0,0);}
@@ -5384,12 +5492,18 @@ function foeTarget(e){let b=null,bd=1e9;for(const p of alivePlayers()){if(e.room
   /* v2.4 C ホログラムデコイ：近く（DECOY.r）に分身があれば、そちらをねらう。ボスはだまされない（技の予告がプレイヤーの位置で決まるので、だますと簡単になりすぎる） */
   if(!e.boss&&M.dec&&M.dec.length){let dd=DECOY.r;for(const q of M.dec){if(!(q.end>M.t)||(e.room&&!inRect(q.pos,e.room,1.5)))continue;const d=Math.hypot(q.pos.x-e.pos.x,q.pos.z-e.pos.z);if(d<dd){dd=d;b=q;}}}
   return b;}
-/* 分身を置く（ホスト）。1人1つ（新しいダッシュで置きなおす）。ゲストへはイベント 'dc' */
-function decoyDrop(p){const x=p.pos.x,z=p.pos.z,t=p.fxv.t||2;decoyAdd(p,x,z,p.face,M.t+t);if(EVON)netEv('dc',p.seat|0,r1(x),r1(z),r2(p.face),r1(t));}
-function decoyAdd(p,x,z,face,end){
-  const L=M.dec||(M.dec=[]);let d=L.find(q=>q.p===p);
-  if(!d){d={p,pos:new THREE.Vector3(),vel:{x:0,y:0,z:0},decoy:true,V:null};L.push(d);}
-  d.pos.set(x,BAL.r,z);d.face=face;d.end=end;d.t0=M.t;
+/* 分身を置く（ホスト）。1人1つ（ゴーストデコイは左右に2つ。新しいダッシュで置きなおす）。
+   ゲストへはイベント 'dc' と、状態（P の15番目：[x,z,向き,のこり秒,番号]）。イベントは 0.7 秒で消えるので、状態でも送る（v2.4 E） */
+function decoyDrop(p){
+  const t=p.fxv.t||2,end=M.t+t;
+  const L=p.ghost?[[0,-1],[1,1]]:[[0,0]],cx=Math.cos(p.face)*GHOST.off,cz=-Math.sin(p.face)*GHOST.off;
+  for(const [i,s] of L){let x=p.pos.x+cx*s,z=p.pos.z+cz*s;if(s&&(inWall(x,z)||!wallClear(x,z,.3))){x=p.pos.x;z=p.pos.z;}
+    decoyAdd(p,x,z,p.face,end,i,p.ghost);if(EVON)netEv('dc',p.seat|0,r1(x),r1(z),r2(p.face),r1(t),i);}
+}
+function decoyAdd(p,x,z,face,end,i,boom){
+  const L=M.dec||(M.dec=[]);i=i|0;let d=L.find(q=>q.p===p&&(q.i|0)===i);
+  if(!d){d={p,i,pos:new THREE.Vector3(),vel:{x:0,y:0,z:0},decoy:true,V:null};L.push(d);}
+  d.pos.set(x,BAL.r,z);d.face=face;d.end=end;d.t0=M.t;d.boom=!!boom;d.bx=false;
   if(ready){if(!d.V)d.V=decoyMesh(p);d.V.g.position.set(x,BAL.r,z);d.V.g.rotation.y=face;d.V.g.visible=true;
     for(let k=0;k<10;k++)particle(x+rand(-.5,.5),.3+Math.random()*1.2,z+rand(-.5,.5),0x7be0ff,0,1.5,0,.45,false,1.3);}
 }
@@ -5401,6 +5515,26 @@ function decoyMesh(p){
   const ring=new THREE.Mesh(gm.ring,m);ring.rotation.x=-Math.PI/2;ring.position.y=-BAL.r+.04;ring.scale.setScalar(.9);R.root.add(ring);
   scene.add(R.root);return {g:R.root,m,R};
 }
+/* ゴーストデコイ（ホスト）：時間切れで消えるときに爆発 */
+function decoyStep(){
+  for(const d of M.dec||[]){if(!d.boom||d.bx||!(d.end<=M.t))continue;d.bx=true;const p=d.p;
+    if(!p||p.left||M.state!=='play'||M.t-d.end>.3)continue;
+    const x=d.pos.x,z=d.pos.z,R=GHOST.r,dmg=p.st.pow*GHOST.m;
+    burst(x,.7,z,0x7be0ff,16,7);burst(x,.7,z,0xffffff,6,5);wave(x,z,0x7be0ff,R*2.2,.2);SFX.boom();shake=Math.max(shake,.2);
+    for(const e of M.foes){if(e.dead||(e.air&&e.pos.y>3))continue;const dx=e.pos.x-x,dz=e.pos.z-z,dd=Math.hypot(dx,dz);
+      if(dd<R+e.r){hurtFoe(e,dmg,p,false,false,{x,z,area:true});pushFoe(e,dd>.01?dx/dd:0,dd>.01?dz/dd:1,4,.25);}}
+    for(const g of M.targets){if(!g.dead&&Math.hypot(g.x-x,g.z-z)<R+.5)hitTarget(g,dmg,p,.1);}
+  }
+}
+/* ゲスト：状態の分身の一覧（なければ消す） */
+function decoyNet(p,list){
+  const L=M.dec||[],seen=new Set();
+  if(Array.isArray(list))for(const a of list.slice(0,2)){if(!Array.isArray(a))continue;const i=vInt(a[4],0,1),x=vNum(a[0],99),z=vNum(a[1],99),left=clamp(+a[3]||0,0,6);seen.add(i);
+    const d=L.find(q=>q.p===p&&(q.i|0)===i);
+    if(!d||!(d.end>M.t)||Math.hypot(d.pos.x-x,d.pos.z-z)>.3)decoyAdd(p,x,z,vNum(a[2],10),M.t+left,i,0);else d.end=M.t+left;}
+  for(const d of L)if(d.p===p&&!seen.has(d.i|0)&&d.end>M.t&&M.t-d.t0>.6)d.end=M.t; // 届いたイベントで出したばかりのものは少し待つ
+}
+const decoyPk=p=>{const L=(M.dec||[]).filter(d=>d.p===p&&d.end>M.t);return L.length?L.map(d=>[r1(d.pos.x),r1(d.pos.z),r2(d.face),r1(d.end-M.t),d.i|0]):0;};
 function decoyVis(dt){
   for(const d of M.dec||[]){if(!d.V)continue;const left=d.end-M.t,on=left>0&&!(d.p&&d.p.left);d.V.g.visible=on;if(!on)continue;
     d.V.m.opacity=(.32+.14*Math.sin(clock*14))*Math.min(1,left/.4);d.V.g.position.y=BAL.r+Math.sin(clock*3)*.05;d.V.R.rig.position.x=Math.random()<dt*6?rand(-.06,.06):0;
@@ -5961,7 +6095,8 @@ function armStep(p,h){
         try{slashHit(p,rad,Math.min(1.6,A.arc*(last?1.2:1)),st.pow*(last?A.m[2]:A.m[Math.min(k,1)])*jm,last?MELEE.kbLast:MELEE.kb,last);}finally{JX=false;}
         slashFx(p.pos.x,p.pos.y-.05,p.pos.z,p.faceT,rad,shotColor(p),last);
         /* 進化：最後の一撃（レジェンドは最後の2回）で飛ぶ斬撃 */
-        if(A.wave&&(last||(A.wave>=2&&k===nC-2))){const a=p.faceT;volley('w',p.pos.x+Math.sin(a)*.6,p.pos.y-.05,p.pos.z+Math.cos(a)*.6,a,0,1,0,15,.5,shotColor(p),{p,dmg:st.pow*.55*jm,kb:st.kb,pierce:true,jx:jm>1});}
+        /* オメガセイバー（waveAll）：斬るたびに飛ぶ斬撃（wm 倍）。進化の飛ぶ斬撃（最後の一撃）は .55 倍のまま */
+        {const evw=A.wave&&(last||(A.wave>=2&&k===nC-2));if(evw||A.waveAll){const a=p.faceT;volley('w',p.pos.x+Math.sin(a)*.6,p.pos.y-.05,p.pos.z+Math.cos(a)*.6,a,0,1,0,15,.5,shotColor(p),{p,dmg:st.pow*(evw?.55:A.wm||.4)*jm,kb:st.kb,pierce:true,jx:jm>1});}}
         p.bot.punch=1;p.swingT=.14;p.guardT=.35;p.combo=(k+1)%nC;p.comboT=.75;
         p.atkCd=(last?A.end:A.gap)*st.acd;
         SFX.swing(last?1.3:1);
@@ -5989,7 +6124,7 @@ function armStep(p,h){
     case 'boomer':
       if(p.brOut&&!(M.br||[]).some(o=>o.p===p))boomBack(p); // 念のため（階の終わりなどで消えたとき）
       if(want&&p.atkCd<=0&&!p.brOut){
-        p.atkBuf=0;const aim=autoAim(p,A.range);p.faceT=aim.ang;const jm=justUse(p);if(!lockTgt(p))aim.tgt=null; // 曲がって追うのはロック中だけ（向きは自動でねらう）
+        p.atkBuf=0;const aim=autoAim(p,A.range);p.faceT=aim.ang;const jm=justUse(p);if(!lockTgt(p)&&!A.cyc)aim.tgt=null; // 曲がって追うのはロック中だけ（向きは自動でねらう。サイクロンはねらった敵へいつも曲がる）
         boomThrow(p,A,aim,{p,dmg:st.pow*A.m*jm,rdm:A.rdm||1,kb:st.kb*(A.kbm||1),jx:jm>1},shotColor(p));
         p.brOut=true;p.atkCd=.15;p.bot.punch=.8;SFX.swing(.9);
       }
@@ -6015,7 +6150,9 @@ function armStep(p,h){
         const vy=k==='h'||!aim.tgt?0:clamp((aim.ty-y)/Math.max(.1,aim.d/spd),-8,8);
         const ox=Math.sin(aim.ang)*.7,oz=Math.cos(aim.ang)*.7;
         const jm=justUse(p);
-        volley(k,p.pos.x+ox,y,p.pos.z+oz,aim.ang,vy,A.n,A.spread,spd,life,shotColor(p),{p,dmg:st.pow*A.m*jm,kb:st.kb*(A.kbm||1),tgt:aim.tgt,turn:A.turn,pierce:!!A.pierce,boom:A.boom|0,jx:jm>1});
+        let thd=false;if(A.thunder){p.tgN=((p.tgN|0)+1)%A.thunder;thd=p.tgN===0;} // サンダーガトリング：5発に1発は、つらぬく雷の弾
+        volley(k,p.pos.x+ox,y,p.pos.z+oz,aim.ang,vy,A.n,A.spread,spd*(thd?1.25:1),life,thd?TGAT.col:shotColor(p),{p,dmg:st.pow*A.m*jm*(thd?TGAT.m:1),kb:st.kb*(A.kbm||1)*(thd?2:1),tgt:aim.tgt,turn:A.turn,pierce:!!A.pierce||thd,boom:A.boom|0,star:A.star|0,jx:jm>1});
+        if(thd){burst(p.pos.x+ox,y,p.pos.z+oz,TGAT.col,5,4);quiet(()=>SFX.shoot2(.6));}
         p.bot.punch=.5;SFX.shoot2(k==='s'?1.4:1);
         if(k==='s'){p.vel.x-=ox*3;p.vel.z-=oz*3;}
       }
@@ -6040,7 +6177,7 @@ function stepPShots(h){
       else hitTarget(o,I.dmg,p,.05);
       particle(s.pos.x,s.pos.y,s.pos.z,s.m.material.color.getHex(),0,2,0,.25,false,2);
       /* 進化：当たると小さく爆発（ホーミング） */
-      if(I.boom){const R=I.boom>1?2.4:1.7;burst(s.pos.x,s.pos.y,s.pos.z,0xffa040,I.boom>1?12:7,5);
+      if(I.boom){const R=I.boom>1?2.4:1.7;burst(s.pos.x,s.pos.y,s.pos.z,I.star?0xffe066:0xffa040,I.boom>1?12:7,5);if(I.star)burst(s.pos.x,s.pos.y+.2,s.pos.z,0xffffff,4,7); // ギャラクシーミサイル：星がはじける
         for(const e of M.foes){if(e===o||e.dead||e.air)continue;if(Math.hypot(e.pos.x-s.pos.x,e.pos.z-s.pos.z)<R+e.r)hurtFoe(e,I.dmg*.45,p,true,true,{x:s.pos.x,z:s.pos.z,area:true});}}
       if(I.pierce){(s.hit||(s.hit=new Set())).add(o);continue;} // 貫通：止まらずに進む
     }
@@ -6062,19 +6199,33 @@ function boomMesh(col,big){
 /* 投げる（ホスト：info=当たりの情報 / ゲスト：info=null、from=投げた位置） */
 function boomThrow(p,A,aim,info,col,from){
   const n=clamp(A.n|0||1,1,5),L=M.br||(M.br=[]),big=!!A.big,o=from||p.pos;
-  if(info&&EVON)netEv('BR',p.seat|0,r1(o.x),r1(o.y),r1(o.z),r2(aim.ang),r1(A.range),r1(A.spd),r2(A.ret||1),col,n,aim.tgt&&aim.tgt.pos?aim.tgt.id|0:0,big?1:0);
+  if(info&&EVON)netEv('BR',p.seat|0,r1(o.x),r1(o.y),r1(o.z),r2(aim.ang),r1(A.range),r1(A.spd),r2(A.ret||1),col,n,aim.tgt&&aim.tgt.pos?aim.tgt.id|0:0,big?1:0,A.cyc?1:0);
   for(let i=0;i<n;i++){
     const side=n>1?i/(n-1)*2-1:0,a=aim.ang+side*BOOM.arc;
     const m=boomMesh(col,big);m.position.set(o.x+Math.sin(a)*.7,o.y+.05,o.z+Math.cos(a)*.7);
-    L.push({m,pos:m.position,p,a,side,spd:A.spd,R:A.range,d:0,ph:0,t:0,tgt:aim.tgt&&aim.tgt.pos?aim.tgt:null,hit:new Set(),info,ret:(A.ret||1)*BOOM.ret,big,col,cv:side?side*2*BOOM.arc/Math.max(1,A.range):0});
+    if(A.cyc)m.add(cycMesh(col));
+    L.push({m,pos:m.position,p,a,side,spd:A.spd,R:A.range,d:0,ph:0,t:0,tgt:aim.tgt&&aim.tgt.pos?aim.tgt:null,hit:new Set(),info,ret:(A.ret||1)*BOOM.ret,big,col,cv:side?side*2*BOOM.arc/Math.max(1,A.range):0,cyc:!!A.cyc});
   }
 }
+/* サイクロンの3枚目の刃（見た目） */
+function cycMesh(col){const b=new THREE.Mesh(gm.box,bmat(col));b.scale.set(.12,.05,.46);b.position.set(0,0,-.18);return b;}
 function boomStep(h,host){
   const L=M.br;if(!L||!L.length)return;
   for(let n=L.length-1;n>=0;n--){
     const b=L[n],p=b.p;b.t+=h;b.m.rotation.y+=h*24;
-    let gone=b.t>BOOM.life||!p||p.left;
-    if(!gone&&b.ph===0){
+    let gone=(b.t>BOOM.life+(b.cyc?1.2:0))||!p||p.left;
+    /* v2.4 E1 サイクロン：ねらった敵に近づいたら、そのまわりを1周（ph 2）してから戻る。1周で3回当たる */
+    if(!gone&&b.ph===0&&b.cyc&&b.tgt&&!b.tgt.dead&&!b.orb&&Math.hypot(b.tgt.pos.x-b.pos.x,b.tgt.pos.z-b.pos.z)<b.tgt.r+CYC.r+.2){
+      b.ph=2;b.orb=1;b.oc={x:b.tgt.pos.x,z:b.tgt.pos.z};b.oa=Math.atan2(b.pos.x-b.oc.x,b.pos.z-b.oc.z);b.ot=0;b.oR=b.tgt.r+CYC.r;b.hit.delete(b.tgt);}
+    if(!gone&&b.ph===2){
+      const tg=b.tgt&&!b.tgt.dead?b.tgt:null;if(tg){b.oc.x=tg.pos.x;b.oc.z=tg.pos.z;}
+      const w=b.spd/b.oR*h,k0=Math.floor(b.ot/(Math.PI*2/3));b.oa+=w*(b.side<0?-1:1);b.ot+=w;
+      if(Math.floor(b.ot/(Math.PI*2/3))>k0&&b.ot<Math.PI*2)b.hit.clear(); // 1/3周ごとに、もう1回当たる（1周で3回）
+      b.pos.x=b.oc.x+Math.sin(b.oa)*b.oR;b.pos.z=b.oc.z+Math.cos(b.oa)*b.oR;b.a=b.oa+Math.PI/2;
+      if(b.ot>=Math.PI*2){b.ph=1;b.hit.clear();b.tgt=null;}
+      if(Math.random()<h*30)particle(b.pos.x,b.pos.y,b.pos.z,b.col,0,1.2,0,.3,false,1.2);
+    }
+    else if(!gone&&b.ph===0){
       const tg=b.tgt&&!b.tgt.dead&&!b.hit.has(b.tgt)?b.tgt:null;
       if(tg){const want=Math.atan2(tg.pos.x-b.pos.x,tg.pos.z-b.pos.z),tr=BOOM.turn*h;b.a+=clamp(angDiff(b.a,want),-tr,tr);}
       const s=b.spd*h,ox=b.pos.x,oz=b.pos.z;
@@ -6099,7 +6250,7 @@ function boomStep(h,host){
 /* 手もとに戻った（全部戻ったら、次を投げられる） */
 function boomBack(p){p.brOut=false;const A=p.arm;p.atkCd=A.quick?0:A.cd*p.st.acd;}
 function boomHits(b){
-  const I=b.info,p=b.p,r=BOOM.r*(b.big?1.2:1),dx=Math.sin(b.a),dz=Math.cos(b.a);
+  const I=b.info,p=b.p,r=BOOM.r*(b.big?1.2:1)+(b.ph===2?CYC.hr:0),dx=Math.sin(b.a),dz=Math.cos(b.a); // サイクロンが回っている間は広く当たる
   for(const e of M.foes){
     if(e.dead||(e.air&&e.pos.y>3)||b.hit.has(e))continue;
     if(Math.hypot(e.pos.x-b.pos.x,e.pos.z-b.pos.z)>=e.r+r||Math.abs(e.pos.y-b.pos.y)>=e.r+.6)continue;
@@ -6141,6 +6292,8 @@ function anchorStrike(p,A,e){
   pushFoe(e,nx,nz,MELEE.kb*1.5*Math.max(.6,p.st.kb)*(bl?.3:1),bl?.1:MELEE.stun);
   if(!bl)meleeKnock(e,p,dmg,true);
   if(A.shock){const w=shockwave(p.pos.x+nx*.5,p.pos.z+nz*.5,ANC.shockR,p.st.pow*ANC.shock*jm,p,1);w.jx=jm>1;}
+  if(A.wire){const x=p.pos.x+nx*.6,z=p.pos.z+nz*.6,w=shockwave(x,z,WIRE.r,p.st.pow*WIRE.m*jm,p,WIRE.kb);w.jx=jm>1; // v2.4 E1 ワイヤーハンマー：大きな衝撃波
+    wave(x,z,0xffc531,WIRE.r*2.2,.2);burst(x,.4,z,0xffc531,12,7);shake=Math.max(shake,.4);SFX.boom();}
   p.vel.set(-nx*ANC.bounce,4,-nz*ANC.bounce);p.guardT=Math.max(p.guardT,MELEE.ramGuard);p.hsT=MELEE.hsPl;p.bot.punch=1;p.squash=.2;
   burst(e.pos.x-nx*e.r,e.pos.y+.2,e.pos.z-nz*e.r,0xffe066,10,6);SFX.smack(1.3);shake=Math.max(shake,.22);
 }
@@ -6216,8 +6369,13 @@ function ancVis(p){
    ゲストは撃った回数が増えたら、見た目だけの弾を出す。
    y=弾を撃つ高さ（砲台の足もとから） boomR/boom=爆発の半径・攻撃力に対する倍率 turn=砲台が向きを変える速さ aim=この角度まで向いたら撃つ */
 const TUR={y:.62,jt:3,boomR:2.8,boom:.9,turn:10,aim:.35};
-function turretMesh(col,big){
+let fortM=null;
+function turretMesh(col,big,wall){
   const g=new THREE.Group(),dk=mat(0x3a3650),k=big?1.12:1;
+  /* v2.4 E1 フォートレス：まわりに弾を止める半とうめいの盾と、正面の厚い板 */
+  if(wall){if(!fortM)fortM=new THREE.MeshBasicMaterial({color:0x9be7ff,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});
+    const sh=new THREE.Mesh(gm.cyl,fortM);sh.scale.set(FORT.r,1.25,FORT.r);sh.position.y=.62;sh.castShadow=false;g.add(sh);
+    for(let i=0;i<6;i++){const a=i*Math.PI/3,pl=mesh(gm.box,mat(0x8f97a8),Math.sin(a)*FORT.r*.92,.22,Math.cos(a)*FORT.r*.92,.5,.42,.07,g);pl.rotation.y=a;}}
   mesh(gm.cyl,dk,0,.08,0,.34*k,.16,.34*k,g);
   for(let i=0;i<3;i++){const a=i*Math.PI*2/3,l=mesh(gm.box,dk,Math.sin(a)*.3*k,.05,Math.cos(a)*.3*k,.08,.08,.34*k,g);l.rotation.y=a;}
   mesh(gm.cyl,mat(0xbfc6d4),0,.3,0,.09,.3,.09,g);
@@ -6226,13 +6384,14 @@ function turretMesh(col,big){
   mesh(gm.box,dk,0,-.02,-.12*k,.3*k,.12*k,.16*k,hd);
   for(const q of(big?[-1,1]:[0])){const b=mesh(gm.cyl,dk,q*.09*k,0,.26*k,.05,.32*k,.05,hd);b.rotation.x=Math.PI/2;}
   const lp=mesh(gm.sphL,bmat(col),0,.15*k,-.05,.055,.055,.055,hd);lp.castShadow=false;
+  if(wall){mesh(gm.box,mat(0xbfc6d4),0,.02,.2*k,.42*k,.26*k,.05,hd);mesh(gm.box,mat(0xffc531,.2),0,.16*k,.2*k,.44*k,.04,.06,hd);}
   const ring=new THREE.Mesh(gm.ring,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;ring.scale.setScalar(.55*k);g.add(ring);
   scene.add(g);return {g,hd,ring};
 }
 /* 砲台を足す（ホスト：p と info つき／ゲスト：見た目だけ） */
-function turretAdd(p,info,col,id,x,y,z,big,T){
-  const L=M.tu||(M.tu=[]),V=turretMesh(col,big);V.g.position.set(x,y,z);
-  const t={id,p,x,y,z,T,t:T,a:p?p.faceT:0,cd:.3,fc:0,info,V,big,col,room:roomAt(x,z,0),age:0};
+function turretAdd(p,info,col,id,x,y,z,big,T,wall){
+  const L=M.tu||(M.tu=[]),V=turretMesh(col,big,wall);V.g.position.set(x,y,z);
+  const t={id,p,x,y,z,T,t:T,a:p?p.faceT:0,cd:.3,fc:0,info,V,big,col,room:roomAt(x,z,0),age:0,wall:!!wall};
   L.push(t);return t;
 }
 function turretPlace(p,A){
@@ -6242,8 +6401,8 @@ function turretPlace(p,A){
   if(wallAt(x,z,.4)||!wallClear(x,z,.3)){x=p.pos.x;z=p.pos.z;}
   const y=platTop(x,z),jm=justUse(p),big=!!A.big,col=shotColor(p),id=M.tuN=(M.tuN|0)+1;
   const info={p,pow:p.st.pow,dmg:p.st.pow*A.m,kb:p.st.kb*(A.kbm||1),jT:jm>1?TUR.jt:0,rate:A.rate*p.st.acd,range:A.range,spd:A.spd,boom:A.tboom|0};
-  turretAdd(p,info,col,id,x,y,z,big,A.tlife);
-  if(EVON)netEv('TU',p.seat|0,id,r1(x),r1(y),r1(z),col,big?1:0,r1(A.tlife));
+  turretAdd(p,info,col,id,x,y,z,big,A.tlife,!!A.wall);
+  if(EVON)netEv('TU',p.seat|0,id,r1(x),r1(y),r1(z),col,big?1:0,r1(A.tlife),A.wall?1:0);
   burst(x,y+.4,z,col,6,4);SFX.gear();
   p.bot.punch=.7;p.atkCd=A.cd*p.st.acd;
 }
@@ -6294,7 +6453,7 @@ function turretNet(list){
   const L=M.tu||(M.tu=[]),seen=new Set(),now=performance.now();
   for(const a of Array.isArray(list)?list.slice(0,16):[]){if(!Array.isArray(a))continue;const id=a[0]|0;seen.add(id);
     let t=L.find(o=>o.id===id);
-    if(!t){const x=vNum(a[1],99),z=vNum(a[2],99);t=turretAdd(null,null,0x7be0ff,id,x,platTop(x,z),z,false,8);t.bornT=now;}
+    if(!t){const x=vNum(a[1],99),z=vNum(a[2],99),fl=a[5]|0;t=turretAdd(null,null,0x7be0ff,id,x,platTop(x,z),z,!!(fl&1),8,!!(fl&2));t.bornT=now;} // 置いたときのイベントが届かなかったとき（5番目=大きさ・盾の印）
     t.a=vNum(a[3],10);const fc=a[4]|0;
     if(t.fcSeen==null)t.fcSeen=fc;else if(fc!==t.fcSeen){t.fcSeen=fc;turretFx(t);}
   }
@@ -6352,7 +6511,9 @@ function beamStep(p,A,h){
   /* 上下：ねらった敵（空を飛ぶ敵など）の高さへ傾ける */
   const kw=tg&&tg.pos?clamp((tg.pos.y-p.pos.y-BEAM.y)/Math.max(1.5,Math.hypot(tg.pos.x-p.pos.x,tg.pos.z-p.pos.z)-BEAM.o),-.5,.9):0;B.k+=(kw-B.k)*Math.min(1,h*10);
   const T=beamTrace(p,A,B.a,B.k);B.L=T.L;B.hit=T.hits.length>0;
-  B.tk-=h;if(B.tk<=0){B.tk=Math.max(B.tk+A.cd,0);beamTick(p,A,B,T);}
+  /* v2.4 E1 プリズム：左右へ開く2本（短く細い。当て続けても強くならない） */
+  let SD=null;if(A.prism){const A2={range:A.range*PRISM.len,bw:A.bw*PRISM.w,pierce:A.pierce};SD=[-1,1].map(s=>beamTrace(p,A2,B.a+s*PRISM.a,B.k));B.sd=SD.map(o=>o.L);}else B.sd=null;
+  B.tk-=h;if(B.tk<=0){B.tk=Math.max(B.tk+A.cd,0);beamTick(p,A,B,T);if(SD)for(const T2 of SD)beamSide(p,A,B,T2,T);}
   B.sT-=h;if(B.sT<=0){B.sT=.22;quiet(()=>SFX.shoot2(.45));} // 音はそれぞれの端末で（ゲストは beamVis で）
 }
 function beamTick(p,A,B,T){
@@ -6360,7 +6521,7 @@ function beamTick(p,A,B,T){
   if(pe&&pe===B.tgt){B.t+=A.cd;B.miss=0;}
   else if(pe){B.tgt=pe;B.t=0;B.miss=0;}
   else{B.miss+=A.cd;if(B.miss>=BEAM.lost){B.tgt=null;B.t=0;}}
-  const mul=1+Math.min(1,B.t/A.ramp),base=st.pow*A.m*jm;
+  const mul=1+Math.min(1,B.t/A.ramp)*(A.bmx||1),base=st.pow*A.m*jm; // bmx=進化で最大の強さが上がる（v2.4 E）
   for(const o of T.hits){
     if(o.g){hitTarget(o.g,base*mul,p,A.cd*.9);continue;}
     const e=o.e;
@@ -6375,6 +6536,18 @@ function beamTick(p,A,B,T){
     if(e.dead||!(e.bmT>M.t))beamFlush(e,p);
   }
   if(T.wall&&T.wall.tg&&!T.wall.tg.dead)hitTarget(T.wall.tg,base*mul,p,A.cd*.9);
+}
+/* プリズムの左右のビーム：まん中のビームに当たっている敵はのぞく。強くならない・ボスのがまんゲージには数えない */
+function beamSide(p,A,B,T2,T){
+  const jm=B.jT>0?JUST.mul:1,v0=p.st.pow*A.m*jm*PRISM.side,main=new Set(T.hits.map(o=>o.e||o.g));
+  for(const o of T2.hits){
+    if(o.g){if(!main.has(o.g))hitTarget(o.g,v0,p,A.cd*.9);continue;}
+    const e=o.e;if(o.bar||main.has(e))continue;
+    const v=v0+(e.bmC||0),n=Math.floor(v);e.bmC=v-n;if(n<1)continue;
+    const h0=e.hp;hurtFoe(e,n,p,true,true,{x:e.pos.x-T2.dx*3,z:e.pos.z-T2.dz*3,shot:1});e.bmA=(e.bmA||0)+Math.max(0,h0-e.hp);
+    if(e.dead||!(e.bmT>M.t))beamFlush(e,p);
+  }
+  if(T2.wall&&T2.wall.tg&&!T2.wall.tg.dead)hitTarget(T2.wall.tg,v0,p,A.cd*.9);
 }
 /* ビームのダメージを el 秒ごとにまとめて：数字を出し、属性をつける */
 function beamFlush(e,p){
@@ -6399,9 +6572,15 @@ function beamSet(V,sx,sy,sz,ex,ez,bw,col,hit,ey){
   V.out.material.color.setHex(col);V.mz.material.color.setHex(col);
 }
 function beamVis(p,dt){
-  let on=false,ex=0,ez=0,bw=.45,hit=false,ey=null;
-  if(M.g){const b=p.bmN;if(b){on=true;[ex,ez,bw,hit,ey]=b;p.bmS=(p.bmS||0)-dt;if(p.bmS<=0){p.bmS=.22;SFX.shoot2(.45);}}}
-  else if(p.bm){const a=p.bm.a,l=BEAM.o+p.bm.L;on=true;ex=p.pos.x+Math.sin(a)*l;ez=p.pos.z+Math.cos(a)*l;bw=p.arm.bw;hit=p.bm.hit;ey=p.pos.y+BEAM.y+p.bm.k*p.bm.L;}
+  let on=false,ex=0,ez=0,bw=.45,hit=false,ey=null,sd=null;
+  if(M.g){const b=p.bmN;if(b){on=true;[ex,ez,bw,hit,ey,sd]=b;p.bmS=(p.bmS||0)-dt;if(p.bmS<=0){p.bmS=.22;SFX.shoot2(.45);}}}
+  else if(p.bm){const a=p.bm.a,l=BEAM.o+p.bm.L;on=true;ex=p.pos.x+Math.sin(a)*l;ez=p.pos.z+Math.cos(a)*l;bw=p.arm.bw;hit=p.bm.hit;ey=p.pos.y+BEAM.y+p.bm.k*p.bm.L;sd=p.bm.sd;}
+  /* プリズムの左右のビーム（ホスト・ゲストどちらも。長さだけ送る） */
+  const SV=p.bmV2||(p.bmV2=[]);
+  for(let i=0;i<2;i++){const on2=on&&sd&&!p.down&&!p.left;if(!on2){if(SV[i])SV[i].g.visible=false;continue;}
+    if(!SV[i])SV[i]=beamMesh();const a0=Math.atan2(ex-p.pos.x,ez-p.pos.z),a=a0+(i?1:-1)*PRISM.a,L=Math.max(.1,+sd[i]||0),y=p.pos.y+BEAM.y,Lm=Math.max(.1,Math.hypot(ex-p.pos.x,ez-p.pos.z)-BEAM.o);
+    const sx=p.pos.x+Math.sin(a)*BEAM.o,sz=p.pos.z+Math.cos(a)*BEAM.o,ey2=ey==null?y:y+(ey-y)*L/Lm;
+    beamSet(SV[i],sx,y,sz,sx+Math.sin(a)*L,sz+Math.cos(a)*L,bw*PRISM.w,shotColor(p),false,ey2);}
   if(!on||p.down||p.left){if(p.bmV)p.bmV.g.visible=false;return;}
   if(!p.bmV)p.bmV=beamMesh();
   const a=Math.atan2(ex-p.pos.x,ez-p.pos.z),sx=p.pos.x+Math.sin(a)*BEAM.o,sz=p.pos.z+Math.cos(a)*BEAM.o,y=p.pos.y+BEAM.y,col=shotColor(p);
@@ -6441,6 +6620,7 @@ function step(h){
   stepPShots(h);
   boomStep(h,true);
   turretStep(h);
+  decoyStep();
   /* プレイヤー同士は軽く押し合う */
   const al=alivePlayers();
   for(let a=0;a<al.length;a++)for(let b=a+1;b<al.length;b++){
@@ -6470,6 +6650,7 @@ function step(h){
     const s=M.shots[n],sk=s.js>0?(s.js-=h,JUST.spd):1; // ジャストのあとは、近くの弾もゆっくり（v2.3）
     s.life-=h*sk;s.pos.x+=s.vx*h*sk;s.pos.z+=s.vz*h*sk;
     let gone=s.life<=0||inWall(s.pos.x,s.pos.z)||!play||(M.platforms.length&&platTop(s.pos.x,s.pos.z)>s.pos.y);
+    if(!gone&&M.tu&&M.tu.length)for(const u of M.tu){if(u.wall&&s.pos.y<u.y+2.2&&Math.hypot(u.x-s.pos.x,u.z-s.pos.z)<FORT.r+s.r){gone=true;burst(s.pos.x,s.pos.y,s.pos.z,0x9be7ff,6,4);u.blk=(u.blk|0)+1;break;}} // v2.4 E1 フォートレスタレット：敵の弾を止める
     if(!gone)for(const p of al){
       const dd=Math.hypot(p.pos.x-s.pos.x,p.pos.z-s.pos.z),dy=Math.abs(p.pos.y-s.pos.y);
       if(!(s.jd&&s.jd.has(p))&&dd<p.r+s.r+JUST.near*.7&&dy<p.r+s.r+.4&&justWin(p)){(s.jd||(s.jd=new Set())).add(p);justTry(p);} // かすめた弾でもジャスト
@@ -6543,7 +6724,7 @@ function pfCollide(p,e){
   p.pos.x-=nx*ov*ip/s;p.pos.z-=nz*ov*ip/s;e.pos.x+=nx*ov*ie/s;e.pos.z+=nz*ov*ie/s;
   /* v2.4 B ホイール：いちばん速いときにぶつかると体当たり。ぶつかったら（速くなくても）元の速さにもどる */
   if(p.st.fam==='wheel'&&p.whT>0){if(p.whM&&p.dashT<=0&&!(e.whCd>M.t))wheelBump(p,e,nx,nz);p.whT=0;p.whF=0;p.whM=false;}
-  if(p.dashT>0&&p.arm.kind!=='ram')return; // 突進アーム以外のダッシュは回避用（当たってもダメージなし）
+  if(p.dashT>0&&p.arm.kind!=='ram'){if(p.st.kdash&&!(e.kdT>M.t))kingBump(p,e,nx,nz);return;} // 突進アーム以外のダッシュは回避用（当たってもダメージなし。キングタイタンは敵がひるむ）
   if(p.dashT>0){
     if(e.hitCd>0)return;
     e.hitCd=.15;
@@ -6564,6 +6745,13 @@ function pfCollide(p,e){
   }
   /* 敵の体にふれただけではダメージなし（押し合うだけ）。敵の攻撃は foeAttacks で当たる */
   if(p.fx==='spike'&&e.spikeCd<=0){e.spikeCd=.5;hurtFoe(e,p.st.pow*p.fxv.mul,p,false,false,{x:p.pos.x,z:p.pos.z});}
+}
+/* v2.4 E2 キングタイタン：ダッシュの体当たりで、敵がひるむ（ダメージはなし。構えも止める）。ボスはひるまず、少し押すだけ */
+function kingBump(p,e,nx,nz){
+  e.kdT=M.t+KING.cd;
+  if(e.boss){pushFoe(e,nx,nz,KING.kb*.4,0);return;}
+  pushFoe(e,nx,nz,KING.kb,KING.stun);foeStun(e,KING.stun);if(e.state==='wind'||e.state==='dash'){e.state='move';e.t=1;}
+  burst(e.pos.x-nx*e.r,e.pos.y+.2,e.pos.z-nz*e.r,0xffc531,8,5);floater(e.pos.x,e.pos.y+e.r+1.1,e.pos.z,'ひるんだ！','#ffe066');SFX.hit(.9);
 }
 /* v2.4 B ホイールの体当たり：パワー×bump の小さなダメージと吹き飛ばし。同じ敵は WHEEL.cd 秒に1回。
    ボスは pushFoe/kbMul でひるまず・吹き飛びも小さく、がまんゲージは弾と同じ半分（BOSS_A のルールのまま）。加速は 0 にもどるので続けては当たらない */
@@ -6995,7 +7183,7 @@ function justTry(p){
   if(!M||M.state!=='play'||p.down||p.left||p.dashAt==null)return false;
   const t=M.t-p.dashAt;if(t<0||t>JUST.win+.017)return false;
   if(p.jCd>M.t)return true; // 同じダッシュで2回目：よけるだけ
-  p.jCd=M.t+JUST.cd;p.justB=JUST.buff;p.inv=Math.max(p.inv,JUST.inv);p.jN=(p.jN|0)+1;if(p.fx==='refl')p.reflQ=true; // v2.4 C リフレクター
+  p.jCd=M.t+JUST.cd;p.justB=JUST.buff;p.inv=Math.max(p.inv,JUST.inv);p.jN=(p.jN|0)+1;if(p.fx==='refl'||p.fx2==='refl')p.reflQ=true; // v2.4 C リフレクター（E1 ミラーシールドも）
   for(const e of M.foes)if(!e.dead&&Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z)<JUST.r+e.r)e.jsT=JUST.slow;
   for(const s of M.shots)if(Math.hypot(s.pos.x-p.pos.x,s.pos.z-p.pos.z)<JUST.r)s.js=JUST.slow;
   floater(p.pos.x,p.pos.y+2,p.pos.z,'ジャスト！','#7be0ff');wave(p.pos.x,p.pos.z,0x7be0ff,JUST.r*2.2);burst(p.pos.x,p.pos.y+.4,p.pos.z,0xbff0ff,12,6);SFX.just();
@@ -7532,7 +7720,7 @@ function foeGone(e){disposeRobo(e.bot);if(e.stRing){scene.remove(e.stRing);e.stR
 function cleanupFloor(){
   if(!M)return;
   for(const g of lockMk){g.visible=false;g.userData.e=null;}
-  for(const p of M.players){disposeRobo(p.bot);if(p.pv)disposePet(p.pv.g);p.pv=null;scene.remove(p.ring);p.ring.material.dispose();p.tag.remove();if(p.rope)scene.remove(p.rope.g);if(p.bmV)beamDrop(p.bmV);if(p.barV){scene.remove(p.barV);p.barV.material.dispose();p.barV=null;}}
+  for(const p of M.players){disposeRobo(p.bot);if(p.pv)disposePet(p.pv.g);p.pv=null;scene.remove(p.ring);p.ring.material.dispose();p.tag.remove();if(p.rope)scene.remove(p.rope.g);if(p.bmV)beamDrop(p.bmV);if(p.bmV2)for(const v of p.bmV2)if(v)beamDrop(v);if(p.barV){scene.remove(p.barV);p.barV.material.dispose();p.barV=null;}}
   for(const d of M.dec||[])if(d.V){scene.remove(d.V.g);d.V.m.dispose();d.V=null;}M.dec=[];
   for(const b of M.br||[])scene.remove(b.m);
   for(const t of[...(M.tu||[])])turretGone(t,false,true);
@@ -7684,6 +7872,10 @@ function p4Vis(p,dt){
     p.barV.visible=true;p.barV.position.set(p.pos.x,p.pos.y+.1,p.pos.z);p.barV.scale.setScalar(1.08+.04*Math.sin(clock*5));p.barV.material.opacity=.18+.06*Math.sin(clock*7);}
   else if(p.barV)p.barV.visible=false;
   if(p.pinch&&on&&Math.random()<dt*16){const a=Math.random()*Math.PI*2;particle(p.pos.x+Math.cos(a)*.7,p.pos.y+rand(-.3,.5),p.pos.z+Math.sin(a)*.7,Math.random()<.6?0xff4d3d:0xffa040,0,2.4,0,.35,false,1.2);}
+  /* v2.4 E1 ドリフトマシン：いちばん速いときに曲がると、車輪の横から青い火花 */
+  if(p.whM&&on&&p.spec&&p.spec.body==='wheel3'){const tr=Math.abs(angDiff(p.dfA==null?p.face:p.dfA,p.face))/Math.max(dt,1e-3);
+    if(tr>1.2&&p.pos.y<1.2&&Math.random()<dt*50){const fx=Math.sin(p.face),fz=Math.cos(p.face),sd=Math.random()<.5?-1:1;particle(p.pos.x+fz*.35*sd,.08,p.pos.z-fx*.35*sd,Math.random()<.5?0x7be0ff:0xffffff,fz*2.5*sd+rand(-1,1),rand(1.5,3),-fx*2.5*sd+rand(-1,1),.3,true,1.1);}}
+  p.dfA=p.face;
   if(p.whM&&on&&p.pos.y<1.2&&Math.random()<dt*30){const fx=Math.sin(p.face),fz=Math.cos(p.face);particle(p.pos.x-fx*.35+rand(-.15,.15),.08,p.pos.z-fz*.35+rand(-.15,.15),Math.random()<.5?0xffe066:0xffffff,-fx*2+rand(-1,1),rand(1,2.5),-fz*2+rand(-1,1),.25,true,1);}
 }
 function angDiff(a,b){let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;}
@@ -8006,8 +8198,8 @@ function netPublish(){
   if(!NET.plN||M.state==='intro'){
     st.pl=M.players.map(p=>[p.name,p.color,specPack(p.spec),r2(p.st.cd),p.maxHp,p.seat|0]);
   }
-  st.P=M.players.map(p=>[r1(p.pos.x),r1(p.pos.y),r1(p.pos.z),r1(p.vel.x),r1(p.vel.y),r1(p.vel.z),r2(p.faceT),(p.down?1:0)|(p.dashT>0?2:0)|(p.stun>0?4:0)|(p.inv>0?8:0)|(p.charging?16:0)|(p.swingT>0?32:0)|(p.left?64:0)|(p.justB>0?128:0)|(p.bar?256:0)|(p.pinch?512:0)|(p.whM?1024:0),Math.ceil(p.hp),r2(p.dashCd),coinsOf(p),Math.min(99,Math.ceil(p.downT)),p.anc?[r1(p.anc.x),r1(p.anc.y),r1(p.anc.z)]:0,p.bm?beamPk(p):0]); // 12=アンカーの位置 13=ビームの先（v2.4）
-  if(M.tu&&M.tu.length)st.TU=M.tu.slice(0,12).map(t=>[t.id,r1(t.x),r1(t.z),r2(t.a),t.fc]); // タレット（v2.4）
+  st.P=M.players.map(p=>[r1(p.pos.x),r1(p.pos.y),r1(p.pos.z),r1(p.vel.x),r1(p.vel.y),r1(p.vel.z),r2(p.faceT),(p.down?1:0)|(p.dashT>0?2:0)|(p.stun>0?4:0)|(p.inv>0?8:0)|(p.charging?16:0)|(p.swingT>0?32:0)|(p.left?64:0)|(p.justB>0?128:0)|(p.bar?256:0)|(p.pinch?512:0)|(p.whM?1024:0),Math.ceil(p.hp),r2(p.dashCd),coinsOf(p),Math.min(99,Math.ceil(p.downT)),p.anc?[r1(p.anc.x),r1(p.anc.y),r1(p.anc.z)]:0,p.bm?beamPk(p):0,decoyPk(p)]); // 12=アンカーの位置 13=ビームの先 14=分身（v2.4）
+  if(M.tu&&M.tu.length)st.TU=M.tu.slice(0,12).map(t=>[t.id,r1(t.x),r1(t.z),r2(t.a),t.fc,(t.big?1:0)|(t.wall?2:0)]); // タレット（v2.4。5=大きさ・フォートレスの盾）
   /* 敵：状態の番号（下5けた）＋しるし。盾がさがっている・形態（マザーコア）も送る */
   let fl=M.foes.filter(e=>!e.dead);
   const pd=(x,z)=>{let b=1e9;for(const p of M.players)if(!p.left)b=Math.min(b,Math.abs(p.pos.x-x)+Math.abs(p.pos.z-z));return b;};
@@ -8036,7 +8228,7 @@ function netPublish(){
 /* v2.3：1回に送る量の上限（max 文字・約3KB）。こえたときだけ、順に軽くする（ボス・近いものは先に並べてあるので、うしろから削る）
    1) near より後ろの敵は位置だけ（状態はゲストが前のまま持つ） 2) 弾・ドロップ・予告・出現予告・衝撃波を少なく 3) まだ多ければ、遠い敵と弾をさらに減らす */
 const NETB={max:2900,near:10,foeNear:10,shot:16,spawnF:2048|458752|524288};
-const beamPk=p=>{const a=p.bm.a,l=BEAM.o+p.bm.L;return [r1(p.pos.x+Math.sin(a)*l),r1(p.pos.z+Math.cos(a)*l),Math.round(p.arm.bw*100)+(p.bm.hit?1000:0),r1(p.pos.y+BEAM.y+p.bm.k*p.bm.L)];};
+const beamPk=p=>{const a=p.bm.a,l=BEAM.o+p.bm.L,o=[r1(p.pos.x+Math.sin(a)*l),r1(p.pos.z+Math.cos(a)*l),Math.round(p.arm.bw*100)+(p.bm.hit?1000:0),r1(p.pos.y+BEAM.y+p.bm.k*p.bm.L)];if(p.bm.sd)o.push(p.bm.sd.map(r1));return o;}; // 4=プリズムの左右の長さ（v2.4 E）
 function netBudget(out){
   const st=out.st,len=()=>JSON.stringify(out).length;let n=len();NET.pk=n;
   if(n<=NETB.max)return;
@@ -8089,11 +8281,11 @@ function netEvents(E){
     else if(t==='z'&&inM)zapFx(vNum(e[2],99),vNum(e[3],99),vNum(e[4],99),vNum(e[5],99),vNum(e[6],99),vNum(e[7],99),e[8]|0);
     else if(t==='J'&&inM){if((e[2]|0)===NET.seat)justFx();} // ジャスト回避（自分のときだけ画面のふちが光る）
     else if(t==='BR'&&inM){const q=M.players.find(o=>o.seat===(e[2]|0));if(q){const tg=M.gf&&M.gf.get(e[12]|0); // ブーメラン（v2.4）：投げた位置・向きから、同じ動きを見た目だけ
-      boomThrow(q,{range:clamp(+e[7]||9,1,30),spd:clamp(+e[8]||16,1,60),ret:clamp(+e[9]||1,.3,4),n:vInt(e[11],1,5),big:!!e[13]},{ang:vNum(e[6],10),tgt:tg||null},null,e[10]|0,{x:vNum(e[3],99),y:vNum(e[4],99),z:vNum(e[5],99)});}}
+      boomThrow(q,{range:clamp(+e[7]||9,1,30),spd:clamp(+e[8]||16,1,60),ret:clamp(+e[9]||1,.3,4),n:vInt(e[11],1,5),big:!!e[13],cyc:!!e[14]},{ang:vNum(e[6],10),tgt:tg||null},null,e[10]|0,{x:vNum(e[3],99),y:vNum(e[4],99),z:vNum(e[5],99)});}}
     else if(t==='TU'&&inM){const id=e[3]|0,L=M.tu||(M.tu=[]),o=L.find(q=>q.id===id);if(o)turretGone(o,false,true); // タレット（v2.4）：置いたときの色・大きさ・もつ秒
-      const q=M.players.find(x=>x.seat===(e[2]|0)),tt=turretAdd(q||null,null,e[7]|0,id,vNum(e[4],99),vNum(e[5],99),vNum(e[6],99),!!e[8],clamp(+e[9]||8,1,30));tt.bornT=performance.now();if(o){tt.fcSeen=o.fcSeen;tt.a=o.a;tt.t=Math.min(tt.t,o.t);}}
+      const q=M.players.find(x=>x.seat===(e[2]|0)),tt=turretAdd(q||null,null,e[7]|0,id,vNum(e[4],99),vNum(e[5],99),vNum(e[6],99),!!e[8],clamp(+e[9]||8,1,30),!!e[10]);tt.bornT=performance.now();if(o){tt.fcSeen=o.fcSeen;tt.a=o.a;tt.t=Math.min(tt.t,o.t);}}
     else if(t==='pt'&&inM){const q=M.players.find(o=>o.seat===(e[2]|0));if(q)q.pvL={x:vNum(e[3],99),z:vNum(e[4],99),t:.3};}
-    else if(t==='dc'&&inM){const q=M.players.find(o=>o.seat===(e[2]|0));if(q)decoyAdd(q,vNum(e[3],99),vNum(e[4],99),vNum(e[5],10),M.t+clamp(+e[6]||2,.3,5));} // ホログラムデコイ（v2.4）
+    else if(t==='dc'&&inM){const q=M.players.find(o=>o.seat===(e[2]|0));if(q)decoyAdd(q,vNum(e[3],99),vNum(e[4],99),vNum(e[5],10),M.t+clamp(+e[6]||2,.3,5),vInt(e[7],0,1),0);} // ホログラムデコイ（v2.4。7=番号：ゴーストデコイは2つ）
   }
 }
 function guestPlayer(k,a){
@@ -8219,7 +8411,8 @@ function netApply(st){
     if(Array.isArray(st.pl)){const pl=st.pl[k];p.maxHp=Math.max(1,Array.isArray(pl)?+pl[4]||1:1);}
     p.hp=clamp(+a[8]||0,0,p.maxHp*RES_HEAL);p.dashCd=clamp(+a[9]||0,0,5);p.coins=vInt(a[10],0,1e6);p.downT=vInt(a[11],0,99);
     p.hk=Array.isArray(a[12])?[vNum(a[12][0],99),vNum(a[12][1],99),vNum(a[12][2],99)]:null; // アンカー（v2.4）
-    p.bmN=Array.isArray(a[13])?[vNum(a[13][0],99),vNum(a[13][1],99),clamp(((a[13][2]|0)%1000)/100,.05,2),(a[13][2]|0)>=1000,a[13][3]==null?null:vNum(a[13][3],30)]:null; // ビーム（v2.4）
+    p.bmN=Array.isArray(a[13])?[vNum(a[13][0],99),vNum(a[13][1],99),clamp(((a[13][2]|0)%1000)/100,.05,2),(a[13][2]|0)>=1000,a[13][3]==null?null:vNum(a[13][3],30),Array.isArray(a[13][4])?[clamp(+a[13][4][0]||0,0,20),clamp(+a[13][4][1]||0,0,20)]:null]:null; // ビーム（v2.4。5=プリズムの左右の長さ）
+    decoyNet(p,a[14]); // ホログラムデコイ（v2.4 E：状態でも送る。イベントが消えても見える）
   });
   turretNet(st.TU); // タレット（v2.4）
   /* 敵 */
