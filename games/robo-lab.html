@@ -718,7 +718,12 @@ const ARMK={
      A4 アンカー：range=とどく距離 spd=アンカーの飛ぶ速さ fly=自分が飛びこむ速さ m=着いたところの一撃の倍率 cd=次に撃てるまでの秒（何にも当たらなかったときは 6割）
      1秒あたりのダメージは、いまの6系統（パワー1あたり 1.0〜1.6）と同じくらいになるように、ボットの的あてで測って決めた（v2.4） */
   boomer: {name:'ブーメラン',desc:'投げると前へ飛んで戻ってくる。行きと帰りの両方で当たり、敵をつらぬく。戻るまで次は投げられない',m:.74,cd:.12,spd:17,range:9,ret:1,n:1,auto:true},
-  anchor: {name:'アンカー',desc:'アンカーを撃ち、当たった敵へ飛びこんで一撃。壁に当てると壁まで飛んでいける',m:1.3,cd:.75,spd:34,range:11,fly:22,auto:true}
+  anchor: {name:'アンカー',desc:'アンカーを撃ち、当たった敵へ飛びこんで一撃。壁に当てると壁まで飛んでいける',m:1.3,cd:.75,spd:34,range:11,fly:22,auto:true},
+  /* A2 タレット：攻撃ボタンで足もとに砲台を置く（押しっぱなしでは続けて置かない）。cd=次を置けるまでの秒 tlife=砲台がもつ秒 tmax=同時に置ける数 rate=砲台が撃つ間隔の秒 range=砲台がねらう距離 spd=弾の速さ m=砲台の1発の倍率
+     A3 ビーム：おしっぱなしで出し続ける。cd=当たりの間隔の秒 range=長さ bw=太さ（当たりの半分の幅） ramp=同じ敵に当て続けて2倍になるまでの秒 slow=出している間の歩く速さ m=1回の当たりの倍率（強くなる前）
+     タレットは砲台が2台そろっているとき、ビームは同じ敵に当て続けたときに、1秒あたりのダメージがほかの系統と同じくらいになるようにした（v2.4） */
+  turret: {name:'タレット',desc:'攻撃ボタンで足もとに小さな砲台を置く。砲台は8秒間、近くの敵を自動で撃つ。同時に2台まで（3台目を置くと、いちばん古い砲台が消える）。自分では撃てない',m:.3,cd:.9,tlife:8,tmax:2,rate:.5,range:9,spd:18},
+  beam:   {name:'ビーム',desc:'おしっぱなしで太いビームを出し続ける。同じ敵に当て続けるほどダメージが上がる（最大2倍）。出している間は歩くのが遅い',m:.075,cd:.1,range:8,bw:.45,ramp:2,slow:.6,auto:true}
 };
 /* パーツの種類：tier=この★からドロップ。look=見た目
    ボディ：hp=体力 spd=速さ wt=重さ cd=ダッシュの回復秒 dd=ダッシュの距離 air=落ちる速さ（小さいほど長く浮く） blook=背中の見た目
@@ -751,6 +756,11 @@ const PARTS={
   arm_boomer2:{slot:'arm',kind:'boomer',name:'ツインブーメラン',look:'boomer2',tier:4,pow:27,kb:.55,ak:{n:2,m:.38,big:1},desc:'2本のブーメランを左右から投げる。2本は弧をえがいて前で交わる。'},
   arm_anchor:{slot:'arm',kind:'anchor',name:'アンカーアーム',look:'anchor',tier:2,pow:14,kb:1.1,desc:'アンカーを撃って飛びこむ。壁に刺せば壁まで飛べる。'},
   arm_ganchor:{slot:'arm',kind:'anchor',name:'ギガアンカー',look:'anchor2',tier:4,pow:27,kb:1.35,ak:{range:14,m:1.45,cd:.85},desc:'遠くまでとどくアンカー。飛びこみの一撃がとても重い。'},
+  /* v2.4 A2 タレット・A3 ビーム（ふつうのドロップ。プラントで出やすい＝DROP_FAV） */
+  arm_turret:{slot:'arm',kind:'turret',name:'ミニタレット',look:'turret',tier:2,pow:14,kb:.4,desc:'足もとに小さな砲台を置く。砲台は8秒間、近くの敵を自動で撃つ（2台まで）。'},
+  arm_turret2:{slot:'arm',kind:'turret',name:'ツインタレット',look:'turret2',tier:4,pow:27,kb:.45,ak:{tmax:3,m:.25,big:1},desc:'2本の砲身の砲台を、3台まで置ける。'},
+  arm_beam:  {slot:'arm',kind:'beam',name:'ビームキャノン',look:'beam',tier:2,pow:14,kb:.3,desc:'おしっぱなしで太いビーム。同じ敵に当て続けるほど強くなる。'},
+  arm_mbeam: {slot:'arm',kind:'beam',name:'メガビーム',look:'beam2',tier:4,pow:27,kb:.35,ak:{bw:.65,range:10},desc:'太くて長いビーム。'},
   acc_shield:{slot:'acc',name:'シールドバッジ',look:'shield',tier:1,fx:'shield',desc:'ダッシュ中は無敵。受けるダメージも減る。'},
   acc_magnet:{slot:'acc',name:'コインマグネット',look:'magnet',tier:1,fx:'magnet',desc:'コインや素材を吸い寄せ、コインも増える。'},
   acc_wing:  {slot:'acc',name:'ツインジャンプ',look:'wings',tier:2,fx:'jump',desc:'空中でもう1回ジャンプできる。'},
@@ -1428,15 +1438,17 @@ function armConf(b,lvl){
   const P=PARTS[b]&&PARTS[b].slot==='arm'?PARTS[b]:PARTS.arm_std,A=Object.assign({kind:P.kind},ARMK[P.kind],P.ak||{});
   if(Array.isArray(A.m))A.m=A.m.slice();
   /* 進化：強化レベルの節目（EVO_LV）に届くたびに、種類ごとの特性が伸びる */
-  const n0=A.n||1;
+  const n0=A.n||1,t0=A.tmax|0;
   for(const ev of evoOf(b).slice(0,evoCount(lvl))){
     for(const k in ev){const v=ev[k];if(k==='t')continue;
       if(k==='n')A.n=(A.n||1)+v;
-      else if(k==='spd'||k==='range'||k==='cd'||k==='full'||k==='rad'||k==='arc'||k==='dd'||k==='dcd'||k==='kbm'||k==='ret')A[k]=(A[k]||1)*v;
+      else if(k==='tmax')A.tmax=(A.tmax||2)+v;
+      else if(k==='spd'||k==='range'||k==='cd'||k==='full'||k==='rad'||k==='arc'||k==='dd'||k==='dcd'||k==='kbm'||k==='ret'||k==='tlife'||k==='rate'||k==='bw'||k==='ramp')A[k]=(A[k]||1)*v;
       else if(k==='r'){A.r0*=v;A.r1*=v;}
       else A[k]=Math.max(A[k]||0,v);}
   }
   if((A.n||1)!==n0){A.n=Math.min(9,A.n);if(n0===1&&!A.spread)A.spread=.16;A.m*=Math.min(1,(A.kind==='boomer'?1.15:1.4)*n0/A.n);A.spread*=Math.min(1.5,Math.sqrt(A.n/n0));} // 弾が増えたぶん1発の威力は少し下げる（合計は最大1.4倍。ブーメランは行き・帰りとも当たるので 1.15倍）
+  if(A.kind==='turret'&&A.tmax!==t0)A.m*=Math.min(1,1.25*t0/A.tmax); // 置ける数が増えたぶん1発は少し下げる（合計は最大1.25倍）
   return A;
 }
 /* アームの進化（強化レベル 3・6・9、レジェンドは 12 も）。t=表示 その他=ARMK の値の変化
@@ -1452,7 +1464,10 @@ const EVO={
   shotgun:[{t:'散弾が2発ふえる',n:2},{t:'射程 +30%',range:1.3},{t:'さらに2発ふえ、吹き飛ばしが強い',n:2,kbm:1.6},{t:'連射が速くなる',cd:.8}],
   /* v2.4：ret=戻りの速さ rdm=戻りのダメージの倍率 quick=戻ったらすぐ次を投げられる／shock=着いたところに衝撃波 ainv=飛びこみ中は無敵 twice=2回続けて撃てる */
   boomer: [{t:'飛ぶ距離 +30%',range:1.3,spd:1.3},{t:'2本になる',n:1},{t:'戻りが速くなり、戻りのダメージ +50%',ret:1.25,rdm:1.5},{t:'戻ったらすぐ次を投げられる',quick:1}],
-  anchor: [{t:'届く距離 +30%',range:1.3},{t:'着いたところに衝撃波',shock:1},{t:'飛びこみ中は無敵',ainv:1},{t:'2回続けて撃てる',twice:1}]
+  anchor: [{t:'届く距離 +30%',range:1.3},{t:'着いたところに衝撃波',shock:1},{t:'飛びこみ中は無敵',ainv:1},{t:'2回続けて撃てる',twice:1}],
+  /* tlife=砲台がもつ秒の倍率 tmax=置ける数を足す tboom=消えるときに爆発 rate=砲台が撃つ間隔の倍率／bw=太さの倍率 ramp=2倍になるまでの秒の倍率 pierce=つらぬく noslow=出している間も遅くならない */
+  turret: [{t:'砲台が長くもつ（+50%）',tlife:1.5},{t:'置ける数 +1',tmax:1},{t:'消えるときに爆発',tboom:1},{t:'連射が速くなる',rate:.7}],
+  beam:   [{t:'太さ +30%',bw:1.3},{t:'ダメージの上がり方が速くなる',ramp:.5},{t:'敵をつらぬく',pierce:1},{t:'出している間も遅くならない',noslow:1}]
 };
 function evoOf(b){const P=PARTS[b];if(!P||(P.slot!=='arm'&&P.slot!=='pet'))return [];const base=(P.slot==='pet'?PEVO[P.pk]:EVO[P.kind])||[];return base.map((e,i)=>P.evo&&P.evo[i]?P.evo[i]:e);}
 const hasEvo=it=>!!it&&(slotOf(it)==='arm'||slotOf(it)==='pet');
@@ -1477,6 +1492,8 @@ function armScore(A){
     case 'ram':rg=lv(3.96*(A.dd||1)+(A.slam?1.2*(A.slamR||1):0),[3.2,4.8,8,12]);ar=Math.min(5,1+(A.trail?1:0)+(A.slam?2:0)+(A.pierce?1:0));rt=lv((A.dash2?1.6:1)/(1.1*(A.dcd||1)),[.8,1.3,2.2,3.5]);break;
     case 'sword':{const n=A.combo||3;rg=lv(Math.max(A.rad,A.wave?7.5:0),[3.2,4.8,8,12]);ar=lv(A.rad*Math.min(1.6,A.arc),[3.2,3.9,4.8,5.6]);rt=lv(n/(A.gap*(n-1)+A.end),[.8,1.3,2.2,3.5]);break;}
     case 'boomer':rg=lv(A.range,[3.2,4.8,8,12]);ar=lv((A.n||1)*.9+1.5,[1.2,2.2,3.4,4.6]);rt=lv(1/(A.range/A.spd+A.range/(A.spd*(A.ret||1)*BOOM.ret)+(A.quick?0:A.cd)),[.8,1.3,2.2,3.5]);break;
+    case 'turret':rg=lv(A.range,[3.2,4.8,8,12]);ar=lv(A.tmax*1.1+(A.tboom?1.2:0),[1.2,2.2,3.4,4.6]);rt=lv(A.tmax*.5/A.rate,[.8,1.3,2.2,3.5]);break;
+    case 'beam':rg=lv(A.range,[3.2,4.8,8,12]);ar=lv(A.bw*4+(A.pierce?1.5:0),[1.2,2.2,3.4,4.6]);rt=lv(.3/A.cd*(A.ramp<1.5?3:1),[.8,1.3,2.2,3.5]);break;
     case 'anchor':rg=lv(A.range,[3.2,4.8,8,12]);ar=Math.min(5,1+(A.shock?2:0));rt=lv((A.twice?1.6:1)/(A.cd+.35),[.8,1.3,2.2,3.5]);break;
     case 'hammer':rg=lv(A.r1*(A.dbl?1.2:1),[3.2,4.8,8,12]);ar=Math.min(5,1+lv(A.r1*(A.dbl?1.15:1),[4,5.5,6.5]));rt=lv((A.tap?1.5:1)/(A.full+A.cd),[.8,1.3,2.2,3.5]);break;
     default:rg=lv(A.kind==='shotgun'?A.range*.8:A.range,[3.2,4.8,8,12]);
@@ -1949,6 +1966,17 @@ function buildRobo(o){
         const sh=add(gm.cyl,hm,s*.06,0,.43*k,.03,.2*k,.03,g);sh.rotation.x=Math.PI/2;
         const hd=add(gm.cone,hm,s*.06,0,.6*k,.075*k,.16*k,.075*k,g);hd.rotation.x=Math.PI/2;
         for(const q of[-1,1]){const pr=add(gm.box,hm,s*.06+q*.085*k,0,.47*k,.045,.045,.18*k,g);pr.rotation.y=-q*.6;}break;}
+      /* v2.4 タレット：腕にのせた小さな砲台の発射台（turret2 は砲身が2本） */
+      case 'turret':case 'turret2':{const k=o.arm==='turret2'?1.18:1;add(gm.sph,armM,s*.06,0,0,.15,.15,.15,g);
+        add(gm.box,dark,s*.08,-.03,.17,.2*k,.12*k,.32*k,g);add(gm.box,tr(o.ra),s*.08,-.03,.02,.22*k,.14*k,.05,g);
+        add(gm.dome,armM,s*.08,.03,.2,.12*k,.11*k,.12*k,g);
+        for(const q of(o.arm==='turret2'?[-1,1]:[0])){const br=add(gm.cyl,dark,s*.08+q*.045*k,.08,.34*k,.028*k,.24*k,.028*k,g);br.rotation.x=Math.PI/2;}
+        const lp=add(gm.sphL,bmat(glowC),s*.08,.13,.13,.032,.032,.032,g);lp.castShadow=false;break;}
+      /* v2.4 ビーム：太い砲身と、光るレンズ（beam2 は大きく、リングが2つ） */
+      case 'beam':case 'beam2':{const k=o.arm==='beam2'?1.22:1;add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);
+        const br=add(gm.cyl,armM,s*.07,0,.26*k,.11*k,.36*k,.11*k,g);br.rotation.x=Math.PI/2;
+        for(const zz of(o.arm==='beam2'?[.17,.31]:[.24]))add(gm.tor,tr(o.ra),s*.07,0,zz*k,.12*k,.12*k,.5,g);
+        const ln=add(gm.cyl,bmat(glowC),s*.07,0,.45*k,.08*k,.03,.08*k,g);ln.rotation.x=Math.PI/2;ln.castShadow=false;break;}
       default:add(gm.sph,o.foe?tr(o.ra):armM,s*.04,0,0,.16,.16,.16,g);
     }
   }
@@ -3722,14 +3750,16 @@ function demoArm(){
 function demoStart(it,k){
   const A=armConf(it.b,it.lvl),pow=partStats(it).pow,c=colOf(it),col=c===GOLD?0xffd24a:c?PCOL[c].hex:0x7be0ff;
   const x0=A.kind==='ram'?-.9:A.kind==='sword'?DEMO.x-Math.min(2.7,A.rad*.72):A.kind==='hammer'?DEMO.x-1.9:-.5;
-  demo={k,A,pow,col,x0,x:x0,t:-.45,ev:[],L:1,ei:0,shots:[],raise:0,rT:0,dash:null,back:null,wob:0,wv:0,anc:null,rope:null};
+  demo={k,A,pow,col,x0,x:x0,t:-.45,ev:[],L:1,ei:0,shots:[],raise:0,rT:0,dash:null,back:null,wob:0,wv:0,anc:null,rope:null,tur:null,bm:null,bmV:null};
   demoPlan();
   if(dummy){dummy.visible=true;dummy.pv.rotation.z=0;}
 }
+const demoTurDrop=t=>{scene.remove(t.V.g);t.V.ring.material.dispose();};
 function demoStop(){
   if(!demo)return;
   for(const s of demo.shots)scene.remove(s.m);
   if(demo.rope)scene.remove(demo.rope.g);
+  if(demo.tur)demoTurDrop(demo.tur);if(demo.bmV)beamDrop(demo.bmV);
   demo=null;if(dummy)dummy.visible=false;
   if(showBot){showBot.root.position.set(0,.82,0);}
 }
@@ -3740,6 +3770,8 @@ function demoPlan(){
     case 'ram':{const D=3.96*(A.dd||1);ev.push([0,'dash',D]);let t=.24;if(A.dash2){ev.push([.34,'dash',D*.75]);t=.6;}ev.push([t+.45,'back']);L=t+1.7;break;}
     case 'sword':{const n=A.combo||3;let t=0;for(let k=0;k<n;k++){const last=k===n-1;ev.push([t,'slash',k,n]);t+=last?A.end:A.gap;}L=t+1;break;}
     case 'boomer':{const R=Math.min(A.range,7.5);ev.push([0,'boom']);L=R/A.spd+R/(A.spd*(A.ret||1)*BOOM.ret)+(A.quick?.25:.75);break;}
+    case 'turret':{ev.push([0,'tur']);L=Math.min(3.6,A.tlife)+.6;break;}
+    case 'beam':{ev.push([0,'bmOn']);ev.push([2.6,'bmOff']);L=3.3;break;}
     case 'anchor':{ev.push([0,'hook']);if(A.twice){ev.push([.9,'back']);ev.push([1.65,'hook']);ev.push([2.55,'back']);L=3.4;}else{ev.push([1.05,'back']);L=2;}break;}
     case 'hammer':{ev.push([0,'charge']);ev.push([A.full,'slam']);let t=A.full+.3;if(A.tap){ev.push([t+.35,'tap']);ev.push([t+.7,'tap']);t+=.7;}L=t+1.1;break;}
     default:{const cd=Math.max(.12,A.cd),n=clamp(Math.round(2.6/cd),2,16);let t=0;for(let k=0;k<n;k++){ev.push([t,'fire']);t+=cd;}L=t+.9;}
@@ -3774,6 +3806,9 @@ function demoAct(e){
       for(let i=0;i<n;i++){const m=boomMesh(demo.col,!!A.big);m.position.set(demo.x+.7,DEMO.y-.05,n>1?(i/(n-1)*2-1)*.45:0);demo.shots.push({k:'r',m,vx:A.spd,vz:0,spd:A.spd,life:5,R,d:0,ret:(A.ret||1)*BOOM.ret,info:{dmg:P*A.m,rdm:A.rdm||1},hit:false});}
       b.punch=1;break;}
     case 'hook':demo.anc={ph:'shot',x:demo.x+.6,t:0};b.punch=.7;break;
+    case 'tur':{if(demo.tur)demoTurDrop(demo.tur);const V=turretMesh(demo.col,!!A.big),x=demo.x+.95;V.g.position.set(x,.3,0);V.hd.rotation.y=F;demo.tur={V,x,t:0,cd:.45,T:demo.L-.4};b.punch=.7;break;}
+    case 'bmOn':demo.bm={t:0,tk:0,acc:0,ft:BEAM.el};break;
+    case 'bmOff':demo.bm=null;if(demo.bmV)demo.bmV.g.visible=false;break;
     case 'charge':demo.rT=A.full;break;
     case 'slam':{demo.rT=0;demo.raise=0;b.punch=1;demoWave(demo.x+.5,A.r1,demo.col);
       if(DEMO.x-demo.x<=A.r1)demoHit(P*A.max,true);
@@ -3810,6 +3845,22 @@ function demoTick(dt){
     else{an.t+=dt;if(an.t>.3)demo.anc=null;}
     if(!demo.rope)demo.rope=ropeMake();
     if(demo.anc)ropeSet(demo.rope,demo.x+.5,DEMO.y-.05,0,an.x,DEMO.y-.05,0);else demo.rope.g.visible=false;}
+  /* タレット：置いた砲台が的を撃つ。時間切れで消える（進化の爆発も） */
+  const tu=demo.tur;
+  if(tu){tu.t+=dt;tu.cd-=dt;
+    if(tu.cd<=0&&tu.t<tu.T){tu.cd=A.rate;const y0=.3+TUR.y*(A.big?1.12:1),m=new THREE.Mesh(gm.sphL,bmat(demo.col));m.scale.set(.2,.2,.55);m.rotation.set(0,Math.PI/2,0);m.position.set(tu.x+.35,y0,0);scene.add(m);
+      const T=Math.max(.05,(DEMO.x-.4-tu.x)/A.spd);demo.shots.push({k:'b',m,vx:A.spd,vz:0,vy:(DEMO.y-.05-y0)/T,spd:A.spd,life:A.range/A.spd,info:{dmg:demo.pow*A.m},hit:false});}
+    tu.V.g.visible=!(tu.T-tu.t<.8&&Math.sin(clock*30)>.3);tu.V.ring.material.opacity=.35+.25*Math.sin(clock*5);
+    if(tu.t>=tu.T){if(A.tboom){burst(tu.x,.8,0,0xffa040,12,6);demoWave(tu.x,TUR.boomR,0xffa040);if(DEMO.x-tu.x<=TUR.boomR+.6)demoHit(demo.pow*TUR.boom,true);}
+      else for(let k=0;k<6;k++)particle(tu.x+rand(-.3,.3),.7,rand(-.3,.3),0x8a8698,rand(-1,1),2,rand(-1,1),.45,false,1.4);
+      demoTurDrop(tu);demo.tur=null;}}
+  /* ビーム：的に当て続ける。数字は el 秒ごとにまとめて（2倍になると黄色） */
+  const bm=demo.bm;
+  if(bm){bm.t+=dt;bm.tk-=dt;const ex=DEMO.x-.38;if(!demo.bmV)demo.bmV=beamMesh();
+    beamSet(demo.bmV,demo.x+BEAM.o,DEMO.y-.05,0,ex,0,A.bw*.6,demo.col,true); // 整備画面は近くから見るので細めにかく
+    while(bm.tk<=0){bm.tk+=A.cd;bm.acc+=demo.pow*A.m*(1+Math.min(1,bm.t/A.ramp));demo.wv+=.22;}
+    bm.ft-=dt;if(bm.ft<=0){bm.ft=BEAM.el;if(bm.acc>0)floater(DEMO.x,DEMO.y+.95,0,String(Math.max(1,Math.round(bm.acc))),bm.t>=A.ramp?'#ffe066':'#fff');bm.acc=0;}
+    if(Math.random()<.6)particle(ex,DEMO.y-.05,rand(-.2,.2),Math.random()<.5?demo.col:0xffffff,rand(-2.5,0),rand(1,3),rand(-2,2),.25,false,1.2);}
   /* ハンマー：ためる（腕を上げる）・2重の衝撃波 */
   if(demo.rT>0)demo.raise=Math.min(1,demo.raise+dt/Math.max(.1,A.full));
   if(demo.dbl>0){demo.dbl-=dt;if(demo.dbl<=0){demoWave(demo.x+.5,A.r1*1.2,demo.col);if(DEMO.x-demo.x<=A.r1*1.2)demoHit(demo.pow*A.max*.5,false);}}
@@ -3822,7 +3873,7 @@ function demoTick(dt){
       if(!s.hit&&Math.abs(p.x-DEMO.x)<.6){s.hit=true;demoHit(s.info.dmg*(s.back?s.info.rdm:1),false);}
       continue;}
     if(s.k==='h'){const cur=Math.atan2(s.vx,s.vz),want=Math.atan2(DEMO.x-p.x,-p.z),tr=(s.info.turn||4.5)*dt,a=cur+clamp(angDiff(cur,want),-tr,tr);s.vx=Math.sin(a)*s.spd;s.vz=Math.cos(a)*s.spd;demoOrient(s);}
-    s.life-=dt;p.x+=s.vx*dt;p.z+=s.vz*dt;
+    s.life-=dt;p.x+=s.vx*dt;p.z+=s.vz*dt;if(s.vy)p.y+=s.vy*dt;
     if(!s.hit&&Math.abs(p.x-DEMO.x)<.5&&Math.abs(p.z)<.55){s.hit=true;demoHit(s.info.dmg,s.k==='w');
       if(s.info.boom)burst(p.x,p.y,p.z,0xffa040,s.info.boom>1?12:7,5);
       if(!s.info.pierce)s.life=0;}
@@ -4899,7 +4950,7 @@ function rollColor(no,R){
 /* パーツを1つ決める（★pt までの種類。rare=宝箱・強い敵でレア度が上がりやすい）→ [種類, レア度, 品質, 色]
    ふつうは src のない（どこでも出る）パーツだけ。chest=宝箱：ときどき宝箱限定のパーツ */
 /* v2.4 F：ダンジョンごとに出やすいアームの系統（ふつうのドロップの重みにかける。いまの系統はどこでも出る） */
-const DROP_FAV={mine:{boomer:2,anchor:2}};
+const DROP_FAV={mine:{boomer:2,anchor:2},plant:{turret:2,beam:2}};
 function rollPart(pt,minR,rare,R,chest,pet){
   R=R||Math.random;pt=clamp(pt|0,1,4);
   let pool=Object.keys(PARTS).filter(k=>!PARTS[k].src&&PARTS[k].tier<=pt&&PARTS[k].slot!=='pet');
@@ -5724,8 +5775,8 @@ function armStep(p,h){
   const A=p.arm,st=p.st;
   p.atkCd=Math.max(0,p.atkCd-h);p.atkBuf-=h;p.comboT-=h;p.swingT-=h;p.zapCd-=h;p.guardT-=h;
   p.mvSlow=p.charging?A.slow:p.swingT>0?.7:1;
-  if(p.carry){p.mvSlow=.72;p.charging=false;p.atkBuf=0;if(p.anc)anchorEnd(p,false);return;} // 運搬ミッション：電池を運んでいる間は攻撃できず、少し遅い
-  if(p.down||p.stun>0||M.state!=='play'){p.charging=false;if(p.down)p.atkBuf=0;if(p.anc)anchorEnd(p,false);return;}
+  if(p.carry){p.mvSlow=.72;p.charging=false;p.atkBuf=0;p.bm=null;if(p.anc)anchorEnd(p,false);return;} // 運搬ミッション：電池を運んでいる間は攻撃できず、少し遅い
+  if(p.down||p.stun>0||M.state!=='play'){p.charging=false;p.bm=null;if(p.down)p.atkBuf=0;if(p.anc)anchorEnd(p,false);return;}
   const want=p.atkBuf>0||(A.auto&&p.inp.held);
   const fa=p.faceT,fx=Math.sin(fa),fz=Math.cos(fa);
   switch(A.kind){
@@ -5778,6 +5829,14 @@ function armStep(p,h){
         boomThrow(p,A,aim,{p,dmg:st.pow*A.m*jm,rdm:A.rdm||1,kb:st.kb*(A.kbm||1),jx:jm>1},shotColor(p));
         p.brOut=true;p.atkCd=.15;p.bot.punch=.8;SFX.swing(.9);
       }
+      break;
+    case 'turret':
+      if(p.atkBuf>0&&p.atkCd<=0){p.atkBuf=0;turretPlace(p,A);}
+      break;
+    case 'beam':
+      if(p.atkBuf>0){p.atkBuf=0;p.bmHold=BEAM.tap;}
+      p.bmHold=(p.bmHold||0)-h;
+      if(p.inp.held||p.bmHold>0)beamStep(p,A,h);else p.bm=null;
       break;
     case 'anchor':
       if(p.anc)anchorStep(p,A,h);
@@ -5983,6 +6042,209 @@ function ancVis(p){
   if(!p.rope)p.rope=ropeMake();
   const a=p.face;ropeSet(p.rope,p.pos.x+Math.sin(a)*.5,p.pos.y,p.pos.z+Math.cos(a)*.5,hk[0],hk[1],hk[2]);
 }
+/* ---------- v2.4 タレット（A2） ----------
+   攻撃ボタンで足もと（少し前）に砲台を置く。砲台は tlife 秒、近くの敵を自動で撃つ（自分では撃てない）。tmax 台をこえると、自分のいちばん古い砲台が消える。
+   砲台が部屋の中にあるときは、同じ部屋の敵だけをねらう（壁ごしに撃たない）。ロック中は、とどくならロックした敵をねらう。敵は砲台をねらわない（砲台は攻撃を受けない）。
+   砲台の弾はふつうの弾（M.pshots）なので、エリートのバリアにははね返され（置いた人へ）、色そろえの属性もつき、ボスのがまんゲージには半分に数える。
+   ジャスト回避の「次の攻撃2倍」は、次に置いた砲台が、置いてから jt 秒のあいだ2倍のダメージ。
+   進化の「消えるときに爆発」は、時間切れのときだけ（置きかえて消えたときは爆発しない。置きなおし連打で爆発をくり返さないように）。
+   階の終わり・ランの終わりで消える。オンライン：置いたときにイベント 'TU'（色・大きさ・もつ秒）、そのあとは状態 TU（[番号,x,z,向き,撃った回数]）。
+   ゲストは撃った回数が増えたら、見た目だけの弾を出す。
+   y=弾を撃つ高さ（砲台の足もとから） boomR/boom=爆発の半径・攻撃力に対する倍率 turn=砲台が向きを変える速さ aim=この角度まで向いたら撃つ */
+const TUR={y:.62,jt:3,boomR:2.8,boom:.9,turn:10,aim:.35};
+function turretMesh(col,big){
+  const g=new THREE.Group(),dk=mat(0x3a3650),k=big?1.12:1;
+  mesh(gm.cyl,dk,0,.08,0,.34*k,.16,.34*k,g);
+  for(let i=0;i<3;i++){const a=i*Math.PI*2/3,l=mesh(gm.box,dk,Math.sin(a)*.3*k,.05,Math.cos(a)*.3*k,.08,.08,.34*k,g);l.rotation.y=a;}
+  mesh(gm.cyl,mat(0xbfc6d4),0,.3,0,.09,.3,.09,g);
+  const hd=new THREE.Group();hd.position.y=TUR.y*k;g.add(hd);
+  mesh(gm.sph,mat(col),0,0,0,.24*k,.19*k,.24*k,hd);
+  mesh(gm.box,dk,0,-.02,-.12*k,.3*k,.12*k,.16*k,hd);
+  for(const q of(big?[-1,1]:[0])){const b=mesh(gm.cyl,dk,q*.09*k,0,.26*k,.05,.32*k,.05,hd);b.rotation.x=Math.PI/2;}
+  const lp=mesh(gm.sphL,bmat(col),0,.15*k,-.05,.055,.055,.055,hd);lp.castShadow=false;
+  const ring=new THREE.Mesh(gm.ring,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.03;ring.scale.setScalar(.55*k);g.add(ring);
+  scene.add(g);return {g,hd,ring};
+}
+/* 砲台を足す（ホスト：p と info つき／ゲスト：見た目だけ） */
+function turretAdd(p,info,col,id,x,y,z,big,T){
+  const L=M.tu||(M.tu=[]),V=turretMesh(col,big);V.g.position.set(x,y,z);
+  const t={id,p,x,y,z,T,t:T,a:p?p.faceT:0,cd:.3,fc:0,info,V,big,col,room:roomAt(x,z,0),age:0};
+  L.push(t);return t;
+}
+function turretPlace(p,A){
+  const L=M.tu||(M.tu=[]),mine=L.filter(t=>t.p===p);
+  while(mine.length>=Math.max(1,A.tmax|0))turretGone(mine.shift(),false); // 置きかえた砲台は爆発しない
+  let x=p.pos.x+Math.sin(p.faceT)*.55,z=p.pos.z+Math.cos(p.faceT)*.55;
+  if(wallAt(x,z,.4)||!wallClear(x,z,.3)){x=p.pos.x;z=p.pos.z;}
+  const y=platTop(x,z),jm=justUse(p),big=!!A.big,col=shotColor(p),id=M.tuN=(M.tuN|0)+1;
+  const info={p,pow:p.st.pow,dmg:p.st.pow*A.m,kb:p.st.kb*(A.kbm||1),jT:jm>1?TUR.jt:0,rate:A.rate*p.st.acd,range:A.range,spd:A.spd,boom:A.tboom|0};
+  turretAdd(p,info,col,id,x,y,z,big,A.tlife);
+  if(EVON)netEv('TU',p.seat|0,id,r1(x),r1(y),r1(z),col,big?1:0,r1(A.tlife));
+  burst(x,y+.4,z,col,6,4);SFX.gear();
+  p.bot.punch=.7;p.atkCd=A.cd*p.st.acd;
+}
+/* 砲台が消える（boom=進化の爆発をする quiet=けむりも出さない） */
+function turretGone(t,boom,quietly){
+  const L=M.tu,i=L?L.indexOf(t):-1;if(i>=0)L.splice(i,1);
+  scene.remove(t.V.g);t.V.ring.material.dispose();
+  if(quietly)return;
+  const I=t.info;
+  if(boom&&I&&I.boom&&M.state==='play'){const R=TUR.boomR,p=I.p;
+    burst(t.x,t.y+.5,t.z,0xffa040,14,7);wave(t.x,t.z,0xffa040,R*2.2,.2);SFX.boom();shake=Math.max(shake,.2);
+    for(const e of M.foes){if(e.dead||(e.air&&e.pos.y>3))continue;const dx=e.pos.x-t.x,dz=e.pos.z-t.z,d=Math.hypot(dx,dz);
+      if(d<R+e.r){hurtFoe(e,I.pow*TUR.boom,p,false,false,{x:t.x,z:t.z,area:true});pushFoe(e,d>.01?dx/d:0,d>.01?dz/d:1,3*(I.kb+.3),.2);}}
+    for(const g of M.targets){if(!g.dead&&Math.hypot(g.x-t.x,g.z-t.z)<R+.5)hitTarget(g,I.pow*TUR.boom,p,.1);}
+  }
+  else for(let k=0;k<6;k++)particle(t.x+rand(-.3,.3),t.y+.4,t.z+rand(-.3,.3),0x8a8698,rand(-1,1),2,rand(-1,1),.45,false,1.4);
+}
+/* ホスト：砲台が敵をねらって撃つ */
+function turretStep(h){
+  const L=M.tu;if(!L||!L.length)return;const play=M.state==='play';
+  for(let n=L.length-1;n>=0;n--){
+    const t=L[n],I=t.info,p=t.p;if(!I)continue;
+    if(!p||p.left){turretGone(t,false);continue;}
+    t.t-=h;t.age+=h;
+    if(t.t<=0){turretGone(t,true);continue;}
+    if(!play)continue;
+    const R=t.room,okE=e=>!e.dead&&!(e.air&&e.pos.y>3)&&e.state!=='form'&&(!R||inRect(e.pos,R,.3))&&Math.hypot(e.pos.x-t.x,e.pos.z-t.z)-e.r*.5<I.range;
+    let best=null;const lt=lockTgt(p);
+    if(lt&&lt.pos&&okE(lt))best=lt;
+    else{let bd=1e9;for(const e of M.foes){if(!okE(e))continue;const d=Math.hypot(e.pos.x-t.x,e.pos.z-t.z);if(d<bd){bd=d;best=e;}}
+      if(!best)for(const g of M.targets){if(g.dead||g.gk||(R&&!inRect(g,R,.3)))continue;const d=Math.hypot(g.x-t.x,g.z-t.z);if(d<I.range&&d<bd){bd=d;best=g;}}}
+    t.cd-=h;
+    if(!best)continue;
+    const tx=best.pos?best.pos.x:best.x,tz=best.pos?best.pos.z:best.z,ty=best.pos?best.pos.y:best.y,want=Math.atan2(tx-t.x,tz-t.z),df=angDiff(t.a,want);
+    t.a+=clamp(df,-TUR.turn*h,TUR.turn*h);
+    if(t.cd<=0&&Math.abs(df)<TUR.aim){
+      t.cd=I.rate;t.fc=(t.fc+1)%100;
+      const y=t.y+TUR.y*(t.big?1.12:1),d=Math.hypot(tx-t.x,tz-t.z),vy=clamp((ty-y)/Math.max(.1,d/I.spd),-8,8),jm=t.age<I.jT?JUST.mul:1;
+      quiet(()=>volley('b',t.x+Math.sin(t.a)*.35,y,t.z+Math.cos(t.a)*.35,t.a,vy,1,0,I.spd,I.range/I.spd+.2,t.col,{p,dmg:I.dmg*jm,kb:I.kb,jx:jm>1}));
+      quiet(()=>SFX.shoot2(1.3)); // 音はそれぞれの端末で鳴らす（ゲストは turretFx で。イベントを増やさない）
+    }
+  }
+}
+/* ゲスト：撃った回数が増えたときの見た目だけの弾 */
+function turretFx(t){const y=t.y+TUR.y*(t.big?1.12:1),K=ARMK.turret;quiet(()=>volley('b',t.x+Math.sin(t.a)*.35,y,t.z+Math.cos(t.a)*.35,t.a,0,1,0,K.spd,K.range/K.spd+.2,t.col,null));SFX.shoot2(1.3);}
+/* ゲスト：状態の TU（[番号,x,z,向き,撃った回数]）から、砲台を出す・動かす・消す */
+function turretNet(list){
+  const L=M.tu||(M.tu=[]),seen=new Set(),now=performance.now();
+  for(const a of Array.isArray(list)?list.slice(0,16):[]){if(!Array.isArray(a))continue;const id=a[0]|0;seen.add(id);
+    let t=L.find(o=>o.id===id);
+    if(!t){const x=vNum(a[1],99),z=vNum(a[2],99);t=turretAdd(null,null,0x7be0ff,id,x,platTop(x,z),z,false,8);t.bornT=now;}
+    t.a=vNum(a[3],10);const fc=a[4]|0;
+    if(t.fcSeen==null)t.fcSeen=fc;else if(fc!==t.fcSeen){t.fcSeen=fc;turretFx(t);}
+  }
+  for(let n=L.length-1;n>=0;n--){const t=L[n];if(!seen.has(t.id)&&!(now-(t.bornT||0)<500))turretGone(t,false);}
+}
+/* 砲台の見た目（ホスト・ゲスト）：頭の向き・消える前の点滅・足もとの輪 */
+function turretVis(dt){
+  for(const t of M.tu||[]){
+    if(M.g)t.t-=dt;
+    t.V.hd.rotation.y=t.a;
+    t.V.g.visible=!(t.t<1.5&&Math.sin(clock*(t.t<.6?36:20))>.4);
+    t.V.ring.material.opacity=.35+.25*Math.sin(clock*5+t.id);
+  }
+}
+/* ---------- v2.4 ビーム（A3） ----------
+   おしっぱなしで、正面へ太いビームを出し続ける（cd 秒ごとに当たる）。壁・高台で止まる。つらぬかないときは、いちばん手前の敵（またはターゲット）で止まる。
+   同じ敵に当て続けるほど強くなる：ramp 秒で2倍まで（ほかの敵に移るか、lost 秒当たらないと、もとにもどる）。出している間は歩く速さが slow 倍（進化で遅くならない）。
+   向き：ロック中はロックした敵、そうでなければ前にいる敵（autoAim）、いなければ自分の向き。turn の速さで追う（すぐには向かない）。
+   1回のダメージは小さいので、はしたは敵ごとに持ちこして、合計が正しくなるようにする。
+   ボス：がまんゲージには、ほかの攻撃と同じく 0.15 秒に1回・poise の重さで数える（当て続けると約3秒で「かたい」→ 反撃の衝撃波。ときどき止めてよける）。ひるませない・技を止めない・吹き飛ばしもほぼなし。ボスへの1回の上限（BOSS_A.cap）もふつうにかかる。
+   属性：毎回つけると強すぎるので、同じ敵には el 秒に1回、そのあいだに当てたダメージの合計でつける（ダメージの数字も el 秒ごとにまとめて出す）。
+   ジャスト回避：ビームを出している間に「次の攻撃2倍」があれば使い、jt 秒のあいだ2倍。
+   エリートのバリア：正面からはビームが止まり（ダメージなし）、refl 秒に1発、弾がはね返ってくる。敵の攻撃や吹き飛ばし（ひるみ）を受けると、ビームは止まる。
+   上下：ねらった敵（ロック中・前にいる敵）の高さへ傾く（空を飛ぶ敵にも当たる）。
+   オンライン：ビームの先の位置を状態（P の14番目：[x,z,太さ×100（当たっているときは +1000）,先の高さ]）で送る。ゲストは見た目だけかく
+   tap=1回押しただけのときに出し続ける秒 lost=当たらなくなってから強さがもどるまでの秒 kb=1回の吹き飛ばし o=ビームが出る位置（体の中心から前へ） */
+const BEAM={turn:7,el:.45,jt:1.5,refl:.5,poise:.45,tap:.3,lost:.3,kb:.12,y:.05,o:.6};
+/* ビームの通り道：壁・高台までの長さと、当たる敵・ターゲット（手前から） */
+function beamTrace(p,A,a,k){
+  k=k||0;const dx=Math.sin(a),dz=Math.cos(a),ox=p.pos.x+dx*BEAM.o,oz=p.pos.z+dz*BEAM.o,y=p.pos.y+BEAM.y,yAt=u=>y+k*Math.max(0,u);
+  let L=A.range,wall=null;
+  for(let s=0;s<A.range;s+=.25){const x=ox+dx*s,z=oz+dz*s,ys=yAt(s),w=ys<MZ.wh+.3?wallAt(x,z,ys):null;if(w){L=s;wall=w;break;}if(ys<.05||(M.platforms.length&&platTop(x,z)>ys)){L=s;break;}}
+  const H=[];
+  for(const e of M.foes){if(e.dead||(e.air&&e.pos.y>3)||e.state==='form')continue;const ex=e.pos.x-ox,ez=e.pos.z-oz,u=ex*dx+ez*dz,v=Math.abs(ex*dz-ez*dx);
+    if(u<-e.r||u>L+e.r*.5||v>A.bw+e.r||Math.abs(e.pos.y-yAt(u))>e.r+.8)continue;H.push({u:Math.max(0,u-e.r*.8),e});}
+  for(const g of M.targets){if(g.dead)continue;const ex=g.x-ox,ez=g.z-oz,u=ex*dx+ez*dz,v=Math.abs(ex*dz-ez*dx);if(u>-.5&&u<L+.3&&v<A.bw+.62&&Math.abs(g.y-yAt(u))<1.2)H.push({u:Math.max(0,u-.5),g});}
+  H.sort((a,b)=>a.u-b.u);
+  let hits=H,blk=false;
+  for(let i=0;i<H.length;i++){const o=H[i];
+    if(o.e&&barFront(o.e,o.e.pos.x-dx*3,o.e.pos.z-dz*3)){o.bar=1;hits=H.slice(0,i+1);L=Math.min(L,o.u);blk=true;break;} // バリアの正面：ここで止まる
+    if(!A.pierce){hits=[o];L=Math.min(L,o.u);blk=true;break;}}
+  if(blk)wall=null; // 手前で止まったときは、こわせる壁には当たらない
+  return {ox,oz,y,dx,dz,L,hits,wall,k};
+}
+function beamStep(p,A,h){
+  let B=p.bm;
+  if(!B){const aim=autoAim(p,A.range);B=p.bm={a:aim.ang,k:0,t:0,tgt:null,miss:0,tk:0,L:A.range,hit:false,jT:0,sT:0};}
+  if(!A.noslow)p.mvSlow=Math.min(p.mvSlow,A.slow);
+  if(p.justB>0){justUse(p);B.jT=BEAM.jt;}
+  B.jT-=h;
+  const lt=lockTgt(p);let want,tg=null;
+  if(lt){want=Math.atan2(lt.pos.x-p.pos.x,lt.pos.z-p.pos.z);tg=lt;}
+  else{const aim=autoAim(p,A.range+1);want=aim.tgt?aim.ang:p.faceT;tg=aim.tgt;}
+  B.a+=clamp(angDiff(B.a,want),-BEAM.turn*h,BEAM.turn*h);p.faceT=B.a;
+  /* 上下：ねらった敵（空を飛ぶ敵など）の高さへ傾ける */
+  const kw=tg&&tg.pos?clamp((tg.pos.y-p.pos.y-BEAM.y)/Math.max(1.5,Math.hypot(tg.pos.x-p.pos.x,tg.pos.z-p.pos.z)-BEAM.o),-.5,.9):0;B.k+=(kw-B.k)*Math.min(1,h*10);
+  const T=beamTrace(p,A,B.a,B.k);B.L=T.L;B.hit=T.hits.length>0;
+  B.tk-=h;if(B.tk<=0){B.tk=Math.max(B.tk+A.cd,0);beamTick(p,A,B,T);}
+  B.sT-=h;if(B.sT<=0){B.sT=.22;quiet(()=>SFX.shoot2(.45));} // 音はそれぞれの端末で（ゲストは beamVis で）
+}
+function beamTick(p,A,B,T){
+  const st=p.st,jm=B.jT>0?JUST.mul:1,f=T.hits[0],pe=f&&f.e&&!f.bar?f.e:null;
+  if(pe&&pe===B.tgt){B.t+=A.cd;B.miss=0;}
+  else if(pe){B.tgt=pe;B.t=0;B.miss=0;}
+  else{B.miss+=A.cd;if(B.miss>=BEAM.lost){B.tgt=null;B.t=0;}}
+  const mul=1+Math.min(1,B.t/A.ramp),base=st.pow*A.m*jm;
+  for(const o of T.hits){
+    if(o.g){hitTarget(o.g,base*mul,p,A.cd*.9);continue;}
+    const e=o.e;
+    if(o.bar){if(!(e.rfT>M.t)){e.rfT=M.t+BEAM.refl;const dx=p.pos.x-e.pos.x,dz=p.pos.z-e.pos.z,dl=Math.hypot(dx,dz)||1;fireShot(e,dx/dl,dz/dl,false,{col:3,dmg:.6,spd:12});}
+      if(!M.saidWall){M.saidWall=true;toast('バリアで弾がはね返された！ バリアが消えるのを待つか、うしろ・近接でねらおう',3.2);}continue;}
+    const v=base*(e===B.tgt?mul:1)+(e.bmC||0),n=Math.floor(v);e.bmC=v-n;if(n<1)continue; // はしたは持ちこす
+    const src={x:e.pos.x-T.dx*3,z:e.pos.z-T.dz*3,shot:1},h0=e.hp;
+    hurtFoe(e,n,p,true,true,src);
+    e.bmA=(e.bmA||0)+Math.max(0,h0-e.hp);if(jm>1)e.bmJ=1;
+    if(e.boss&&!e.dead){poiseW=BEAM.poise;try{bossPoise(e,p);}finally{poiseW=1;}}
+    if(!e.dead)pushFoe(e,T.dx,T.dz,BEAM.kb*((st.kb||.3)*(A.kbm||1)+.3),0);
+    if(e.dead||!(e.bmT>M.t))beamFlush(e,p);
+  }
+  if(T.wall&&T.wall.tg&&!T.wall.tg.dead)hitTarget(T.wall.tg,base*mul,p,A.cd*.9);
+}
+/* ビームのダメージを el 秒ごとにまとめて：数字を出し、属性をつける */
+function beamFlush(e,p){
+  e.bmT=M.t+BEAM.el;const d=Math.round(e.bmA||0),j=e.bmJ;e.bmA=0;e.bmJ=0;
+  if(d<=0)return;
+  floater(e.pos.x,e.pos.y+e.r+.6,e.pos.z,j?d+'!':String(d),j?'#7be0ff':e.weakT>0?'#e2b6ff':'#fff');SFX.hit(.45);
+  if(!e.dead&&p.elem&&p.st)applyElem(e,p,d);
+}
+/* ビームの見た目：外側（色）・芯（白）・先の光・出口の光 */
+function beamMesh(){
+  const mk=(geo,c,o)=>new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));
+  const g=new THREE.Group(),out=mk(gm.cyl,0x7be0ff,.5),core=mk(gm.cyl,0xffffff,.9),tip=mk(gm.sphL,0xffffff,.85),mz=mk(gm.sphL,0x7be0ff,.7);
+  out.rotation.x=core.rotation.x=Math.PI/2;g.add(out,core,tip,mz);scene.add(g);return {g,out,core,tip,mz};
+}
+function beamDrop(V){scene.remove(V.g);V.g.traverse(o=>{if(o.material)o.material.dispose();});}
+function beamSet(V,sx,sy,sz,ex,ez,bw,col,hit,ey){
+  if(ey==null)ey=sy;
+  const dx=ex-sx,dz=ez-sz,dh=Math.hypot(dx,dz),L=Math.max(.05,Math.hypot(dh,ey-sy)),f=1+Math.sin(clock*45)*.1,r=bw*.7*f;
+  V.g.visible=true;V.g.position.set(sx,sy,sz);V.g.rotation.set(-Math.atan2(ey-sy,dh),Math.atan2(dx,dz),0,'YXZ');
+  V.out.position.set(0,0,L/2);V.out.scale.set(r,L,r);V.core.position.set(0,0,L/2);V.core.scale.set(r*.38,L,r*.38);
+  V.tip.position.set(0,0,L);V.tip.scale.setScalar(r*(hit?1.2:.8));V.mz.scale.setScalar(r*.85);
+  V.out.material.color.setHex(col);V.mz.material.color.setHex(col);
+}
+function beamVis(p,dt){
+  let on=false,ex=0,ez=0,bw=.45,hit=false,ey=null;
+  if(M.g){const b=p.bmN;if(b){on=true;[ex,ez,bw,hit,ey]=b;p.bmS=(p.bmS||0)-dt;if(p.bmS<=0){p.bmS=.22;SFX.shoot2(.45);}}}
+  else if(p.bm){const a=p.bm.a,l=BEAM.o+p.bm.L;on=true;ex=p.pos.x+Math.sin(a)*l;ez=p.pos.z+Math.cos(a)*l;bw=p.arm.bw;hit=p.bm.hit;ey=p.pos.y+BEAM.y+p.bm.k*p.bm.L;}
+  if(!on||p.down||p.left){if(p.bmV)p.bmV.g.visible=false;return;}
+  if(!p.bmV)p.bmV=beamMesh();
+  const a=Math.atan2(ex-p.pos.x,ez-p.pos.z),sx=p.pos.x+Math.sin(a)*BEAM.o,sz=p.pos.z+Math.cos(a)*BEAM.o,y=p.pos.y+BEAM.y,col=shotColor(p);
+  if(ey==null)ey=y;
+  beamSet(p.bmV,sx,y,sz,ex,ez,bw,col,hit,ey);
+  if(hit&&Math.random()<.6)particle(ex,ey,ez,Math.random()<.5?col:0xffffff,rand(-2.5,2.5),rand(1,3.5),rand(-2.5,2.5),.25,false,1.2);
+}
 /* 属性の続く効果（やけど） */
 function stepElems(dt){
   for(const e of M.foes){
@@ -6011,6 +6273,7 @@ function step(h){
   if(play)gimStep(h);
   stepPShots(h);
   boomStep(h,true);
+  turretStep(h);
   /* プレイヤー同士は軽く押し合う */
   const al=alivePlayers();
   for(let a=0;a<al.length;a++)for(let b=a+1;b<al.length;b++){
@@ -6809,7 +7072,8 @@ function finishRun(clear){
   for(const s of M.shots)scene.remove(s.m);M.shots=[];
   for(const s of M.pshots)scene.remove(s.m);M.pshots=[];
   for(const b of M.br||[])scene.remove(b.m);M.br=[];
-  for(const p of M.players){p.charging=false;p.brOut=false;p.anc=null;p.ancF=false;}
+  for(const t of[...(M.tu||[])])turretGone(t,false,true);M.tu=[];
+  for(const p of M.players){p.charging=false;p.brOut=false;p.anc=null;p.ancF=false;p.bm=null;}
   /* クリアしたら、落ちている物は持ち主が自動で回収 */
   if(clear)for(const it of M.items){const p=it.owner;if(p&&!p.left&&it.kind!=='heal'){pickItem(p,it);it.life=0;}}
 }
@@ -7089,8 +7353,9 @@ function foeGone(e){disposeRobo(e.bot);if(e.stRing){scene.remove(e.stRing);e.stR
 function cleanupFloor(){
   if(!M)return;
   for(const g of lockMk){g.visible=false;g.userData.e=null;}
-  for(const p of M.players){disposeRobo(p.bot);if(p.pv)disposePet(p.pv.g);p.pv=null;scene.remove(p.ring);p.ring.material.dispose();p.tag.remove();if(p.rope)scene.remove(p.rope.g);}
+  for(const p of M.players){disposeRobo(p.bot);if(p.pv)disposePet(p.pv.g);p.pv=null;scene.remove(p.ring);p.ring.material.dispose();p.tag.remove();if(p.rope)scene.remove(p.rope.g);if(p.bmV)beamDrop(p.bmV);}
   for(const b of M.br||[])scene.remove(b.m);
+  for(const t of[...(M.tu||[])])turretGone(t,false,true);
   for(const e of M.foes)foeGone(e);
   if(M.gf)for(const e of M.gf.values())foeGone(e);
   for(const o of[...(M.hz||[])])hzRemove(o);
@@ -7258,7 +7523,9 @@ function floorVisuals(dt){
     else p.tag.style.display='none';
     petVisual(p,dt);
     ancVis(p);
+    beamVis(p,dt);
   }
+  turretVis(dt);
   for(const b of M.br||[]){b.tr=(b.tr||0)-dt;if(b.tr<=0){b.tr=.035;particle(b.pos.x,b.pos.y,b.pos.z,b.col,0,.3,0,.22,false,1.3);}} // ブーメランの光の跡
   glowVisuals(dt);
   for(const e of M.foes){
@@ -7548,7 +7815,8 @@ function netPublish(){
   if(!NET.plN||M.state==='intro'){
     st.pl=M.players.map(p=>[p.name,p.color,specPack(p.spec),r2(p.st.cd),p.maxHp,p.seat|0]);
   }
-  st.P=M.players.map(p=>[r1(p.pos.x),r1(p.pos.y),r1(p.pos.z),r1(p.vel.x),r1(p.vel.y),r1(p.vel.z),r2(p.faceT),(p.down?1:0)|(p.dashT>0?2:0)|(p.stun>0?4:0)|(p.inv>0?8:0)|(p.charging?16:0)|(p.swingT>0?32:0)|(p.left?64:0)|(p.justB>0?128:0),Math.ceil(p.hp),r2(p.dashCd),coinsOf(p),Math.min(99,Math.ceil(p.downT)),p.anc?[r1(p.anc.x),r1(p.anc.y),r1(p.anc.z)]:0]); // 12=アンカーの位置（v2.4）
+  st.P=M.players.map(p=>[r1(p.pos.x),r1(p.pos.y),r1(p.pos.z),r1(p.vel.x),r1(p.vel.y),r1(p.vel.z),r2(p.faceT),(p.down?1:0)|(p.dashT>0?2:0)|(p.stun>0?4:0)|(p.inv>0?8:0)|(p.charging?16:0)|(p.swingT>0?32:0)|(p.left?64:0)|(p.justB>0?128:0),Math.ceil(p.hp),r2(p.dashCd),coinsOf(p),Math.min(99,Math.ceil(p.downT)),p.anc?[r1(p.anc.x),r1(p.anc.y),r1(p.anc.z)]:0,p.bm?beamPk(p):0]); // 12=アンカーの位置 13=ビームの先（v2.4）
+  if(M.tu&&M.tu.length)st.TU=M.tu.slice(0,12).map(t=>[t.id,r1(t.x),r1(t.z),r2(t.a),t.fc]); // タレット（v2.4）
   /* 敵：状態の番号（下5けた）＋しるし。盾がさがっている・形態（マザーコア）も送る */
   let fl=M.foes.filter(e=>!e.dead);
   const pd=(x,z)=>{let b=1e9;for(const p of M.players)if(!p.left)b=Math.min(b,Math.abs(p.pos.x-x)+Math.abs(p.pos.z-z));return b;};
@@ -7577,6 +7845,7 @@ function netPublish(){
 /* v2.3：1回に送る量の上限（max 文字・約3KB）。こえたときだけ、順に軽くする（ボス・近いものは先に並べてあるので、うしろから削る）
    1) near より後ろの敵は位置だけ（状態はゲストが前のまま持つ） 2) 弾・ドロップ・予告・出現予告・衝撃波を少なく 3) まだ多ければ、遠い敵と弾をさらに減らす */
 const NETB={max:2900,near:10,foeNear:10,shot:16,spawnF:2048|458752|524288};
+const beamPk=p=>{const a=p.bm.a,l=BEAM.o+p.bm.L;return [r1(p.pos.x+Math.sin(a)*l),r1(p.pos.z+Math.cos(a)*l),Math.round(p.arm.bw*100)+(p.bm.hit?1000:0),r1(p.pos.y+BEAM.y+p.bm.k*p.bm.L)];};
 function netBudget(out){
   const st=out.st,len=()=>JSON.stringify(out).length;let n=len();NET.pk=n;
   if(n<=NETB.max)return;
@@ -7630,6 +7899,8 @@ function netEvents(E){
     else if(t==='J'&&inM){if((e[2]|0)===NET.seat)justFx();} // ジャスト回避（自分のときだけ画面のふちが光る）
     else if(t==='BR'&&inM){const q=M.players.find(o=>o.seat===(e[2]|0));if(q){const tg=M.gf&&M.gf.get(e[12]|0); // ブーメラン（v2.4）：投げた位置・向きから、同じ動きを見た目だけ
       boomThrow(q,{range:clamp(+e[7]||9,1,30),spd:clamp(+e[8]||16,1,60),ret:clamp(+e[9]||1,.3,4),n:vInt(e[11],1,5),big:!!e[13]},{ang:vNum(e[6],10),tgt:tg||null},null,e[10]|0,{x:vNum(e[3],99),y:vNum(e[4],99),z:vNum(e[5],99)});}}
+    else if(t==='TU'&&inM){const id=e[3]|0,L=M.tu||(M.tu=[]),o=L.find(q=>q.id===id);if(o)turretGone(o,false,true); // タレット（v2.4）：置いたときの色・大きさ・もつ秒
+      const q=M.players.find(x=>x.seat===(e[2]|0)),tt=turretAdd(q||null,null,e[7]|0,id,vNum(e[4],99),vNum(e[5],99),vNum(e[6],99),!!e[8],clamp(+e[9]||8,1,30));tt.bornT=performance.now();if(o){tt.fcSeen=o.fcSeen;tt.a=o.a;tt.t=Math.min(tt.t,o.t);}}
     else if(t==='pt'&&inM){const q=M.players.find(o=>o.seat===(e[2]|0));if(q)q.pvL={x:vNum(e[3],99),z:vNum(e[4],99),t:.3};}
   }
 }
@@ -7756,7 +8027,9 @@ function netApply(st){
     if(Array.isArray(st.pl)){const pl=st.pl[k];p.maxHp=Math.max(1,Array.isArray(pl)?+pl[4]||1:1);}
     p.hp=clamp(+a[8]||0,0,p.maxHp*RES_HEAL);p.dashCd=clamp(+a[9]||0,0,5);p.coins=vInt(a[10],0,1e6);p.downT=vInt(a[11],0,99);
     p.hk=Array.isArray(a[12])?[vNum(a[12][0],99),vNum(a[12][1],99),vNum(a[12][2],99)]:null; // アンカー（v2.4）
+    p.bmN=Array.isArray(a[13])?[vNum(a[13][0],99),vNum(a[13][1],99),clamp(((a[13][2]|0)%1000)/100,.05,2),(a[13][2]|0)>=1000,a[13][3]==null?null:vNum(a[13][3],30)]:null; // ビーム（v2.4）
   });
+  turretNet(st.TU); // タレット（v2.4）
   /* 敵 */
   const seen=new Set();
   for(const a of Array.isArray(st.F)?st.F:[]){
