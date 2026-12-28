@@ -637,7 +637,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .pinfo.pnewi b{font-size:20px}
 .pdots{display:flex;justify-content:center;gap:6px;margin:6px 0 0}.pdots i{width:9px;height:9px;border-radius:50%;background:#e6d6bf;font-style:normal;transition:transform .2s}.pdots i.on{background:#ff8a3d;transform:scale(1.3)}.pdots i.nw{background:none;box-shadow:inset 0 0 0 2px #e6d6bf}.pdots i.nw.on{box-shadow:inset 0 0 0 2px #ff8a3d}
 #profList{margin-top:8px}
-/* v2.6 P2：ダンジョンの大きなカード（十字キーの左右でダンジョン、上下で ふつう／むずかしい） */
+/* v2.6 P2：ダンジョンの大きなカード（十字キーの左右でダンジョン、v2.7 A：LB / RB で ふつう／むずかしい） */
 .dtabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 0}
 .dtab{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;min-height:32px;padding:0 4px;border:2px solid rgba(255,183,120,.6);border-radius:10px;background:rgba(255,255,255,.7);font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;letter-spacing:-.4px}
 .dtab .ico{width:17px;height:17px}
@@ -670,12 +670,15 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .dbinfo{font-size:12px;font-weight:700;line-height:1.35;margin-top:3px;padding-right:150px;opacity:.92;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 @media(max-height:620px){.dbinfo{padding-right:110px}.dtip{display:none}}@media(max-width:720px){.dbinfo{padding-right:0}}
 .dbrec{font-size:12px;font-weight:800;margin-top:3px;text-shadow:0 1px 2px rgba(0,0,0,.6)}.dbrec .ok{color:#7dffc8}
-.dbmode{display:flex;gap:6px;margin-top:8px}
+.dbmode{display:flex;gap:6px;margin-top:8px;align-items:center}
 .dbmode button{flex:1;min-height:34px;border:2px solid rgba(255,255,255,.45);border-radius:11px;background:rgba(0,0,0,.32);color:#fff;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
 .dbmode button.sel{background:#fff;color:#1d1b2e;border-color:#fff;box-shadow:0 0 0 2px #ff8a3d,0 0 12px rgba(255,138,61,.7)}
 .dbmode button.h.sel{background:#e0344b;color:#fff;border-color:#ffd0d6;box-shadow:0 0 0 2px #ffb3be,0 0 12px rgba(224,52,75,.8)}
 .dbmode button:disabled{opacity:.55;cursor:default}
 .dbmode .gk{height:16px;min-width:16px;font-size:9px;padding:0 4px}
+.dbmode button.nope{animation:nope .34s}
+@keyframes nope{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.dbmode button.nope{animation:none}}
 .dlr{position:absolute;top:50%;z-index:2;transform:translateY(-50%);width:30px;height:64px;border:0;border-radius:10px;background:rgba(0,0,0,.4);color:#fff;font-size:16px;font-weight:800;cursor:pointer;padding:0}
 .dlr:hover{background:rgba(0,0,0,.65);box-shadow:0 0 0 2px #ff8a3d}
 .dlr.l{left:6px}.dlr.r{right:6px}
@@ -1727,6 +1730,7 @@ const SFX={
   beep:()=>tone(520,.14,'square',.06),
   go:()=>tone(1040,.35,'square',.07),
   click:()=>tone(620,.05,'triangle',.05),
+  lock:()=>{tone(240,.06,'square',.05,180);tone(160,.12,'square',.05,110,.07);}, // v2.7 A：まだ入れない（鍵）
   tick:()=>tone(1500,.04,'square',.045), // v2.5 E ミッションの残り5秒
   join:()=>{tone(520,.08,'triangle',.07);tone(780,.12,'triangle',.07,0,.08);},
   up:()=>[660,880,1175].forEach((f,i)=>tone(f,.14,'square',.05,0,i*.07)),
@@ -3185,7 +3189,7 @@ function show(s){
 }
 const GM_SCR=new Set(['profiles','create','garage','missions','join','node']);
 /* v2.6 E1：ガレージのタブ（L / R・Q / E・, / . で切りかえ。マウスはタブをクリック） */
-const GA_TABS=['book','bp','kit','lab','kz','color','rec'];
+const GA_TABS=['book','bp','kit','lab','kz','rec']; // v2.7 E：色のひみつは「あそびかた」へ
 function gaTabTo(k,cur){
   if(!GA_TABS.includes(k))return;
   ui.gaTab=k;ui.kitHov=null;ui.resArm=null;ui.bookHov=null;SFX.click();renderGarage();
@@ -3280,6 +3284,7 @@ function renderProfiles(){
 const HOW_PAGES=[
   ['ぼうけんの流れ',()=>`<ol class="howto"><li>ダンジョンを選んで、仲間と迷路を探検しよう。</li><li>敵や宝箱から手に入れたパーツを装備して、ロボを強くする。強化と合成は工房のマスで。</li><li>分かれ道は多数決。最後のボスを倒せばクリア！</li><li>持ち物はダンジョンごとにリセット。図鑑はずっと残る。</li></ol><p class="note">くわしいことは、遊んでいるときに初めての場面で教えるよ。</p>`],
   ['操作',()=>`<div class="keys">${KEYS_HELP}</div>`],
+  ['パーツの色',()=>`<p style="margin:0">パーツには6つの色か無色が付きます。同じ色のパーツを2つ装備すると能力アップ、3つそろえると攻撃に属性が付きます。ペットの色も数えるので、4つそろえると属性がもっと強くなります（ペットの攻撃にも属性が乗る）。無色はそろわない代わりに性能が少し高い。記念パーツの金色版（${colDot(GOLD)}ゴールド）は、どの色にも数えます。</p>${colorLegend()}`], // v2.7 E：ガレージの「色のひみつ」から
   ['みんなで遊ぶ',()=>`<ol class="howto"><li>参加の画面で、パッドやキーボードのボタンを押すと参加（4人まで）。</li><li>ダウンしても、仲間が生き残っていれば5秒で復帰。</li><li>全員がダウンすると、予備電池を1つ使って全員復帰。電池がなくなると失敗。</li><li>ゲスト（ロボなし）でも参加できるけど、図鑑には記録されないよ。</li></ol>`]
 ];
 function renderHow(){
@@ -3321,7 +3326,7 @@ const nodeShopTabs=()=>!!(RUN&&RUN.nd&&RUN.nd.t==='shop'&&!NET.on&&RUN.runners.l
 const GUIDE={
   profiles:()=>ui.howPg>=0?[['✚◀▶','← →','ページ'],['A','Enter','決定'],['B','Esc','もどる']]:[...(profRing().length>1?[['✚◀▶','← →','ロボ']]:[]),['✚▲▼','↑ ↓','えらぶ'],['A','Enter','決定']],
   create:()=>[['✚','↑ ↓ ← →','えらぶ'],['A','Enter','決定'],['B','Esc','もどる'],['START',null,'始める']],
-  missions:()=>[['✚◀▶','← →','ダンジョン'],['✚▲▼','↑ ↓','ふつう／むずかしい'],['A','Enter','出発の準備'],['B','Esc','ガレージへ']],
+  missions:()=>[['✚◀▶','← →','ダンジョン'],['LR',ui.gkb==='kbB'?', .':'Q E','難易度'],['A','Enter','出発の準備'],['B','Esc','ガレージへ']], // v2.7 A
   join:m=>{
     if(NET.on)return NET.host?[['A','Enter','出発'],['B','Esc','もどる']]:[];
     if(m==='pad')return [['ABXY',null,'参加'],['✚◀▶',null,'ロボ'],['✚▲▼',null,'キット'],['A',null,'決定'],['START',null,'出発'],['B',null,'もどる'],['BACK',null,'ぬける']];
@@ -3356,12 +3361,16 @@ function renderGuides(){
     const f=GUIDE[el.dataset.g],h=f&&m!=='mouse'?guideHtml(f(m),m):'';
     if(el.innerHTML!==h)el.innerHTML=h;
   }
-  /* タブの横の L / R の印（ガレージ） */
+  glrFill(m);
+  shopActsVis();
+}
+/* タブの横の L / R の印（ガレージ・ダンジョンの ふつう／むずかしい） */
+function glrFill(m){
+  m=m||gMode();
   for(const el of document.querySelectorAll('.glr')){
     const lr=el.dataset.lr,L=lr==='L'||lr==='PL',h=m==='mouse'?'':lr[0]==='P'?gKeys(m==='pad'?(L?'LT':'RT'):(L?'PgUp':'PgDn'),m):gKeys(m==='pad'?(L?'LB':'RB'):ui.gkb==='kbB'?(L?',':'.'):(L?'Q':'E'),m);
     if(el.innerHTML!==h)el.innerHTML=h;
   }
-  shopActsVis();
 }
 /* 整備・工房の下の段（ボタン・準備のリスト・ボタンの案内）は、中身があるときだけ出す */
 function shopActsVis(){const sa=$('shopActs');if(sa)sa.classList.toggle('none',!$('partActs').innerHTML&&!$('readyList').innerHTML&&!(gMode()!=='mouse'&&$('shGuide').innerHTML));}
@@ -3567,7 +3576,8 @@ function renderGarage(){
     const mine=p.dun.mine;
     $('gaSub').textContent=`図鑑 ${bookCount(p)}/${BOOK_N()}・坑道クリア ${mine?mine.n:0}回・挑戦 ${p.runs}回・ガラクタ ${p.scrap|0}`;
     const canRes=RES.some(r=>resLv(p,r.k)<r.max&&(p.scrap|0)>=r.cost[resLv(p,r.k)]);
-    const tabs=[['book','パーツ図鑑'],['bp','合成図鑑'],['kit','出発キット'],['lab',canRes?'研究 ●':'研究'],['kz','かざり'],['color','色のひみつ'],['rec','記録']];
+    const tabs=[['book','パーツ図鑑'],['bp','合成図鑑'],['kit','出発キット'],['lab',canRes?'研究 ●':'研究'],['kz','かざり'],['rec','記録']];
+    if(!GA_TABS.includes(ui.gaTab))ui.gaTab='book';
     if(Object.keys(p.mem||{}).length||Object.keys(p.kz||{}).length)tip('kazari');
     if(canRes&&ui.gaTab!=='lab')tip('lab');
     $('gaTabs').innerHTML=tabs.map(([k,n])=>`<button class="btn ${ui.gaTab===k?'sel':''}" data-k="ga${k}" data-act="gatab" data-m="${k}" tabindex="-1" aria-pressed="${ui.gaTab===k}">${n}</button>`).join('');
@@ -3579,7 +3589,6 @@ function renderGarage(){
     else if(ui.gaTab==='lab')h=resHtml(p);
     else if(ui.gaTab==='bp')h=`<div class="info"><h3>合成図鑑 ${RECIPES.filter(R=>p.bp[R.id]).length}/${RECIPES.length}</h3><p>特殊合成のレシピ（設計図）。ベース＋素材で特別なパーツができます。できるパーツはベースと同じ枠・ベースの色。設計図は、知らない組み合わせを自分で合成して見つけると載ります（ほかでは手に入りません）。整備で<b class="spn">光っているパーツ</b>は、特殊合成の相手を持っている目印。1度載ったレシピはずっと残ります。</p>${bpHtml(p)}</div>`;
     else if(ui.gaTab==='kit')h=`<div class="info"><h3>出発キット</h3><p>ダンジョンに出発するときのパーツ。パーツ図鑑の登録数が増えると、スターターキットが選べるようになります。ラスボスをたおして記念パーツが図鑑に載ると、その記念パーツのキット（ノーマルから）も選べます。<br><b>キットにカーソルを合わせると、ロボがそのキットの見た目になります。</b></p></div><div class="mlist" style="margin-top:8px">${kitHtml(p)}</div>`;
-    else if(ui.gaTab==='color')h=`<div class="info"><h3>パーツの色</h3><p>パーツには6つの色か無色が付きます。同じ色のパーツを2つ装備すると能力アップ、3つそろえると攻撃に属性が付きます。ペットの色も数えるので、4つそろえると属性がもっと強くなります（ペットの攻撃にも属性が乗る）。無色はそろわない代わりに性能が少し高い。記念パーツの金色版（${colDot(GOLD)}ゴールド）は、どの色にも数えます。</p>${colorLegend()}</div>`;
     else h=`<div class="info"><h3>ダンジョンの記録</h3>${DUNS.map(d=>{const r=p.dun[d.k],open=dunOpen(p,d);
       const rh=p.dunh&&p.dunh[d.k];
       return `<p><b>${d.name}</b>（${d.floors}階）：${!open?'まだ入れません（'+d.needText+'）':r?`クリア ${r.n}回・最高 ${r.best}F${r.n?'・最速 '+fmtT(r.t):''}`:'まだ挑戦していません'}${p.hard[d.k]?`<br>　<b>むずかしい</b>：${rh?`クリア ${rh.n}回・最高 ${rh.best}F${rh.n?'・最速 '+fmtT(rh.t):''}`:'まだ挑戦していません'}`:''}</p>`;}).join('')}
@@ -4600,7 +4609,7 @@ const discOn=()=>!$('discCard').classList.contains('hidden');
 function dunOpen(p,d){return !d.need||!!(p&&p.unlock[d.need]);}
 const recTxt=r=>r&&r.n?`<span class="ok">クリア ${r.n}回</span><br>最速 ${fmtT(r.t)}`:r&&r.best?`最高 ${r.best}F`:'<span class="ok">挑戦できる！</span>';
 /* v2.6 P2：ダンジョン選び＝大きなカード。ui.misK＝出しているダンジョン ui.misH＝むずかしい。
-   十字キーの左右（← →・LB / RB）でダンジョン、上下で ふつう／むずかしい、A で出発の準備。中断したデータがあれば「つづきから」が先 */
+   十字キーの左右（← →）でダンジョン、LB / RB で ふつう／むずかしい（v2.7 A）、A で出発の準備。中断したデータがあれば「つづきから」が先 */
 const DUN_BG={mine:'#5a4636',plant:'#1f4a5c',tower:'#6a2412',sky:'#5aa8f0'};
 const DUN_GLOW={mine:'rgba(255,190,110,.75)',plant:'rgba(120,220,255,.8)',tower:'rgba(255,110,50,.85)',sky:'rgba(255,255,255,.9)'};
 /* つぎのおすすめ：まだクリアしていない中で、いちばん★が少ないもの。むずかしいは、ふつうをぜんぶクリアするまでは「腕だめし」 */
@@ -4614,22 +4623,23 @@ function misLR(d){
   const i=DUNS.findIndex(x=>x.k===ui.misK);ui.misK=DUNS[((i<0?0:i)+d+DUNS.length)%DUNS.length].k;ui.misH=false;ui.pdir=d>0?1:-1;
   SFX.click();renderDungeons();ui.pdir=0;misFocusGo();
 }
-/* ふつう／むずかしい（h=true でむずかしい）。むずかしいがまだなら、お知らせだけ */
+/* ふつう／むずかしい（h=true でむずかしい。v2.7 A：L＝ふつう、R＝むずかしい）。むずかしいがまだなら、鍵の音とボタンのゆれ・お知らせだけ */
 function misMode(h){
   const p=curProf(),d=DUNS.find(x=>x.k===ui.misK);if(!p||!d)return;
-  if(h&&!(dunOpen(p,d)&&d.ready&&p.hard[d.k])){if(dunOpen(p,d))toast(`「むずかしい」は${d.name}をクリアすると解放`);return;}
+  if(h&&!(dunOpen(p,d)&&d.ready&&p.hard[d.k])){
+    SFX.lock();const b=document.querySelector('#misList .dbmode button.h');if(b){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');}
+    if(dunOpen(p,d))toast(`「むずかしい」は${d.name}をクリアすると解放`);return;}
   if(ui.misH===!!h)return;ui.misH=!!h;SFX.click();renderDungeons();misFocusGo();
 }
 function misFocusGo(){if(app.classList.contains('nav')||gMode()!=='mouse')gFocusDefault(true,'#misGo');}
-/* 十字キー（dx,dy）。中断データの行ではふつうに動き、カードでは切りかえ */
+/* 十字キー（dx,dy）。中断データの行ではふつうに動き、カードでは左右でダンジョンの切りかえ（v2.7 A：上下では何も切りかえない） */
 function misNav(dx,dy){
   app.classList.add('nav');
   const a=document.activeElement,inS=!!(a&&a.closest&&a.closest('.susp')),go=$('misGo');
   if(inS){if(dy>0){gFocus(go);return;}navMove(dx,dy);return;}
-  if(a!==go){if(dx)misLR(dx);else gFocusDefault(true,'#misGo');return;}
   if(dx){misLR(dx);return;}
-  if(dy<0){if(ui.misH)misMode(false);else{const s=document.querySelector('#misList [data-act=sres]');if(s)gFocus(s);}}
-  else if(dy>0&&!ui.misH)misMode(true);
+  if(a!==go){gFocusDefault(true,'#misGo');return;}
+  if(dy<0){const s=document.querySelector('#misList [data-act=sres]');if(s)gFocus(s);} // 上に中断データがあれば、そこへ（カーソルが動くだけ）
 }
 function renderDungeons(){
   const p=curProf();if(!p){show('profiles');return;}
@@ -4659,12 +4669,13 @@ function renderDungeons(){
       <div class="dbaud">こんな人向け：${d.aud[H]}<small>${H?'敵が固く・多く・強い。レアドロップ2倍。記録は別に残ります':d.desc}</small></div>
       <div class="dbinfo">敵：${d.enemy}・${c?'ボス：'+d.bossName.replace(/（[^）]*）/g,''):'ボスの階：'+d.bossName.split('／').map(s=>s.split(' ')[0]).join('・')}${open&&d.tip&&!H?`<span class="dtip"><br>ヒント：${d.tip}</span>`:''}</div>
       <div class="dbrec">${open?(r&&r.n?`<span class="ok">クリア ${r.n}回</span>・最速 ${fmtT(r.t)}`:r&&r.best?`最高 ${r.best}F`:'まだ挑戦していません'):''}</div>
-      <div class="dbmode nonav"><button class="${H?'':'sel'}" data-act="dmode" data-m="0" tabindex="-1">ふつう</button><button class="h ${H?'sel':''}" data-act="dmode" data-m="1" tabindex="-1" ${hOK?'':'disabled'}>${hOK?'':icon('lock',{c:'#fff'})}むずかしい</button></div>
+      <div class="dbmode nonav"><i class="glr" data-lr="L"></i><button class="${H?'':'sel'}" data-act="dmode" data-m="0" tabindex="-1">ふつう</button><button class="h ${H?'sel':''}" data-act="dmode" data-m="1" tabindex="-1" ${hOK?'':'disabled'}>${hOK?'':icon('lock',{c:'#fff'})}むずかしい</button><i class="glr" data-lr="R"></i></div>
       ${open?'':`<div class="dblock">${icon('lock',{c:'#fff'})}<b>まだ入れません</b><small>解放：${d.needText}</small></div>`}
     </div>
     <button class="pmi go misgo ${open?'':'lock'}" id="misGo" data-k="${H?'dh':'dg'}${d.k}" data-act="${H?'dunh':'dun'}" data-d="${d.k}" aria-disabled="${!open}"><b>${open?'出発の準備':'まだ入れません'}</b><small>${open?`${d.name}${H?'：むずかしい':''}・${d.enemy}`:'解放：'+d.needText}</small></button>`;
     $('misList').innerHTML=h;
   });
+  glrFill(); // v2.7 A：ふつう／むずかしいの左右の LB / RB
 }
 /* 参加者の入力（キーボード左右・パッド）を、目録の共通の席 mgc-seats-v1 で引きつぐ（タブの中だけ・sessionStorage） */
 const SEAT_KEY='mgc-seats-v1',DEV_RE=/^(kbA|kbB|pad[0-3])$/;
@@ -4973,9 +4984,9 @@ function menuFrame(){
       if(pg){app.classList.add('nav');bookPage(pg);}
     }
   }
-  if(scr==='missions'&&!overlay){ // v2.6 P2：十字キーの左右でダンジョン、上下で ふつう／むずかしい（LB / RB・Q / E・, / . でもダンジョン）
+  if(scr==='missions'&&!overlay){ // v2.7 A：十字キーの左右（← →）でダンジョン、LB / RB（Q / E・, / .）で難易度（L＝ふつう、R＝むずかしい）。上下では切りかえない
     let d=0;if(pressed.has('KeyQ')||pressed.has('Comma'))d=-1;if(pressed.has('KeyE')||pressed.has('Period'))d=1;for(let i=0;i<4;i++){if(padEdge(i,[4])){d=-1;lastDev='pad'+i;}if(padEdge(i,[5])){d=1;lastDev='pad'+i;}}
-    if(d){app.classList.add('nav');misLR(d);}
+    if(d){app.classList.add('nav');misMode(d>0);}
     else if(dx||dy)misNav(dx,dy);
     dx=0;dy=0;
   }
@@ -9149,7 +9160,7 @@ function nbHtml0(o){ // v2.6 P7：新しく手に入れたパーツは、1枚ず
   const names=o.nb.map(k=>{const a=k.split('/'),r=clamp(+a[1]|0,0,RAR.length-1),c=clamp(+a[2]|0,0,PCOL.length-1);return HAS(PARTS,a[0])?`<span class="rpc r${r}" style="--fc:${FRAME[Math.min(3,r)]}"><span class="rcb"></span><span class="rcf">${thumb(a[0],c,r)}${RAR[r].name}<i>${PARTS[a[0]].name}</i></span></span>`:'';}).filter(Boolean);
   return `<b>図鑑に新しく ${o.nb.length}個 登録！</b><div class="rpcs">`+names.slice(0,8).join('')+`</div>`+(names.length>8?`ほか ${names.length-8}個`:'');
 }
-/* v2.6 P7：称号（マルチ。ほめるだけ）。上から順に、ひとり2つまで */
+/* v2.6 P7：称号（マルチ。ほめるだけ）。v2.7 F：ひとり1つ（TITLE_PRI の順でいちばん上のもの）。番号は通信・表示で使うので、ならびは変えない */
 const TITLES=[
   {k:'bd',n:'ボスに一番ダメージ',ic:'boss',u:v=>v+'ダメージ'},
   {k:'k',n:'いちばんたおした',ic:'fire',u:v=>v+'体'},
@@ -9158,6 +9169,7 @@ const TITLES=[
   {k:'pk',n:'ひろい屋',ic:'coin',u:v=>v+'こ'},
   {k:'dn',n:'ノーダウン',ic:'heart',u:()=>''},
   {k:'',n:'ナイスファイト',ic:'medal',u:()=>''}];
+const TITLE_PRI=[0,5,1,2,3,4]; // ボスに一番ダメージ > ノーダウン > いちばんたおした > ジャスト回避王 > ミッション名人 > ひろい屋
 function jst(p){const j=p&&p.j;if(!j)return null;return j.st||(j.st={k:0,jd:0,pk:0,bd:0,dn:0,ms:0});}
 /* RUN.joins それぞれの称号 [[番号, 数], …]。1人のときは、目立つことがあったら1つだけ */
 function runTitles(){
@@ -9172,7 +9184,7 @@ function runTitles(){
     if(mx<1||v.every(x=>x===mx))return; // みんな同じなら出さない
     L.forEach((j,q)=>{if(v[q]===mx)out.get(j).push([i,mx]);});
   });
-  for(const a of out.values()){a.splice(2);if(!a.length)a.push([6,0]);}
+  for(const a of out.values()){a.sort((x,y)=>TITLE_PRI.indexOf(x[0])-TITLE_PRI.indexOf(y[0]));a.splice(1);if(!a.length)a.push([6,0]);}
   return out;
 }
 function titlesHtml(list){
@@ -10161,7 +10173,7 @@ function guestResult(st){
     o.sc=runScrap(o,clear,bossN,RUN.hard,reached);prof.scrap=(prof.scrap|0)+o.sc;prof.scrapT=(prof.scrapT|0)+o.sc; // v2.3 F5 自分の分のガラクタ（自分のコインから）
     NET.doneRid=RUN.rid;try{localStorage.setItem(KEY+'netrid',RUN.rid);}catch(e){}persist();}
   /* v2.6 P7：ホストが決めた称号（席の番号, 称号, 数, …） */
-  const TT=new Map();for(const a of Array.isArray(R[4])?R[4].slice(0,8):[]){if(!Array.isArray(a))continue;const L=[];for(let q=1;q+1<a.length&&L.length<2;q+=2)L.push([vInt(a[q],0,TITLES.length-1),vInt(a[q+1],0,1e6)]);TT.set(vInt(a[0],0,99),L);}
+  const TT=new Map();for(const a of Array.isArray(R[4])?R[4].slice(0,8):[]){if(!Array.isArray(a))continue;const L=[];for(let q=1;q+1<a.length&&L.length<1;q+=2)L.push([vInt(a[q],0,TITLES.length-1),vInt(a[q+1],0,1e6)]);TT.set(vInt(a[0],0,99),L);}
   const rows=[`<tr><td class="pl">${chipS(o.color)} ${esc(o.name)}${titlesHtml(TT.get(NET.seat))}</td><td class="got">${prof?scrapHtml(o.sc|0,prof,o.coins):coinH(o.coins)+'<br>'}${haulHtml(RUN.haul)}${nbHtml(o)}${msgs.map(m=>`<br><span style="font-weight:800;color:#e0344b">${m}</span>`).join('')}</td></tr>`];
   for(const m of RUN.mp.length?RUN.mp:(M?M.players:[]))if(m.seat!==NET.seat)rows.push(`<tr><td class="pl">${chipS(m.color)} ${esc(m.name)}${titlesHtml(TT.get(m.seat|0))}</td><td class="got">いっしょにがんばった！</td></tr>`);
   if(!M)show('none');
