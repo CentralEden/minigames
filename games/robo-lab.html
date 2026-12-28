@@ -465,6 +465,110 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .kzb .kzi .ico{width:22px;height:22px;vertical-align:middle}
 .setbox .el .ico,.clegend .ico{width:15px;height:15px;vertical-align:-3px;margin-right:2px}
 .memc small .ico{width:15px;height:15px}
+/* v2.6 E1：共通の「ゲームメニュー」（整備のポップアップと同じ見た目：半透明・角丸・光るカーソル・▶）。
+   .gm＝カード / .gtitle＝見出し / .gsw＞.gsc＝自分でスクロールする中身（スクロールバーなし・端に ▲▼）/ .gguide＝下のボタンの案内 */
+.gm.side{display:flex;flex-direction:column;overflow:hidden;width:min(420px,calc(100% - 32px));bottom:auto;max-height:calc(100% - 32px);padding:12px 16px 10px;border-radius:20px;background:rgba(255,248,236,.9);border:3px solid #ffd7a8;box-shadow:0 8px 0 rgba(29,27,46,.16),0 0 26px rgba(255,160,80,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.gm.side.wide{width:min(540px,calc(100% - 32px))}
+#scrPause,#scrSave{display:flex;align-items:center;justify-content:center;z-index:6} /* ヒントやお知らせの上に出す */
+.gcard{display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;padding:14px 18px 10px;border-radius:22px;background:rgba(255,248,236,.95);border:3px solid #ffd7a8;box-shadow:0 8px 0 rgba(29,27,46,.2),0 0 30px rgba(255,160,80,.45)}
+.gm *{scrollbar-width:none}.gm *::-webkit-scrollbar{display:none}
+.gtitle{flex:none;display:flex;align-items:center;gap:8px;min-height:34px}
+.gtitle h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}
+.gtitle h1.logo{font-size:34px;letter-spacing:.02em;color:#1d1b2e;text-shadow:0 3px 0 #ffd7a8}
+.gtitle .sub{font-weight:800;color:#13a57a;margin-right:auto}
+.gtitle .menub.back{background:rgba(29,27,46,.85);color:#fff}
+.gsub{flex:none;margin:4px 0 2px;font-size:13px;color:#544e63;line-height:1.45}
+.gsw{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-top:4px}
+.gsc{flex:1 1 auto;min-height:0;overflow:auto;padding:5px 6px;margin:0 -6px;overscroll-behavior:contain}
+.gsi{position:absolute;left:50%;z-index:4;transform:translateX(-50%);padding:0 16px;border-radius:999px;background:rgba(29,27,46,.82);color:#ffd27a;font-style:normal;font-size:10px;line-height:16px;pointer-events:none;opacity:0;transition:opacity .15s}
+.gsi.up{top:-4px}.gsi.dn{bottom:-4px}
+.gsw.cu>.gsi.up,.gsw.cd>.gsi.dn{opacity:1;animation:gsib .8s ease-in-out infinite alternate}
+@keyframes gsib{to{opacity:.45}}
+.gm h2{font-size:14px;margin:12px 0 5px}.gm h2 small{font-weight:500;color:#6a6478}
+.gm h3{text-align:left;font-size:14px;margin:10px 0 4px}
+.gm .note{font-size:12px}
+.gm>.pmenu,.gcard>.pmenu{flex:none;margin:8px 0 0}
+.pmi.sm{min-height:46px}.pmi.sm b{font-size:18px}
+.pmi.arm2,.gbtn.arm2,.mini.arm2{background:#ff4d5e!important;border-color:#b3122a!important;color:#fff!important;animation:arm2 .55s ease-in-out infinite alternate}
+.pmi.arm2 small{color:#ffe3e6!important}.pmi.arm2::before{color:#fff!important;opacity:1!important}
+@keyframes arm2{from{box-shadow:0 0 0 3px rgba(255,77,94,.45),0 0 18px 4px rgba(255,77,94,.7)}to{box-shadow:0 0 0 2px rgba(255,77,94,.3),0 0 6px 1px rgba(255,77,94,.35)}}
+.gbtn{min-height:40px;padding:0 14px;border:2px solid rgba(255,183,120,.75);border-radius:12px;background:rgba(255,255,255,.8);font-weight:800;font-size:14px;cursor:pointer;line-height:1.15;transition:box-shadow .15s,background .15s}
+.gbtn.go{background:rgba(29,27,46,.92);border-color:#1d1b2e;color:#fff}
+.gbtn:disabled{opacity:.5;cursor:default}
+.gm .btn{background:rgba(255,255,255,.8);border:2px solid rgba(255,183,120,.75)}.gm .btn.sel{background:#1d1b2e;border-color:#1d1b2e;color:#fff}.gm .btn.primary{background:rgba(29,27,46,.92);border-color:#1d1b2e;color:#fff}
+.gm button:focus-visible,.nav .gm button:focus,.gm .gbtn:hover:not(:disabled),.gm .menub:hover,.gm .btn:hover:not(:disabled),.gm .x:hover,.gm .kitb:hover:not(:disabled),.gm .cb:hover{outline:none;border-color:#ff8a3d;box-shadow:0 0 0 3px #ff8a3d,0 0 16px 3px rgba(255,138,61,.75)}
+.gm .gbtn.go:focus,.gm .gbtn.go:hover{background:#1d1b2e}
+/* カード型の項目（ダンジョン・ロボ）：光る枠と ▶ */
+.gm .mcard,.gm .pmain{position:relative;border:2px solid rgba(255,183,120,.55);background:rgba(255,255,255,.66);transition:box-shadow .15s,background .15s}
+.gm .mcard{padding-left:30px}
+.gm .mcard::before,.gm .pmain::before{content:'▶';position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#ff8a3d;font-size:13px;opacity:0}
+.gm .mcard:hover:not(:disabled),.nav .gm .mcard:focus,.gm .pmain:hover,.nav .gm .pmain:focus{border-color:#ff8a3d;background:#fff;box-shadow:0 0 0 3px rgba(255,138,61,.35),0 0 18px 4px rgba(255,138,61,.55)}
+.gm .mcard:hover:not(:disabled)::before,.nav .gm .mcard:focus::before,.gm .pmain:hover::before,.nav .gm .pmain:focus::before{opacity:1;animation:miblink .7s ease-in-out infinite alternate}
+.gm .mcard.lock{background:rgba(241,235,223,.6)}
+.gm .mcard.hardc{background:rgba(255,233,236,.8)}
+.gm .mcard.recm{border-color:#ff4d8d}
+/* 下のボタンの案内（パッド＝ボタンの絵／キーボード＝キーの名前／マウス・タッチ＝出さない） */
+.gguide{flex:none;display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;justify-content:flex-end;margin:8px -2px 0;padding:6px 2px 0;border-top:2px solid rgba(255,183,120,.45);font-size:12px;font-weight:800;color:#3a3650;line-height:1.2}
+.gguide:empty,#app.gmouse .gguide{display:none}
+.gguide>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.gk{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#3a3650;color:#fff;font-style:normal;font-size:11px;font-weight:800;line-height:1;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.gk.pa{background:#2ea84a}.gk.pb{background:#e0344b}.gk.px{background:#2f74d0}.gk.py{background:#d9a400}
+.gk.sh{border-radius:6px;font-size:10px;padding:0 6px}
+.gk.kb{border-radius:6px;background:#fff;color:#1d1b2e;box-shadow:inset 0 -2px 0 #d8cfbd,0 0 0 1.5px #cfc4b0;padding:0 6px}
+/* ロボを選ぶ（はじめの画面） */
+.prof{display:flex;align-items:stretch;gap:6px}
+.prof .pmain{flex:1;display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 10px 6px 30px;border-radius:14px;cursor:pointer;text-align:left}
+.prof .pmain b{display:block;font-size:18px;line-height:1.2}.prof .pmain small{display:block;color:var(--sub);font-size:12px}
+.prof.cur .pmain{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+.prof .curt{margin-left:auto;padding:0 8px;border-radius:999px;background:var(--c);color:#fff;font-size:11px;font-weight:800;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.prof .gbtn{flex:none;font-size:12px;padding:0 10px}
+.pmi.pnew{align-items:center;padding-left:14px;background:rgba(255,255,255,.5)}.pmi.pnew b{font-size:17px}
+.howp{font-size:14px;line-height:1.6}
+.howp h3{margin:2px 0 6px;font-size:17px}
+.howp .howto{font-size:14px}
+.howp .keys{font-size:13px}
+.hownav{flex:none;display:flex;gap:8px;margin-top:8px}.hownav .gbtn{flex:1}
+.howdots{display:flex;justify-content:center;gap:6px;margin:6px 0 0}.howdots i{width:8px;height:8px;border-radius:50%;background:#e6d6bf}.howdots i.on{background:#ff8a3d}
+/* ロボを作る */
+.gm .namerow .gbtn{flex:none}
+.gm .colors{gap:10px;padding:4px 2px}
+.gm .colors .cb{width:48px;height:48px}
+/* 参加メンバー */
+.gm .slots{margin:8px 0;gap:6px}
+.gm .slots li{background:rgba(255,255,255,.66);border:2px solid rgba(255,183,120,.55);min-height:52px;padding:6px 8px}
+.gm .slots li.empty{background:rgba(241,235,223,.5);border:2px solid rgba(214,200,178,.5);color:var(--sub);font-size:13px}
+.gm .x{background:rgba(29,27,46,.08);border:2px solid transparent}
+.gm .kitb{background:rgba(29,27,46,.08);border:2px solid transparent}
+.jctl{display:flex;flex-wrap:wrap;gap:2px 8px;margin-top:3px;font-size:11px;font-weight:800;color:#544e63}.jctl span{display:inline-flex;align-items:center;gap:3px}.jctl .gk{height:17px;min-width:17px;font-size:10px}
+.gm .jmis{background:rgba(255,244,214,.85);font-size:13px;line-height:1.5}
+.gm #goBtn{width:100%;min-height:52px;font-size:inherit}
+.pmi.go.wait{background:#5a566c}
+/* 回復・闇市 */
+.gm .nodebig{width:72px;height:72px;margin:2px auto 6px;font-size:32px}.gm .nodebig .ico{width:42px;height:42px}
+.gm #ndMsg{margin:4px 0 6px}
+.gm .acts{position:static;flex:none;margin:8px 0 0;padding:8px 0 0;background:none;border-top:2px solid rgba(255,183,120,.45);border-radius:0}
+.gm .acts .pmi{flex:1 1 100%;order:9}
+.gm .prow{background:rgba(241,235,223,.85)}.gm .prow.good.rare{background:linear-gradient(90deg,#f3e6ff,#fff4d6)}
+.gm .tabs .btn{min-height:36px}
+.gm .info{background:rgba(255,255,255,.72);border-color:#f3dcc0}
+/* 一時停止・セーブコード（画面の真ん中のカード） */
+.pscols{display:flex;gap:16px;align-items:center;justify-content:center}
+.pscols #bmap{flex:none;width:min(300px,44vh);margin:0}
+.pscol{flex:1 1 220px;max-width:300px}
+.gcard.showkeys #bmap{display:none}
+.gcard:not(.showkeys) #keysHelp2{display:none}
+.gcard #keysHelp2{margin-top:10px;text-align:left}
+.gcard .keys{font-size:13px}
+.gcard textarea{width:100%;height:70px;resize:vertical;border:2px solid #f3dcc0;border-radius:12px;padding:8px;font:12px/1.4 ui-monospace,monospace;background:rgba(255,255,255,.85)}
+.gcard textarea:focus{outline:none;border-color:#ff8a3d}
+.gcard .msg{margin:2px 0 0}
+@media(max-height:620px){.gtitle h1.logo{font-size:28px}.gm .mcard{padding-top:8px;padding-bottom:8px}.gm .mcard .d.tip{display:none}.pscols #bmap{width:min(260px,40vh)}.gcard{padding:10px 14px 8px}.gcard textarea{height:52px}.gm .slots li{min-height:46px}}
+@media(max-width:720px){
+ .gm.side,.gm.side.wide{top:auto;left:0;right:0;bottom:0;width:auto;max-height:62%;border-radius:20px 20px 0 0;padding:10px 12px 8px}
+ .gtitle h1.logo{font-size:26px}
+ .pscols{flex-direction:column;gap:8px}.pscols #bmap{width:min(220px,30vh)}.pscol{max-width:none;width:100%}
+ .gguide{gap:2px 8px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -484,31 +588,35 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <div id="hint" role="status" aria-live="polite"><b>ヒント</b><span></span></div>
   <div id="warn" class="hidden"></div>
 
-  <section id="scrProfiles" class="side" aria-label="ロボを選ぶ">
-    <h1>ガラクタ迷宮</h1>
-    <p class="lead">ダンジョンの迷路を探検して、宝箱や敵からパーツを集めて装備し、工房のマスで強化・合成してロボを組み上げよう。1〜4人で協力プレイ。</p>
-    <div id="profList" class="plist"></div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="saveBtn1" data-k="save1">セーブコード</button></div>
-    <h2>あそびかた</h2>
-    <ol class="howto">
-      <li>ダンジョンを選んで、仲間と迷路を探検しよう。</li>
-      <li>敵や宝箱から手に入れたパーツを装備して、ロボを強くする。強化と合成は工房のマスで。</li>
-      <li>分かれ道は多数決。最後のボスを倒せばクリア！</li>
-      <li>持ち物はダンジョンごとにリセット。図鑑はずっと残る。</li>
-    </ol>
-    <p class="note" style="margin-top:6px">くわしいことは、遊んでいるときに初めての場面で教えるよ。</p>
-    <h2>操作</h2>
-    <div class="keys" id="keysHelp"></div>
-    <p class="note" id="storeNote"></p>
+  <section id="scrProfiles" class="side gm" aria-label="ロボを選ぶ">
+    <div class="gtitle"><h1 class="logo">ガラクタ迷宮</h1></div>
+    <p class="gsub" id="profSub">ロボで迷路を探検して、パーツを集めて組み上げよう。1〜4人で協力プレイ。</p>
+    <div class="gsw"><div class="gsc">
+      <div id="profMenu">
+        <div id="profList" class="pmenu"></div>
+        <div class="pmenu" style="margin-top:8px"><button class="pmi sm" id="howBtn" data-k="howto"><b>あそびかた</b><small>ぼうけんの流れと操作</small></button><button class="pmi sm" id="saveBtn1" data-k="save1"><b>セーブコード</b><small>データを文字にして持ち運ぶ</small></button></div>
+      </div>
+      <div id="howPanel" class="hidden">
+        <div class="crumb"><button class="menub" id="howBack" data-k="howback">◀ もどる</button><b>あそびかた</b><span class="sub" id="howPg" style="margin-left:auto;font-weight:800;color:var(--sub)"></span></div>
+        <div id="howBody" class="howp"></div>
+      </div>
+      <p class="note" id="storeNote"></p>
+    </div><i class="gsi up">▲</i><i class="gsi dn">▼</i></div>
+    <div id="howNav" class="hownav hidden"><button class="gbtn" id="howPrev" data-k="howprev">◀ まえ</button><button class="gbtn go" id="howNext" data-k="hownext">つぎ ▶</button></div>
+    <div class="howdots hidden" id="howDots"></div>
+    <div class="gguide" data-g="profiles"></div>
   </section>
 
-  <section id="scrCreate" class="side hidden" aria-label="新しいロボ">
-    <h1 class="s">新しいロボ</h1>
-    <h2>パイロットの名前 <small style="font-weight:500;color:#6a6478">（8文字まで）</small></h2>
-    <div class="namerow"><input id="nameIn" type="text" autocomplete="off" spellcheck="false" aria-label="パイロットの名前"><button class="btn" id="nameRnd" data-k="nrnd">ランダム</button></div>
-    <h2>プレイヤーの色 <small style="font-weight:500;color:#6a6478">（足元のリングと名前の色。ロボの色はパーツで変わります）</small></h2>
-    <div id="colorRow" class="row colors"></div>
-    <div class="row" style="margin-top:22px"><button class="btn" id="createBack" data-k="cback">もどる</button><button class="btn primary" id="createOk" data-k="cok">このロボで始める <small>Enter</small></button></div>
+  <section id="scrCreate" class="side gm hidden" aria-label="新しいロボ">
+    <div class="gtitle"><button class="menub back" id="createBack" data-k="cback">◀ もどる</button><h1>新しいロボ</h1></div>
+    <div class="gsw"><div class="gsc">
+      <h2>パイロットの名前 <small>（8文字まで）</small></h2>
+      <div class="namerow"><input id="nameIn" type="text" autocomplete="off" spellcheck="false" aria-label="パイロットの名前"><button class="gbtn" id="nameRnd" data-k="nrnd">ランダム</button></div>
+      <h2>プレイヤーの色 <small>（足元のリングと名前の色）</small></h2>
+      <div id="colorRow" class="row colors"></div>
+    </div><i class="gsi up">▲</i><i class="gsi dn">▼</i></div>
+    <div class="pmenu"><button class="pmi go" id="createOk" data-k="cok"><b>このロボで始める</b><small>ロボの色はパーツで変わります</small></button></div>
+    <div class="gguide" data-g="create"></div>
   </section>
 
   <section id="scrGarage" class="side wide hasacts hidden" aria-label="ガレージ">
@@ -554,58 +662,75 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
       <p class="rinfo rsusp"><button class="btn" id="suspBtn" data-k="susp">中断してセーブ <small>Esc</small></button><span id="suspNote"></span></p></div>
   </section>
 
-  <section id="scrNode" class="side hasacts hidden" aria-label="休けい">
-    <div class="titlebar"><h1 class="s" id="ndTitle"></h1><span class="sub" id="ndFloor" style="font-weight:800;color:#13a57a;margin-right:auto"></span><button class="menub" id="ndMenu" data-k="ndmenu" title="メニュー（Start / Esc）">メニュー</button></div>
-    <div class="nodebig" id="ndIc"></div>
-    <p class="lead" id="ndMsg" style="text-align:center;font-weight:800"></p>
-    <p class="note" id="ndDesc"></p>
-    <div id="ndShop"></div>
-    <div class="nextu" id="ndNext"></div>
+  <section id="scrNode" class="side gm hidden" aria-label="休けい">
+    <div class="gtitle"><h1 id="ndTitle"></h1><span class="sub" id="ndFloor"></span><button class="menub" id="ndMenu" data-k="ndmenu" title="メニュー（Start / Esc）">メニュー</button></div>
+    <div class="gsw"><div class="gsc">
+      <div class="nodebig" id="ndIc"></div>
+      <p class="lead" id="ndMsg" style="text-align:center;font-weight:800"></p>
+      <p class="note" id="ndDesc"></p>
+      <div id="ndShop"></div>
+      <div class="nextu" id="ndNext"></div>
+    </div><i class="gsi up">▲</i><i class="gsi dn">▼</i></div>
     <div id="nodeActs" class="acts hidden">
       <div id="ndList" class="rlist"></div>
-      <button class="btn primary big" id="nodeReady" data-k="nready">つぎへ <small>Enter</small></button>
+      <button class="pmi go" id="nodeReady" data-k="nready"><b>つぎへ</b></button>
     </div>
+    <div class="gguide" data-g="node"></div>
   </section>
 
-  <section id="scrMissions" class="side wide hidden" aria-label="ダンジョン">
-    <div class="titlebar"><h1 class="s">ダンジョン</h1><button class="btn" id="misBack" data-k="misback">ガレージへ</button></div>
-    <p class="note" id="tierNote" style="margin:6px 0 10px"></p>
-    <div id="misList" class="mlist"></div>
+  <section id="scrMissions" class="side wide gm hidden" aria-label="ダンジョン">
+    <div class="gtitle"><button class="menub back" id="misBack" data-k="misback">◀ ガレージへ</button><h1>ダンジョン</h1></div>
+    <p class="gsub" id="tierNote"></p>
+    <div class="gsw"><div class="gsc"><div id="misList" class="mlist"></div></div><i class="gsi up">▲</i><i class="gsi dn">▼</i></div>
+    <div class="gguide" data-g="missions"></div>
   </section>
 
-  <section id="scrJoin" class="side hidden" aria-label="参加メンバー">
-    <div class="titlebar"><h1 class="s">参加メンバー</h1><button class="btn" id="joinBack" data-k="jback">もどる</button></div>
-    <div id="joinMis" class="jmis" style="margin-top:10px"></div>
-    <ul id="joinSlots" class="slots"></ul>
-    <button class="btn primary" id="goBtn" data-k="go">出発！</button>
-    <h2>参加のしかた</h2>
-    <div class="keys">
-      <span>キーボード左</span><span><kbd>Space</kbd> で参加、<kbd>A</kbd><kbd>D</kbd> でロボ変更、<kbd>W</kbd><kbd>S</kbd> でキット変更</span>
-      <span>キーボード右</span><span><kbd>.</kbd> か <kbd>/</kbd> で参加、<kbd>←</kbd><kbd>→</kbd> でロボ変更、<kbd>↑</kbd><kbd>↓</kbd> でキット変更</span>
-      <span>パッド</span><span>A・B・X・Y で参加、左右でロボ変更、上下でキット変更、Back で抜ける</span>
-    </div>
-    <p class="note">ゲスト（ロボなし）でもすぐに参加できますが、図鑑には記録されません。ダウンしても仲間が生き残っていれば5秒で復帰。全員がダウンすると予備電池を1つ使って全員復帰（1人は2個、2人以上は1個）。電池がなくなると失敗です。</p>
+  <section id="scrJoin" class="side gm hidden" aria-label="参加メンバー">
+    <div class="gtitle"><button class="menub back" id="joinBack" data-k="jback">◀ もどる</button><h1>参加メンバー</h1></div>
+    <div class="gsw"><div class="gsc">
+      <div id="joinMis" class="jmis"></div>
+      <ul id="joinSlots" class="slots"></ul>
+      <p class="note" id="joinNote">ゲスト（ロボなし）は図鑑に記録されません。ダウンしても仲間が生きていれば5秒で復帰、全員ダウンで予備電池を使います。</p>
+    </div><i class="gsi up">▲</i><i class="gsi dn">▼</i></div>
+    <div class="pmenu"><button class="pmi go" id="goBtn" data-k="go"><b>出発！</b></button></div>
+    <div class="gguide" data-g="join"></div>
   </section>
 
   <section id="scrSave" class="screen hidden" aria-label="セーブコード">
-    <div class="dlg"><h2>セーブコード</h2>
-      <p style="margin:0;font-size:14px;color:#544e63">全プロフィールのデータ（図鑑・記録）を文字にして持ち運べます。</p>
-      <h3>書き出し</h3>
-      <textarea id="codeOut" readonly aria-label="書き出したセーブコード"></textarea>
-      <div class="row" style="margin-top:6px"><button class="btn" id="copyBtn" data-k="copy">コピーする</button></div>
-      <p class="msg" id="copyMsg"></p>
-      <h3>読み込み</h3>
-      <textarea id="codeIn" aria-label="読み込むセーブコード" placeholder="ここにセーブコードを貼り付け"></textarea>
-      <div class="row" style="margin-top:6px"><button class="btn" id="loadBtn" data-k="load">読み込む（いまのデータを上書き）</button></div>
-      <p class="msg" id="loadMsg"></p>
-      <div class="row"><button class="btn primary" id="saveClose" data-k="sclose">閉じる</button></div>
+    <div class="gm gcard">
+      <div class="gtitle"><button class="menub back" id="saveClose" data-k="sclose">◀ 閉じる</button><h1>セーブコード</h1></div>
+      <div class="gsw"><div class="gsc">
+        <p class="gsub">全プロフィールのデータ（図鑑・記録）を文字にして持ち運べます。</p>
+        <h3>書き出し</h3>
+        <textarea id="codeOut" readonly aria-label="書き出したセーブコード"></textarea>
+        <div class="pmenu" style="margin:6px 0 0"><button class="pmi sm" id="copyBtn" data-k="copy"><b>コピーする</b></button></div>
+        <p class="msg" id="copyMsg"></p>
+        <h3>読み込み</h3>
+        <textarea id="codeIn" aria-label="読み込むセーブコード" placeholder="ここにセーブコードを貼り付け"></textarea>
+        <div class="pmenu" style="margin:6px 0 0"><button class="pmi sm" id="loadBtn" data-k="load"><b>読み込む</b><small>いまのデータを上書きします</small></button></div>
+        <p class="msg" id="loadMsg"></p>
+      </div><i class="gsi up">▲</i><i class="gsi dn">▼</i></div>
+      <div class="gguide" data-g="save"></div>
     </div>
   </section>
   <section id="scrPause" class="screen hidden" aria-label="一時停止">
-    <div class="dlg"><h2 id="psTitle">一時停止</h2><p id="psNote" style="margin:0;font-size:14px;color:#544e63">あきらめると、ここまでで図鑑に載ったものだけが残ります。</p>
-      <canvas id="bmap" width="420" height="420" aria-label="大きい地図"></canvas>
-      <div class="keys" id="keysHelp2" style="text-align:left;margin-top:12px"></div>
-      <div class="row"><button class="btn primary" id="resumeBtn" data-k="resume">続ける</button><button class="btn" id="quitBtn" data-k="quit">あきらめる</button></div>
+    <div class="gm gcard" id="psCard">
+      <div class="gtitle"><h1 id="psTitle">一時停止</h1></div>
+      <div class="gsw"><div class="gsc">
+        <div class="pscols">
+          <canvas id="bmap" width="420" height="420" aria-label="大きい地図"></canvas>
+          <div class="pscol">
+            <div class="pmenu">
+              <button class="pmi go" id="resumeBtn" data-k="resume"><b>続ける</b></button>
+              <button class="pmi" id="keysBtn" data-k="pkeys"><b>操作</b><small>ボタンの使いかた</small></button>
+              <button class="pmi" id="quitBtn" data-k="quit"><b>あきらめる</b><small>ダンジョンをやめる</small></button>
+            </div>
+            <p class="note" id="psNote">あきらめると、ここまでで図鑑に載ったものだけが残ります。</p>
+          </div>
+        </div>
+        <div class="keys" id="keysHelp2"></div>
+      </div><i class="gsi up">▲</i><i class="gsi dn">▼</i></div>
+      <div class="gguide" data-g="pause"></div>
     </div>
   </section>
   <section id="scrResult" class="screen hidden" aria-label="結果">
@@ -1387,18 +1512,21 @@ const keys=new Set(),pressed=new Set();
 const typing=e=>{const t=e.target;return t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT');};
 addEventListener('keydown',e=>{
   audio();
+  ui.gdev='kb';if(KB_B.has(e.code))ui.gkb='kbB';else if(KB_A.has(e.code))ui.gkb='kbA'; // v2.6 E1：ボタンの案内はキーの名前に（左右どちらのキーボードかも覚える）
   if(typing(e)&&e.code!=='Escape')return;
   if(GAME_KEYS.has(e.code))e.preventDefault();
   if(!e.repeat)pressed.add(e.code);keys.add(e.code);
 });
 addEventListener('keyup',e=>{keys.delete(e.code);if(GAME_KEYS.has(e.code)&&!typing(e))e.preventDefault();});
 addEventListener('blur',()=>keys.clear());
-addEventListener('pointerdown',()=>{audio();app.classList.remove('nav');});
+addEventListener('pointerdown',()=>{audio();app.classList.remove('nav');ui.gdev='mouse';});
+const KB_A=new Set(['KeyW','KeyA','KeyS','KeyD','Space','KeyE','ShiftLeft','KeyQ']),KB_B=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Period','Comma','Slash','KeyM']);
 let padCur=[],padPrev=[];
 function pollPads(){
   padPrev=padCur;padCur=[];
   let list=[];try{list=navigator.getGamepads?navigator.getGamepads():[];}catch(e){}
   for(let i=0;i<4;i++){const g=list&&list[i];padCur[i]=g&&g.connected?{axes:g.axes.slice(),btn:g.buttons.map(b=>b.pressed||b.value>.5)}:null;}
+  for(let i=0;i<4;i++){const c=padCur[i];if(!c)continue;const d=padDirEdge(i);if(d.x||d.z||c.btn.some((b,k)=>b&&!(padPrev[i]&&padPrev[i].btn[k]))){ui.gdev='pad';break;}} // v2.6 E1：パッドをさわったら、案内をパッドのボタンの絵に
 }
 function padEdge(i,bs){const c=padCur[i],p=padPrev[i];if(!c)return false;return bs.some(b=>c.btn[b]&&!(p&&p.btn[b]));}
 function padDir(g){
@@ -2745,7 +2873,7 @@ function floater(x,y,z,text,color){
    画面（メニュー）
    ===================================================================== */
 let scr='profiles',overlay=null;
-const ui={kitHov:null,bsel:new Set(),bulkArm:false,upArm:null,paintIt:null,paintC:0,hover:-1,createName:'',createColor:0,editIdx:0,delArm:-1,shopMode:'root',slot:'body',sel:null,sellArm:-1,fuse:[null,null],dun:'mine',joins:[],loadArm:false,mr:0,gaTab:'book',giveTo:null,giveArm:false};
+const ui={kitHov:null,bsel:new Set(),bulkArm:false,upArm:null,paintIt:null,paintC:0,hover:-1,createName:'',createColor:0,editIdx:0,delArm:-1,shopMode:'root',slot:'body',sel:null,sellArm:-1,fuse:[null,null],dun:'mine',joins:[],loadArm:false,mr:0,gaTab:'book',giveTo:null,giveArm:false,howPg:-1,quitArm:false,pkeys:false,gdev:'kb',gkb:'kbA',gmode:''};
 let lastDev='kbA',bigTimer=0,toastTimer=0;
 function toast(t,hold){if(EVON)netEv('t',t);const el=$('toast');el.textContent=t;el.classList.toggle('wrap',String(t).length>52);el.classList.add('on');toastTimer=hold||2;}
 function showBig(text,color,hold,sm){ // sm=小さめの字（2行まで。v2.5 E ミッションの開始）
@@ -2761,7 +2889,7 @@ function show(s){
   const playing=s==='play'||s==='result';
   $('hudTop').classList.toggle('hidden',!playing);$('hud').classList.toggle('hidden',!playing);$('mmap').classList.toggle('hidden',!playing);
   if(!playing){$('bossBar').classList.add('hidden');$('misBand').classList.add('hidden');app.classList.remove('mband','mboss');}
-  ui.delArm=-1;ui.sellArm=-1;ui.giveArm=false;
+  ui.delArm=-1;ui.sellArm=-1;ui.giveArm=false;ui.howPg=-1;
   if(overlay==='pause'&&!M)setOverlay(null); // 整備のメニューを開いたまま時間になったとき
   if(!RUN&&tipQ.length+tipT>0){tipQ.length=0;tipT=0;$('hint').classList.remove('on');} // ダンジョンの外では、残ったヒントを片づける
   if(s==='profiles')renderProfiles();
@@ -2774,12 +2902,19 @@ function show(s){
   app.classList.toggle('inroute',s==='route');
   if(s==='node')renderNode();
   apply3D();updateOffset();netDecor();
-  const side=document.querySelector('.side:not(.hidden)');if(side)side.scrollTop=0;
+  const side=document.querySelector('.side:not(.hidden)');if(side){side.scrollTop=0;for(const g of side.querySelectorAll('.gsc'))g.scrollTop=0;}
+  renderGuides();
+  if(GM_SCR.has(s)){const a=document.activeElement;if(a&&a.blur&&a!==document.body&&!a.offsetParent)a.blur();setTimeout(()=>{if(scr===s&&!overlay)gFocusDefault(false);},0);} // v2.6 E1：開いたら、いちばんよく使う項目にカーソル
 }
+const GM_SCR=new Set(['profiles','create','missions','join','node']);
 function setOverlay(o){
   overlay=o;
   for(const [k,id] of[['save','scrSave'],['pause','scrPause'],['result','scrResult']])$(id).classList.toggle('hidden',o!==k);
-  if(o){const b=$({save:'saveClose',pause:'resumeBtn',result:'resShop'}[o]);if(app.classList.contains('nav'))b.focus();}
+  ui.quitArm=false;ui.pkeys=false;$('psCard').classList.remove('showkeys');pauseBtns();
+  if(o&&o!=='result'){const a=document.activeElement;ui.ovK=a&&a.dataset&&a.offsetParent?a.dataset.k||'':'';}
+  if(o==='result'){const b=$('resShop');if(app.classList.contains('nav'))b.focus();}
+  else if(o){for(const g of $(o==='save'?'scrSave':'scrPause').querySelectorAll('.gsc'))g.scrollTop=0;renderGuides();gFocusDefault(false);}
+  else{renderGuides();const k=ui.ovK;ui.ovK='';if(GM_SCR.has(scr))setTimeout(()=>{if(!overlay)gFocusDefault(false,k?`[data-k="${CSS_ESC(k)}"]`:null);},0);} // 閉じたら、開いたボタンにもどる
 }
 function updateOffset(){
   const w=app.clientWidth,h=app.clientHeight;
@@ -2803,15 +2938,119 @@ const bookCount=p=>p?Object.keys(p.book).length:0;
 function renderProfiles(){
   keepFocus(()=>{
     $('profList').innerHTML=save.profiles.map((p,i)=>{
-      if(!p)return `<button class="pcard empty" data-k="n${i}" data-act="new" data-i="${i}">＋ 新しいロボを作る</button>`;
+      if(!p)return `<button class="pmi pnew" data-k="n${i}" data-act="new" data-i="${i}"><b>＋ 新しいロボを作る</b></button>`;
       const mine=p.dun.mine;
-      return `<div class="pcard ${i===save.cur?'cur':''}" style="--c:${CSS[p.color]}" data-i="${i}">
+      return `<div class="prof ${i===save.cur?'cur':''}" style="--c:${CSS[p.color]}" data-i="${i}">
         <button class="pmain" data-k="p${i}" data-act="pick" data-i="${i}"><span class="chip" style="background:${CSS[p.color]}"></span>
-        <span><b>${esc(p.name)}</b><small>図鑑 ${bookCount(p)}/${BOOK_N()}・坑道クリア ${mine?mine.n:0}回</small></span></button>
-        <button class="mini ${ui.delArm===i?'danger':''}" data-k="d${i}" data-act="del" data-i="${i}">${ui.delArm===i?'本当に消す？':'消す'}</button></div>`;
+        <span><b>${esc(p.name)}</b><small>図鑑 ${bookCount(p)}/${BOOK_N()}・坑道クリア ${mine?mine.n:0}回</small></span>${i===save.cur?'<span class="curt">前回</span>':''}</button>
+        <button class="gbtn ${ui.delArm===i?'arm2':''}" data-k="d${i}" data-act="del" data-i="${i}">${ui.delArm===i?'本当に<br>消す？':'消す'}</button></div>`;
     }).join('');
   });
+  renderHow();
   if(!storageOk)$('storeNote').textContent='自動セーブが使えないため、セーブコードで保存してください。';
+  renderGuides();
+}
+/* ---------- v2.6 E1：あそびかた（はじめの画面のメニューの1つ。短いページを ◀▶ でめくる） ---------- */
+const HOW_PAGES=[
+  ['ぼうけんの流れ',()=>`<ol class="howto"><li>ダンジョンを選んで、仲間と迷路を探検しよう。</li><li>敵や宝箱から手に入れたパーツを装備して、ロボを強くする。強化と合成は工房のマスで。</li><li>分かれ道は多数決。最後のボスを倒せばクリア！</li><li>持ち物はダンジョンごとにリセット。図鑑はずっと残る。</li></ol><p class="note">くわしいことは、遊んでいるときに初めての場面で教えるよ。</p>`],
+  ['操作',()=>`<div class="keys">${KEYS_HELP}</div>`],
+  ['みんなで遊ぶ',()=>`<ol class="howto"><li>参加の画面で、パッドやキーボードのボタンを押すと参加（4人まで）。</li><li>ダウンしても、仲間が生き残っていれば5秒で復帰。</li><li>全員がダウンすると、予備電池を1つ使って全員復帰。電池がなくなると失敗。</li><li>ゲスト（ロボなし）でも参加できるけど、図鑑には記録されないよ。</li></ol>`]
+];
+function renderHow(){
+  const on=ui.howPg>=0;
+  $('profMenu').classList.toggle('hidden',on);$('howPanel').classList.toggle('hidden',!on);$('howNav').classList.toggle('hidden',!on);$('howDots').classList.toggle('hidden',!on);
+  if(!on)return;
+  const n=HOW_PAGES.length,pg=clamp(ui.howPg,0,n-1),P=HOW_PAGES[pg];ui.howPg=pg;
+  const h=`<h3>${P[0]}</h3>${P[1]()}`;if($('howBody').dataset.pg!==String(pg)){$('howBody').innerHTML=h;$('howBody').dataset.pg=pg;const s=$('howBody').closest('.gsc');if(s)s.scrollTop=0;}
+  $('howPg').textContent=`${pg+1} / ${n}`;
+  $('howPrev').disabled=pg<=0;$('howNext').innerHTML=pg>=n-1?'おわり':'つぎ ▶';
+  $('howDots').innerHTML=HOW_PAGES.map((_,i)=>`<i class="${i===pg?'on':''}"></i>`).join('');
+}
+function openHow(on){
+  ui.howPg=on?0:-1;$('howBody').dataset.pg='';SFX.click();renderProfiles();
+  gFocusDefault(true,on?'#howNext':'#howBtn');
+}
+function howPage(d){
+  if(ui.howPg<0)return;const n=HOW_PAGES.length,k=ui.howPg+d;
+  if(k>=n){openHow(false);return;} // 最後のページの「おわり」でメニューにもどる
+  if(k<0)return;ui.howPg=k;SFX.click();renderHow();renderGuides();
+  const a=document.activeElement;if(a&&a.disabled||!a||!a.offsetParent)gFocusDefault(false,'#howNext');
+}
+/* ---------- v2.6 E1：共通のゲームメニュー（カーソル・自分でスクロール・ボタンの案内） ---------- */
+/* 案内の入力：パッド／キーボード／マウス（タッチもふくむ。案内は出さない） */
+const gMode=()=>ui.gdev==='mouse'?'mouse':ui.gdev==='pad'?'pad':'kb';
+const GKP={A:'pa',B:'pb',X:'px',Y:'py'};
+function gKeys(k,m){
+  if(m==='pad'){
+    if(k==='LR')return '<i class="gk sh">LB</i><i class="gk sh">RB</i>';
+    if(k==='ABXY')return '<i class="gk pa">A</i><i class="gk pb">B</i><i class="gk px">X</i><i class="gk py">Y</i>';
+    return GKP[k]?`<i class="gk ${GKP[k]}">${k}</i>`:`<i class="gk sh">${k}</i>`;
+  }
+  return k.split(' ').map(s=>`<i class="gk kb">${s}</i>`).join('');
+}
+/* L=[[パッドのボタン, キーボードのキー（null＝出さない）, ことば], ...] */
+function guideHtml(L,m){return L.map(([p,k,t])=>{const g=m==='pad'?p:k;return g?`<span>${gKeys(g,m)}${t}</span>`:'';}).join('');}
+const nodeShopTabs=()=>!!(RUN&&RUN.nd&&RUN.nd.t==='shop'&&!NET.on&&RUN.runners.length>1);
+const GUIDE={
+  profiles:()=>ui.howPg>=0?[['✚◀▶','← →','ページ'],['A','Enter','決定'],['B','Esc','もどる']]:[['✚','↑ ↓','えらぶ'],['A','Enter','決定']],
+  create:()=>[['✚','↑ ↓ ← →','えらぶ'],['A','Enter','決定'],['B','Esc','もどる'],['START',null,'始める']],
+  missions:()=>[['✚','↑ ↓','えらぶ'],['A','Enter','出発の準備'],['B','Esc','ガレージへ']],
+  join:m=>{
+    if(NET.on)return NET.host?[['A','Enter','出発'],['B','Esc','もどる']]:[];
+    if(m==='pad')return [['ABXY',null,'参加'],['✚◀▶',null,'ロボ'],['✚▲▼',null,'キット'],['A',null,'決定'],['START',null,'出発'],['B',null,'もどる'],['BACK',null,'ぬける']];
+    return ui.gkb==='kbB'?[[null,'. /','参加'],[null,'← →','ロボ'],[null,'↑ ↓','キット'],[null,'Enter','出発'],[null,'Esc','もどる']]:
+      [[null,'Space','参加'],[null,'A D','ロボ'],[null,'W S','キット'],[null,'Enter','出発'],[null,'Esc','もどる']];
+  },
+  node:()=>[['✚','↑ ↓','えらぶ'],['A','Enter',RUN&&RUN.nd&&RUN.nd.t==='shop'?'買う・決定':'決定'],...(nodeShopTabs()?[['LR','Q E','人を切りかえ']]:[]),['START','Esc','メニュー']],
+  pause:()=>[['✚','↑ ↓','えらぶ'],['A','Enter','決定'],['B','Esc','続ける']],
+  save:()=>[['✚','↑ ↓','えらぶ'],['A','Enter','決定'],['B','Esc','閉じる']]
+};
+function renderGuides(){
+  const m=gMode();ui.gmode=m;app.classList.toggle('gmouse',m==='mouse');
+  for(const el of document.querySelectorAll('.gguide')){
+    if(!el.offsetParent&&el.innerHTML)continue;
+    const f=GUIDE[el.dataset.g],h=f&&m!=='mouse'?guideHtml(f(m),m):'';
+    if(el.innerHTML!==h)el.innerHTML=h;
+  }
+}
+/* 入力が変わったとき・場面が変わったときに、案内を描き直す（毎フレーム：軽いチェックだけ） */
+function guideTick(){
+  const m=gMode(),k=m+ui.gkb+scr+(overlay||'')+ui.howPg+(nodeShopTabs()?1:0)+(NET.on?1:0);
+  if(k!==ui.gkey){ui.gkey=k;renderGuides();}
+  /* ▲▼：まだ上や下に続きがあるときだけ */
+  for(const w of document.querySelectorAll('.gsw')){
+    const s=w.firstElementChild;if(!s||!w.offsetParent)continue;
+    const up=s.scrollTop>2,dn=s.scrollTop+s.clientHeight<s.scrollHeight-2;
+    if(w.classList.contains('cu')!==up)w.classList.toggle('cu',up);if(w.classList.contains('cd')!==dn)w.classList.toggle('cd',dn);
+  }
+}
+/* カーソルの項目が見えるように、自分のスクロールの中だけを動かす（端の ▲▼ に隠れないように少しあける） */
+function gScrollTo(el){
+  const s=el&&el.closest&&el.closest('.gsc');if(!s)return false;
+  const a=s.getBoundingClientRect(),b=el.getBoundingClientRect(),m=Math.min(24,a.height/6);
+  if(b.top<a.top+m)s.scrollTop-=a.top+m-b.top;else if(b.bottom>a.bottom-m)s.scrollTop+=Math.min(b.bottom-(a.bottom-m),b.top-(a.top+m));
+  return true;
+}
+function gFocus(n){if(!n||!n.offsetParent||n.disabled)return false;n.focus({preventScroll:true});if(!gScrollTo(n))n.scrollIntoView({block:'nearest'});return true;}
+/* 画面を開いたときのカーソル：いちばんよく使う項目 */
+function gDefault(){
+  const q=s=>{const n=document.querySelector(s);return n&&n.offsetParent&&!n.disabled?n:null;};
+  if(overlay==='pause')return q('#resumeBtn');
+  if(overlay==='save')return q('#copyBtn');
+  if(overlay)return null;
+  if(scr==='profiles')return ui.howPg>=0?q('#howNext'):q(`#profList [data-k="p${save.cur}"]`)||q('#profList .pmain')||q('#profList [data-act=new]');
+  if(scr==='create')return q('#createOk');
+  if(scr==='missions')return q('#misList [data-act=sres]')||q('#misList .mcard.recm')||q('#misList .mcard:not([disabled])');
+  if(scr==='join')return q('#goBtn');
+  if(scr==='node')return q('#nodeReady');
+  return null;
+}
+/* force＝マウスで開いたときもカーソルを置く（キー・パッドで操作したとき）。sel＝置く項目 */
+function gFocusDefault(force,sel){
+  if(!force&&!app.classList.contains('nav')&&gMode()==='mouse')return;
+  if(gMode()!=='mouse')app.classList.add('nav');
+  const n=sel?document.querySelector(sel):null;
+  if(!(n&&gFocus(n)))gFocus(gDefault());
 }
 /* 名前：制御文字を消して、NAME_MAX 文字まで（絵文字なども1文字に数える） */
 const cutName=t=>Array.from(String(t==null?'':t).replace(/[\u0000-\u001f\u007f]/g,'')).slice(0,NAME_MAX).join('');
@@ -3033,8 +3272,8 @@ const SHOP_TTL={parts:'装備',up:'強化',fuse:'合成',paint:'塗装',sell:'�
 const LAB_MODES=new Set(['up','fuse','paint']);
 const MODE_MI={parts:'#miEquip',up:'#miUp',fuse:'#miFuse',paint:'#miPaint',sell:'#miSell',give:'#miGive'};
 /* 決定のボタンの名前（パッドなら Ⓐ、キーなら Enter、マウスならクリック） */
-const okKey=()=>!app.classList.contains('nav')?'クリック':/^pad/.test(lastDev)?'Ⓐ':'Enter';
-const xKey=()=>/^pad/.test(lastDev)?'Ⓧ':'X';
+const okKey=()=>!app.classList.contains('nav')?'クリック':ui.gdev==='pad'?'Ⓐ':'Enter';
+const xKey=()=>ui.gdev==='pad'?'Ⓧ':'X';
 const aHint=t=>`<p class="ahint"><b>${okKey()}</b> ${t}</p>`;
 /* 一覧で「選んでいる」パーツ（合成で素材を選んでいるときは素材） */
 const shopPickId=()=>ui.shopMode==='fuse'&&ui.fuse[0]?ui.fuse[1]:ui.sel;
@@ -3079,7 +3318,7 @@ function renderShopInner(p){
   ui.cardH='';$('partActs').innerHTML='';
   /* 上の見出し（もどる） */
   const ttl=(lab?'工房':'整備')+' › '+(SHOP_TTL[md]||'')+(md==='fuse'&&ui.fuse[0]?' › 素材':md==='paint'&&ui.paintIt!=null?' › 色':'');
-  $('modeTabs').innerHTML=root?'':`<div class="crumb"><button class="menub" data-k="mroot" data-act="mroot">◀ もどる <small>${/^pad/.test(lastDev)?'Ⓑ':'Esc'}</small></button><b>${ttl}</b></div>`;
+  $('modeTabs').innerHTML=root?'':`<div class="crumb"><button class="menub" data-k="mroot" data-act="mroot">◀ もどる <small>${ui.gdev==='pad'?'Ⓑ':'Esc'}</small></button><b>${ttl}</b></div>`;
   if(root)$('shopBody').innerHTML='';
   else if(md==='parts')renderPartsTab(p,sel);
   else if(md==='up')renderUpTab(p,sel);
@@ -3197,7 +3436,7 @@ function doUp(p,sel){
   return true;
 }
 /* v2.5 C：枠の切りかえ（L / R。キーボードは Q / E か , / .）。lab=タブの中身 extra=右に置くボタン */
-const lrKeys=()=>/^pad/.test(lastDev)?['LB','RB']:['Q','E'];
+const lrKeys=()=>ui.gdev==='pad'?['LB','RB']:['Q','E'];
 function slotBar(p,act,lab,cur,extra){
   const k=lrKeys();
   return `<div class="slotbar"><button class="lr" data-k="${act}L" data-act="slotlr" data-d="-1" aria-label="前の枠">◀<small>${k[0]}</small></button><div class="tabs">${SLOTS.map(s=>`<button class="btn ${cur===s.k?'sel':''}" data-k="${act==='slot'?'s':'fsl'}${s.k}" data-act="${act}" data-s="${s.k}">${lab(s)}</button>`).join('')}</div><button class="lr" data-k="${act}R" data-act="slotlr" data-d="1" aria-label="次の枠">▶<small>${k[1]}</small></button>${extra||''}</div>`;
@@ -3671,8 +3910,8 @@ function renderNode(){
   $('ndFloor').textContent=`${RUN.dun.name} ${RUN.fi+1}F`;
   const ic=$('ndIc'),ih=icon(NODE_IC[nd.t]||'heal',{mono:true});ic.style.background=N.css;ic.style.color=N.ink;if(ic.innerHTML!==ih)ic.innerHTML=ih;ic.classList.toggle('hidden',shop);
   $('ndMsg').textContent=nd.msg||N.desc;
-  $('ndDesc').textContent=nd.t==='heal'?'ひと休み。準備ができたら「つぎへ」。全員がそろうか、時間になると次の道を選びます。':
-    shop?'自分のコインで買い物ができます。品ぞろえは人によってちがいます。目玉商品はとても高いレアパーツ。ねらってコインをためておこう！':N.desc;
+  $('ndDesc').textContent=nd.t==='heal'?'ひと休み。全員が「つぎへ」を押すか、時間になると次の道へ。':
+    shop?'自分のコインで買い物。品ぞろえは人によってちがいます。目玉商品はとても高いレアパーツ！':N.desc;
   if(shop){const o=curRunner(),h=o?shopHtml(o):'';if(ui.shopH!==h){ui.shopH=h;keepFocus(()=>{$('ndShop').innerHTML=h;});}}
   else if($('ndShop').innerHTML){$('ndShop').innerHTML='';ui.shopH='';}
   $('ndNext').innerHTML=`${nextHtml()}・予備電池 ×${RUN.batt}`;
@@ -3680,7 +3919,7 @@ function renderNode(){
   const Lr=maintList(),me=NET.on?RUN.runners[0]:null,rd=NET.on?!!(me&&me.ready):RUN.runners.every(r=>r.ready);
   const h=(Lr.length>1?Lr.map(m=>`<span class="rl ${m.ready?'ok':''}"><span class="cdot" style="background:${CSS[m.color]}"></span>${esc(m.name)} ${m.ready?'OK':'…'}</span>`).join(''):'')+(nd.T<999?`<span class="rl t">のこり ${Math.max(0,Math.ceil(nd.T))}秒</span>`:'');
   if($('ndList').innerHTML!==h)$('ndList').innerHTML=h;
-  const b=$('nodeReady'),t=rd?'取り消す':'つぎへ <small>Enter</small>';if(b.innerHTML!==t)b.innerHTML=t;b.classList.toggle('primary',!rd);
+  const b=$('nodeReady'),t=rd?'<b>準備OK！</b><small>もう一度で取り消す</small>':'<b>つぎへ</b>';if(b.innerHTML!==t)b.innerHTML=t;b.classList.toggle('on',rd);
 }
 function nodeReady(){
   if(!RUN||RUN.phase!=='node')return;
@@ -3817,20 +4056,19 @@ function renderDungeons(){
   const p=curProf();if(!p){show('profiles');return;}
   keepFocus(()=>{
     const anyH=DUNS.some(d=>p.hard[d.k]);
-    $('tierNote').innerHTML='ダンジョンを選んで出発！ パーツ・素材・コインはその場で集め、ダンジョンが終わるとリセットされます。図鑑はずっと残ります。'+
-      (anyH?'<br>クリアしたダンジョンは<b>むずかしい</b>でも挑戦できます（敵が固く・多く・強くなり、レアドロップが2倍）。':'<br>ダンジョンを1回クリアすると、次のダンジョンとそのダンジョンの「むずかしい」が解放されます。');
+    $('tierNote').innerHTML=`${starsHtml(3)} の★はむずかしさの目安。持ち物はダンジョンが終わるとリセット、図鑑はずっと残ります。`+
+      (anyH?'':'<br>クリアすると、次のダンジョンと「むずかしい」が解放されます。');
     const sp=loadSusp();
     /* むずかしさの★と「つぎのおすすめ」：まだクリアしていない中で、いちばん★が少ないもの。
        むずかしいは、ふつうのダンジョンをぜんぶクリアするまでは「腕だめし」（おすすめにはしない。遊ぶのは今までどおり） */
     const clr=(box,k)=>!!(box&&box[k]&&box[k].n),normAll=DUNS.filter(d=>d.ready).every(d=>clr(p.dun,d.k));
     const cand=[];for(const d of DUNS){if(!dunOpen(p,d)||!d.ready)continue;if(!clr(p.dun,d.k))cand.push([d.k,0,d.star[0]]);if(normAll&&p.hard[d.k]&&!clr(p.dunh,d.k))cand.push([d.k,1,d.star[1]]);}
     cand.sort((a,b)=>a[2]-b[2]||a[1]-b[1]);const rec=cand[0]||null,isRec=(k,h)=>!!rec&&rec[0]===k&&rec[1]===h;
-    $('tierNote').innerHTML+=`<br>${starsHtml(3)} の★は、むずかしさの目安（5段階）。<span class="recb">つぎのおすすめ</span> は、まだクリアしていない中でいちばんやさしいダンジョン。`;
     let h='';
     if(sp&&!NET.g){const D=dunFor(sp.dun,suspNf(sp)),nx=(sp.node<0?0:(genRoute(D,sp.seed).nodes[sp.node]||{L:0}).L+1)+1,who=(sp.joins||[]).map(j=>esc(j.name)).join('・');
       h+=`<div class="susp"><b>中断したダンジョンがあります</b><br>${D.name}${sp.hard?'（むずかしい）':''}・つぎは ${nx}F・タイム ${fmtT(sp.t)}・予備電池 ×${sp.batt}<br><span class="d">メンバー：${who}</span>
         <span class="d">${NET.on?'オンラインで再開すると、同じ部屋の仲間は中断したときの持ち物を自分の端末から引きつぎます（新しく入った人は出発キットから）。':sp.online?'オンラインで中断したデータです。ここで再開すると、この端末のロボだけでつづきます（仲間の持ち物は仲間の端末にあります）。':'同じメンバーで、中断したところからつづきます。'}</span>
-        <span class="sbtn"><button class="btn primary" data-k="sres" data-act="sres">つづきから</button><button class="btn ${ui.suspDel?'danger':''}" data-k="sdel" data-act="sdel">${ui.suspDel?'本当にすてる？':'すてる'}</button></span></div>`;}
+        <span class="sbtn"><button class="gbtn go" data-k="sres" data-act="sres">つづきから</button><button class="gbtn ${ui.suspDel?'arm2':''}" data-k="sdel" data-act="sdel">${ui.suspDel?'本当にすてる？':'すてる'}</button></span></div>`;}
     h+=DUNS.map(d=>{
       const open=dunOpen(p,d),play=open&&d.ready,r=p.dun[d.k],rh=p.dunh&&p.dunh[d.k];
       const right=!open?`ロック<br>解放：${d.needText}`:!d.ready?'解放ずみ<br>もうすぐ遊べるよ':recTxt(r);
@@ -3898,12 +4136,17 @@ function cycleKit(k,d){
   const L=kitList(p);if(L.length<2)return;
   const i=L.findIndex(K=>K.k===kitOf(p).k);p.kit=L[(i+d+L.length)%L.length].k;persist();SFX.click();renderJoin();
 }
+/* v2.6 E1：参加している人ごとの操作の案内（その人の入力のボタン・キー） */
+function joinCtl(dev){
+  const m=/^pad/.test(dev)?'pad':'kb',L=m==='pad'?[['✚◀▶','ロボ'],['✚▲▼','キット'],['BACK','ぬける']]:dev==='kbB'?[['← →','ロボ'],['↑ ↓','キット']]:[['A D','ロボ'],['W S','キット']];
+  return `<span class="jctl">${L.map(([g,t])=>`<span>${gKeys(g,m)}${t}</span>`).join('')}</span>`;
+}
 /* 色がかぶったときのお知らせ（参加画面） */
 const colNote=(w,c)=>w>=0&&w!==c?`<span class="cnote">色がかぶったので、今回は${CNAME[c]}</span>`:'';
 function renderJoin(){
   const d=DUNS.find(x=>x.k===ui.dun);if(!d)return;
-  $('joinMis').innerHTML=`<b>${d.name}（${d.floors}階）${ui.hard?'<span style="color:#e0344b">：むずかしい</span>':''}</b><br>${d.desc}<br>出発パーツ：それぞれの出発キット（図鑑が増えると選べる）`;
-  const goTxt=!ready&&wantStart?'3Dの準備ができたら出発します…':'出発！ <small>Enter / Start</small>';
+  $('joinMis').innerHTML=`<b>${d.name}（${d.floors}階）${ui.hard?'<span style="color:#e0344b">：むずかしい</span>':''}</b><br>${d.desc}`;
+  const goTxt=!ready&&wantStart?'<b>出発の準備中…</b><small>3Dの準備ができたら出発します</small>':'<b>出発！</b>';
   if(NET.on){
     keepFocus(()=>{
       const NJ=netJoins(),W=NJ.map(joinWant),C=pickColors(W);
@@ -3911,7 +4154,7 @@ function renderJoin(){
         const nm=j.me?(curProf()?curProf().name:'ゲスト'):(j.rp&&!j.rp.g?j.rp.name:'ゲスト');
         return `<li><span class="chip" style="background:${CSS[C[k]]}"></span><span class="pn"><b>${esc(nm)}</b><small>${esc(j.nick||'')}${j.me?'・'+kitOf(curProf()).name:''}</small>${colNote(W[k],C[k])}</span></li>`;
       }).join('');
-      const g=$('goBtn');g.classList.toggle('wait',!ready&&wantStart);g.innerHTML=goTxt;
+      const g=$('goBtn');g.classList.toggle('wait',!ready&&wantStart);if(g.innerHTML!==goTxt)g.innerHTML=goTxt;
     });
     return;
   }
@@ -3919,24 +4162,26 @@ function renderJoin(){
     const W=ui.joins.map(joinWant),C=pickColors(W);
     $('joinSlots').innerHTML=[0,1,2,3].map(k=>{
       const j=ui.joins[k];
-      if(!j)return `<li class="empty"><span class="chip" style="background:#ddd3c0"></span>空き：ボタンを押して参加</li>`;
+      if(!j)return `<li class="empty"><span class="chip" style="background:#ddd3c0"></span>空き：パッドかキーボードのボタンを押して参加</li>`;
       const p=j.pi>=0?save.profiles[j.pi]:null;
       return `<li><span class="chip" style="background:${CSS[C[k]]}"></span>
         <button class="x" data-k="jl${k}" data-act="jprev" data-i="${k}" aria-label="前のロボ">◀</button>
         <span class="pn"><b>${p?esc(p.name):'ゲスト'}</b><small>${devName(j.dev)}・${p?'図鑑 '+bookCount(p):'図鑑に記録されません'}</small>
-          ${colNote(W[k],C[k])}<button class="kitb" data-k="jk${k}" data-act="jkit" data-i="${k}" ${p&&kitList(p).length>1?'':'disabled'}>キット：${kitOf(p).name}</button></span>
+          ${colNote(W[k],C[k])}<button class="kitb" data-k="jk${k}" data-act="jkit" data-i="${k}" ${p&&kitList(p).length>1?'':'disabled'}>キット：${kitOf(p).name}</button>${joinCtl(j.dev)}</span>
         <button class="x" data-k="jr${k}" data-act="jnext" data-i="${k}" aria-label="次のロボ">▶</button>
         <button class="x" data-k="jx${k}" data-act="jdel" data-i="${k}" aria-label="外す">×</button></li>`;
     }).join('');
-    const g=$('goBtn');g.classList.toggle('wait',!ready&&wantStart);g.innerHTML=goTxt;
+    const g=$('goBtn');g.classList.toggle('wait',!ready&&wantStart);if(g.innerHTML!==goTxt)g.innerHTML=goTxt;
   });
 }
 
 /* ---------- セーブコード ---------- */
 function openSave(){
-  $('codeOut').value=encodeSave();$('copyMsg').textContent='';$('loadMsg').textContent='';$('codeIn').value='';ui.loadArm=false;$('loadBtn').textContent='読み込む（いまのデータを上書き）';$('loadBtn').classList.remove('danger');
+  $('codeOut').value=encodeSave();$('copyMsg').textContent='';$('loadMsg').textContent='';$('codeIn').value='';ui.loadArm=false;loadBtnTxt();
   setOverlay('save');
 }
+/* 読み込むボタン：赤く光る2回押し（v2.6 E1） */
+function loadBtnTxt(){const b=$('loadBtn');b.innerHTML=ui.loadArm?'<b>本当に上書きする？</b><small>もう一度押すと、いまのデータを上書きします</small>':'<b>読み込む</b><small>いまのデータを上書きします</small>';b.classList.toggle('arm2',!!ui.loadArm);}
 function doCopy(){
   const t=$('codeOut').value,m=$('copyMsg');
   const fallback=()=>{m.textContent='自動でコピーできませんでした。上の文字が選択されているので、手動でコピーしてください。';m.classList.add('bad');$('codeOut').focus();$('codeOut').select();};
@@ -3949,8 +4194,8 @@ function doLoad(){
   const m=$('loadMsg');
   let s;
   try{s=decodeSave($('codeIn').value);}catch(e){m.textContent='セーブコードを読み取れませんでした。全部コピーできているか確かめてください。';m.classList.add('bad');return;}
-  if(!ui.loadArm){ui.loadArm=true;$('loadBtn').textContent='本当に上書きする？（もう一度押す）';$('loadBtn').classList.add('danger');m.textContent=`${s.profiles.filter(Boolean).length}人分のデータが見つかりました。`;m.classList.remove('bad');return;}
-  save=s;persist();ui.loadArm=false;$('loadBtn').textContent='読み込む（いまのデータを上書き）';$('loadBtn').classList.remove('danger');
+  if(!ui.loadArm){ui.loadArm=true;loadBtnTxt();m.textContent=`${s.profiles.filter(Boolean).length}人分のデータが見つかりました。`;m.classList.remove('bad');return;}
+  save=s;persist();ui.loadArm=false;loadBtnTxt();
   const mn=migNote();m.textContent='読み込みました！'+(mn?'（'+mn+'）':'');m.classList.remove('bad');$('codeOut').value=encodeSave();
   ui.joins=[];if(!RUN)show(curProf()?'garage':'profiles');
 }
@@ -3976,7 +4221,12 @@ function onClick(e){
     case 'loadBtn':doLoad();return;
     case 'saveClose':setOverlay(null);if(scr==='profiles')renderProfiles();if(scr==='garage')renderGarage();return;
     case 'resumeBtn':pause(false);return;
-    case 'quitBtn':if(NET.g)return;setOverlay(null);giveUpRun();return;
+    case 'quitBtn':quitPress();return;
+    case 'keysBtn':ui.pkeys=!ui.pkeys;$('psCard').classList.toggle('showkeys',ui.pkeys);pauseBtns();SFX.click();if(ui.pkeys)gScrollTo($('keysHelp2'));return;
+    case 'howBtn':openHow(true);return;
+    case 'howBack':openHow(false);return;
+    case 'howPrev':howPage(-1);return;
+    case 'howNext':howPage(1);return;
     case 'resShop':if(NET.g)return;leaveResult(false);return;
     case 'resAgain':if(NET.g)return;leaveResult(true);return;
     case 'readyBtn':toggleReady();return;
@@ -4042,12 +4292,16 @@ function navMove(dx,dy){
   const els=roots.flatMap(r=>[...r.querySelectorAll('button:not([disabled])')]).filter(el=>el.offsetParent);
   if(!els.length)return;
   const cur=document.activeElement;
-  if(!els.includes(cur)){if(scr==='shop'&&!overlay){shopFocusIn();if(els.includes(document.activeElement))return;}els[0].focus();return;} // 整備：最初はメニューの先頭（装備）か、選んでいるパーツ
+  if(!els.includes(cur)){if(scr==='shop'&&!overlay){shopFocusIn();if(els.includes(document.activeElement))return;}gFocusDefault(true);if(!els.includes(document.activeElement))els[0].focus();return;} // 整備：最初はメニューの先頭（装備）か、選んでいるパーツ。v2.6 E1：ほかの画面は、いちばんよく使う項目
   const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const gmCur=!!cur.closest('.gm');
   let best=null,bs=1e9;
   for(const el of els){if(el===cur)continue;const q=el.getBoundingClientRect(),vx=q.left+q.width/2-cx,vy=q.top+q.height/2-cy;
-    const proj=vx*dx+vy*dy;if(proj<=4)continue;const perp=Math.abs(vx*dy-vy*dx);const s=proj+perp*2.5;if(s<bs){bs=s;best=el;}}
-  if(best){best.focus();best.scrollIntoView({block:'nearest'});}
+    const proj=vx*dx+vy*dy;if(proj<=4)continue;const perp=Math.abs(vx*dy-vy*dx);let s=proj+perp*2.5;
+    if(dx&&gmCur&&!(q.bottom>r.top+2&&q.top<r.bottom-2))s+=600; // v2.6 E1：ゲームメニューの左右は、同じ段の項目を先に（例：ロボ → 消す）
+    if(s<bs){bs=s;best=el;}}
+  if(best)gFocus(best);
+  else if(dy){const s=cur.closest('.gsc');if(s)s.scrollTop+=dy*80;} // v2.6 E1：その先に項目がない長い説明は、そのままスクロール
 }
 function focusedBtn(){const a=document.activeElement;return a&&a.tagName==='BUTTON'&&a.offsetParent&&!a.disabled?a:null;}
 function primary(){
@@ -4065,7 +4319,8 @@ function back(esc){
   if(overlay==='save'){setOverlay(null);return;}
   if(overlay==='pause'){pause(false);return;}
   if(overlay==='result'){$('resShop').click();return;}
-  if(scr==='create')show('profiles');
+  if(scr==='profiles'&&ui.howPg>=0)openHow(false);
+  else if(scr==='create')show('profiles');
   else if(scr==='garage'&&ui.gaTab==='lab'&&ui.resArm){ui.resArm=null;renderGarage();}
   else if(scr==='garage'&&ui.gaTab==='lab'){ui.gaTab='book';renderGarage();}
   else if(scr==='garage')show('profiles');
@@ -4102,6 +4357,14 @@ function menuFrame(){
     if(padEdge(i,[0])){ok=true;lastDev='pad'+i;}
     if(padEdge(i,[1])){bk=true;lastDev='pad'+i;}
   }
+  if(scr==='profiles'&&!overlay&&ui.howPg>=0){ // v2.6 E1：あそびかたは ◀▶（LB / RB・Q / E でも）でページをめくる
+    let d=dx;if(pressed.has('KeyQ'))d=-1;if(pressed.has('KeyE'))d=1;for(let i=0;i<4;i++){if(padEdge(i,[4]))d=-1;if(padEdge(i,[5]))d=1;}
+    dx=0;if(d){app.classList.add('nav');howPage(d);}
+  }
+  if(scr==='node'&&!overlay&&nodeShopTabs()){ // v2.6 E1：闇市の人の切りかえは L / R
+    let d=0;if(pressed.has('KeyQ')||pressed.has('Comma'))d=-1;if(pressed.has('KeyE')||pressed.has('Period'))d=1;for(let i=0;i<4;i++){if(padEdge(i,[4]))d=-1;if(padEdge(i,[5]))d=1;}
+    if(d){app.classList.add('nav');ui.mr=(ui.mr+d+RUN.runners.length)%RUN.runners.length;SFX.click();popBot();renderNode();}
+  }
   if(dx||dy)navMove(dx,dy);
   if(bk&&scr==='shop'&&!overlay)app.classList.add('nav'); // v2.5 C：もどったときもカーソルを出す
   const f=focusedBtn();
@@ -4111,12 +4374,19 @@ function menuFrame(){
   else if(bk)back(escK&&!ok);
 }
 function joinFrame(start,escK){
-  if(NET.on){if(start&&NET.host)startRun();else if(escK)show('missions');return;}
+  if(NET.on){ // v2.6 E1：オンラインでも A＝カーソルの項目（出発！）、B＝もどる
+    let pa=false,pb=false;for(let i=0;i<4;i++){if(padEdge(i,[0]))pa=true;if(padEdge(i,[1]))pb=true;}
+    if(pa&&NET.host){app.classList.add('nav');const f=focusedBtn();if(f){f.click();return;}gFocusDefault(true);return;}
+    if(start&&NET.host)startRun();else if(escK||pb)show('missions');return;}
   const act=[];
   if(pressed.has('Space')||pressed.has('ShiftLeft')||pressed.has('KeyE')){joinDev('kbA');act.push('kbA');}
   if(pressed.has('Period')||pressed.has('Slash')||pressed.has('Comma')){joinDev('kbB');act.push('kbB');}
+  let jok=false,jbk=false;
   for(let i=0;i<4;i++){
-    if(padEdge(i,[0,1,2,3])){joinDev('pad'+i);act.push('pad'+i);}
+    const inJ=ui.joins.some(j=>j.dev==='pad'+i); // もう参加しているパッド
+    if(inJ&&padEdge(i,[0])){jok=true;act.push('pad'+i);} // v2.6 E1：参加しているパッドの A＝カーソルの項目（ふつうは「出発！」）、B＝もどる
+    else if(inJ&&padEdge(i,[1])){jbk=true;act.push('pad'+i);}
+    else if(padEdge(i,[0,1,2,3])){joinDev('pad'+i);act.push('pad'+i);}
     if(padEdge(i,[8])){const k=ui.joins.findIndex(j=>j.dev==='pad'+i);if(k>=0)leaveJoin(k);}
     const pd=padDirEdge(i);if(pd.x||pd.z)act.push('pad'+i);
   }
@@ -4137,7 +4407,8 @@ function joinFrame(start,escK){
     if(v)cycleKit(k,v);
   });
   if(pressed.has('Enter')||pressed.has('NumpadEnter')){const f=focusedBtn();if(f&&f.id!=='goBtn'){f.click();return;}}
-  if(start)startRun();else if(escK)show('missions');
+  if(jok){app.classList.add('nav');const f=focusedBtn();if(f){f.click();return;}gFocusDefault(true);return;}
+  if(start)startRun();else if(escK||jbk)show('missions');
 }
 
 /* ---------- パーツ・ペットのサムネイル（v2.2） ----------
@@ -8189,6 +8460,19 @@ function resumeRun(){
   toast(lost?'つづきから再開！（持ち物が見つからなかった人は出発キットから）':'つづきから再開！ 中断したときの持ち物でスタート',3.4);
   toRoute();
 }
+/* v2.6 E1：一時停止のメニュー。あきらめるは、赤く光る2回押し（1回目で「本当に？」、もう一度であきらめる。ほかの項目にカーソルを動かすと取り消し） */
+function pauseBtns(){
+  const q=$('quitBtn'),t=ui.quitArm?'<b>本当にあきらめる？</b><small>もう一度押すと、ダンジョンをやめます</small>':'<b>あきらめる</b><small>ダンジョンをやめる</small>';
+  if(q.innerHTML!==t)q.innerHTML=t;q.classList.toggle('arm2',!!ui.quitArm);
+  const k=$('keysBtn'),kt=ui.pkeys?(M&&M.lay&&M.lay.rooms.length>1?'<b>地図にもどす</b><small>大きい地図を見る</small>':'<b>操作をとじる</b><small>ボタンの使いかた</small>'):'<b>操作</b><small>ボタンの使いかた</small>';
+  if(k.innerHTML!==kt)k.innerHTML=kt;
+}
+function quitPress(){
+  if(NET.g)return;
+  if(!ui.quitArm){ui.quitArm=true;SFX.click();pauseBtns();return;}
+  ui.quitArm=false;setOverlay(null);giveUpRun();
+}
+$('scrPause').addEventListener('focusin',e=>{if(ui.quitArm&&e.target!==$('quitBtn')){ui.quitArm=false;pauseBtns();}});
 function pause(on){
   if(!M){ // v2.5 C：整備・休けいマスのメニュー（時間は止まらない。あきらめるのはホストだけ）
     if(!on){if(overlay==='pause')setOverlay(null);return;}
@@ -9035,6 +9319,7 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
   pollPads();
   menuFrame();
+  if(scr!=='play'||overlay)guideTick();
   if(lastDev!==ui.ld){ui.ld=lastDev;if(!ui.joins.length&&!(ui.seatDevs&&ui.seatDevs.length))saveSeats();} // メニューだけ触ったときも、使った入力を覚える
   if(ready){
     if(NET.g)netGuestFrame(dt);
@@ -9052,9 +9337,9 @@ function frame(now){
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('on');}
   pressed.clear();
 }
-$('keysHelp').innerHTML=KEYS_HELP;$('keysHelp2').innerHTML=KEYS_HELP;
+$('keysHelp2').innerHTML=KEYS_HELP;
 loadSave();
-ui.seatDevs=loadSeats();if(ui.seatDevs.length)lastDev=ui.seatDevs[0];ui.ld=lastDev;
+ui.seatDevs=loadSeats();if(ui.seatDevs.length)lastDev=ui.seatDevs[0];ui.ld=lastDev;ui.gdev=/^pad/.test(lastDev)?'pad':'kb';if(lastDev==='kbB')ui.gkb='kbB';
 if(!storageOk)softWarn();
 show('profiles');
 addEventListener('resize',updateOffset);
