@@ -1060,7 +1060,10 @@ const BOSSM={boss:['charge','slam','summon'],crab:['charge','jet','bubble','summ
 /* むずかしいモードの倍率 */
 const HARD={hp:1.35,dmg:1.2,n:1.2,boss:1.35,rare:2,coin:1.15};
 /* v2.3 F5：ガラクタ研究で強くなる分、敵を全体に強くする（体力・攻撃とも ×1.07 → 圧力 hp×dmg は約 +14.5%）。ザコ・ボス・ギミックのダメージ（M.dmgMul）すべて */
-const DIFF={hp:1.07,dmg:1.07};
+/* v2.5 I：ダンジョンごとの倍率（後半のダンジョンほど強く）。atk=ザコの攻撃の間隔の倍率（小さいほど速い） elt=エリートの出やすさの上乗せ
+   v2.3 の「全部 1.07」から：坑道はそのまま・プラント 1.10・タワー 1.15（攻撃の間隔 −5%）・天空 1.20（−10%・エリート少し多め） */
+const DIFFS={mine:{hp:1.07,dmg:1.07,atk:1,elt:1},plant:{hp:1.10,dmg:1.10,atk:1,elt:1},tower:{hp:1.15,dmg:1.15,atk:.95,elt:1},sky:{hp:1.20,dmg:1.20,atk:.9,elt:1.12}};
+const diffOf=k=>DIFFS[k]||DIFFS.mine;
 /* レアドロップの確率（敵1体・1人ごと）。落とすパーツは PARTS の src:'rare' foe:敵 */
 const RARE_P={grunt:.02,runner:.025,shooter:.03,heavy:.03,guard:.2,elite:.2,flyer:.03,shield:.03,mite:.008,bomber:.03,sniper:.035,healer:.04,armor:.04};
 const RARE_OF=Object.fromEntries(Object.keys(PARTS).filter(k=>PARTS[k].src==='rare').map(k=>[PARTS[k].foe,k]));
@@ -1086,35 +1089,79 @@ const MISK=Object.keys(MIS);
      v2.2 A3：調整のあと、ボットの通しプレイ（受けたダメージ・使った予備電池・クリア率）でも順番を確かめた。坑道むずは
      プラントと同じくらいで、タワーよりははっきりやさしかったので ★3→★2.5（プラントより少し上）。ほかの順番は計算どおり */
 const DUNS=[
-  {k:'mine',name:'スクラップ坑道',floors:5,ready:true,star:[1,2.5],aud:['はじめての人向け','水没プラントまでクリアした人の腕だめし'],enemy:'群れ＋基本のザコ',bossName:'5F ドカボ（突進・ジャンプ叩きつけ）',
+  {k:'mine',name:'スクラップ坑道',floors:6,ready:true,star:[1,2.5],aud:['はじめての人向け','水没プラントまでクリアした人の腕だめし'],enemy:'群れ＋基本のザコ',bossName:'6F ドカボ（突進・ジャンプ叩きつけ）',
    desc:'くず鉄だらけの坑道。ザコボの群れが住みついている。',
    pool:[['grunt',6],['runner',3],['shooter',.6]],deep:[['shooter',1.3],['mite',.8],['bomber',.7],['healer',.35]],first:'all',clears:['key','switch','guard'],colors:[3,5],
-   boss:{floor:5,k:'boss',moves:['charge','slam','summon'],hp:.95,summon:['grunt','runner','shooter']},mid:[],
+   boss:{floor:6,k:'boss',moves:['charge','slam','summon'],hp:.95,summon:['grunt','runner','shooter']},mid:[],
    route:{node:[['normal',6],['heal',1.3],['lab',1.3],['shop',.9]],v:[['explore',6],['elite',2],['vault',2]],mids:[],maxW:3,preBoss:2.2},
    mis:[['kill',1.2],['time',1.1],['carry',1],['defend',1],['nodmg',.8]],
    theme:{floor:[0xa48f72,0x94805f],cor:0x857058,wall:0x7d6149,wallTop:0x9c7c5e,ground:0x3b2e26,fog:0x4a3a30,hemi:[0xffffff,0x9cc6e6,.72],sun:.75,deco:'mine',sky:'linear-gradient(#2b211c 0%,#4a3a30 55%,#6b5442 100%)'},need:null,tip:'まずはここから。群れには範囲の広い攻撃が強い'},
   /* 中ボスの階：mid=[{floor,k,hp,…}]（route.mids と同じ階）。name=名前の上書き fast=技の速さ */
-  {k:'plant',name:'水没プラント',floors:7,ready:true,star:[2,4],aud:['スクラップ坑道をクリアした人向け','溶鉱炉タワーまでクリアした人向け'],enemy:'飛行＋射撃',bossName:'4F ポンプガニ／7F アクアクラーケン',desc:'水びたしの工場。空を飛ぶハネボと、弾を撃つ敵が多い。',need:'plant',needText:'スクラップ坑道をクリア',
+  {k:'plant',name:'水没プラント',floors:8,ready:true,star:[2,4],aud:['スクラップ坑道をクリアした人向け','溶鉱炉タワーまでクリアした人向け'],enemy:'飛行＋射撃',bossName:'4F ポンプガニ／8F アクアクラーケン',desc:'水びたしの工場。空を飛ぶハネボと、弾を撃つ敵が多い。',need:'plant',needText:'スクラップ坑道をクリア',
    pool:[['flyer',4],['shooter',2],['grunt',2],['runner',1],['sniper',1],['bomber',.6]],deep:[['flyer',1.2],['mite',1],['shield',.5],['healer',.6],['armor',.3]],first:'all',clears:['switch','switch','key','guard'],colors:[2,4],
-   boss:{floor:7,k:'kraken',hp:1.75,summon:['flyer','shooter']},mid:[{floor:4,k:'crab',hp:1.15,summon:['flyer','grunt']}],
+   boss:{floor:8,k:'kraken',hp:1.75,summon:['flyer','shooter']},mid:[{floor:4,k:'crab',hp:1.15,summon:['flyer','grunt']}],
    route:{node:[['normal',6],['heal',1.2],['lab',2],['shop',.9]],v:[['explore',6],['elite',1.6],['vault',2]],mids:[4],maxW:3,preBoss:2.2},
    mis:[['defend',2.4],['carry',1],['kill',1],['time',.8],['nodmg',.8]],
    theme:{floor:[0x6f9fae,0x5f8e9e],cor:0x4f7a88,wall:0x3f6474,wallTop:0x6aa4b4,ground:0x1c3e4e,fog:0x1f4a5c,hemi:[0xd8f4ff,0x5a8ab0,.78],sun:.62,deco:'plant',sky:'linear-gradient(#0f2a38 0%,#1f4a5c 55%,#3d7488 100%)'},tip:'飛ぶ敵には銃が当てやすい。近接ならジャンプ！'},
-  {k:'tower',name:'溶鉱炉タワー',floors:8,ready:true,star:[3,4.5],aud:['水没プラントをクリアした人向け','天空の制御塔をクリアした人向け'],enemy:'重量級＋盾持ち',bossName:'4F ヒートブル／8F ヒートゴーレム',desc:'熱い溶鉱炉の塔。重いガンコボと、盾を持ったタテボが待っている。',need:'tower',needText:'水没プラントをクリア',
+  {k:'tower',name:'溶鉱炉タワー',floors:10,ready:true,star:[3,4.5],aud:['水没プラントをクリアした人向け','天空の制御塔をクリアした人向け'],enemy:'重量級＋盾持ち',bossName:'4F ヒートブル／7F ヒートブル改／10F ヒートゴーレム',desc:'熱い溶鉱炉の塔。重いガンコボと、盾を持ったタテボが待っている。',need:'tower',needText:'水没プラントをクリア',
    pool:[['grunt',2.8],['shield',2.6],['heavy',1.2],['runner',1.2],['shooter',.6],['armor',1.2],['bomber',.8]],deep:[['heavy',1.6],['shield',1],['flyer',.6],['armor',.8],['healer',.7],['sniper',.6]],first:'all',clears:['key','guard','all','key'],colors:[1,3],
-   boss:{floor:8,k:'golem',hp:1.8,summon:['shield','heavy']},mid:[{floor:4,k:'bull',hp:1.05}],
-   route:{node:[['normal',6],['heal',1.3],['lab',1.2],['shop',1]],v:[['explore',5],['elite',3],['vault',1.6]],mids:[4],maxW:3,preBoss:2.2},
+   boss:{floor:10,k:'golem',hp:1.8,summon:['shield','heavy']},mid:[{floor:4,k:'bull',hp:1.05},{floor:7,k:'bull',hp:1.4,fast:1.08,name:'ヒートブル改'}],
+   route:{node:[['normal',6],['heal',1.3],['lab',1.2],['shop',1]],v:[['explore',5],['elite',3],['vault',1.6]],mids:[4,7],maxW:3,preBoss:2.2},
    mis:[['time',2.2],['carry',2.2],['kill',1],['defend',.8],['nodmg',.8]],
    theme:{floor:[0x8a5a4a,0x7a4c3e],cor:0x6a4034,wall:0x4a3530,wallTop:0xd0582a,ground:0x3a1408,fog:0x40180c,hemi:[0xffe2c8,0xc8603a,.7],sun:.7,deco:'tower',sky:'linear-gradient(#2a0c06 0%,#5a1a0a 55%,#a8401a 100%)'},tip:'盾は横か後ろからねらおう。ハンマーや重いボディの突進なら正面からでも！'},
-  {k:'sky',name:'天空の制御塔',floors:10,ready:true,star:[4,5],aud:['ほかの3つをクリアした人向け','ぜんぶクリアした人の、いちばんの腕だめし'],enemy:'すべてのタイプ',bossName:'3F ポンプガニ改／6F ヒートブル改／10F マザーコア',desc:'雲の上の制御塔。すべてのタイプの敵と、形を変える最後のボスが待つ。',need:'sky',needText:'上の3つをすべてクリア',
+  {k:'sky',name:'天空の制御塔',floors:12,ready:true,star:[4,5],aud:['ほかの3つをクリアした人向け','ぜんぶクリアした人の、いちばんの腕だめし'],enemy:'すべてのタイプ',bossName:'3F ポンプガニ改／6F ヒートブル改／9F ヒートゴーレム改／12F マザーコア',desc:'雲の上の制御塔。すべてのタイプの敵と、形を変える最後のボスが待つ。',need:'sky',needText:'上の3つをすべてクリア',
    pool:[['grunt',1.8],['flyer',1.5],['runner',1.3],['shield',1.1],['mite',1.2],['shooter',.8],['heavy',.6],['sniper',.7],['bomber',.7],['armor',.6]],deep:[['heavy',1.2],['shield',.9],['flyer',.8],['mite',.6],['healer',.7],['armor',.5]],first:'guard',clears:['guard','guard','all','key','switch'],colors:[6,5],
-   boss:{floor:10,k:'core',hp:3.3,summon:['flyer','shield','mite']},mid:[{floor:3,k:'crab',hp:1.45,fast:1.05,name:'ポンプガニ改',summon:['flyer','mite']},{floor:6,k:'bull',hp:2.2,fast:1.15,name:'ヒートブル改'}],
-   route:{node:[['normal',6],['heal',1.3],['lab',1.3],['shop',1.1]],v:[['explore',5],['elite',2.4],['vault',2]],mids:[3,6],maxW:3,preBoss:2.4},
+   boss:{floor:12,k:'core',hp:3.3,summon:['flyer','shield','mite']},mid:[{floor:3,k:'crab',hp:1.45,fast:1.05,name:'ポンプガニ改',summon:['flyer','mite']},{floor:6,k:'bull',hp:2.2,fast:1.15,name:'ヒートブル改'},{floor:9,k:'golem',hp:1.9,fast:1.1,name:'ヒートゴーレム改',summon:['shield','mite']}],
+   route:{node:[['normal',6],['heal',1.3],['lab',1.3],['shop',1.1]],v:[['explore',5],['elite',2.4],['vault',2]],mids:[3,6,9],maxW:3,preBoss:2.4},
    mis:[['kill',2.6],['defend',1],['time',1],['carry',.8],['nodmg',1]],
    theme:{floor:[0xe4e8f2,0xcfd6e6],cor:0xb4bed4,wall:0x8a96b4,wallTop:0xf4f6ff,ground:0x9fcaf0,fog:0xbfe2ff,hemi:[0xffffff,0xa8d4ff,.85],sun:.8,deco:'sky',sky:'linear-gradient(#5aa8f0 0%,#9fd0ff 55%,#e6f4ff 100%)'},tip:'いろいろな敵が出る。武器と色をよく考えて組み上げよう'}
 ];
-/* 階層ごとの強さ。hp/dmg=敵の倍率 n=1部屋の敵の数（1人のとき） grid=部屋の並び（横×たて） pt=落ちるパーツの★ */
+/* 階層ごとの強さ。hp/dmg=敵の倍率 n=1部屋の敵の数（1人のとき） grid=部屋の並び（横×たて） pt=落ちるパーツの★
+   v2.5 K：階を増やした（坑道 5→6・プラント 7→8・タワー 8→10・天空 10→12）。1階目と最後の階（ボス）の強さはそのままにして、
+   あいだを広げた（増えた階のぶん、1階ごとの上がり方はゆるやか）。前の表は FLV_OLD（前の階の数のまま中断した古いラン用） */
 const FLV={mine:[
+  {hp:1,   dmg:.95, n:2.4,grid:[3,3],pt:1},
+  {hp:1.15,dmg:1.05,n:2.8,grid:[4,4],pt:2},
+  {hp:1.35,dmg:1.14,n:3.0,grid:[4,4],pt:2},
+  {hp:1.6, dmg:1.24,n:3.3,grid:[4,4],pt:3},
+  {hp:1.85,dmg:1.32,n:3.5,grid:[4,4],pt:3},
+  {hp:2.3, dmg:1.55,n:0,  grid:[1,1],pt:3}
+],plant:[
+  {hp:1.05,dmg:1,   n:2.4,grid:[3,3],pt:1},
+  {hp:1.25,dmg:1.1, n:2.8,grid:[4,3],pt:2},
+  {hp:1.5, dmg:1.2, n:3.1,grid:[4,4],pt:2},
+  {hp:1.7, dmg:1.28,n:0,  grid:[1,1],pt:3},
+  {hp:1.85,dmg:1.34,n:3.3,grid:[4,4],pt:3},
+  {hp:2.05,dmg:1.42,n:3.4,grid:[4,4],pt:3},
+  {hp:2.25,dmg:1.5, n:3.5,grid:[4,4],pt:4},
+  {hp:2.5, dmg:1.62,n:0,  grid:[1,1],pt:4}
+],tower:[
+  {hp:1,   dmg:.8,  n:2.4,grid:[3,3],pt:1},
+  {hp:1.2, dmg:.9,  n:2.8,grid:[4,3],pt:2},
+  {hp:1.55,dmg:1.13,n:3.1,grid:[4,4],pt:2},
+  {hp:1.75,dmg:1.21,n:0,  grid:[1,1],pt:3},
+  {hp:1.9, dmg:1.27,n:3.3,grid:[4,4],pt:3},
+  {hp:2.1, dmg:1.34,n:3.4,grid:[4,4],pt:3},
+  {hp:2.3, dmg:1.4, n:0,  grid:[1,1],pt:3},
+  {hp:2.5, dmg:1.46,n:3.5,grid:[4,4],pt:4},
+  {hp:2.7, dmg:1.53,n:3.6,grid:[4,4],pt:4},
+  {hp:2.9, dmg:1.62,n:0,  grid:[1,1],pt:4}
+],sky:[
+  {hp:1.1, dmg:.9,  n:2.4,grid:[3,3],pt:1},
+  {hp:1.3, dmg:1,   n:2.8,grid:[4,3],pt:2},
+  {hp:1.5, dmg:1.2, n:0,  grid:[1,1],pt:2},
+  {hp:1.7, dmg:1.43,n:3.1,grid:[4,4],pt:3},
+  {hp:1.9, dmg:1.5, n:3.3,grid:[4,4],pt:3},
+  {hp:2.1, dmg:1.58,n:0,  grid:[1,1],pt:3},
+  {hp:2.3, dmg:1.66,n:3.4,grid:[4,4],pt:4},
+  {hp:2.5, dmg:1.75,n:3.5,grid:[4,4],pt:4},
+  {hp:2.7, dmg:1.84,n:0,  grid:[1,1],pt:4},
+  {hp:2.9, dmg:1.92,n:3.6,grid:[4,4],pt:4},
+  {hp:3.1, dmg:1.99,n:3.6,grid:[4,4],pt:4},
+  {hp:3.3, dmg:2.05,n:0,  grid:[1,1],pt:4}
+]};
+/* v2.5 K：前の階の数のまま中断した古いラン用（FLV_OLD と、前のボス・中ボスの階）。dunFor でダンジョンの代わりに使う */
+const FLV_OLD={mine:[
   {hp:1,   dmg:.95, n:2.4,grid:[3,3],pt:1},
   {hp:1.2, dmg:1.08,n:2.9,grid:[4,4],pt:2},
   {hp:1.5, dmg:1.2, n:3.2,grid:[4,4],pt:2},
@@ -1149,6 +1196,13 @@ const FLV={mine:[
   {hp:3,   dmg:1.95,n:3.6,grid:[4,4],pt:4},
   {hp:3.3, dmg:2.05,n:0,  grid:[1,1],pt:4}
 ]};
+const DUN_OLD={mine:{floors:5,boss:{floor:5},mid:[],mids:[]},plant:{floors:7,boss:{floor:7},mid:[4],mids:[4]},tower:{floors:8,boss:{floor:8},mid:[4],mids:[4]},sky:{floors:10,boss:{floor:10},mid:[3,6],mids:[3,6]}};
+/* ダンジョン k を、階の数 nf で遊ぶときの定義。いまの階の数なら DUNS のまま、前の階の数（古い中断データ）なら前の階・ボスの階・強さの表にした写し */
+function dunFor(k,nf){
+  const d=DUNS.find(x=>x.k===k)||DUNS[0],o=DUN_OLD[d.k];
+  if(!nf||nf===d.floors||!o||nf!==o.floors)return d;
+  return Object.assign({},d,{floors:o.floors,old:true,flv:FLV_OLD[d.k],boss:Object.assign({},d.boss,o.boss),mid:d.mid.filter(m=>o.mid.includes(m.floor)),route:Object.assign({},d.route,{mids:o.mids.slice()})});
+}
 /* 階層のクリア条件（下り階段のシャッターが開く条件） */
 const CLEARS={
   key:   {name:'鍵さがし',big:'鍵をさがせ！',desc:'どこかの部屋にある鍵を拾うと、下り階段のシャッターが開く。鍵を持った敵がいることも。'},
@@ -2958,7 +3012,7 @@ function renderBulk(p){
 }
 function renderShop(){
   const p=curRunner();if(!p)return;
-  tip('shop');if(RUN.runners.some(anySp))tip('sp');if(RUN.runners.some(o=>o.parts.some(it=>slotOf(it)==='pet')))tip('pet');
+  tip('shop');if(RUN.lab&&RUN.runners.some(anySp))tip('sp');if(RUN.runners.some(o=>o.parts.some(it=>slotOf(it)==='pet')))tip('pet');
   keepFocus(()=>renderShopInner(p));
   renderMaintActs();
 }
@@ -2979,11 +3033,12 @@ function renderShopInner(p){
   $('shSub').textContent=`戦力 ${st.rating}・装備品 ${p.parts.length}個`;
   $('shWallet').innerHTML=coinTxt(p.coins);
   $('shMats').innerHTML=MATS.map(m=>`<span>${matTxt(m.k,p.mats[m.k]||0)}</span>`).join('');
-  $('shNext').innerHTML=(RUN.lab?`<b style="color:#b07a00">工房：強化・合成ができる！ 合成1回が無料（のこり ${p.labFree?1:0}回）・強化が半額・塗装も</b><br>`:'<b style="color:#8a5a00">強化・合成は工房で（分かれ道の「工」のマス）</b><br>')+
-    (anySp(p)?`<b class="spn">★ 特殊合成できる組み合わせがあります！${RUN.lab?'「装備」→「合成」へ':'（合成は工房で）'}</b><br>`:'')+`${nextHtml()}・予備電池 ×${RUN.batt}`;
+  /* v2.5 段階4：ふつうの整備では、ここでできないこと（強化・合成）の案内は出さない（初めてのときだけヒント labonly） */
+  $('shNext').innerHTML=(RUN.lab?`<b style="color:#b07a00">工房：強化・合成ができる！ 合成1回が無料（のこり ${p.labFree?1:0}回）・強化が半額・塗装も</b><br>`:'')+
+    (RUN.lab&&anySp(p)?`<b class="spn">★ 特殊合成できる組み合わせがあります！「装備」→「合成」へ</b><br>`:'')+`${nextHtml()}・予備電池 ×${RUN.batt}`;
   /* 最初のメニュー */
   $('rootMenu').classList.toggle('hidden',!root);$('shNext').classList.toggle('hidden',!root);
-  {const e=$('miEquip'),h=`<b>装備${RUN.lab&&anySp(p)?' <span class="spm">！</span>':''}</b><small>${RUN.lab?'付けかえ・強化・合成・塗装・分解':'付けかえ・分解（強化・合成は工房で）'}</small>`;if(e.innerHTML!==h)e.innerHTML=h;
+  {const e=$('miEquip'),h=`<b>装備${RUN.lab&&anySp(p)?' <span class="spm">！</span>':''}</b><small>${RUN.lab?'付けかえ・強化・合成・塗装・分解':'付けかえ・分解'}</small>`;if(e.innerHTML!==h)e.innerHTML=h;
    const g=$('miGive'),gh=`<b>わたす</b><small>${tg.length?'仲間にパーツ・コイン・素材をわたす':'いっしょに遊ぶ仲間がいるときに使える'}</small>`;if(g.innerHTML!==gh)g.innerHTML=gh;g.disabled=!tg.length;}
   /* 試着中の比較 */
   let pv=null,sel=findItem(p,ui.sel);
@@ -3054,10 +3109,10 @@ function renderPartsTab(p,sel){
         <button class="btn ${sel.fav?'favon':''}" data-k="fav" data-act="fav" aria-pressed="${!!sel.fav}">${sel.fav?'★ お気に入り':'☆ お気に入り'}<br><span class="cost">${sel.fav?'押すとはずす':'分解から守る'}</span></button>`;
     info+=(RUN.lab?`<p style="margin-top:8px"><b>塗装</b>（工房だけ）：${costTxt(PAINT_COST)} で色をぬりかえる</p>
       ${sc===GOLD?'<p class="note" style="margin:2px 0">ゴールドのパーツは、ぬりかえられません。</p>':`<div class="row paint">${PCOL.slice(0,NCOL).map((c,i)=>`<button class="pb ${i?'':'none'} ${i===sc?'sel':''}" data-k="pt${i}" data-act="paint" data-i="${i}" style="background:${c.css}" ${i===sc||!hasMats(p,PAINT_COST.m)?'disabled':''} aria-label="${c.name}にぬる" title="${c.name}">${i?'':'無'}</button>`).join('')}</div>`}`:'')
-      +(hasSp(p,sel)?`<p class="spn" style="margin-top:6px">★ このパーツは特殊合成できる相手を持っています！${RUN.lab?'下の「合成」へ':'（合成は工房で）'}</p>`:'');
+      +(RUN.lab&&hasSp(p,sel)?`<p class="spn" style="margin-top:6px">★ このパーツは特殊合成できる相手を持っています！下の「合成」へ</p>`:'');
   }
   $('shopBody').innerHTML=`${tabs}${labHint()}
-    <div class="parts">${list.length?list.map(it=>partRow(p,it,'sel',(it.id===ui.sel?'sel ':'')+(hasSp(p,it)?'spg':''))).join(''):ui.slot==='pet'?'<p class="note">ペットはまだいません。宝箱・闇市・レアドロップで手に入ります。</p>':'<p class="note">この部位のパーツはまだありません。宝箱や敵から手に入ります。</p>'}</div>
+    <div class="parts">${list.length?list.map(it=>partRow(p,it,'sel',(it.id===ui.sel?'sel ':'')+(RUN.lab&&hasSp(p,it)?'spg':''))).join(''):ui.slot==='pet'?'<p class="note">ペットはまだいません。宝箱・闇市・レアドロップで手に入ります。</p>':'<p class="note">この部位のパーツはまだありません。宝箱や敵から手に入ります。</p>'}</div>
     <div class="info">${info}</div>`;
   $('partActs').innerHTML=acts;
 }
@@ -3628,7 +3683,7 @@ function renderDungeons(){
     cand.sort((a,b)=>a[2]-b[2]||a[1]-b[1]);const rec=cand[0]||null,isRec=(k,h)=>!!rec&&rec[0]===k&&rec[1]===h;
     $('tierNote').innerHTML+=`<br>${starsHtml(3)} の★は、むずかしさの目安（5段階）。<span class="recb">つぎのおすすめ</span> は、まだクリアしていない中でいちばんやさしいダンジョン。`;
     let h='';
-    if(sp&&!NET.g){const D=DUNS.find(d=>d.k===sp.dun),nx=(sp.node<0?0:(genRoute(D,sp.seed).nodes[sp.node]||{L:0}).L+1)+1,who=(sp.joins||[]).map(j=>esc(j.name)).join('・');
+    if(sp&&!NET.g){const D=dunFor(sp.dun,suspNf(sp)),nx=(sp.node<0?0:(genRoute(D,sp.seed).nodes[sp.node]||{L:0}).L+1)+1,who=(sp.joins||[]).map(j=>esc(j.name)).join('・');
       h+=`<div class="susp"><b>中断したダンジョンがあります</b><br>${D.name}${sp.hard?'（むずかしい）':''}・つぎは ${nx}F・タイム ${fmtT(sp.t)}・予備電池 ×${sp.batt}<br><span class="d">メンバー：${who}</span>
         <span class="d">${NET.on?'オンラインで再開すると、同じ部屋の仲間は中断したときの持ち物を自分の端末から引きつぎます（新しく入った人は出発キットから）。':sp.online?'オンラインで中断したデータです。ここで再開すると、この端末のロボだけでつづきます（仲間の持ち物は仲間の端末にあります）。':'同じメンバーで、中断したところからつづきます。'}</span>
         <span class="sbtn"><button class="btn primary" data-k="sres" data-act="sres">つづきから</button><button class="btn ${ui.suspDel?'danger':''}" data-k="sdel" data-act="sdel">${ui.suspDel?'本当にすてる？':'すてる'}</button></span></div>`;}
@@ -4298,6 +4353,7 @@ function pickWR(list,R){let x=R()*list.reduce((a,b)=>a+b[1],0);for(const [k,w] o
    t=マスの種類（NODES） v=通常マスの中身（VARS。入るまで画面には出さない） x=地図の横位置（0〜1）
    ボスの階と中ボスの階（route.mids）は1マスだけの段＝必ず通る合流点。
    ほかのダンジョンは DUNS に route と FLV（段の数ぶん）を足せば同じしくみで作られる。 */
+const ROUTE_SHOP=4; // v2.5 J：工房・回復が決まりで先に置かれて、闇市の置ける場所がへるので、闇市の重みだけ上げる（1回のランで出る数が前とだいたい同じになるように）
 function genRoute(dun,seed){
   const R=rngOf((seed^0x2c1b3c6d)>>>0),cf=dun.route||{},n=dun.floors;
   const NW=cf.node||[['normal',1]],VW=cf.v||[['explore',1]],maxW=cf.maxW||3;
@@ -4317,25 +4373,49 @@ function genRoute(dun,seed){
     for(const a of A){nodes[a].nx.sort((p,q)=>nodes[p].x-nodes[q].x);for(const b of nodes[a].nx)nodes[b].pv.push(a);}
   }
   const special=id=>nodes[id].t!=='normal'&&nodes[id].t!=='boss';
-  /* マスの種類：1F はいつも通常。特別なマスは続かない。どのマスからも通常マスを1つは選べる */
-  for(let L=0;L<n;L++){
-    const ids=layers[L];
-    if(one.has(L)){for(const id of ids)nodes[id].t='boss';continue;} // 中ボスもボスのマス（final はボスの階だけ）
-    if(L>0)for(const id of ids){
-      if(nodes[id].pv.some(special))continue;
-      const pre=one.has(L+1)?cf.preBoss||1:1;
-      nodes[id].t=pickWR(NW.map(([k,w])=>[k,k==='heal'?w*pre:w]),R);
+  /* マスの種類：1F はいつも通常。特別なマスは続かない。どのマスからも通常マスを1つは選べる
+     v2.5 J：工房と回復が選べないことが続かないようにする（数えるのは「選べる段」＝1F・ボスと中ボスの階をのぞく段）
+       ・工房：2段つづけて、どの段（どの道）にも工房がない、ということはない
+       ・回復：3段つづけて、どの段にも回復がない、ということはない
+     足りなくなる段では、先に工房・回復を置いてから（前のマスが特別でないマスに）、残りをいつもの重みで決める。
+     次の段に置く必要があるときは、次の段に「前が特別でないマス」が1つは残るよう、この段の特別なマスを通常にもどす */
+  /* 決めかたを何回か試して、決まりをぜんぶ守れたものを使う（シードだけで決まるので、ホストとゲストで同じ） */
+  const isCh=L=>L>0&&L<n&&!one.has(L);
+  const assign=()=>{
+    let gl=0,gh=0;
+    for(let L=0;L<n;L++){
+      const ids=layers[L];
+      if(one.has(L)){for(const id of ids)nodes[id].t='boss';continue;} // 中ボスもボスのマス（final はボスの階だけ）
+      if(L===0){for(const id of ids)nodes[id].t='normal';continue;}
+      const pre=one.has(L+1)?cf.preBoss||1:1,forced=new Set();
+      for(const id of ids)nodes[id].t='normal';
+      const place=t=>{
+        const f0=ids.filter(id=>!forced.has(id)),f1=f0.filter(id=>!nodes[id].pv.some(special)),fr=f1.length?f1:f0;if(!fr.length)return; // J の決まりを先に守る（どうしてもなら特別なマスが続いてもよい）
+        const ok=fr.filter(id=>nodes[id].pv.every(a=>nodes[a].nx.length<2||nodes[a].nx.some(b=>b!==id&&!forced.has(b)))); // 前のマスから通常マスも選べるまま
+        const C=ok.length?ok:fr,id=C[Math.floor(R()*C.length)];nodes[id].t=t;forced.add(id);
+      };
+      if(gl>=1)place('lab');
+      if(gh>=2)place('heal');
+      for(const id of ids){
+        if(forced.has(id)||nodes[id].pv.some(special))continue;
+        nodes[id].t=pickWR(NW.map(([k,w])=>[k,k==='heal'?w*pre:k==='shop'?w*ROUTE_SHOP:w]),R);
+      }
+      for(const a of layers[L-1]){const nx=nodes[a].nx;if(nx.length>1&&nx.every(special)){const c=nx.filter(b=>!forced.has(b));if(c.length)nodes[c[Math.floor(R()*c.length)]].t='normal';}}
+      gl=ids.some(id=>nodes[id].t==='lab')?0:gl+1;gh=ids.some(id=>nodes[id].t==='heal')?0:gh+1;
     }
-    if(L>0)for(const a of layers[L-1]){const nx=nodes[a].nx;if(nx.length>1&&nx.every(special))nodes[nx[Math.floor(R()*nx.length)]].t='normal';}
-  }
-  /* 回復か工房が、どこかの道で必ず選べるようにする */
-  if(!nodes.some(o=>o.t==='heal'||o.t==='lab')){
-    const ok=nodes.filter(o=>o.L>0&&o.t==='normal'&&!one.has(o.L)&&!o.pv.some(special)&&o.nx.every(b=>!special(b))&&o.pv.every(a=>nodes[a].nx.length>1&&nodes[a].nx.some(b=>b!==o.id&&nodes[b].t==='normal')));
-    const any=ok.length?ok:nodes.filter(o=>o.L>0&&o.t==='normal'&&!one.has(o.L)&&!o.pv.some(special)&&o.nx.every(b=>!special(b)));
-    if(any.length){const o=any[Math.floor(R()*any.length)];o.t=R()<.5?'heal':'lab';
-      for(const a of o.pv)for(const b of nodes[a].nx)if(b!==o.id&&special(b))nodes[b].t='normal';}
-    else{const sp=nodes.filter(o=>special(o.id));if(sp.length)sp[Math.floor(R()*sp.length)].t=R()<.5?'heal':'lab';} // 闇市を回復か工房にかえる
-  }
+  };
+  /* 決まりを守れていない数（J の決まりは重く数える） */
+  const badness=()=>{
+    let v=0,gl=0,gh=0;
+    for(let L=1;L<n;L++){if(!isCh(L))continue;const ids=layers[L];
+      if(ids.some(id=>nodes[id].t==='lab'))gl=0;else if(++gl>=2){v+=10;gl=0;}
+      if(ids.some(id=>nodes[id].t==='heal'))gh=0;else if(++gh>=3){v+=10;gh=0;}}
+    for(const o of nodes){if(special(o.id)&&o.pv.some(special))v++;if(o.nx.length>1&&o.nx.every(special))v++;}
+    return v;
+  };
+  {let best=null,bv=1e9;
+    for(let k=0;k<100&&bv>0;k++){assign();const v=badness();if(v<bv){bv=v;best=nodes.map(o=>o.t);}}
+    nodes.forEach((o,i)=>o.t=best[i]);}
   /* 通常マスの中身とクリア条件・迷路のシード。1F はいつも探索 */
   for(const o of nodes){
     o.seed=(seed+o.id*7919+1)>>>0;
@@ -4358,10 +4438,13 @@ function bossSpec(dun,idx){
   return m||dun.boss||DUNS[0].boss;
 }
 function makeFloorDef(dk,idx,kind,clear,seed,v,final,hard,big){
-  const dun=DUNS.find(d=>d.k===dk)||DUNS[0],L=FLV[dun.k]||FLV.mine,lv=L[clamp(idx,0,L.length-1)];
+  /* いまのランのダンジョンなら RUN.dun（古い中断データの前の階の数の写しかもしれない）を使う */
+  const dun=typeof dk==='object'&&dk?dk:RUN&&RUN.dun&&RUN.dun.k===dk?RUN.dun:DUNS.find(d=>d.k===dk)||DUNS[0],L=dun.flv||FLV[dun.k]||FLV.mine,lv=L[clamp(idx,0,L.length-1)];
+  /* v2.5 K：tier（敵の速さ・弾・エリートの出やすさの階の深さ）は、ダンジョンの中の進み具合で数える。階が増えても最後の階の強さは前と同じ */
+  const ref=(DUN_OLD[dun.k]||{}).floors||dun.floors,tier=1+idx*(ref-1)/Math.max(1,dun.floors-1);
   const boss=kind==='boss',vv=!boss&&HAS(VARS,v)?v:'explore',bs=boss?bossSpec(dun,idx):null,bk=bs&&HAS(FOES,bs.k)&&FOES[bs.k].boss?bs.k:'boss';
   return {dun:dun.k,idx,no:idx+1,kind:boss?'boss':'maze',clear:HAS(CLEARS,clear)?clear:'all',seed:seed>>>0,grid:big&&!boss?[lv.grid[0]+1,lv.grid[1]+1]:lv.grid,lv,big:!!big,v:vv,foeMul:VARS[vv].foe*(hard?HARD.n:1),final:boss&&final!==false,
-    pool:dun.pool.concat(idx>=2?dun.deep:[]),tier:idx+1,bk,moves:boss?bs.moves||BOSSM[bk]:[],boss:boss?bs.hp*(hard?HARD.boss:1):0,fast:boss?bs.fast||1:1,
+    pool:dun.pool.concat(idx>=2?dun.deep:[]),tier,bk,moves:boss?bs.moves||BOSSM[bk]:[],boss:boss?bs.hp*(hard?HARD.boss:1):0,fast:boss?bs.fast||1:1,
     bname:boss?bs.name||FOES[bk].name:'',summon:boss?bs.summon||['grunt']:[],hard:!!hard,
     mis:dun.mis||[['kill',1]],rareMul:hard?HARD.rare:1}; // rareMul=レアドロップの倍率（むずかしいで上がる）
 }
@@ -4941,7 +5024,7 @@ function startFloor(){
   if(M)cleanupFloor();
   const def=RUN.floors[RUN.fi],n=RUN.n,lv=def.lv;
   M={def,fid:RUN.rid+'-'+RUN.fi,lay:genFloor(def),n,t:0,state:'intro',introT:def.v!=='explore'&&def.kind!=='boss'?3.8:3,lastCount:0,endT:0,paused:false,players:[],foes:[],shots:[],pshots:[],items:[],targets:[],shocks:[],pl:[],platforms:[],queue:[],
-    boss:null,clear:false,open:false,guardDead:false,hpMul:lv.hp*PT('hp',n)*(def.hard?HARD.hp:1)*DIFF.hp,dmgMul:lv.dmg*(def.hard?HARD.dmg:1)*DIFF.dmg,revive:false,coinVal:Math.round(BAL.coinVal*(1+def.idx*.35)*(def.hard?HARD.coin:1)),
+    boss:null,clear:false,open:false,guardDead:false,hpMul:lv.hp*PT('hp',n)*(def.hard?HARD.hp:1)*diffOf(def.dun).hp,dmgMul:lv.dmg*(def.hard?HARD.dmg:1)*diffOf(def.dun).dmg,atkI:diffOf(def.dun).atk,revive:false,coinVal:Math.round(BAL.coinVal*(1+def.idx*.35)*(def.hard?HARD.coin:1)),
     hz:[],cur:null,hzId:0};
   M.platforms=M.lay.plat;
   buildFloor(M.lay,RUN.dun);
@@ -5238,7 +5321,7 @@ function spawnFoe(k,x,z,fromSky,room,opt){
 function spawnBoss(def){
   const room=M.lay.rooms[0],k=def.bk||'boss';
   const e=spawnFoe(k,room.x,room.z-room.hd*(k==='kraken'?.5:.45),true,room);
-  e.boss=true;e.mid=!def.final;e.hp=e.maxHp=FOES[k].hp*def.boss*PT('boss',M.n)*DIFF.hp;e.state='move';e.t=2.5;e.armT=0;e.recT=0;e.cutCd=0;
+  e.boss=true;e.mid=!def.final;e.hp=e.maxHp=FOES[k].hp*def.boss*PT('boss',M.n)*diffOf(def.dun).hp;e.state='move';e.t=2.5;e.armT=0;e.recT=0;e.cutCd=0;
   bossSize(e,!!def.final);
   bossTel(e);
   M.boss=e;room.alive=1;
@@ -5746,7 +5829,7 @@ function moveFoe(e,h){
     else if(e.d.fly){
       /* ハネボ：空から弾を撃つ。ときどき低く降りて体当たり（そのときは近接でも届く） */
       e.faceT=Math.atan2(ux,uz);
-      if(e.state==='wind'){e.t-=h;if(e.t<=0){if(e.sw){e.state='dash';e.t=.5;const s=Math.max(10,e.spd*2.2);e.vel.x=ux*s;e.vel.z=uz*s;e.bot.punch=1;}else{fireShot(e,ux,uz);e.state='move';e.shotT=e.d.every*rand(.8,1.2);}}}
+      if(e.state==='wind'){e.t-=h;if(e.t<=0){if(e.sw){e.state='dash';e.t=.5;const s=Math.max(10,e.spd*2.2);e.vel.x=ux*s;e.vel.z=uz*s;e.bot.punch=1;}else{fireShot(e,ux,uz);e.state='move';e.shotT=e.d.every*(M.atkI||1)*rand(.8,1.2);}}}
       else if(e.state==='dash'){e.t-=h;if(e.t<=0){e.state='move';e.t=1;e.shotT=Math.max(e.shotT,1.2);}}
       else{
         if(d<4){ax=-ux;az=-uz;}else if(d>7.5){ax=ux;az=uz;}else{ax=-uz*e.side;az=ux*e.side;}
@@ -5756,7 +5839,7 @@ function moveFoe(e,h){
     }
     else if(e.d.shoot){
       e.faceT=Math.atan2(ux,uz);
-      if(e.state==='wind'){e.t-=h;if(e.t<=0){fireShot(e,ux,uz,false,tg.pos.y>1.6?{y:tg.pos.y-.15}:null);e.state='move';e.shotT=e.d.every*rand(.8,1.2);}} // 高台の上のプレイヤーには高めに撃つ
+      if(e.state==='wind'){e.t-=h;if(e.t<=0){fireShot(e,ux,uz,false,tg.pos.y>1.6?{y:tg.pos.y-.15}:null);e.state='move';e.shotT=e.d.every*(M.atkI||1)*rand(.8,1.2);}} // 高台の上のプレイヤーには高めに撃つ
       else{
         if(d<5){ax=-ux;az=-uz;}else if(d>9){ax=ux;az=uz;}else{ax=-uz*e.side;az=ux*e.side;}
         e.shotT-=h;if(Math.random()<h*.3)e.side*=-1;
@@ -5766,11 +5849,11 @@ function moveFoe(e,h){
       /* タテボ：盾はゆっくりしか向きを変えない（回りこめば横から当たる） */
       const sh=e.d.shield||e.d.armor; // ヨロイボ（v2.3）も、正面の装甲はゆっくりしか向きを変えない
       if(sh&&e.state!=='dash'){const want=Math.atan2(ux,uz),tr=(e.d.armor?ARMOR.turn:1.6)*h;e.gdir+=clamp(angDiff(e.gdir,want),-tr,tr);}
-      if(e.d.fan&&e.state==='move'&&e.muteT<=0){e.shotT-=h;if(e.shotT<=0&&d>3&&d<12){e.shotT=e.d.fan*rand(.85,1.15);const a0=Math.atan2(ux,uz);for(let k=-2;k<=2;k++){const a=a0+k*.26;fireShot(e,Math.sin(a),Math.cos(a));}}}
+      if(e.d.fan&&e.state==='move'&&e.muteT<=0){e.shotT-=h;if(e.shotT<=0&&d>3&&d<12){e.shotT=e.d.fan*(M.atkI||1)*rand(.85,1.15);const a0=Math.atan2(ux,uz);for(let k=-2;k<=2;k++){const a=a0+k*.26;fireShot(e,Math.sin(a),Math.cos(a));}}}
       if(e.state==='move'){e.faceT=sh?e.gdir:Math.atan2(ux,uz);if(!(e.d.shield&&d<2.8)){ax=ux;az=uz;} /* タテボは近づきすぎず、盾をかまえて待つ */e.t-=h;if(e.t<=0){if(d<6.5&&e.muteT<=0){e.state='wind';e.t=e.d.swarm?FOE_ATK.windSwarm:FOE_ATK.wind;e.aim=sh?[Math.sin(e.gdir),Math.cos(e.gdir)]:[ux,uz];}else e.t=.3;}}
       else if(e.state==='wind'){const tk=e.d.shield?1.2:e.d.armor?1.6:3;e.aim[0]+=(ux-e.aim[0])*h*tk;e.aim[1]+=(uz-e.aim[1])*h*tk;e.faceT=Math.atan2(e.aim[0],e.aim[1]);if(sh)e.gdir=e.faceT;
         e.t-=h;if(e.t<=0){e.state='dash';e.t=.38;const s=Math.max(12,e.spd*2.3),l=Math.hypot(e.aim[0],e.aim[1])||1;e.vel.x=e.aim[0]/l*s;e.vel.z=e.aim[1]/l*s;e.bot.punch=1;}}
-      else if(e.state==='dash'){e.t-=h;if(e.t<=0){e.state='move';e.t=e.d.every*FOE_ATK.every*rand(.7,1.3);if(e.d.shield)e.openT=.9;}}
+      else if(e.state==='dash'){e.t-=h;if(e.t<=0){e.state='move';e.t=e.d.every*FOE_ATK.every*(M.atkI||1)*rand(.7,1.3);if(e.d.shield)e.openT=.9;}}
     }
   }
   if(!e.boss&&e.dtT>0){e.dtT-=h;const x=ax;ax=-az*e.side+x*.35;az=x*e.side+az*.35;} // 壁やギミックに引っかかったら、少し横へまわりこむ
@@ -6943,7 +7026,7 @@ function foeAttacks(){
       e.atkHit.add(p);
       const nx=d>.01?dx/d:Math.sin(e.face),nz=d>.01?dz/d:Math.cos(e.face);
       if(hurtPlayer(p,e.dmg*(e.boss?FOE_ATK.boss:FOE_ATK.mul),nx,nz,9))burst(p.pos.x-nx*p.r,p.pos.y,p.pos.z-nz*p.r,0xff6a5a,8,5);
-      if(!e.boss){e.state='move';e.t=1.2*FOE_ATK.every;e.vel.multiplyScalar(.2);break;}
+      if(!e.boss){e.state='move';e.t=1.2*FOE_ATK.every*(M.atkI||1);e.vel.multiplyScalar(.2);break;}
     }
   }
 }
@@ -7412,7 +7495,7 @@ function justFx(){jfxT=JUST.slow;const el=$('jfx');if(el)el.classList.add('on');
 /* ---------- エリート（特性つきの敵） ---------- */
 function eliteP(){
   const d=M.def,no=d.no;if(d.kind!=='maze'||(d.dun==='mine'&&no<=1))return 0;
-  let p=Math.min(ELT.max,ELT.p0+ELT.pF*(no-1))*(ELT.dun[d.dun]||1)*(d.hard?ELT.hard:1);if(no<=1)p*=ELT.first;return p;
+  let p=Math.min(ELT.max,ELT.p0+ELT.pF*((d.tier||no)-1))*(ELT.dun[d.dun]||1)*diffOf(d.dun).elt*(d.hard?ELT.hard:1);if(no<=1)p*=ELT.first;return p; // v2.5：深さは進み具合（tier）・天空は少し多め
 }
 function pickAf(k){const L=AFXK.filter(a=>!(a==='heal'&&k==='healer')&&!(a==='split'&&FOES[k].swarm));return L[Math.random()*L.length|0];}
 /* 出現待ちの敵を1体エリートにする（番人・強敵・鍵を持つ敵・群れはのぞく） */
@@ -7467,14 +7550,14 @@ function aiNew(e,h,tg,ux,uz,d){
   const keep=()=>{if(d<N.near){ax=-ux;az=-uz;}else if(d>N.far){ax=ux;az=uz;}else{ax=-uz*e.side;az=ux*e.side;}if(Math.random()<h*.3)e.side*=-1;};
   if(e.d.ai==='bomb'){
     e.faceT=Math.atan2(ux,uz);
-    if(e.state==='wind'){e.t-=h;if(e.t<=0){bombThrow(e,tg);e.state='move';e.shotT=e.d.every*rand(.85,1.15);}}
+    if(e.state==='wind'){e.t-=h;if(e.t<=0){bombThrow(e,tg);e.state='move';e.shotT=e.d.every*(M.atkI||1)*rand(.85,1.15);}}
     else{keep();e.shotT-=h;if(e.shotT<=0&&d<N.range&&e.muteT<=0){e.state='wind';e.t=N.wind;}}
   }else if(e.d.ai==='snipe'){
     if(e.state==='wind'){
       e.t-=h;
       if(!e.lockd){const want=Math.atan2(ux,uz),tr=N.turn*h;e.faceT+=clamp(angDiff(e.faceT,want),-tr,tr);
         if(e.t<=N.lock){e.lockd=1;const a=e.faceT,o=stripe(e,a,beamLen(e.pos.x,e.pos.z,a,e.r*.5),N.wid,N.lock,e.dmg*N.dmg,2);o.t=.16;o.beam=1;SFX.beep();}}
-      if(e.t<=0){e.state='move';e.lockd=0;e.shotT=e.d.every*rand(.85,1.15);}
+      if(e.t<=0){e.state='move';e.lockd=0;e.shotT=e.d.every*(M.atkI||1)*rand(.85,1.15);}
     }else{
       e.lockd=0;e.faceT=Math.atan2(ux,uz);
       const see=seeLine(e.pos.x,e.pos.z,tg.pos.x,tg.pos.z);
@@ -7486,7 +7569,7 @@ function aiNew(e,h,tg,ux,uz,d){
     if(d<N.near){ax=-ux;az=-uz;}
     else if(al.length){let cx=0,cz=0;for(const o of al){cx+=o.pos.x;cz+=o.pos.z;}cx/=al.length;cz/=al.length;const dx=cx-ux*3-e.pos.x,dz=cz-uz*3-e.pos.z,l=Math.hypot(dx,dz);if(l>1.5){ax=dx/l;az=dz/l;}}
     e.faceT=Math.atan2(ux,uz);
-    if(e.state==='hWind'){e.t-=h;if(e.t<=0){healPulse(e,al,N);e.state='move';e.shotT=e.d.every*rand(.9,1.1);}}
+    if(e.state==='hWind'){e.t-=h;if(e.t<=0){healPulse(e,al,N);e.state='move';e.shotT=e.d.every*(M.atkI||1)*rand(.9,1.1);}}
     else{e.shotT-=h;if(e.shotT<=0&&e.muteT<=0){if(al.some(o=>o.hp<o.maxHp*.97&&Math.hypot(o.pos.x-e.pos.x,o.pos.z-e.pos.z)<N.r+o.r)){e.state='hWind';e.t=N.wind;}else e.shotT=.6;}}
   }
   return [ax,az];
@@ -7665,7 +7748,7 @@ function toMaint(){
   for(const o of RUN.runners)o.ready=false;
   ui.mr=0;ui.shopMode='root';ui.slot='body';ui.fuse=[null,null];ui.giveArm=false;const o=curRunner();ui.sel=o?o.equip.body:null;
   show('shop');
-  toast(RUN.runners.some(anySp)?'階層クリア！ 特殊合成できる組み合わせがあります！（合成は工房で）':'階層クリア！「装備」で付けかえて、準備ができたら「準備OK」',3);
+  toast('階層クリア！「装備」で付けかえて、準備ができたら「準備OK」',3); // v2.5 段階4：ふつうの整備では合成の案内を出さない
 }
 let maintR=0;
 /* 準備OKの集計（オンラインはゲストの rdy＝いまの区切り番号 RUN.ph） */
@@ -7851,13 +7934,14 @@ function giveUpRun(){
    自分の持ち物を自分の端末に保存し、ホストが同じランを再開したときに受けつぐ。再開するか、すてると消える */
 const SUSP_KEY=KEY+'susp',GSUSP_KEY=KEY+'gsusp';
 function loadSusp(){try{const d=JSON.parse(localStorage.getItem(SUSP_KEY)||'null');if(!d||d.v!==1||!DUNS.some(x=>x.k===d.dun&&x.ready))return null;return d;}catch(e){return null;}}
+const suspNf=d=>vInt(d&&d.nf,0,30)||(DUN_OLD[d&&d.dun]||{}).floors||0; // v2.5 K：階の数（nf がない中断データは、階を増やす前のもの）
 function dropSusp(){try{localStorage.removeItem(SUSP_KEY);}catch(e){}}
 const canSusp=()=>!!(RUN&&!RUN.g&&RUN.phase==='route'&&RUN.vote&&(RUN.vote.res<0||RUN.vote.opts.length===1)&&storageOk);
 function suspendRun(){
   if(!canSusp()){if(!storageOk)toast('この環境では保存できないので、中断できません');return;}
   if(!ui.suspArm){ui.suspArm=true;SFX.click();renderRoute();return;}
   ui.suspArm=false;
-  const d={v:1,rid:RUN.rid,dun:RUN.dun.k,hard:!!RUN.hard,seed:RUN.seed,node:RUN.node,path:RUN.path.slice(),fi:RUN.fi,batt:RUN.batt,bossN:RUN.bossN|0,t:Math.round(RUN.t),reached:RUN.reached,online:NET.on,date:Date.now(),
+  const d={v:1,rid:RUN.rid,dun:RUN.dun.k,nf:RUN.route.n,hard:!!RUN.hard,seed:RUN.seed,node:RUN.node,path:RUN.path.slice(),fi:RUN.fi,batt:RUN.batt,bossN:RUN.bossN|0,t:Math.round(RUN.t),reached:RUN.reached,online:NET.on,date:Date.now(),
     joins:RUN.joins.filter(j=>!j.left).map(j=>({remote:!!j.remote,me:!!j.me,dev:j.dev||null,pi:j.remote?-1:j.pi,name:j.name,color:j.color,seat:j.seat|0,hpf:j.hpf||1,run:j.remote?null:j.run}))};
   try{localStorage.setItem(SUSP_KEY,JSON.stringify(d));}catch(e){toast('中断データを保存できませんでした…');return;}
   RUN.phase='susp';RUN.vote=null;RUN.suspT=NET.on?2.4:.1;SFX.up();
@@ -7889,7 +7973,7 @@ function resumeRun(){
   if(NET.g||RUN)return;
   if(!ready){toast('3Dの準備中です…もう一度押してね');return;}
   const d=loadSusp();if(!d){toast('中断データが見つかりませんでした');renderDungeons();return;}
-  const dun=DUNS.find(x=>x.k===d.dun);
+  const dun=dunFor(d.dun,suspNf(d)); // v2.5 K：古い中断データは前の階の数のまま最後まで
   RUN={rid:String(d.rid||'').slice(0,8)||Math.random().toString(36).slice(2,8),dun,hard:!!d.hard,seed:vInt(d.seed,0,4294967295),route:null,node:-1,path:[],ph:0,floors:[],fi:vInt(d.fi,-1,30),batt:vInt(d.batt,0,9),n:1,t:Math.max(0,+d.t||0),
     joins:[],runners:[],phase:'route',clear:false,reached:vInt(d.reached,1,30),ledger:{},gifts:[],giftId:0,mt:0,mp:[],lab:false,resumed:true,rw:rwOf(curProf()),bossN:vInt(d.bossN,0,9)};
   RUN.route=genRoute(dun,RUN.seed);const nn=RUN.route.nodes.length;
@@ -8547,6 +8631,7 @@ function guestRun(run){
   }
   RUN.hard=!!run[9];RUN.rw=rwFrom(vInt(run[10],0,7));
   RUN.fi=vInt(run[2],0,30);RUN.batt=vInt(run[3],0,9);RUN.nf=vInt(run[4],1,30);RUN.ph=vInt(run[5],0,1e6);
+  if(RUN.dun.floors!==RUN.nf){const D=dunFor(RUN.dun.k,RUN.nf);if(D.floors===RUN.nf){RUN.dun=D;RUN.route=null;}} // v2.5 K：ホストが古い中断データ（前の階の数）を再開したとき
   const seed=vInt(run[6],0,4294967295);
   if(!RUN.route||RUN.seed!==seed){RUN.seed=seed;RUN.route=genRoute(RUN.dun,seed);RUN.myVote=-1;RUN.myCur=-1;}
   const nn=RUN.route.nodes.length;RUN.node=vInt(run[7],-1,nn-1);
@@ -8599,7 +8684,7 @@ function netApply(st){
     RUN.mp=parseMp(st.mp);{const m=RUN.mp.find(x=>x.seat===NET.seat);if(m)gMine(m.color);}
     if(RUN.phase!=='maint'||RUN.mph!==RUN.ph){
       RUN.phase='maint';RUN.mph=RUN.ph;RUN.lab=!!st.lab;const o=RUN.runners[0];o.ready=false;o.labFree=RUN.lab?1:0;ui.mr=0;ui.shopMode='root';ui.slot='body';ui.fuse=[null,null];ui.sel=o.equip.body;ui.giveArm=false;
-      setOverlay(null);show('shop');toast(RUN.lab?'工房：強化・合成ができる！ 合成1回が無料・強化が半額・塗装も':anySp(o)?'階層クリア！ 特殊合成できる組み合わせがあります！（合成は工房で）':'階層クリア！「装備」で付けかえて「準備OK」を押そう',3);
+      setOverlay(null);show('shop');toast(RUN.lab?'工房：強化・合成ができる！ 合成1回が無料・強化が半額・塗装も':'階層クリア！「装備」で付けかえて「準備OK」を押そう',3);
     }
     netEvents(st.E);return;
   }
