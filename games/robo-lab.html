@@ -234,7 +234,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .jmis{padding:10px 12px;border-radius:14px;background:#fff4d6;font-size:14px}
 #goBtn{width:100%;min-height:54px;font-size:19px}
 #goBtn.wait{background:#5a566c}
-.net-guest #resShop,.net-guest #resAgain{display:none}
+.net-guest #resShop,.net-guest #resAgain,.net-guest .resacts{display:none}
 .bc2{display:flex;height:18px;border-radius:6px;background:#efe9de;overflow:hidden;box-shadow:inset 0 0 0 2px var(--rc)}.bc2 i{flex:1;margin:3px 0}.bc2 i:first-child{margin-left:3px}.bc2 i:last-child{margin-right:3px}
 .rlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;width:100%}.rl{padding:4px 10px;border-radius:999px;background:rgba(255,253,247,.95);font-weight:800;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.12);white-space:nowrap}.rl.ok{color:#13a57a}.rl.t{background:var(--ink);color:#fff}
 .mcard.lock{opacity:.62;cursor:default}
@@ -340,9 +340,24 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 #jfx.on{opacity:1;transition:opacity .05s}
 #big.pop span{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
-#toast{position:absolute;top:64px;left:calc(50% + var(--offx,0px));transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:15px;white-space:nowrap;transition:opacity .3s;opacity:0;pointer-events:none;z-index:5}
-#toast.on{opacity:1}
-#toast.wrap{white-space:normal;width:max-content;max-width:min(820px,calc(100% - 40px));text-align:center;border-radius:14px}
+/* v2.6 E1-6：お知らせのカード（上からすべりこむ「アイコン＋文」。パーツのときはレア度の色の枠。いちばん新しいものが上、3枚まで） */
+#toasts{position:absolute;top:64px;left:calc(50% + var(--offx,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:min(820px,calc(100% - 40px - 2 * var(--offx,0px)));pointer-events:none;z-index:5}
+.tc{--tc:#5a566c;display:flex;align-items:center;gap:9px;max-width:100%;padding:5px 16px 5px 6px;border-radius:14px;background:rgba(29,27,46,.92);color:#fff;font-weight:800;font-size:15px;line-height:1.3;white-space:nowrap;border:3px solid var(--tc);box-shadow:0 4px 0 rgba(0,0,0,.2);animation:tcin .32s cubic-bezier(.2,1.3,.4,1);transition:opacity .3s,transform .3s}
+.tc .tci{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.95)}
+.tc .tci .ico{width:20px;height:20px}
+.tc .tct{min-width:0}
+.tc.wrap{white-space:normal;text-align:left}
+.tc:not(:first-child){opacity:.86}
+.tc.off{opacity:0;transform:translateY(-12px)}
+.tc.bump{animation:tcbump .3s ease-out}
+.tc.r0{--tc:#a29cae}.tc.r1{--tc:#1b95d4}.tc.r2{--tc:#9b4dff}.tc.r3{--tc:#e0a800}
+.tc.r0 .tci,.tc.r1 .tci,.tc.r2 .tci,.tc.r3 .tci{background:var(--tc);box-shadow:0 0 0 2px #fff}
+.tc.r1{box-shadow:0 4px 0 rgba(0,0,0,.2),0 0 14px rgba(27,149,212,.65)}
+.tc.r2{box-shadow:0 4px 0 rgba(0,0,0,.2),0 0 16px rgba(155,77,255,.7)}
+.tc.r3{background:linear-gradient(90deg,rgba(74,52,0,.95),rgba(29,27,46,.94) 60%);box-shadow:0 4px 0 rgba(0,0,0,.2),0 0 20px rgba(255,200,40,.85);animation:tcin .32s cubic-bezier(.2,1.3,.4,1),tcgold 1.1s ease-in-out .3s infinite alternate}
+@keyframes tcin{from{opacity:0;transform:translateY(-26px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes tcbump{40%{transform:scale(1.05)}}
+@keyframes tcgold{to{box-shadow:0 4px 0 rgba(0,0,0,.2),0 0 8px rgba(255,200,40,.45)}}
 /* v2.5 E：ミッションの帯（画面の上の真ん中）。残り5秒から赤く点滅 */
 #misBand{position:absolute;top:56px;left:50%;transform:translateX(-50%);width:min(540px,calc(100% - 440px));min-width:300px;padding:6px 14px 8px;border-radius:14px;background:rgba(29,27,46,.9);color:#fff;font-weight:800;font-size:15px;border:3px solid var(--mc,#38b6d8);box-shadow:0 4px 0 rgba(0,0,0,.18);pointer-events:none}
 #misBand.b2{top:110px}
@@ -358,8 +373,9 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 #misBand.low #mbT{color:#ff9a9a}
 @keyframes mbL{50%{opacity:.25}}
 @keyframes mbB{50%{border-color:#ffd0d0}}
-#app.mband #toast{top:124px}
-#app.mband.mboss #toast{top:176px}
+#app.bbar #toasts{top:112px} /* ボスの体力バーの下 */
+#app.mband #toasts{top:124px}
+#app.mband.mboss #toasts{top:176px}
 #warn{position:absolute;right:16px;top:16px;max-width:320px;padding:8px 14px;border-radius:14px;background:#fff4d6;font-size:13px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.1)}
 #err{position:absolute;right:16px;bottom:16px;max-width:360px;padding:14px 18px;border-radius:16px;background:#fff;font-weight:800;font-size:15px}
 @media(max-width:720px){
@@ -370,9 +386,9 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
  #hint{bottom:auto;top:110px;left:50%;font-size:13px}
  .card{min-width:0}.card .hp,.card .cd{width:70px}
 }
-@media(prefers-reduced-motion:reduce){#big.pop span{animation:none}#loading i{animation:none}#misBand.low,#misBand.low #mbBar{animation:none}}
-@media(max-width:720px){#misBand{top:104px;left:10px;transform:none;width:calc(100% - 140px);min-width:0;font-size:13px}#misBand.b2{top:150px}#app.mband #toast{top:176px}#app.mband #hint{top:200px}}
-@media(max-width:720px){#mmap{width:110px;height:110px;top:56px;right:10px}#hudTop{left:10px;transform:none;max-width:calc(100% - 20px);flex-wrap:wrap;white-space:normal;gap:2px 10px;padding:6px 12px;border-radius:14px;font-size:12px}#toast{top:176px;white-space:normal;max-width:90%;width:max-content;text-align:center;border-radius:14px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){#big.pop span{animation:none}.tc,.tc.r3,.tc.bump{animation:none}#loading i{animation:none}#misBand.low,#misBand.low #mbBar{animation:none}}
+@media(max-width:720px){#misBand{top:104px;left:10px;transform:none;width:calc(100% - 140px);min-width:0;font-size:13px}#misBand.b2{top:150px}#app.mband #toasts{top:176px}#app.mband #hint{top:200px}}
+@media(max-width:720px){#mmap{width:110px;height:110px;top:56px;right:10px}#hudTop{left:10px;transform:none;max-width:calc(100% - 20px);flex-wrap:wrap;white-space:normal;gap:2px 10px;padding:6px 12px;border-radius:14px;font-size:12px}#toasts{top:176px;max-width:90%}.tc{white-space:normal;font-size:13px}}
 .susp{display:block;line-height:1.6;padding:12px;border:3px solid #2ed39a;border-radius:16px;background:#e3fbef;margin-bottom:8px;font-size:14px}
 .susp .d{display:block;font-size:12.5px;color:#544e63}
 .susp .sbtn{display:flex;gap:8px;margin-top:4px}
@@ -562,12 +578,44 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 .gcard textarea{width:100%;height:70px;resize:vertical;border:2px solid #f3dcc0;border-radius:12px;padding:8px;font:12px/1.4 ui-monospace,monospace;background:rgba(255,255,255,.85)}
 .gcard textarea:focus{outline:none;border-color:#ff8a3d}
 .gcard .msg{margin:2px 0 0}
+/* v2.6 E1：ガレージ（タブは L / R。中身は自分でスクロール。下の行は ダンジョンへ・ロボ切替・セーブコード） */
+#scrGarage .gtitle .chip{flex:none;width:22px;height:22px}
+#scrGarage .gsub{margin:2px 0 0;font-size:12px}
+.gtabs{flex:none;display:flex;align-items:center;gap:6px;margin:6px 0 0}
+.gtabs .tabs{flex:1 1 auto;min-width:0;margin:0;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px 2px}.gtabs .tabs::-webkit-scrollbar{display:none}
+.gtabs .tabs .btn{flex:1 0 auto;min-height:32px;padding:0 6px;font-size:12px;white-space:nowrap;border-radius:10px;letter-spacing:-.3px}
+#scrGarage.gm.side.wide{width:min(580px,calc(100% - 32px))}
+.gm .gtabs .tabs .btn.sel{background:#1d1b2e;border-color:#ff8a3d;color:#fff;box-shadow:0 0 0 2px rgba(255,138,61,.55),0 0 10px rgba(255,138,61,.5)}
+.glr{flex:none;display:inline-flex;font-style:normal}
+.glr:empty,#app.gmouse .glr{display:none}
+.gacts{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px}
+.gacts .pmi{min-height:48px;padding:4px 10px 4px 28px}.gacts .pmi::before{left:10px;font-size:13px}
+.gacts .pmi b{font-size:16px;white-space:nowrap}.gacts .pmi small{font-size:11px;white-space:nowrap}
+.gm .mcard.arm2{background:#ff4d5e!important;border-color:#b3122a!important;color:#fff!important;animation:arm2 .55s ease-in-out infinite alternate}
+.gm .mcard.arm2 .d,.gm .mcard.arm2 b,.gm .mcard.arm2 .cost{color:#fff!important}
+.gm .mcard.arm2::before{color:#fff;opacity:1}
+/* v2.6 E1：結果（真ん中のカード） */
+#scrResult{display:flex;align-items:center;justify-content:center;z-index:6}
+.rescard{width:min(600px,100%)}
+.rescard .gtitle h1{font-size:30px}
+.rescard .gsub{font-size:13px}
+.rescard .res td{border-bottom-color:rgba(255,183,120,.45)}
+.resacts{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.resacts .pmi{min-height:52px}
+/* v2.6 E1：整備・工房と分かれ道の、下のボタンの案内 */
+#shopActs .gguide{flex:1 1 100%;order:20;margin:0;padding-top:5px}
+.rbot .gguide{flex:0 1 auto;margin:0 0 0 auto;padding:0;border:0}
+@media(max-width:1100px){.rbot .gguide{flex:1 1 100%;padding-top:4px;border-top:2px solid rgba(255,183,120,.45)}}
 @media(max-height:620px){.gtitle h1.logo{font-size:28px}.gm .mcard{padding-top:8px;padding-bottom:8px}.gm .mcard .d.tip{display:none}.pscols #bmap{width:min(260px,40vh)}.gcard{padding:10px 14px 8px}.gcard textarea{height:52px}.gm .slots li{min-height:46px}}
 @media(max-width:720px){
  .gm.side,.gm.side.wide{top:auto;left:0;right:0;bottom:0;width:auto;max-height:62%;border-radius:20px 20px 0 0;padding:10px 12px 8px}
  .gtitle h1.logo{font-size:26px}
  .pscols{flex-direction:column;gap:8px}.pscols #bmap{width:min(220px,30vh)}.pscol{max-width:none;width:100%}
  .gguide{gap:2px 8px;font-size:11px}
+ #scrGarage.gm.side{max-height:72%}
+ #scrGarage .gsub{display:none}
+ .gacts .pmi b{font-size:15px}.gacts .pmi small{display:none}
+ .resacts .pmi{min-height:46px}
 }
 </style>
 </head>
@@ -584,7 +632,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
   <canvas id="mmap" class="hidden" width="190" height="190" aria-label="地図"></canvas>
   <div id="jfx"></div>
   <div id="big"><span></span></div>
-  <div id="toast"></div>
+  <div id="toasts" aria-live="polite"><div id="toast" class="tc off" style="display:none"></div></div>
   <div id="hint" role="status" aria-live="polite"><b>ヒント</b><span></span></div>
   <div id="warn" class="hidden"></div>
 
@@ -619,15 +667,17 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div class="gguide" data-g="create"></div>
   </section>
 
-  <section id="scrGarage" class="side wide hasacts hidden" aria-label="ガレージ">
-    <div class="phead"><span class="chip" id="gaChip"></span><div><b id="gaName"></b><div class="sub" id="gaSub"></div></div></div>
-    <div class="tabs" id="gaTabs"></div>
-    <div id="gaBody"></div>
-    <div id="garageActs" class="acts hidden">
-      <button class="btn primary big" id="toMissions" data-k="tomis">ダンジョンへ <small>Enter</small></button>
-      <button class="btn" id="toProfiles" data-k="toprof">ロボ切替</button>
-      <button class="btn" id="saveBtn2" data-k="save2">セーブコード</button>
+  <section id="scrGarage" class="side wide gm hidden" aria-label="ガレージ">
+    <div class="gtitle"><span class="chip" id="gaChip"></span><h1 id="gaName"></h1><span class="sub">ガレージ</span></div>
+    <p class="gsub" id="gaSub"></p>
+    <div class="gtabs nonav"><i class="glr" data-lr="L"></i><div class="tabs" id="gaTabs"></div><i class="glr" data-lr="R"></i></div>
+    <div class="gsw"><div class="gsc"><div id="gaBody"></div></div><i class="gsi up">▲</i><i class="gsi dn">▼</i></div>
+    <div id="garageActs" class="pmenu gacts hidden">
+      <button class="pmi go" id="toMissions" data-k="tomis"><b>ダンジョンへ</b><small>出発の準備</small></button>
+      <button class="pmi" id="toProfiles" data-k="toprof"><b>ロボ切替</b><small>ほかのロボ</small></button>
+      <button class="pmi" id="saveBtn2" data-k="save2"><b>セーブコード</b><small>持ち運ぶ</small></button>
     </div>
+    <div class="gguide" data-g="garage"></div>
   </section>
 
   <section id="scrShop" class="side hasacts hidden" aria-label="整備">
@@ -652,6 +702,7 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div id="shopActs" class="acts hidden">
       <div id="partActs" class="pacts"></div>
       <div id="readyList" class="rlist"></div>
+      <div class="gguide" id="shGuide" data-g="shop"></div>
     </div>
   </section>
 
@@ -659,7 +710,8 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     <div class="rtop"><h1 id="rtTitle">分かれ道</h1><span class="sub" id="rtSub"></span><span class="rboss" id="rtBoss"></span><span class="rboss mid hidden" id="rtMid"></span><span class="rtime hidden" id="rtTime"></span></div>
     <div id="rtOpts" class="ropts"></div>
     <div class="rbot"><p class="rinfo" id="rtHelp"></p><p class="rinfo" id="rtInfo"></p>
-      <p class="rinfo rsusp"><button class="btn" id="suspBtn" data-k="susp">中断してセーブ <small>Esc</small></button><span id="suspNote"></span></p></div>
+      <p class="rinfo rsusp"><button class="btn" id="suspBtn" data-k="susp">中断してセーブ <small>Esc</small></button><span id="suspNote"></span></p>
+      <div class="gguide" data-g="route"></div></div>
   </section>
 
   <section id="scrNode" class="side gm hidden" aria-label="休けい">
@@ -734,8 +786,12 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
     </div>
   </section>
   <section id="scrResult" class="screen hidden" aria-label="結果">
-    <div class="dlg"><h2 id="resTitle"></h2><p id="resSub" style="margin:0 0 8px;color:#544e63;font-size:14px"></p><table class="res" id="resTable"></table>
-      <div class="row"><button class="btn primary" id="resShop" data-k="rshop">ガレージへ <small>Enter</small></button><button class="btn" id="resAgain" data-k="ragain">もう一度</button></div>
+    <div class="gm gcard rescard" id="resCard">
+      <div class="gtitle"><h1 id="resTitle"></h1></div>
+      <p class="gsub" id="resSub"></p>
+      <div class="gsw"><div class="gsc"><table class="res" id="resTable"></table></div><i class="gsi up">▲</i><i class="gsi dn">▼</i></div>
+      <div class="pmenu resacts"><button class="pmi go" id="resShop" data-k="rshop"><b>ガレージへ</b><small>図鑑とガラクタを持ち帰る</small></button><button class="pmi" id="resAgain" data-k="ragain"><b>もう一度</b><small>同じダンジョンにすぐ出発</small></button></div>
+      <div class="gguide" data-g="result"></div>
     </div>
   </section>
 </div>
@@ -1738,7 +1794,10 @@ const ICO={
   gear:[[gearP(12,12,10,7.4,8),'#b4aa98']],
   lock:[['M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5','none',IK,2],['M5 10.5h14v10H5z','#9a94a6'],[Cp(12,15.4,1.7),'#ffffff','none']],
   check:[['M5 12.6l4.4 4.4L19 7.4','none','c',3.2]],
-  heart:[['M12 20.6S3.4 15.1 3.4 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.6 2.5c0 5.8-8.6 11.3-8.6 11.3z','c']]
+  heart:[['M12 20.6S3.4 15.1 3.4 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.6 2.5c0 5.8-8.6 11.3-8.6 11.3z','c']],
+  /* お知らせ（v2.6 E1-6） */
+  info:[[Cp(12,12,9.6),'#38b6d8'],['M12 10.8v6','none','#ffffff',2.6],[Cp(12,7.4,1.5),'#ffffff','none']],
+  warn:[['M12 3l9.6 17H2.4z','#ffc531'],['M12 9.4v5','none','#1d1b2e',2.4],[Cp(12,17.3,1.3),'#1d1b2e','none']]
 };
 /* 属性・道のマス・かざり → アイコンの名前 */
 const KZI={h:'kzh',m:'kzm',p:'kzp'};
@@ -2874,8 +2933,33 @@ function floater(x,y,z,text,color){
    ===================================================================== */
 let scr='profiles',overlay=null;
 const ui={kitHov:null,bsel:new Set(),bulkArm:false,upArm:null,paintIt:null,paintC:0,hover:-1,createName:'',createColor:0,editIdx:0,delArm:-1,shopMode:'root',slot:'body',sel:null,sellArm:-1,fuse:[null,null],dun:'mine',joins:[],loadArm:false,mr:0,gaTab:'book',giveTo:null,giveArm:false,howPg:-1,quitArm:false,pkeys:false,gdev:'kb',gkb:'kbA',gmode:''};
-let lastDev='kbA',bigTimer=0,toastTimer=0;
-function toast(t,hold){if(EVON)netEv('t',t);const el=$('toast');el.textContent=t;el.classList.toggle('wrap',String(t).length>52);el.classList.add('on');toastTimer=hold||2;}
+let lastDev='kbA',bigTimer=0;
+/* v2.6 E1-6：お知らせのカード。o={r:レア度（パーツのとき。枠の色）, ic:アイコンの名前（なければ文から選ぶ）}
+   いちばん新しいカードが上で id="toast"。3枚まで重ね、時間が来たものから消える（同じ文が続いたら、時間をのばすだけ） */
+const TOASTS=[],TOAST_MAX=3;
+function toastIc(t){
+  return /失敗|足りない|いっぱい|持ちきれない|当たってしまった|選んでから/.test(t)?'warn':/宝箱/.test(t)?'kit':/記念パーツ/.test(t)?'medal':/図鑑|レシピ|設計図/.test(t)?'bp':
+    /かざり/.test(t)?'kzm':/研究|ガラクタ/.test(t)?'gear':/ミッション|そろった|突破/.test(t)?'star':/電池/.test(t)?'bolt':/コイン/.test(t)?'coin':
+    /待ちぶせ|WAVE|子分|突進|溶岩|目を回した|かたく/.test(t)?'boss':'info';
+}
+function toast(t,hold,o){
+  t=String(t);o=o||{};hold=hold||2;
+  const r=Number.isInteger(o.r)&&o.r>=0&&o.r<RAR.length?o.r:-1,ic=o.ic&&HAS(ICO,o.ic)?o.ic:toastIc(t);
+  if(EVON)netEv('t',t,hold,r,ic);
+  const top=TOASTS[0];
+  if(top&&top.T>0&&top.t===t&&top.r===r){top.T=hold;top.el.classList.remove('bump');void top.el.offsetWidth;top.el.classList.add('bump');return;}
+  for(let k=TOASTS.length-1;k>=0;k--)if(TOASTS[k].T<=0){TOASTS[k].el.remove();TOASTS.splice(k,1);} // 消えたあとも残していたカード
+  const old=$('toast');if(old){old.removeAttribute('id');if(!TOASTS.some(q=>q.el===old))old.remove();}
+  const el=document.createElement('div');el.id='toast';el.className='tc'+(r>=0?' r'+r:'')+(t.length>52?' wrap':'');
+  el.innerHTML=`<span class="tci">${icon(ic,r>=0?{c:'#fff'}:null)}</span><span class="tct"></span>`;el.lastChild.textContent=t;
+  $('toasts').prepend(el);TOASTS.unshift({el,t,r,T:hold});
+  while(TOASTS.length>TOAST_MAX)TOASTS.pop().el.remove();
+}
+/* 時間が来たカードを消す。いちばん新しいカードは、つぎのお知らせまで見えないまま残す（文を読み返せるように） */
+function toastTick(dt){
+  for(let k=TOASTS.length-1;k>=0;k--){const q=TOASTS[k];if(q.T<=0)continue;q.T-=dt;
+    if(q.T<=0){q.el.classList.add('off');if(k>0){TOASTS.splice(k,1);const e=q.el;setTimeout(()=>e.remove(),320);}}}
+}
 function showBig(text,color,hold,sm){ // sm=小さめの字（2行まで。v2.5 E ミッションの開始）
   if(EVON)netEv('b',text,color||'#fff',hold||1,sm?1:0);
   const el=$('big'),sp=el.firstElementChild;el.classList.toggle('sm',!!sm);
@@ -2906,14 +2990,28 @@ function show(s){
   renderGuides();
   if(GM_SCR.has(s)){const a=document.activeElement;if(a&&a.blur&&a!==document.body&&!a.offsetParent)a.blur();setTimeout(()=>{if(scr===s&&!overlay)gFocusDefault(false);},0);} // v2.6 E1：開いたら、いちばんよく使う項目にカーソル
 }
-const GM_SCR=new Set(['profiles','create','missions','join','node']);
+const GM_SCR=new Set(['profiles','create','garage','missions','join','node']);
+/* v2.6 E1：ガレージのタブ（L / R・Q / E・, / . で切りかえ。マウスはタブをクリック） */
+const GA_TABS=['book','bp','kit','lab','kz','color','rec'];
+function gaTabTo(k,cur){
+  if(!GA_TABS.includes(k))return;
+  ui.gaTab=k;ui.kitHov=null;ui.resArm=null;SFX.click();renderGarage();
+  for(const g of $('scrGarage').querySelectorAll('.gsc'))g.scrollTop=0;
+  renderGuides();
+  if(cur){const a=document.activeElement;if(!(a&&a.offsetParent&&$('garageActs').contains(a)&&gaBodyDef()===null))gFocusDefault(true);} // カーソルを、そのタブでよく使う項目へ（下の行にいて、タブに選ぶものがなければそのまま）
+}
+function gaTabLR(d){const i=Math.max(0,GA_TABS.indexOf(ui.gaTab));gaTabTo(GA_TABS[(i+d+GA_TABS.length)%GA_TABS.length],true);}
+/* タブの中で、カーソルを置く項目（出発キット＝選んでいるキット、研究＝研究できるもの、かざり＝持っているもの）。なければ null */
+function gaBodyDef(){
+  const q=s=>{const n=document.querySelector(s);return n&&n.offsetParent&&!n.disabled?n:null;},t=ui.gaTab;
+  return t==='kit'?q('#gaBody .kitsel')||q('#gaBody [data-act=kit]'):t==='lab'?q('#gaBody .rscard.arm')||q('#gaBody .rscard:not([aria-disabled]):not(.done)'):t==='kz'?q('#gaBody .kzb.sel')||q('#gaBody .kzb:not([disabled])'):null;
+}
 function setOverlay(o){
   overlay=o;
   for(const [k,id] of[['save','scrSave'],['pause','scrPause'],['result','scrResult']])$(id).classList.toggle('hidden',o!==k);
   ui.quitArm=false;ui.pkeys=false;$('psCard').classList.remove('showkeys');pauseBtns();
   if(o&&o!=='result'){const a=document.activeElement;ui.ovK=a&&a.dataset&&a.offsetParent?a.dataset.k||'':'';}
-  if(o==='result'){const b=$('resShop');if(app.classList.contains('nav'))b.focus();}
-  else if(o){for(const g of $(o==='save'?'scrSave':'scrPause').querySelectorAll('.gsc'))g.scrollTop=0;renderGuides();gFocusDefault(false);}
+  if(o){for(const g of $({save:'scrSave',pause:'scrPause',result:'scrResult'}[o]).querySelectorAll('.gsc'))g.scrollTop=0;renderGuides();gFocusDefault(false);}
   else{renderGuides();const k=ui.ovK;ui.ovK='';if(GM_SCR.has(scr))setTimeout(()=>{if(!overlay)gFocusDefault(false,k?`[data-k="${CSS_ESC(k)}"]`:null);},0);} // 閉じたら、開いたボタンにもどる
 }
 function updateOffset(){
@@ -3003,6 +3101,23 @@ const GUIDE={
   },
   node:()=>[['✚','↑ ↓','えらぶ'],['A','Enter',RUN&&RUN.nd&&RUN.nd.t==='shop'?'買う・決定':'決定'],...(nodeShopTabs()?[['LR','Q E','人を切りかえ']]:[]),['START','Esc','メニュー']],
   pause:()=>[['✚','↑ ↓','えらぶ'],['A','Enter','決定'],['B','Esc','続ける']],
+  garage:()=>[['LR',ui.gkb==='kbB'?', .':'Q E','タブ'],['✚','↑ ↓ ← →','えらぶ'],['A','Enter','決定'],['B','Esc',ui.gaTab==='lab'?'もどる':'ロボ切替'],['START',null,'ダンジョンへ']],
+  result:()=>NET.g?[]:[['✚','← →','えらぶ'],['A','Enter','決定'],['B','Esc','ガレージへ']],
+  shop:()=>{
+    const md=ui.shopMode;if(md==='root')return [['✚','↑ ↓','えらぶ'],['A','Enter','決定'],['START','Esc','メニュー']];
+    const o=curRunner(),lr=md==='parts'||md==='up'||md==='sell'||(md==='fuse'&&!ui.fuse[0])||(md==='paint'&&ui.paintIt==null)||(md==='give'&&!!o&&giveTargets(o).length>1);
+    const A={parts:'装備',up:'強化',fuse:ui.fuse[0]?'合成':'ベース',paint:ui.paintIt!=null?'塗る':'えらぶ',sell:'印をつける',give:'わたす'}[md]||'決定';
+    return [...(lr?[['LR',ui.gkb==='kbB'?', .':'Q E',md==='give'?'相手':'枠']]:[]),['✚','↑ ↓','えらぶ'],['A','Enter',A],...(md==='sell'?[['X','X','まとめて分解']]:[]),['B','Esc','もどる']];
+  },
+  route:m=>{
+    const v=RUN&&RUN.vote,n=v?v.opts.length:0,L=[];
+    if(v&&v.res<0&&n>1){
+      if(!NET.on&&!v.solo)L.push(...(m==='pad'?[['✚▲▼',null,'えらぶ'],['A',null,'投票']]:ui.gkb==='kbB'?[[null,'↑ ↓','えらぶ'],[null,'.','投票']]:[[null,'W S','えらぶ'],[null,'Space','投票']]));
+      else L.push(['✚▲▼','↑ ↓','えらぶ'],['A','Enter',v.solo?'決定':'投票']);
+    }
+    if(!NET.g&&canSusp())L.push(['START','Esc','中断してセーブ']);
+    return L;
+  },
   save:()=>[['✚','↑ ↓','えらぶ'],['A','Enter','決定'],['B','Esc','閉じる']]
 };
 function renderGuides(){
@@ -3012,11 +3127,20 @@ function renderGuides(){
     const f=GUIDE[el.dataset.g],h=f&&m!=='mouse'?guideHtml(f(m),m):'';
     if(el.innerHTML!==h)el.innerHTML=h;
   }
+  /* タブの横の L / R の印（ガレージ） */
+  for(const el of document.querySelectorAll('.glr')){
+    const L=el.dataset.lr==='L',h=m==='mouse'?'':gKeys(m==='pad'?(L?'LB':'RB'):ui.gkb==='kbB'?(L?',':'.'):(L?'Q':'E'),m);
+    if(el.innerHTML!==h)el.innerHTML=h;
+  }
+  shopActsVis();
 }
+/* 整備・工房の下の段（ボタン・準備のリスト・ボタンの案内）は、中身があるときだけ出す */
+function shopActsVis(){const sa=$('shopActs');if(sa)sa.classList.toggle('none',!$('partActs').innerHTML&&!$('readyList').innerHTML&&!(gMode()!=='mouse'&&$('shGuide').innerHTML));}
 /* 入力が変わったとき・場面が変わったときに、案内を描き直す（毎フレーム：軽いチェックだけ） */
 function guideTick(){
-  const m=gMode(),k=m+ui.gkb+scr+(overlay||'')+ui.howPg+(nodeShopTabs()?1:0)+(NET.on?1:0);
-  if(k!==ui.gkey){ui.gkey=k;renderGuides();}
+  const m=gMode(),k=m+ui.gkb+scr+(overlay||'')+ui.howPg+(nodeShopTabs()?1:0)+(NET.on?1:0)+(scr==='garage'?ui.gaTab:'')+
+    (scr==='shop'?ui.shopMode+(ui.fuse[0]?1:0)+(ui.paintIt!=null?1:0)+ui.mr:'')+(scr==='route'&&RUN&&RUN.vote?RUN.vote.res+':'+RUN.vote.opts.length+(canSusp()?1:0):'');
+  if(k!==ui.gkey){const was=ui.gmode;ui.gkey=k;renderGuides();if(scr==='route'&&was!==m)renderRoute();}
   /* ▲▼：まだ上や下に続きがあるときだけ */
   for(const w of document.querySelectorAll('.gsw')){
     const s=w.firstElementChild;if(!s||!w.offsetParent)continue;
@@ -3037,9 +3161,11 @@ function gDefault(){
   const q=s=>{const n=document.querySelector(s);return n&&n.offsetParent&&!n.disabled?n:null;};
   if(overlay==='pause')return q('#resumeBtn');
   if(overlay==='save')return q('#copyBtn');
+  if(overlay==='result')return q('#resShop');
   if(overlay)return null;
   if(scr==='profiles')return ui.howPg>=0?q('#howNext'):q(`#profList [data-k="p${save.cur}"]`)||q('#profList .pmain')||q('#profList [data-act=new]');
   if(scr==='create')return q('#createOk');
+  if(scr==='garage')return gaBodyDef()||q('#toMissions');
   if(scr==='missions')return q('#misList [data-act=sres]')||q('#misList .mcard.recm')||q('#misList .mcard:not([disabled])');
   if(scr==='join')return q('#goBtn');
   if(scr==='node')return q('#nodeReady');
@@ -3140,14 +3266,15 @@ function kitHtml(p){
 function renderGarage(){
   const p=curProf();if(!p){show('profiles');return;}
   keepFocus(()=>{
-    $('gaChip').style.background=CSS[p.color];$('gaName').textContent=p.name;
+    $('gaChip').style.background=CSS[p.color];if($('gaName').textContent!==p.name)$('gaName').textContent=p.name;
     const mine=p.dun.mine;
     $('gaSub').textContent=`図鑑 ${bookCount(p)}/${BOOK_N()}・坑道クリア ${mine?mine.n:0}回・挑戦 ${p.runs}回・ガラクタ ${p.scrap|0}`;
     const canRes=RES.some(r=>resLv(p,r.k)<r.max&&(p.scrap|0)>=r.cost[resLv(p,r.k)]);
     const tabs=[['book','パーツ図鑑'],['bp','合成図鑑'],['kit','出発キット'],['lab',canRes?'研究 ●':'研究'],['kz','かざり'],['color','色のひみつ'],['rec','記録']];
     if(Object.keys(p.mem||{}).length||Object.keys(p.kz||{}).length)tip('kazari');
     if(canRes&&ui.gaTab!=='lab')tip('lab');
-    $('gaTabs').innerHTML=tabs.map(([k,n])=>`<button class="btn ${ui.gaTab===k?'sel':''}" data-k="ga${k}" data-act="gatab" data-m="${k}">${n}</button>`).join('');
+    $('gaTabs').innerHTML=tabs.map(([k,n])=>`<button class="btn ${ui.gaTab===k?'sel':''}" data-k="ga${k}" data-act="gatab" data-m="${k}" tabindex="-1" aria-pressed="${ui.gaTab===k}">${n}</button>`).join('');
+    {const t=$('gaTabs').querySelector('.sel');if(t&&t.scrollIntoView&&$('gaTabs').scrollWidth>$('gaTabs').clientWidth+2)$('gaTabs').scrollLeft=t.offsetLeft-$('gaTabs').offsetLeft-$('gaTabs').clientWidth/2+t.offsetWidth/2;}
     let h='';
     const nm=(p.bpm|0)<BP_MS.length?`図鑑が ${BP_MS[p.bpm|0]} 種類になるとガラクタ ${MS_SCRAP[p.bpm|0]} がもらえる（いま ${bookCount(p)}）`:'図鑑ボーナスのガラクタはぜんぶもらった！';
     if(ui.gaTab==='book')h=`<div class="info"><h3>パーツ図鑑 ${bookCount(p)}/${BOOK_N()}</h3><p>ダンジョンで手に入れたパーツが、レア度（ノーマル・レア・エピック・レジェンド）と色ごとに記録されます。持ち物はダンジョンが終わるとリセットされますが、図鑑はずっと残ります。「？」のパーツは、ふつうには出ない特別なパーツ。<br><b>${nm}</b></p>${memHtml(p)}<h3 style="margin-top:10px">パーツ</h3>${bookHtml(p)}</div>`;
@@ -3174,7 +3301,7 @@ function resHtml(p){
     const pip=r.max>1?`<span class="pip">${Array.from({length:r.max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span>`:'';
     const now=lv?`<br><span class="d" style="color:#13805e">いま：${r.d[lv-1]}</span>`:'';
     const nx=done?'':`<br><span class="d">${lv?'つぎ：':''}${r.d[lv]}</span>`;
-    h+=`<button class="mcard rscard ${done?'done':''} ${arm?'arm':''}" data-k="rs${r.k}" data-act="res" data-m="${r.k}" ${ok||arm?'':'aria-disabled="true"'}>
+    h+=`<button class="mcard rscard ${done?'done':''} ${arm?'arm arm2':''}" data-k="rs${r.k}" data-act="res" data-m="${r.k}" ${ok||arm?'':'aria-disabled="true"'}>
       <span class="ic kic" style="background:${done?'#2ed39a':'#f4e6cc'}">${icon(r.ic,{c:done?'#fff':'#8a5a00'})}</span>
       <span><b>${r.name}</b>${pip}${now}${nx}</span>
       <span class="r">${done?'<span class="ok">研究ずみ</span>':arm?'<b style="color:#b06a00">研究する？<br>（もう一度）</b>':`<span class="cost ${ok?'':'no'}">${icon('gear')} ${cost}</span><br>${ok?'研究する':'ガラクタが足りない'}`}</span></button>`;
@@ -3326,7 +3453,7 @@ function renderShopInner(p){
   else if(md==='paint')renderPaintTab(p,sel);
   else if(md==='sell')renderSellTab(p,sel);
   else renderGiveTab(p);
-  $('shopActs').classList.toggle('none',!$('partActs').innerHTML&&!$('readyList').innerHTML);
+  shopActsVis();
   const dc=$('demoCard');if(dc.innerHTML!==ui.cardH)dc.innerHTML=ui.cardH;
 }
 /* 枠の一覧の最初に選ぶパーツ（装備中があればそれ） */
@@ -3431,8 +3558,8 @@ function doUp(p,sel){
   if(!(sel.lvl<capOf(sel)&&p.coins>=c.coins&&hasMats(p,c.m))){SFX.click();return false;}
   p.coins-=c.coins;payMats(p,c.m);sel.spent+=c.coins;sel.lvl++;
   const ei=EVO_LV.indexOf(sel.lvl),ev=hasEvo(sel)&&ei>=0?evoOf(sel.b)[ei]:null;
-  if(ev){SFX.fuse();sparkle(0x2ed39a);popBot();toast(`進化！ ${PARTS[sel.b].name}：${ev.t}`,3);}
-  else{SFX.up();sparkle(0xffc531);toast(`${PARTS[sel.b].name} を Lv${sel.lvl} に強化！`);}
+  if(ev){SFX.fuse();sparkle(0x2ed39a);popBot();toast(`進化！ ${PARTS[sel.b].name}：${ev.t}`,3,{r:sel.r,ic:slotOf(sel)});}
+  else{SFX.up();sparkle(0xffc531);toast(`${PARTS[sel.b].name} を Lv${sel.lvl} に強化！`,2,{r:sel.r,ic:slotOf(sel)});}
   return true;
 }
 /* v2.5 C：枠の切りかえ（L / R。キーボードは Q / E か , / .）。lab=タブの中身 extra=右に置くボタン */
@@ -3585,7 +3712,7 @@ function renderMaintActs(){
   const rb=$('readyBtn'),t=o&&o.ready?'<b>準備OKを取り消す</b><small>みんながそろうのを待っています</small>':`<b>準備OK！</b><small>${L.length>1?'みんながそろうと次の道へ':'次の道へ進む'}（Enter）</small>`;
   if(rb.innerHTML!==t)rb.innerHTML=t;
   rb.classList.toggle('on',!!(o&&o.ready));
-  const sa=$('shopActs');if(sa)sa.classList.toggle('none',!$('partActs').innerHTML&&!h);
+  shopActsVis();
 }
 function toggleReady(){
   const o=curRunner();if(!o)return;
@@ -3656,9 +3783,9 @@ function renderRoute(){
   const lm=!NET.on&&!v.solo;
   $('rtHelp').innerHTML=one?(n&&rt.nodes[v.opts[0]].t==='boss'?'<b>どの道からも、ボスの部屋へ！</b>':'<b>つぎのマスへ進むよ…</b>'):
     v.res>=0?(v.rou>0?'<b>ルーレット中…</b>':`<b>決定！ ${v.res===0?'上':'下'}の道へ進む</b>`):
-    v.solo?'<kbd>↑</kbd><kbd>↓</kbd>（<kbd>W</kbd><kbd>S</kbd>）で道を選んで、<kbd>Space</kbd> か <kbd>Enter</kbd>（パッドは スティック上下と A）で決定。カードをクリックしてもOK。':
-    lm?'それぞれ自分のキーで上下を選んで（<kbd>W</kbd><kbd>S</kbd> ／ <kbd>↑</kbd><kbd>↓</kbd> ／ スティック）、攻撃ボタン（パッドは A）で投票。全員が投票するか10秒で決まるよ。同じ数ならルーレット！':
-    '<kbd>↑</kbd><kbd>↓</kbd>（<kbd>W</kbd><kbd>S</kbd>）で選んで <kbd>Space</kbd> / <kbd>Enter</kbd>（パッドは A）で投票。カードをクリックしてもOK。全員が投票するか10秒で多数決。同じ数ならルーレット！';
+    v.solo?(gMode()==='mouse'?'カードをクリックして、進む道を選ぼう。':'<b>進む道を選ぼう。</b>'):
+    lm?'それぞれ自分のボタンで選んで投票。全員が投票するか10秒で決まるよ。同じ数ならルーレット！':
+    (gMode()==='mouse'?'カードをクリックして投票。':'道を選んで投票。')+'全員が投票するか10秒で多数決。同じ数ならルーレット！';
   const wait=v.res<0&&!v.solo?v.V.filter(V=>!vSel(V,v).done).map(V=>esc(V.name)):[];
   $('rtInfo').innerHTML=`予備電池 ×${RUN.batt}${RUN.hard?'　<b style="color:#e0344b">むずかしい</b>':''}${wait.length?'　まだ選んでいない人：'+wait.join('、'):''}`;
   /* 中断してセーブ（ホストだけ。2回押すと中断） */
@@ -4044,9 +4171,9 @@ function doFuse(p){
   SFX.fuse();sparkle(RAR[it.r].trim);popBot();
   if(plan.sp){
     const fresh=!plan.known&&learnBp(p,plan.rec.id);
-    if(fresh){showBig('新しいレシピ発見！','#ffb020',1.6);toast(`${PARTS[it.b].name}（${RAR[it.r].name}）ができた！ 合成図鑑に載ったよ`,3.4);}
-    else toast(`特殊合成成功！ ${RAR[it.r].name}の${PARTS[it.b].name}（品質 ${Math.round(it.roll*100)}%）`,3);
-  }else toast(`合成成功！ ${RAR[it.r].name}の${PARTS[it.b].name}（品質 ${Math.round(it.roll*100)}%）`);
+    if(fresh){showBig('新しいレシピ発見！','#ffb020',1.6);toast(`${PARTS[it.b].name}（${RAR[it.r].name}）ができた！ 合成図鑑に載ったよ`,3.4,{r:it.r,ic:slotOf(it)});}
+    else toast(`特殊合成成功！ ${RAR[it.r].name}の${PARTS[it.b].name}（品質 ${Math.round(it.roll*100)}%）`,3,{r:it.r,ic:slotOf(it)});
+  }else toast(`合成成功！ ${RAR[it.r].name}の${PARTS[it.b].name}（品質 ${Math.round(it.roll*100)}%）`,2,{r:it.r,ic:slotOf(it)});
 }
 
 /* ---------- ダンジョン選択 ---------- */
@@ -4241,7 +4368,7 @@ function onClick(e){
   }else if(scr==='create'){
     if(act==='color')ui.createColor=i;SFX.click();renderCreate();
   }else if(scr==='garage'){
-    if(act==='gatab'){ui.gaTab=b.dataset.m;ui.kitHov=null;ui.resArm=null;SFX.click();renderGarage();}
+    if(act==='gatab')gaTabTo(b.dataset.m,e.detail===0);
     if(act==='res')doRes(b.dataset.m);
     if(act==='kit'){const p=curProf(),K=[...KITS,...MKITS].find(x=>x.k===b.dataset.m);if(p&&K&&kitOpen(p,K)){p.kit=K.k;persist();SFX.join();toast(`${K.name}で出発するよ`);renderGarage();}}
     if(act==='kz'){const p=curProf(),z=KZK[b.dataset.m];if(p&&z&&p.kz[z.id]){const on=p.ke[z.t]===z.id;p.ke[z.t]=on?'':z.id;persist();SFX.click();popBot();toast(on?`${z.n} をはずした`:`${z.n} を付けた！`);renderGarage();}}
@@ -4289,19 +4416,21 @@ $('profList').addEventListener('focusin',e=>{const c=e.target.closest('[data-i]'
 function navMove(dx,dy){
   app.classList.add('nav');
   const roots=overlay?[$({save:'scrSave',pause:'scrPause',result:'scrResult'}[overlay])]:[...document.querySelectorAll('.side:not(.hidden)')];
-  const els=roots.flatMap(r=>[...r.querySelectorAll('button:not([disabled])')]).filter(el=>el.offsetParent);
+  const els=roots.flatMap(r=>[...r.querySelectorAll('button:not([disabled])')]).filter(el=>el.offsetParent&&!el.closest('.nonav')); // .nonav＝L / R で切りかえるタブ（カーソルでは選ばない）
   if(!els.length)return;
   const cur=document.activeElement;
   if(!els.includes(cur)){if(scr==='shop'&&!overlay){shopFocusIn();if(els.includes(document.activeElement))return;}gFocusDefault(true);if(!els.includes(document.activeElement))els[0].focus();return;} // 整備：最初はメニューの先頭（装備）か、選んでいるパーツ。v2.6 E1：ほかの画面は、いちばんよく使う項目
   const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const gmCur=!!cur.closest('.gm');
+  /* 自分でスクロールする一覧の外から入るときは、いま見えている項目を先に（見えていない項目に飛ばない） */
+  const hid=el=>{const s=el.closest('.gsc');if(!s||s.contains(cur))return false;const a=s.getBoundingClientRect(),q=el.getBoundingClientRect();return !(q.bottom>a.top+4&&q.top<a.bottom-4);};
   let best=null,bs=1e9;
   for(const el of els){if(el===cur)continue;const q=el.getBoundingClientRect(),vx=q.left+q.width/2-cx,vy=q.top+q.height/2-cy;
-    const proj=vx*dx+vy*dy;if(proj<=4)continue;const perp=Math.abs(vx*dy-vy*dx);let s=proj+perp*2.5;
+    const proj=vx*dx+vy*dy;if(proj<=4)continue;const perp=Math.abs(vx*dy-vy*dx);let s=proj+perp*2.5;if(hid(el))s+=5000;
     if(dx&&gmCur&&!(q.bottom>r.top+2&&q.top<r.bottom-2))s+=600; // v2.6 E1：ゲームメニューの左右は、同じ段の項目を先に（例：ロボ → 消す）
     if(s<bs){bs=s;best=el;}}
   if(best)gFocus(best);
-  else if(dy){const s=cur.closest('.gsc');if(s)s.scrollTop+=dy*80;} // v2.6 E1：その先に項目がない長い説明は、そのままスクロール
+  else if(dy){const s=cur.closest('.gsc')||roots.map(r=>r.querySelector('.gsc')).find(x=>x&&x.offsetParent);if(s)s.scrollTop+=dy*80;} // v2.6 E1：その先に項目がない長い説明は、そのままスクロール（ガレージの図鑑など、下の行からも）
 }
 function focusedBtn(){const a=document.activeElement;return a&&a.tagName==='BUTTON'&&a.offsetParent&&!a.disabled?a:null;}
 function primary(){
@@ -4360,6 +4489,10 @@ function menuFrame(){
   if(scr==='profiles'&&!overlay&&ui.howPg>=0){ // v2.6 E1：あそびかたは ◀▶（LB / RB・Q / E でも）でページをめくる
     let d=dx;if(pressed.has('KeyQ'))d=-1;if(pressed.has('KeyE'))d=1;for(let i=0;i<4;i++){if(padEdge(i,[4]))d=-1;if(padEdge(i,[5]))d=1;}
     dx=0;if(d){app.classList.add('nav');howPage(d);}
+  }
+  if(scr==='garage'&&!overlay){ // v2.6 E1：ガレージのタブは L / R（LB / RB・Q / E・, / .）
+    let d=0;if(pressed.has('KeyQ')||pressed.has('Comma'))d=-1;if(pressed.has('KeyE')||pressed.has('Period'))d=1;for(let i=0;i<4;i++){if(padEdge(i,[4]))d=-1;if(padEdge(i,[5]))d=1;}
+    if(d){app.classList.add('nav');gaTabLR(d);}
   }
   if(scr==='node'&&!overlay&&nodeShopTabs()){ // v2.6 E1：闇市の人の切りかえは L / R
     let d=0;if(pressed.has('KeyQ')||pressed.has('Comma'))d=-1;if(pressed.has('KeyE')||pressed.has('Period'))d=1;for(let i=0;i<4;i++){if(padEdge(i,[4]))d=-1;if(padEdge(i,[5]))d=1;}
@@ -5922,7 +6055,7 @@ function applyGain(o,g){
     const it=makeItem(o,g[1],r,clamp(+g[3]||1,.8,1.25),1,vInt(g[4],0,PCOL.length-1));
     const nw=o.nb.length>nb?' 図鑑に登録！':'';
     if(o.parts.length>=BAL.invMax){const v=sellVal(it);o.coins+=v.coins;payMats(o,v.m,-1);quiet(()=>toast(`${PARTS[it.b].name} は持ちきれないので分解した`));}
-    else{o.parts.push(it);quiet(()=>{toast(`${o.name}：${RAR[it.r].name}の${PARTS[it.b].name}（${PCOL[it.c].name}）を手に入れた！${nw}`,2.6);SFX.gear();});}
+    else{o.parts.push(it);quiet(()=>{toast(`${o.name}：${RAR[it.r].name}の${PARTS[it.b].name}（${PCOL[it.c].name}）を手に入れた！${nw}`,2.6,{r:it.r,ic:slotOf(it)});SFX.gear();});}
     if(PARTS[it.b].src==='mem')popBot();
     if(PARTS[it.b].slot==='pet'&&o.pi>=0)tip('pet');
   }
@@ -5938,7 +6071,7 @@ function memGain(o,dk,hard){
   const old=memBits(prof,dk),nw=(hard?3:1)&~old;if(!nw)return;
   prof.mem[dk]=old|nw;persist();
   const P=memPart(MEMS[dk]),gold=!!(nw&2);(o.nm||(o.nm=[])).push([dk,gold?1:0]);
-  setTimeout(()=>quiet(()=>{showBig('記念パーツ獲得！','#ffb020',1.6);toast(`${o.name}：記念パーツ「${gold?'金の':''}${P.name}」が図鑑に載った！`,3.6);SFX.win();}),1300);
+  setTimeout(()=>quiet(()=>{showBig('記念パーツ獲得！','#ffb020',1.6);toast(`${o.name}：記念パーツ「${gold?'金の':''}${P.name}」が図鑑に載った！`,3.6,{r:3,ic:'medal'});SFX.win();}),1300);
 }
 /* かざり：そのダンジョンのラインナップ（むずかしいは別）から、まだ持っていないものを1つ。ぜんぶそろったら「コンプリート！」で、もう出ない */
 function kzGain(o,dk,hard){
@@ -9051,7 +9184,7 @@ function netEvents(E){
     if(!Array.isArray(e)||!(e[0]>NET.lastEv))continue;NET.lastEv=e[0];
     const t=e[1],inM=!!(M&&M.g&&ready);
     if(t==='s'){if(HAS(SFX,e[2]))SFX[e[2]](typeof e[3]==='number'?clamp(e[3],0,2):1);}
-    else if(t==='t')toast(String(e[2]).slice(0,80));
+    else if(t==='t')toast(String(e[2]).slice(0,80),clamp(+e[3]||2,.5,6),{r:Number.isInteger(e[4])?e[4]:-1,ic:typeof e[5]==='string'?e[5].slice(0,12):''});
     else if(t==='b')showBig(String(e[2]).slice(0,40),String(e[3]||'#fff').slice(0,12),clamp(+e[4]||1,.3,4),!!e[5]);
     else if(t==='R'&&inM){if((e[2]|0)===NET.seat){const s=String(e[3]).slice(0,80);setTimeout(()=>{if(M&&M.g)toast(s,3);},500);}} // v2.5 D：自分のミッション報酬（台帳の「手に入れた」の字のあとに出す）
     else if(t==='u'&&inM)burst(vNum(e[2],99),vNum(e[3],99),vNum(e[4],99),e[5]|0,vInt(e[6],1,60),clamp(+e[7]||5,1,16));
@@ -9334,7 +9467,8 @@ function frame(now){
   if(M)tipTick();
   tipFrame(dt);
   if(bigTimer>0){bigTimer-=dt;if(bigTimer<=0)$('big').style.opacity=0;}
-  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('on');}
+  if(TOASTS.length)toastTick(dt);
+  {const bb=!$('bossBar').classList.contains('hidden');if(app.classList.contains('bbar')!==bb)app.classList.toggle('bbar',bb);} // お知らせをボスの体力バーの下へ
   pressed.clear();
 }
 $('keysHelp2').innerHTML=KEYS_HELP;
