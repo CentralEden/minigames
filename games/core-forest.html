@@ -2569,8 +2569,8 @@ function buildHero(){
   for(const sx of[-1,1]){const d=[sx*.36,.02,.93];
     /* 目（v1.1.1）：つやのない こげ茶の たまご形（うすい円を5枚かさねる＝縁取りなし）。小さな光は 1つだけ、左上に */
     const onFace=(x,y,lift)=>{const n=[x,y-hc[1],0];n[2]=Math.sqrt(Math.max(0,R*R-n[0]*n[0]-n[1]*n[1]));const l=Math.hypot(n[0],n[1],n[2]);return {p:[n[0]/l*(R+lift),hc[1]+n[1]/l*(R+lift),n[2]/l*(R+lift)],q:Q(n)};};
-    for(const dy of[-.014,-.007,0,.007,.014]){const e=onFace(sx*.084,.208+dy,.004);D.cyl(H,'ey',e.p,.036,.012,{seg:16,q:e.q});}
-    {const e=onFace(sx*.084-.012,.23,.0115);D.cyl(H,'hl',e.p,.009,.006,{seg:8,q:e.q});}
+    for(const dy of[-.011,-.0055,0,.0055,.011]){const e=onFace(sx*.084,.208+dy,.004);D.cyl(H,'ey',e.p,.028,.012,{seg:16,q:e.q});} /* v1.1.2：目を少し小さく（約78%） */
+    {const e=onFace(sx*.084-.0095,.225,.0115);D.cyl(H,'hl',e.p,.007,.006,{seg:8,q:e.q});}
     D.cyl(H,'ck',[sx*.155,.15,.19],.034,.01,{seg:10,q:Q([sx*.62,-.1,.78])});
     D.ball(H,'sk',[sx*.245,.22,0],.045,1);}
   D.box(H,'mo',[0,.125,.243],[.045,.014,.012],{c:0});
@@ -4291,10 +4291,12 @@ function pickJob(R){
   R.slot=null;
   const rank=jobRank(R);R.job=rank.length?rank[0][0]:null;
   // 組み立て台にたのまれた仕事があれば、いちばん加工の上手な子が作る
-  if(S.cq.length&&bestCrafterRes()===R){const t=findTarget(R,'craft');if(t&&t.k==='bench')return setJob(R,'craft',t);}
+  if(S.cq.length&&jobOk(R.c,'craft',R.ab)&&c_lowOk(R)){const t=findTarget(R,'craft');if(t&&t.k==='bench')return setJob(R,'craft',t);}
   for(const [j] of rank){const t=findTarget(R,j);if(t)return setJob(R,j,t);}
   R.cur=null;R.tgt=null;R.st='idle';R.t=0;R.idleT=rand(4,8);R.wx=SITE.beds.x+rand(-6,6);R.wz=SITE.beds.z+rand(4,9);return false;
 }
+/* 電池が少ない子は、組み立て台に呼ばない */
+function c_lowOk(R){return R.c.batt>=(R.c.pers==='worker'?8:BAL.lowBatt);}
 function setJob(R,j,t){R.cur=j;R.tgt=t;R.st='walk';R.t=0;R.next='work';R.tx=t.x;R.tz=t.z;return true;}
 function workRate(R,j){
   const a=(R.ab||abilStats(R.c).ab)[j].total,md=mood(R.c);
@@ -4319,8 +4321,8 @@ function chargeSlots(){return S.fac.beds?CHARGE0.concat(CHARGE1):CHARGE0;}
 function freeSlot(R){const L=chargeSlots();for(let i=0;i<L.length;i++){if(!G.res.some(o=>o!==R&&o.slot===i))return i;}return null;}
 function goCharge(R,sleep){
   const i=freeSlot(R);R.tgt=null;R.cur=null;
-  if(i==null){if(sleep){R.slot=null;R.st='walk';R.next='sleep';R.tx=SITE.beds.x+rand(-5,5);R.tz=SITE.beds.z+rand(4,8);return;}R.st='idle';R.idleT=4;R.wx=null;return;}
-  R.slot=i;R.t=0;const p=chargeSlots()[i];R.st='walk';R.next=sleep?'sleep':'charge';R.tx=p.x;R.tz=p.z;
+  if(i==null){if(sleep){R.slot=null;R.st='walk';R.next='sleep';R.tx=SITE.beds.x+rand(-5,5);R.tz=SITE.beds.z+rand(4,8);return;}R.slot=null;R.st='idle';R.idleT=4;const q=CHARGE0[0];R.wx=q.x+rand(-2,4);R.wz=q.z+rand(1.5,3);R.chWait=true;return;}
+  R.chWait=false;R.slot=i;R.t=0;const p=chargeSlots()[i];R.st='walk';R.next=sleep?'sleep':'charge';R.tx=p.x;R.tz=p.z;
 }
 function say(R,t,T){R.bub={t,T:T||3};}
 function dayMood(c){if(c.mdDay!==S.day){c.mdDay=S.day;const m=mood(c);const r=Math.random();c.md=m.good?(r<.75?'good':'ok'):m.sad?(r<.6?'sad':'ok'):(r<.3?'good':r<.85?'ok':'sad');}return c.md;}
@@ -4423,6 +4425,8 @@ function queueBattery(){
 }
 /* いちばん加工の上手な子を、組み立て台へ呼ぶ（手があいていれば） */
 function callCrafter(){const b=bestCrafterRes();if(b&&!b.hand&&(b.st==='work'||b.st==='idle'||b.st==='walk'&&b.next==='work')&&!(b.tgt&&b.tgt.k==='bench'))pickJob(b);}
+/* 待ちが長いとき：手のあいている加工の子に手伝ってもらう */
+function callHelper(){let b=null,bv=-1;for(const R of G.res){if(!canMove(R.c)||!jobOk(R.c,'craft',R.ab)||R.hand||!c_lowOk(R))continue;if(!(R.st==='work'||R.st==='idle'||R.st==='nap'||R.st==='walk'&&R.next==='work'))continue;const v=(R.ab||abilStats(R.c).ab).craft.total;if(v>bv){bv=v;b=R;}}if(b)pickJob(b);}
 function cancelCraft(id){const i=S.cq.findIndex(j=>j.id===id);if(i<0)return false;const j=S.cq[i];S.cq.splice(i,1);for(const m in j.cost)addMat(m,j.cost[m],true);persist();return true;}
 function crafterName(){const R=G.res.find(r=>r.tgt&&r.tgt.k==='bench');if(R)return R.c.name;const b=bestCrafterRes();return b?b.c.name:'';}
 /* 1体ぶん進める */
@@ -4441,7 +4445,8 @@ function resStep(R,dt){
   if(night&&!R.owl&&st!=='sleep'&&st!=='charge'&&!(st==='walk'&&(R.next==='sleep'||R.next==='store'||R.next==='drop'))&&st!=='haul'){if(R.hand)toPileOrStore(R);else{goCharge(R,true);}return;}
   if(!night&&st==='sleep'){pickJob(R);return;}
   const low=c.pers==='worker'?8:BAL.lowBatt;
-  if(c.batt<low&&st!=='charge'&&st!=='sleep'&&st!=='haul'&&!(st==='walk'&&(R.next==='charge'||R.next==='sleep'||R.next==='store'||R.next==='drop'))&&!R.hand){say(R,'充電してくる',2.4);goCharge(R,false);return;}
+  if(c.batt<low&&st!=='charge'&&st!=='sleep'&&!(st==='idle'&&R.chWait)&&st!=='haul'&&!(st==='walk'&&(R.next==='charge'||R.next==='sleep'||R.next==='store'||R.next==='drop'))){if(R.hand){say(R,'荷物を置いたら充電',2.4);toPileOrStore(R);} /* 持っている物を先に置いてから充電へ */
+    else{const w=R.chWait;goCharge(R,false);if(R.chWait){if(!w)say(R,'充電器があくのを待つ',2.4);}else say(R,'充電してくる',2.4);}return;}
   // 性格のしぐさ
   if(R.pt<=0&&(st==='work'||st==='idle')&&!(R.tgt&&R.tgt.k==='bench')){
     R.pt=rand(40,80);
@@ -4480,7 +4485,8 @@ function resStep(R,dt){
     case 'haul':R.spd=0;if(R.t<.6)break;if(deliver(R))pickJob(R);
       else if(R.t>3){/* 倉庫がいっぱい：かごに置いて、ほかの仕事へ */for(const m in R.hand)if(R.hand[m]>0)S.buf.pile[m]=(S.buf.pile[m]|0)+R.hand[m];R.hand=null;pickJob(R);}break;
     case 'charge':{R.spd=0;const p=chargeSlots()[R.slot];if(p){R.x=lerp(R.x,p.x,Math.min(1,dt*4));R.z=lerp(R.z,p.z,Math.min(1,dt*4));}
-      c.batt=Math.min(100,c.batt+BAL.charge*dt*(.25+.75*powerF())*(G.res.some(o=>o.c.skill===3)?1.2:1));if(c.batt>=98){say(R,'満タン！',2);pickJob(R);}break;}
+      c.batt=Math.min(100,c.batt+BAL.charge*dt*(.25+.75*powerF())*(G.res.some(o=>o.c.skill===3)?1.2:1));if(c.batt>=98){say(R,'満タン！',2);pickJob(R);}
+      else if(c.batt>=60&&!isNight()&&S.cq.length&&bestCrafterRes()===R&&!G.res.some(o=>o.tgt&&o.tgt.k==='bench')){say(R,'組み立て台へ！',2);pickJob(R);}break;}
     case 'sleep':{R.spd=0;if(R.slot!=null)c.batt=Math.min(100,c.batt+BAL.charge*dt*(.25+.75*powerF()));if((!R.bub||R.bub.T<=0)&&Math.random()<dt*.3)say(R,'Zzz…',3);break;}
     case 'nap':R.spd=0;R.napT-=dt;c.batt=Math.min(100,c.batt+dt*.3);if(R.napT<=0){say(R,'ふあ……よく寝た',2.5);if(R.tgt){R.st='work';R.wt=0;R.cyc=workCycle(R);R.hitT=0;}else{R.st='idle';R.idleT=2;}}break;
     case 'visit':{R.spd=0;const v=R.vis;R.visT-=dt;if(v)R.yaw+=angDiff(R.yaw,Math.atan2(v.x-R.x,v.z-R.z))*Math.min(1,dt*6);
@@ -4512,7 +4518,7 @@ function baseSim(dt){
   powerTick(dt,demand);
   for(const R of G.res)resStep(R,dt);
   playTick(dt);
-  if(S.cq.length){const q=S.cq[0];if(G.res.some(R=>R.tgt&&R.tgt.k==='bench'))q.wait=0;else q.wait=(q.wait||0)+dt;}
+  if(S.cq.length){const q=S.cq[0];if(G.res.some(R=>R.tgt&&R.tgt.k==='bench'))q.wait=0;else{const w0=q.wait||0;q.wait=w0+dt;if(Math.floor(q.wait/10)>Math.floor(w0/10)&&q.wait>20)callHelper();}}
   // 加工の得意な子がいないときは、見習いが拠点にいる間だけ ゆっくり作る（炉も、ゆっくり見る）
   const noCrafter=!G.res.some(R=>canMove(R.c)&&jobOk(R.c,'craft',R.ab));
   if(noCrafter&&inBase(G.hero.x,G.hero.z)){
