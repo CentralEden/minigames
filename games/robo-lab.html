@@ -1216,55 +1216,75 @@ const ARMK={
   beam:   {name:'ビーム',desc:'おしっぱなしで太いビームを出し続ける。同じ敵に当て続けるほどダメージが上がる（最大2倍）。出している間は歩くのが遅い',m:.075,cd:.1,range:8,bw:.45,ramp:2,slow:.6,auto:true}
 };
 /* パーツの種類：tier=この★からドロップ。look=見た目
-   ボディ：hp=体力 spd=速さ wt=重さ cd=ダッシュの回復秒 dd=ダッシュの距離 air=落ちる速さ（小さいほど長く浮く） blook=背中の見た目
-   アーム：kind=攻撃のしかた（ARMK） pow=パワー kb=吹き飛ばし ak=種類の値の上書き */
+   ボディ：hp=体力 spd=速さ wt=重さ cd=ダッシュの回復秒 dd=ダッシュの距離 air=落ちる速さ（小さいほど長く浮く） blook=背中の見た目（v2.8 B1 の体の形 FORMB があるボディでは使わない）
+   アーム：kind=攻撃のしかた（ARMK） pow=パワー kb=吹き飛ばし ak=種類の値の上書き
+   v2.7 G：ふつうのドロップのアームは、どの武器も ★1・★2・★3 が1つずつ（パワー 10 / 14 / 20）。★4 は特殊合成・レアドロップ・記念だけ。
+     1秒あたりのダメージ（1体に当て続けたとき・数値で計算）は、同じ武器の中で ★ごとにパワーの比（10 : 14 : 20）から ±10% 以内にそろえた。
+     武器どうしの基本の差（ARMK。射程・当てやすさの差としてボットの的あてで決めた v2.4 の値）はそのまま。
+     計算：ソード (m1+m2+m3)/(2gap+end)・ハンマー max/(full+cd)・銃 n×m/cd・ブーメラン 2×n×m/(行き+帰り+cd)・アンカー m/(cd+.35)・タレット tmax×m/rate・ビーム（当て続けて2倍）2m/cd
+     ★の比からのずれ：ツインセイバー +9%・バスターショット +8%（m .19→.17）・ツインタレット +5%（m .25→.21）・ダブルブラスター +5%・ピコハンマー +4%・ロングブレード -4%・ミサイルポッド -3%・ほかは ±3% 以内
+   v2.7 G2：ボディも系統ごとに ★1〜★3。体力は ★1 の 1.5倍（★2）・2.15倍（★3）くらい（±5%）。スピード・ダッシュの回復も ★ごとに少しずつよくなる */
 const PARTS={
-  body_std:  {slot:'body',fam:'std',name:'まるボディ',look:'round',blook:'ring',tier:1,hp:100,spd:1,wt:1,cd:1.1,dd:1,air:1,desc:'バランスのよい基本ボディ。'},
-  body_light:{slot:'body',fam:'light',name:'たまごシェル',look:'egg',blook:'twin',tier:1,hp:80,spd:1.12,wt:.75,cd:.88,dd:1.05,air:1,desc:'軽くて速く、ダッシュの回復も速い。少し打たれ弱い。'},
-  body_box:  {slot:'body',fam:'std',name:'ブロックボディ',look:'box',blook:'twin',tier:2,hp:150,spd:1.04,wt:1.2,cd:1.05,dd:1,air:1,desc:'角ばった頑丈なボディ。'},
-  body_hover:{slot:'body',fam:'hover',name:'ふわりポッド',look:'round',blook:'wing',tier:2,hp:125,spd:1.03,wt:.8,cd:1,dd:1,air:.5,desc:'空中にいられる時間が長い。'},
-  body_tank: {slot:'body',fam:'heavy',name:'タンクボディ',look:'tank',blook:'ring',tier:2,hp:200,spd:.88,wt:1.6,cd:1.25,dd:.75,air:1,desc:'とても重く、吹き飛ばされにくい。ダッシュは短い。'},
-  body_jet:  {slot:'body',fam:'light',name:'ロケットジェット',look:'egg',blook:'jet',tier:3,hp:150,spd:1.24,wt:.8,cd:.78,dd:1.1,air:1,desc:'大型ロケットで最高速アップ。'},
-  body_wing: {slot:'body',fam:'hover',name:'スカイウィング',look:'dome',blook:'wing',tier:3,hp:185,spd:1.08,wt:.85,cd:.9,dd:1,air:.45,desc:'翼でふわりと長く浮く。ダッシュの回復も早い。'},
-  body_dome: {slot:'body',fam:'std',name:'スタードーム',look:'dome',blook:'twin',tier:4,hp:250,spd:1.12,wt:1.05,cd:.9,dd:1,air:1,desc:'軽さと体力を両立した上級ボディ。'},
-  body_fort: {slot:'body',fam:'heavy',name:'フォートレス',look:'tank',blook:'jet',tier:4,hp:340,spd:.92,wt:2,cd:1.2,dd:.8,air:1,desc:'動く要塞。体力がとても多いが遅い。'},
+  body_std:  {slot:'body',fam:'std',name:'まるボディ',look:'hu1',blook:'ring',tier:1,hp:100,spd:1,wt:1,cd:1.1,dd:1,air:1,desc:'バランスのよい基本ボディ。'},
+  body_light:{slot:'body',fam:'light',name:'たまごシェル',look:'bd1',blook:'twin',tier:1,hp:80,spd:1.12,wt:.75,cd:.88,dd:1.05,air:1,desc:'軽くて速く、ダッシュの回復も速い。少し打たれ弱い。'},
+  /* v2.7 G2 新しいボディ（ふつうのドロップ）：軽い★2・ホバー★1・重い★1・ホイール★1 */
+  body_swallow:{slot:'body',fam:'light',name:'ツバメシェル',look:'bd2',blook:'twin',tier:2,hp:120,spd:1.18,wt:.78,cd:.83,dd:1.08,air:1,desc:'ツバメのように軽くて速い。ダッシュの回復も速い。'},
+  body_jelly:{slot:'body',fam:'hover',name:'クラゲポッド',look:'jf1',blook:'wing',tier:1,hp:84,spd:1,wt:.8,cd:1.05,dd:1,air:.55,desc:'ふわふわ浮かぶ小さなボディ。空中にいられる時間が長い。'},
+  body_crab: {slot:'body',fam:'heavy',name:'カニボディ',look:'cr1',blook:'ring',tier:1,hp:135,spd:.86,wt:1.35,cd:1.3,dd:.72,air:1,desc:'4本脚の重いボディ。吹き飛ばされにくい。ダッシュは短い。'},
+  body_mwheel:{slot:'body',fam:'wheel',name:'ミニホイール',look:'wh1',blook:'wheel',tier:1,hp:90,spd:1,wt:1,cd:1.1,dd:1,air:1,bump:.8,desc:'小さな車輪1つで走る。走り続けると速くなり（2秒で +25%）、いちばん速いときに敵にぶつかると吹き飛ばす。曲がるときに少しすべる。'},
+  body_box:  {slot:'body',fam:'std',name:'ブロックボディ',look:'hu2',blook:'twin',tier:2,hp:150,spd:1.04,wt:1.2,cd:1.05,dd:1,air:1,desc:'角ばった頑丈なボディ。'},
+  body_hover:{slot:'body',fam:'hover',name:'ふわりポッド',look:'jf2',blook:'wing',tier:2,hp:125,spd:1.03,wt:.8,cd:1,dd:1,air:.5,desc:'空中にいられる時間が長い。'},
+  body_tank: {slot:'body',fam:'heavy',name:'タンクボディ',look:'cr2',blook:'ring',tier:2,hp:200,spd:.88,wt:1.6,cd:1.25,dd:.75,air:1,desc:'とても重く、吹き飛ばされにくい。ダッシュは短い。'},
+  body_jet:  {slot:'body',fam:'light',name:'ロケットジェット',look:'bd3',blook:'jet',tier:3,hp:172,spd:1.24,wt:.8,cd:.78,dd:1.1,air:1,desc:'大型ロケットで最高速アップ。'},
+  body_wing: {slot:'body',fam:'hover',name:'スカイウィング',look:'jf3',blook:'wing',tier:3,hp:185,spd:1.08,wt:.85,cd:.9,dd:1,air:.45,desc:'翼でふわりと長く浮く。ダッシュの回復も早い。'},
+  body_dome: {slot:'body',fam:'std',name:'スタードーム',look:'hu3',blook:'twin',tier:3,hp:215,spd:1.12,wt:1.05,cd:.9,dd:1,air:1,desc:'軽さと体力を両立した上級ボディ。'},
+  body_fort: {slot:'body',fam:'heavy',name:'フォートレス',look:'cr3',blook:'jet',tier:3,hp:290,spd:.92,wt:2,cd:1.2,dd:.8,air:1,desc:'動く要塞。体力がとても多いが遅い。'},
   /* v2.4 B ホイール系統（ふつうのドロップ。タワーで出やすい＝DROP_FAV）。bump=いちばん速いときの体当たりの強さの倍率 */
-  body_wheel:{slot:'body',fam:'wheel',name:'ホイールボディ',look:'wheel',blook:'wheel',tier:2,hp:135,spd:1.02,wt:1.1,cd:1.05,dd:1,air:1,desc:'大きな車輪1つで走る。走り続けると速くなり（2秒で +25%）、いちばん速いときに敵にぶつかると吹き飛ばす。曲がるときに少しすべる。'},
-  body_turbo:{slot:'body',fam:'wheel',name:'ターボホイール',look:'wheel2',blook:'wheel2',tier:4,hp:235,spd:1.1,wt:1.2,cd:.92,dd:1.05,air:1,bump:1.35,desc:'ターボつきの大きな車輪。走り続けると速くなり、いちばん速いときの体当たりがとても強い。'},
+  body_wheel:{slot:'body',fam:'wheel',name:'ホイールボディ',look:'wh2',blook:'wheel',tier:2,hp:135,spd:1.02,wt:1.1,cd:1.05,dd:1,air:1,desc:'大きな車輪1つで走る。走り続けると速くなり（2秒で +25%）、いちばん速いときに敵にぶつかると吹き飛ばす。曲がるときに少しすべる。'},
+  body_turbo:{slot:'body',fam:'wheel',name:'ターボホイール',look:'wh3',blook:'wheel2',tier:3,hp:195,spd:1.1,wt:1.2,cd:.92,dd:1.05,air:1,bump:1.35,desc:'ターボつきの大きな車輪。走り続けると速くなり、いちばん速いときの体当たりがとても強い。'},
   arm_std:   {slot:'arm',kind:'ram',name:'ショートアーム',look:'nub',tier:1,pow:10,kb:1,desc:'小さな腕。体当たりの基本。'},
   arm_glove: {slot:'arm',kind:'ram',name:'パンチグローブ',look:'glove',tier:2,pow:14,kb:1.35,desc:'よく吹き飛ばすグローブ。'},
-  arm_drill: {slot:'arm',kind:'ram',name:'ドリルアーム',look:'drill',tier:3,pow:21,kb:1,desc:'貫く一撃。威力が高い。'},
+  arm_drill: {slot:'arm',kind:'ram',name:'ドリルアーム',look:'drill',tier:3,pow:20,kb:1,desc:'貫く一撃。威力が高い。'},
   arm_saber: {slot:'arm',kind:'sword',name:'ビームソード',look:'saber',tier:1,pow:10,kb:.6,desc:'光の剣で3連斬り。'},
+  arm_lblade:{slot:'arm',kind:'sword',name:'ロングブレード',look:'lblade',tier:2,pow:14,kb:.65,ak:{rad:2.8,gap:.26},desc:'長めの光の刃で3連斬り。とどく範囲が広い。'},
   arm_saber2:{slot:'arm',kind:'sword',name:'ツインセイバー',look:'saber2',tier:3,pow:20,kb:.7,ak:{gap:.2,rad:2.75},desc:'長い刃ですばやく斬る。'},
+  arm_phammer:{slot:'arm',kind:'hammer',name:'ピコハンマー',look:'phammer',tier:1,pow:10,kb:1.1,ak:{full:.55,max:1.75,r0:2.6,r1:4.3},desc:'小さなハンマー。ためが速く、小さめの衝撃波。'},
   arm_hammer:{slot:'arm',kind:'hammer',name:'ハンマーアーム',look:'hammer',tier:2,pow:14,kb:1.3,desc:'ためて叩きつけ、まわりに衝撃波。'},
-  arm_mhammer:{slot:'arm',kind:'hammer',name:'メガハンマー',look:'hammer2',tier:4,pow:27,kb:1.5,ak:{r1:6},desc:'とても大きな衝撃波。'},
+  arm_mhammer:{slot:'arm',kind:'hammer',name:'メガハンマー',look:'hammer2',tier:3,pow:20,kb:1.5,ak:{r1:6},desc:'とても大きな衝撃波。'},
   arm_blaster:{slot:'arm',kind:'blaster',name:'ブラスター',look:'blaster',tier:1,pow:10,kb:.4,desc:'標準的な光線銃。'},
+  arm_dblaster:{slot:'arm',kind:'blaster',name:'ダブルブラスター',look:'dblaster',tier:2,pow:14,kb:.4,ak:{n:2,spread:.1,m:.29},desc:'2つの砲口から、弾を2発同時に撃つ。'},
   arm_laser: {slot:'arm',kind:'blaster',name:'レーザーブラスター',look:'laser',tier:3,pow:20,kb:.4,ak:{spd:30,range:15},desc:'速くて遠くまで届く弾。'},
+  arm_mpod:  {slot:'arm',kind:'homing',name:'ミニポッド',look:'mpod',tier:1,pow:10,kb:.3,ak:{n:2,m:.5},desc:'追いかけるミサイルを2発。'},
   arm_homing:{slot:'arm',kind:'homing',name:'ホーミングポッド',look:'pod',tier:2,pow:14,kb:.3,desc:'追いかけるミサイルを3発。'},
-  arm_missile:{slot:'arm',kind:'homing',name:'ミサイルポッド',look:'pod2',tier:4,pow:27,kb:.35,ak:{n:4,m:.24},desc:'4発のミサイルで追いつめる。'},
+  arm_missile:{slot:'arm',kind:'homing',name:'ミサイルポッド',look:'pod2',tier:3,pow:20,kb:.35,ak:{n:4,m:.24},desc:'4発のミサイルで追いつめる。'},
+  arm_popgun:{slot:'arm',kind:'shotgun',name:'ポップガン',look:'popgun',tier:1,pow:10,kb:.7,ak:{n:3,m:.37,range:4.5,spread:.45},desc:'3発の散弾。射程は短い。'},
   arm_shotgun:{slot:'arm',kind:'shotgun',name:'ショットガン',look:'shotgun',tier:2,pow:14,kb:.8,desc:'近くの敵を散弾でまとめて撃つ。'},
-  arm_buster:{slot:'arm',kind:'shotgun',name:'バスターショット',look:'shotgun2',tier:4,pow:27,kb:1,ak:{n:7,m:.19,spread:.8},evo:[null,null,{t:'吹き飛ばしが強い・連射が速い',kbm:1.6,cd:.88}],desc:'7発の散弾で正面をなぎはらう。'},
+  arm_buster:{slot:'arm',kind:'shotgun',name:'バスターショット',look:'shotgun2',tier:3,pow:20,kb:1,ak:{n:7,m:.17,spread:.8},evo:[null,null,{t:'吹き飛ばしが強い・連射が速い',kbm:1.6,cd:.88}],desc:'7発の散弾で正面をなぎはらう。'},
   /* v2.4 A1 ブーメラン・A4 アンカー（ふつうのドロップ。スクラップ坑道で出やすい＝DROP_FAV） */
+  arm_mboomer:{slot:'arm',kind:'boomer',name:'ミニブーメラン',look:'mboomer',tier:1,pow:10,kb:.45,ak:{range:7.5,ret:1.4,m:.56},desc:'小さなブーメラン。飛ぶ距離は短いが、すぐ戻ってくる。行きも帰りも当たる。'},
   arm_boomer:{slot:'arm',kind:'boomer',name:'ブーメランアーム',look:'boomer',tier:2,pow:14,kb:.5,desc:'くの字の刃を投げる。行きも帰りも当たり、敵をつらぬく。'},
-  arm_boomer2:{slot:'arm',kind:'boomer',name:'ツインブーメラン',look:'boomer2',tier:4,pow:27,kb:.55,ak:{n:2,m:.38,big:1},desc:'2本のブーメランを左右から投げる。2本は弧をえがいて前で交わる。'},
+  arm_boomer2:{slot:'arm',kind:'boomer',name:'ツインブーメラン',look:'boomer2',tier:3,pow:20,kb:.55,ak:{n:2,m:.38,big:1},desc:'2本のブーメランを左右から投げる。2本は弧をえがいて前で交わる。'},
+  arm_hook:  {slot:'arm',kind:'anchor',name:'フックアーム',look:'hook',tier:1,pow:10,kb:1,ak:{range:8,cd:.65,m:1.18},desc:'短いアンカーを撃って飛びこむ。すぐ次を撃てる。'},
   arm_anchor:{slot:'arm',kind:'anchor',name:'アンカーアーム',look:'anchor',tier:2,pow:14,kb:1.1,desc:'アンカーを撃って飛びこむ。壁に刺せば壁まで飛べる。'},
-  arm_ganchor:{slot:'arm',kind:'anchor',name:'ギガアンカー',look:'anchor2',tier:4,pow:27,kb:1.35,ak:{range:14,m:1.45,cd:.85},desc:'遠くまでとどくアンカー。飛びこみの一撃がとても重い。'},
+  arm_ganchor:{slot:'arm',kind:'anchor',name:'ギガアンカー',look:'anchor2',tier:3,pow:20,kb:1.35,ak:{range:14,m:1.45,cd:.85},desc:'遠くまでとどくアンカー。飛びこみの一撃がとても重い。'},
   /* v2.4 A2 タレット・A3 ビーム（ふつうのドロップ。プラントで出やすい＝DROP_FAV） */
+  arm_pturret:{slot:'arm',kind:'turret',name:'ポケットタレット',look:'pturret',tier:1,pow:10,kb:.4,ak:{tmax:1,tlife:6,m:.6},desc:'足もとに小さな砲台を1台置く。砲台は6秒間、近くの敵を自動で撃つ（2台目を置くと、前の砲台が消える）。'},
   arm_turret:{slot:'arm',kind:'turret',name:'ミニタレット',look:'turret',tier:2,pow:14,kb:.4,desc:'足もとに小さな砲台を置く。砲台は8秒間、近くの敵を自動で撃つ（2台まで）。'},
-  arm_turret2:{slot:'arm',kind:'turret',name:'ツインタレット',look:'turret2',tier:4,pow:27,kb:.45,ak:{tmax:3,m:.25,big:1},evo:[{t:'砲台が長くもつ（+50%）',tlife:1.5},{t:'置ける数 +1',tmax:1}],desc:'2本の砲身の砲台を、3台まで置ける。'},
+  arm_turret2:{slot:'arm',kind:'turret',name:'ツインタレット',look:'turret2',tier:3,pow:20,kb:.45,ak:{tmax:3,m:.21,big:1},evo:[{t:'砲台が長くもつ（+50%）',tlife:1.5},{t:'置ける数 +1',tmax:1}],desc:'2本の砲身の砲台を、3台まで置ける。'},
+  arm_minibeam:{slot:'arm',kind:'beam',name:'ミニビーム',look:'minibeam',tier:1,pow:10,kb:.25,ak:{bw:.32,range:6.5},desc:'おしっぱなしで細いビーム。同じ敵に当て続けるほど強くなる。'},
   arm_beam:  {slot:'arm',kind:'beam',name:'ビームキャノン',look:'beam',tier:2,pow:14,kb:.3,desc:'おしっぱなしで太いビーム。同じ敵に当て続けるほど強くなる。'},
-  arm_mbeam: {slot:'arm',kind:'beam',name:'メガビーム',look:'beam2',tier:4,pow:27,kb:.35,ak:{bw:.65,range:10},desc:'太くて長いビーム。'},
+  arm_mbeam: {slot:'arm',kind:'beam',name:'メガビーム',look:'beam2',tier:3,pow:20,kb:.35,ak:{bw:.65,range:10},desc:'太くて長いビーム。'},
   acc_shield:{slot:'acc',name:'シールドバッジ',look:'shield',tier:1,fx:'shield',desc:'ダッシュ中は無敵。受けるダメージも減る。'},
   acc_magnet:{slot:'acc',name:'コインマグネット',look:'magnet',tier:1,fx:'magnet',desc:'コインや素材を吸い寄せ、コインも増える。'},
   acc_wing:  {slot:'acc',name:'ツインジャンプ',look:'wings',tier:2,fx:'jump',desc:'空中でもう1回ジャンプできる。'},
   acc_repair:{slot:'acc',name:'リペアキット',look:'repair',tier:2,fx:'repair',desc:'少しずつ体力が回復する。'},
   acc_spike: {slot:'acc',name:'トゲトゲリング',look:'spike',tier:3,fx:'spike',desc:'ふれた敵にダメージを与える。'},
-  acc_shock: {slot:'acc',name:'ショックコア',look:'shock',tier:4,fx:'shock',desc:'ジャンプの着地で衝撃波が出る。'},
+  acc_shock: {slot:'acc',name:'ショックコア',look:'shock',tier:3,fx:'shock',desc:'ジャンプの着地で衝撃波が出る。'},
   /* v2.4 C 新しいアクセサリ（nx=宝箱・闇市で出やすい＝NEWX） */
   acc_holo:  {slot:'acc',name:'ホログラムデコイ',look:'holo',tier:2,fx:'decoy',nx:1,desc:'ダッシュした場所に、自分の分身が2秒間残る。近くの敵は分身をねらう（ボスはだまされない）。'},
   acc_pinch: {slot:'acc',name:'ピンチエンジン',look:'pinch',tier:2,fx:'pinch',nx:1,desc:'体力が35%以下のあいだ、攻撃 +30%・スピード +10%。'},
   acc_refl:  {slot:'acc',name:'リフレクター',look:'refl',tier:3,fx:'refl',nx:1,desc:'ジャスト回避したとき、まわりの敵の弾をはね返す。'},
-  acc_barrier:{slot:'acc',name:'バリアジェネレーター',look:'barrier',tier:4,fx:'barrier',nx:1,desc:'敵を5体たおすごとに、1回だけダメージを防ぐバリアがつく（1つまで）。'},
+  acc_barrier:{slot:'acc',name:'バリアジェネレーター',look:'barrier',tier:3,fx:'barrier',nx:1,desc:'敵を5体たおすごとに、1回だけダメージを防ぐバリアがつく（1つまで）。'},
   /* ペット（4つ目の枠）：攻撃を受けない小さなロボ。pk=手伝いのしかた（PETK） pc=PETK の値の上書き。
      敵がふつうに落とすパーツには出ない（宝箱・闇市・レアドロップ・特殊合成で手に入る） */
   pet_dog:   {slot:'pet',pk:'bite',name:'ワンボ',look:'dog',tier:1,desc:'犬のペットロボ。近くの敵にかみつく。'},
@@ -1285,10 +1305,10 @@ const PARTS={
   arm_gatling:{slot:'arm',kind:'blaster',name:'ガトリングブラスター',look:'laser',tier:3,pow:16,kb:.25,ak:{cd:.15,m:.17,spread:.12,range:12},evo:[null,{t:'連射がさらに速くなる',cd:.75}],src:'fuse',fr:1,desc:'おしっぱなしで弾を連射する。'},
   arm_star:  {slot:'arm',kind:'homing',name:'スターホーミング',look:'pod2',tier:3,pow:16,kb:.3,ak:{n:5,m:.2,turn:6,spd:11},src:'fuse',fr:1,desc:'5発の星ミサイルがどこまでも追いかける。'},
   arm_dragon:{slot:'arm',kind:'shotgun',name:'ドラゴンバスター',look:'shotgun2',tier:4,pow:24,kb:1.1,ak:{n:9,m:.15,spread:1,range:6.5},evo:[{t:'射程 +15%・吹き飛ばしが強い',range:1.15,kbm:1.3},null,{t:'連射が速くなる',cd:.85}],src:'fuse',fr:3,desc:'9発の散弾で正面をまるごと焼きはらう。'},
-  body_neo:  {slot:'body',fam:'std',name:'ネオまるボディ',look:'round',blook:'jet',tier:3,hp:150,spd:1.1,wt:1.05,cd:.92,dd:1,air:1,src:'fuse',fr:1,desc:'まるボディの進化形。速さと体力のバランスがよい。'},
-  body_sprint:{slot:'body',fam:'light',name:'スプリントフレーム',look:'egg',blook:'jet',tier:3,hp:130,spd:1.3,wt:.7,cd:.68,dd:1.15,air:1,src:'fuse',fr:1,desc:'とても速く、ダッシュがすぐ回復する。'},
-  body_titan:{slot:'body',fam:'heavy',name:'タイタンフレーム',look:'tank',blook:'jet',tier:4,hp:290,spd:.9,wt:2.6,cd:1.15,dd:.85,air:1,src:'fuse',fr:3,desc:'山のように重く、ほとんど吹き飛ばされない。'},
-  body_zero: {slot:'body',fam:'hover',name:'ゼログラビティ',look:'dome',blook:'wing',tier:4,hp:180,spd:1.16,wt:.85,cd:.8,dd:1.05,air:.3,src:'fuse',fr:3,desc:'重さを感じない。空中をすべるように飛ぶ。'},
+  body_neo:  {slot:'body',fam:'std',name:'ネオまるボディ',look:'a_bear',blook:'jet',tier:3,hp:150,spd:1.1,wt:1.05,cd:.92,dd:1,air:1,src:'fuse',fr:1,desc:'まるボディの進化形。速さと体力のバランスがよい。'},
+  body_sprint:{slot:'body',fam:'light',name:'スプリントフレーム',look:'a_rabbit',blook:'jet',tier:3,hp:130,spd:1.3,wt:.7,cd:.68,dd:1.15,air:1,src:'fuse',fr:1,desc:'とても速く、ダッシュがすぐ回復する。'},
+  body_titan:{slot:'body',fam:'heavy',name:'タイタンフレーム',look:'a_eleph',blook:'jet',tier:4,hp:290,spd:.9,wt:2.6,cd:1.15,dd:.85,air:1,src:'fuse',fr:3,desc:'山のように重く、ほとんど吹き飛ばされない。'},
+  body_zero: {slot:'body',fam:'hover',name:'ゼログラビティ',look:'a_manta',blook:'wing',tier:4,hp:180,spd:1.16,wt:.85,cd:.8,dd:1.05,air:.3,src:'fuse',fr:3,desc:'重さを感じない。空中をすべるように飛ぶ。'},
   acc_aurora:{slot:'acc',name:'オーロラシールド',look:'shield',tier:3,fx:'shield',q:1.35,src:'fuse',fr:1,desc:'ダッシュ中は無敵。ダメージを大きく減らす。'},
   acc_hole:  {slot:'acc',name:'ブラックホール',look:'magnet',tier:3,fx:'magnet',q:1.5,src:'fuse',fr:1,desc:'遠くのコインや素材まで吸いこむ。'},
   acc_thunder:{slot:'acc',name:'サンダーコア',look:'shock',tier:4,fx:'shock',q:1.3,src:'fuse',fr:2,desc:'着地で、雷のような大きな衝撃波。'},
@@ -1299,30 +1319,30 @@ const PARTS={
   arm_fortress:{slot:'arm',kind:'turret',name:'フォートレスタレット',look:'turret3',tier:4,pow:20,kb:.5,ak:{wall:1,big:1},src:'fuse',fr:3,desc:'盾つきの砲台を置く。砲台は敵の弾を止める壁にもなる。'},
   arm_prism: {slot:'arm',kind:'beam',name:'プリズムビーム',look:'beam3',tier:3,pow:16,kb:.3,ak:{prism:1},src:'fuse',fr:1,desc:'ビームが3本に分かれて広がる。まん中のビームは、当て続けるほど強くなる。'},
   arm_wire:  {slot:'arm',kind:'anchor',name:'ワイヤーハンマー',look:'anchor3',tier:4,pow:22,kb:1.4,ak:{wire:1,m:1},src:'fuse',fr:3,desc:'ワイヤーの先にハンマー。飛びこんで着いたところで、大きな衝撃波。'},
-  body_drift:{slot:'body',fam:'wheel',name:'ドリフトマシン',look:'wheel3',blook:'wheel3',tier:3,hp:150,spd:1.1,wt:1.15,cd:.9,dd:1.05,air:1,bump:2,drift:1,src:'fuse',fr:1,desc:'ドリルの車輪。すべりながらでも曲がれて、加速が続く。いちばん速いときの体当たりがとても強い。'},
+  body_drift:{slot:'body',fam:'wheel',name:'ドリフトマシン',look:'a_shark',blook:'wheel3',tier:3,hp:150,spd:1.1,wt:1.15,cd:.9,dd:1.05,air:1,bump:2,drift:1,src:'fuse',fr:1,desc:'ドリルの車輪。すべりながらでも曲がれて、加速が続く。いちばん速いときの体当たりがとても強い。'},
   acc_mirror:{slot:'acc',name:'ミラーシールド',look:'mirror',tier:3,fx:'shield',fx2:'refl',q:1.15,src:'fuse',fr:1,desc:'鏡の盾。ダッシュ中は無敵。ジャスト回避で、まわりの敵の弾をはね返す。'},
   acc_ghost: {slot:'acc',name:'ゴーストデコイ',look:'ghost',tier:3,fx:'decoy',ghost:1,q:1.1,src:'fuse',fr:1,desc:'ダッシュした場所の左右に、分身が2体残る。分身は時間切れで消えるときに爆発する。'},
   pet_queen: {slot:'pet',pk:'sting',name:'クイーンハチボ',look:'queen',tier:3,pc:{swarm:3,d:1.5,t:2.4,r:8},src:'fuse',fr:1,desc:'ハチボの女王。小さなハチを3匹出して、まわりの敵をまとめて弱らせる。'},
   /* v2.4 E2 上級合成（adv）：特殊合成のパーツ＋レアドロップ → レジェンド。強さは、いちばん強いふつうのパーツ（エピックの最大レベル）の約1.15倍まで */
   arm_omega: {slot:'arm',kind:'sword',name:'オメガセイバー',look:'saber3',tier:4,pow:15.5,kb:.75,ak:{gap:.2,rad:2.95,arc:1.45,waveAll:1,wm:.24,m:[.31,.31,.54]},src:'fuse',fr:3,adv:1,desc:'伝説の光の剣。斬るたびに、飛ぶ斬撃が出る。'},
   arm_galaxy:{slot:'arm',kind:'homing',name:'ギャラクシーミサイル',look:'pod3',tier:4,pow:22,kb:.3,ak:{n:8,m:.17,turn:6.5,spd:11.5,boom:1,star:1},src:'fuse',fr:3,adv:1,desc:'8発の星ミサイルがどこまでも追いかける。当たると星がはじけて、まわりにもダメージ。'},
-  body_king: {slot:'body',fam:'heavy',name:'キングタイタン',look:'tank2',blook:'jet',tier:4,hp:305,spd:.92,wt:3.2,cd:1.12,dd:.85,air:1,kdash:1,src:'fuse',fr:3,adv:1,desc:'王さまの装甲。ほとんど吹き飛ばされず、ダッシュの体当たりで敵がひるむ。'},
-  body_heaven:{slot:'body',fam:'hover',name:'ヘブンウィング',look:'dome2',blook:'wing2',tier:4,hp:172,spd:1.16,wt:.8,cd:.78,dd:1.05,air:.2,adash:1,src:'fuse',fr:3,adv:1,desc:'天使の翼。空中で2回ダッシュでき、浮いている時間がさらに長い。'},
+  body_king: {slot:'body',fam:'heavy',name:'キングタイタン',look:'a_lion',blook:'jet',tier:4,hp:305,spd:.92,wt:3.2,cd:1.12,dd:.85,air:1,kdash:1,src:'fuse',fr:3,adv:1,desc:'王さまの装甲。ほとんど吹き飛ばされず、ダッシュの体当たりで敵がひるむ。'},
+  body_heaven:{slot:'body',fam:'hover',name:'ヘブンウィング',look:'a_pegas',blook:'wing2',tier:4,hp:172,spd:1.16,wt:.8,cd:.78,dd:1.05,air:.2,adash:1,src:'fuse',fr:3,adv:1,desc:'天使の翼。空中で2回ダッシュでき、浮いている時間がさらに長い。'},
   arm_tgat:  {slot:'arm',kind:'blaster',name:'サンダーガトリング',look:'laser2',tier:4,pow:17,kb:.3,ak:{cd:.15,m:.145,spread:.12,range:12.5,thunder:5},evo:[null,{t:'連射がさらに速くなる',cd:.75}],src:'fuse',fr:3,adv:1,desc:'おしっぱなしで連射。5発に1発が、敵をつらぬく雷の弾になる。'},
   acc_lucky: {slot:'acc',name:'ラッキーバッジ',look:'magnet',tier:2,fx:'magnet',q:1.25,src:'rare',foe:'grunt',col:3,desc:'ザコボがまれに落とす。コインがよく集まる。'},
-  body_hayabo:{slot:'body',fam:'light',name:'ハヤボシェル',look:'egg',blook:'twin',tier:3,hp:130,spd:1.22,wt:.75,cd:.75,dd:1.1,air:1,src:'rare',foe:'runner',col:2,desc:'ハヤボがまれに落とす。とても軽くて速い。'},
+  body_hayabo:{slot:'body',fam:'light',name:'ハヤボシェル',look:'a_cheeta',blook:'twin',tier:3,hp:130,spd:1.22,wt:.75,cd:.75,dd:1.1,air:1,src:'rare',foe:'runner',col:2,desc:'ハヤボがまれに落とす。とても軽くて速い。'},
   arm_utsubo:{slot:'arm',kind:'blaster',name:'ウツボカノン',look:'blaster',tier:3,pow:15,kb:.5,ak:{spd:24,m:.46,cd:.5},evo:[null,{t:'当たると小さく爆発する',boom:1}],src:'rare',foe:'shooter',col:4,desc:'ウツボがまれに落とす。重い一発を撃つ大砲。'},
-  body_ganko:{slot:'body',fam:'heavy',name:'ガンコアーマー',look:'tank',blook:'ring',tier:3,hp:230,spd:.92,wt:2.1,cd:1.2,dd:.8,air:1,src:'rare',foe:'heavy',col:5,desc:'ガンコボがまれに落とす。とても頑丈。'},
+  body_ganko:{slot:'body',fam:'heavy',name:'ガンコアーマー',look:'a_rhino',blook:'ring',tier:3,hp:230,spd:.92,wt:2.1,cd:1.2,dd:.8,air:1,src:'rare',foe:'heavy',col:5,desc:'ガンコボがまれに落とす。とても頑丈。'},
   arm_banhammer:{slot:'arm',kind:'hammer',name:'番人ハンマー',look:'hammer',tier:3,pow:19,kb:1.45,ak:{r1:5.85},src:'rare',foe:'guard',col:1,desc:'番人がときどき落とす。広い衝撃波。'},
   arm_aniki: {slot:'arm',kind:'ram',name:'アニキグローブ',look:'glove',tier:4,pow:22,kb:1.8,src:'rare',foe:'elite',col:5,desc:'アニキボがときどき落とす。豪快に吹き飛ばす。'},
-  body_haneb:{slot:'body',fam:'hover',name:'ハネボフレーム',look:'egg',blook:'wing',tier:3,hp:140,spd:1.12,wt:.7,cd:.82,dd:1.05,air:.35,src:'rare',foe:'flyer',col:2,desc:'ハネボがまれに落とす。羽でとても長く浮ける。'},
+  body_haneb:{slot:'body',fam:'hover',name:'ハネボフレーム',look:'a_bat',blook:'wing',tier:3,hp:140,spd:1.12,wt:.7,cd:.82,dd:1.05,air:.35,src:'rare',foe:'flyer',col:2,desc:'ハネボがまれに落とす。羽でとても長く浮ける。'},
   acc_tate:  {slot:'acc',name:'タテボシールド',look:'shield',tier:3,fx:'shield',q:1.5,src:'rare',foe:'shield',col:6,desc:'タテボがまれに落とす。とても固い盾。'},
   arm_mushi: {slot:'arm',kind:'homing',name:'ムシボスウォーム',look:'pod',tier:3,pow:15,kb:.25,ak:{n:6,m:.15,spd:12,turn:6,life:2},src:'rare',foe:'mite',col:4,desc:'ムシボがまれに落とす。6匹の小さなミサイルが群れで追いかける。'},
   /* v2.3 新しい敵のレアドロップ */
   arm_bombo: {slot:'arm',kind:'homing',name:'ボムボランチャー',look:'pod',tier:3,pow:15,kb:.5,ak:{n:2,m:.42,spd:8,turn:3,life:2.6,boom:1},src:'rare',foe:'bomber',col:1,desc:'ボムボがまれに落とす。ゆっくり追いかけて、当たると爆発する爆弾を2発。'},
   arm_snipe: {slot:'arm',kind:'blaster',name:'スナイボライフル',look:'laser',tier:3,pow:15,kb:.6,ak:{spd:34,range:19,m:.95,cd:.95,pierce:true},src:'rare',foe:'sniper',col:5,desc:'スナイボがまれに落とす。遠くまでとどき、敵をつらぬく重い一発。'},
   acc_naosu: {slot:'acc',name:'ナオスボキット',look:'repair',tier:3,fx:'repair',q:1.6,src:'rare',foe:'healer',col:3,desc:'ナオスボがまれに落とす。体力がどんどん回復する。'},
-  body_yoroi:{slot:'body',fam:'heavy',name:'ヨロイアーマー',look:'tank',blook:'jet',tier:3,hp:250,spd:.9,wt:2.2,cd:1.2,dd:.8,air:1,src:'rare',foe:'armor',col:6,desc:'ヨロイボがまれに落とす。とても固く、吹き飛ばされにくい。'},
+  body_yoroi:{slot:'body',fam:'heavy',name:'ヨロイアーマー',look:'a_beetle',blook:'jet',tier:3,hp:250,spd:.9,wt:2.2,cd:1.2,dd:.8,air:1,src:'rare',foe:'armor',col:6,desc:'ヨロイボがまれに落とす。とても固く、吹き飛ばされにくい。'},
   arm_spark: {slot:'arm',kind:'blaster',name:'スパークロッド',look:'laser',tier:3,pow:15,kb:.4,ak:{n:2,spread:.22,m:.3},src:'chest',desc:'宝箱でしか見つからない。2本のビームを同時に撃つ。'},
   acc_boots: {slot:'acc',name:'ロケットブーツ',look:'wings',tier:3,fx:'jump',q:1.6,src:'chest',desc:'宝箱でしか見つからない。高く跳べる2段ジャンプ。'},
   /* 記念パーツ（src:'mem'）：ダンジョンのラスボスを初めてたおすと図鑑に載る。ふつうのドロップ・宝箱・合成では出ない。
@@ -1330,7 +1350,7 @@ const PARTS={
      ak.slam=突進の終わりに叩きつけの衝撃波（slamR=半径の倍率） lava=ダッシュの跡に溶岩 */
   arm_dokabo:{slot:'arm',kind:'ram',name:'ドカボナックル',look:'knuckle',tier:4,pow:22,kb:1.6,ak:{slam:1},evo:[null,null,{t:'叩きつけの衝撃波が大きくなる',slamR:1.35}],src:'mem',mem:'mine',col:5,desc:'ドカボの記念パーツ。突進の終わりに、ドカボのような叩きつけの衝撃波が出る。'},
   arm_kraken:{slot:'arm',kind:'sword',name:'クラーケンウィップ',look:'whip',tier:4,pow:19,kb:.9,ak:{rad:3.7,arc:1.6,gap:.3,end:.55},evo:[{t:'しなる長さがさらにのびる',rad:1.12},null,null],src:'mem',mem:'plant',col:2,desc:'アクアクラーケンの記念パーツ。触手のように長くしなる横なぎ。範囲がとても広い。'},
-  body_golem:{slot:'body',fam:'heavy',name:'ゴーレムハート',look:'golem',blook:'jet',tier:4,hp:380,spd:.9,wt:2.3,cd:1.15,dd:.85,air:1,lava:1,src:'mem',mem:'tower',col:1,desc:'ヒートゴーレムの記念パーツ。体力がとても多く、ダッシュした跡にしばらく溶岩が残って敵を焼く。'},
+  body_golem:{slot:'body',fam:'heavy',name:'ゴーレムハート',look:'a_gorilla',blook:'jet',tier:4,hp:380,spd:.9,wt:2.3,cd:1.15,dd:.85,air:1,lava:1,src:'mem',mem:'tower',col:1,desc:'ヒートゴーレムの記念パーツ。体力がとても多く、ダッシュした跡にしばらく溶岩が残って敵を焼く。'},
   pet_core:  {slot:'pet',pk:'core',name:'ミニコア',look:'core',tier:4,src:'mem',mem:'sky',col:6,desc:'マザーコアの記念パーツ（ペット）。3つの形を順番に切りかえて、攻撃・回復・ドロップアップの手伝いをする。'}
 };
 /* 記念パーツ：ダンジョン → パーツ（ミニコアはペット） */
@@ -1532,6 +1552,7 @@ const DUNS=[
 /* 階層ごとの強さ。hp/dmg=敵の倍率 n=1部屋の敵の数（1人のとき） grid=部屋の並び（横×たて） pt=落ちるパーツの★
    v2.5 K：階を増やした（坑道 5→6・プラント 7→8・タワー 8→10・天空 10→12）。1階目と最後の階（ボス）の強さはそのままにして、
    あいだを広げた（増えた階のぶん、1階ごとの上がり方はゆるやか）。前の表は FLV_OLD（前の階の数のまま中断した古いラン用） */
+/* v2.7 G：★4のふつうパーツをなくしたので、深い階（pt:4）の敵の体力を ×0.92（ボスの体力もその階の hp を使うので少しやさしく） */
 const FLV={mine:[
   {hp:1,   dmg:.95, n:2.4,grid:[3,3],pt:1},
   {hp:1.15,dmg:1.05,n:2.8,grid:[4,4],pt:2},
@@ -1546,8 +1567,8 @@ const FLV={mine:[
   {hp:1.7, dmg:1.28,n:0,  grid:[1,1],pt:3},
   {hp:1.85,dmg:1.34,n:3.3,grid:[4,4],pt:3},
   {hp:2.05,dmg:1.42,n:3.4,grid:[4,4],pt:3},
-  {hp:2.25,dmg:1.5, n:3.5,grid:[4,4],pt:4},
-  {hp:2.5, dmg:1.62,n:0,  grid:[1,1],pt:4}
+  {hp:2.07,dmg:1.5, n:3.5,grid:[4,4],pt:4},
+  {hp:2.3 ,dmg:1.62,n:0,  grid:[1,1],pt:4}
 ],tower:[
   {hp:1,   dmg:.8,  n:2.4,grid:[3,3],pt:1},
   {hp:1.2, dmg:.9,  n:2.8,grid:[4,3],pt:2},
@@ -1556,9 +1577,9 @@ const FLV={mine:[
   {hp:1.9, dmg:1.27,n:3.3,grid:[4,4],pt:3},
   {hp:2.1, dmg:1.34,n:3.4,grid:[4,4],pt:3},
   {hp:2.3, dmg:1.4, n:0,  grid:[1,1],pt:3},
-  {hp:2.5, dmg:1.46,n:3.5,grid:[4,4],pt:4},
-  {hp:2.7, dmg:1.53,n:3.6,grid:[4,4],pt:4},
-  {hp:2.9, dmg:1.62,n:0,  grid:[1,1],pt:4}
+  {hp:2.3 ,dmg:1.46,n:3.5,grid:[4,4],pt:4},
+  {hp:2.48,dmg:1.53,n:3.6,grid:[4,4],pt:4},
+  {hp:2.67,dmg:1.62,n:0,  grid:[1,1],pt:4}
 ],sky:[
   {hp:1.1, dmg:.9,  n:2.4,grid:[3,3],pt:1},
   {hp:1.3, dmg:1,   n:2.8,grid:[4,3],pt:2},
@@ -1566,12 +1587,12 @@ const FLV={mine:[
   {hp:1.7, dmg:1.43,n:3.1,grid:[4,4],pt:3},
   {hp:1.9, dmg:1.5, n:3.3,grid:[4,4],pt:3},
   {hp:2.1, dmg:1.58,n:0,  grid:[1,1],pt:3},
-  {hp:2.3, dmg:1.66,n:3.4,grid:[4,4],pt:4},
-  {hp:2.5, dmg:1.75,n:3.5,grid:[4,4],pt:4},
-  {hp:2.7, dmg:1.84,n:0,  grid:[1,1],pt:4},
-  {hp:2.9, dmg:1.92,n:3.6,grid:[4,4],pt:4},
-  {hp:3.1, dmg:1.99,n:3.6,grid:[4,4],pt:4},
-  {hp:3.3, dmg:2.05,n:0,  grid:[1,1],pt:4}
+  {hp:2.12,dmg:1.66,n:3.4,grid:[4,4],pt:4},
+  {hp:2.3 ,dmg:1.75,n:3.5,grid:[4,4],pt:4},
+  {hp:2.48,dmg:1.84,n:0,  grid:[1,1],pt:4},
+  {hp:2.67,dmg:1.92,n:3.6,grid:[4,4],pt:4},
+  {hp:2.85,dmg:1.99,n:3.6,grid:[4,4],pt:4},
+  {hp:3.04,dmg:2.05,n:0,  grid:[1,1],pt:4}
 ]};
 /* v2.5 K：前の階の数のまま中断した古いラン用（FLV_OLD と、前のボス・中ボスの階）。dunFor でダンジョンの代わりに使う */
 const FLV_OLD={mine:[
@@ -2489,11 +2510,17 @@ function drawKz(o,L,rig,add,bodies,vy,own){
     const m=kzMat('mk'+mk,()=>new THREE.MeshBasicMaterial({map:markTex(mk),transparent:true}));
     const e=new THREE.Mesh(gm.circle,m);e.scale.setScalar(.2);
     const ELL={round:[.7,.7,0],egg:[.6,.78,.06],tank:[.82,.68,0],dome:[.68,.72,.08],tank2:[.88,.72,0],dome2:[.68,.72,.08]}[o.body];
-    if(ELL){const y=-.2+ELL[2],k=(y-ELL[2])/ELL[1];e.position.set(0,y,ELL[0]*Math.sqrt(Math.max(0,1-k*k))+.015);e.rotation.x=Math.asin(clamp(-k*.9,-1,1));}
+    if(L.mk){e.position.set(0,L.mk[0],L.mk[1]+.012);e.rotation.x=L.mk[2]||0;} // v2.8 B1：体の形ごとの胸（重い・動物は背中の上）
+    else if(ELL){const y=-.2+ELL[2],k=(y-ELL[2])/ELL[1];e.position.set(0,y,ELL[0]*Math.sqrt(Math.max(0,1-k*k))+.015);e.rotation.x=Math.asin(clamp(-k*.9,-1,1));}
     else e.position.set(0,-.2,o.body==='golem'?.565:.535);
     rig.add(e);
   }
   if(!h)return;
+  /* v2.8 B1：体の形があるときは、頭の部品を頭の位置（hz）に、頭の大きさ（ks）で付ける。光の翼（sh3）はせなか（bz） */
+  if(L.form){const hg=new THREE.Group(),bk=h==='sh3';
+    if(bk)hg.position.set(0,L.by,-(L.bz-L.bw)*.7);else{hg.position.set(0,L.top,L.hz);hg.scale.setScalar(L.ks);}
+    rig.add(hg);rig=hg;add=(geo,m,x,y,z,sx,sy,sz,p)=>mesh(geo,m,x,y,z,sx,sy,sz,p||hg);
+    L=bk?L:Object.assign({},L,{top:0,fz:(L.fz-L.hz)/L.ks});}
   const T=L.top,gold=mat(0xffc531,.35),dk=mat(0x3a3650);
   switch(h){
     case 'b1':{const c=add(gm.cyl,mat(0x8f97a8),0,T-.1,L.fz*.6+.12,.15,.14,.15);c.rotation.x=1.1;const l=add(gm.cyl,bmat(0xfff36a),0,T-.14,L.fz*.6+.2,.12,.03,.12);l.rotation.x=1.1;break;}
@@ -2516,10 +2543,260 @@ function drawKz(o,L,rig,add,bodies,vy,own){
 
   }
 }
+/* ---------- v2.8 B1：ボディの形（系統ごと・★ごと。特別なボディは動物） ----------
+   PARTS のボディの look → 形を作る関数（プレイヤーのロボだけ。敵は今までの形）。
+   まるい=2本脚の人型 軽い=鳥 ホバー=クラゲ・UFO（脚なし・下に光の輪） 重い=カニ・クモ（4〜6本脚） ホイール=大きな車輪1つ。★1 はシンプル、★2 で部品が増え、★3 で完成。
+   特別なボディ（特殊合成・レアドロップ・記念）は動物：ネオまる=クマ スプリント=ウサギ タイタン=ゾウ ゼログラビティ=マンタ ドリフト=サメ キングタイタン=ライオン
+     ヘブンウィング=ペガサス ハヤボ=チーター ガンコ=サイ ハネボ=コウモリ ヨロイ=カブトムシ ゴーレムハート=ゴリラ
+   C=作る道具（add・B=ボディの色で塗る・bm/tr/dk=ボディ・レア度のふち・暗い色の材質）。返すもの F：
+     L=寸法 { bw=腕の横の位置 ay/az=腕の高さ・前後 fz=顔の前 vy=顔の高さ（.14+vy） hs=顔の大きさ top=頭のてっぺん tz=アンテナの前後
+              hz/ks=頭の部品のかざりの位置（前後）と大きさ by=胴の中心の高さ bz=せなかの位置（アクセサリ） mk=[胸のマークの高さ, 前後, 傾き] }
+     legs=[{g,ax,ph,amp}] 歩く速さで振る脚（g の ax 軸を ±amp） wings=[{g,sx,rest,open,flap,fs}] 翼（ジャンプ中は open に開く・flap=はばたき）
+     tails=ゆれるしっぽ tent=ゆれる触手 wheel=転がる車輪 hover=回る光の輪 float=浮く高さ（ふわふわ上下） wk=1mあたりの脚の振り bounce=歩くときの上下
+   どれも gm の形（箱・球・円柱・円すい・輪）と mat/bmat/wmat の材質の使い回し。新しい種類の材質は作らないので、シェーダーは増えない（v2.6 の部屋に入ったときの固まり対策のまま） */
+let FV=null;
+/* 2点のあいだの円柱（関節つきの脚・首・しっぽ） */
+function fSeg(C,m,a,b,r,p){if(!FV)FV=[new THREE.Vector3(0,1,0),new THREE.Vector3()];const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz)||1e-3;
+  const c=C.add(gm.cyl,m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,l,r,p);c.quaternion.setFromUnitVectors(FV[0],FV[1].set(dx/l,dy/l,dz/l));return c;}
+/* 脚：付け根 x,y,z（yaw=外向きの角度）。pts=付け根からの関節の位置。r=太さ。o.foot(グループ,足の位置)=足先。歩くと ax の軸で振る */
+function fLeg(C,F,x,y,z,pts,r,o){o=o||{};const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=o.yaw||0;(o.p||C.rig).add(g);const sw=new THREE.Group();g.add(sw);
+  let a=[0,0,0];pts.forEach((b,i)=>{fSeg(C,i?(o.m2||o.m||C.dk):(o.m||C.dk),a,b,r*(i?.85:1),sw);if(i<pts.length-1&&o.j!==false)C.add(gm.sphL,o.jm||C.tr,b[0],b[1],b[2],r*1.3,r*1.3,r*1.3,sw);a=b;});
+  if(o.foot)o.foot(sw,a);
+  F.legs.push({g:sw,ax:o.ax||'x',ph:o.ph||0,amp:o.amp==null?.55:o.amp});return sw;}
+/* 翼・ひれ（付け根のグループ。中身は sx の向きにのばして作る） */
+function fWing(C,F,sx,x,y,z,o){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=sx*(o.yaw||0);C.rig.add(g);
+  const w={g,sx,rest:o.rest||0,open:o.open==null?o.rest||0:o.open,flap:o.flap||0,fs:o.fs||6,cur:o.rest||0};g.rotation.z=sx*w.rest;F.wings.push(w);return g;}
+function fGrp(C,x,y,z,p){const g=new THREE.Group();g.position.set(x||0,y||0,z||0);(p||C.rig).add(g);return g;}
+const fNew=(L,o)=>Object.assign({L:Object.assign({form:1,hs:1,ks:1,tz:0,hz:0,az:.05},L),legs:[],wings:[],tails:[],tent:[],wk:2.2,bounce:.035,wheel:null,hover:null,float:0},o||{});
+/* よく使う足先 */
+const fFoot=(C,w,l)=>(g,a)=>C.add(gm.box,C.dk,a[0],a[1]+.04,a[2]+l*.25,w,.08,l,g);
+const fPaw=(C,r,m)=>(g,a)=>C.add(gm.sph,m||C.bm,a[0],a[1]+r*.6,a[2]+r*.3,r,r*.7,r*1.2,g);
+const fHoof=(C,r,m)=>(g,a)=>C.add(gm.cyl,m||C.dk,a[0],a[1]+.05,a[2],r,.1,r,g);
+const fToes=(C,m)=>(g,a)=>{for(const q of[-1,0,1]){const t=C.add(gm.box,m||mat(0xffb030),a[0]+q*.05,a[1]+.015,a[2]+.06,.025,.025,.15,g);t.rotation.y=q*.45;}const b=C.add(gm.box,m||mat(0xffb030),a[0],a[1]+.015,a[2]-.05,.025,.025,.08,g);};
+/* 人型（まるい）の2本脚。k=太さ ar=よろい（★3） */
+function fBiLegs(C,F,hipY,hx,r,k){for(const s of[-1,1]){const h=-.7-hipY;
+  const g=fLeg(C,F,s*hx,hipY,0,[[0,h*.5,.04],[0,h,0]],r,{ph:s>0?0:Math.PI,amp:.6,foot:fFoot(C,r*2.6,r*3.6)});
+  if(k>=2)C.add(gm.box,C.tr,0,h*.5,.04+r*1.1,r*1.8,r*1.8,r*.8,g); // ひざのよろい
+  if(k>=3){C.add(gm.box,C.tr,0,h*.76,.03+r*1.05,r*1.6,h*.36,r*.6,g);C.add(gm.box,C.bm,0,h*.25,0,r*2.4,h*.3,r*2.3,g);}}} // すねのよろい・太もも
+/* 4本脚（動物）。zs=前後の脚の位置 hx=左右 hipY=付け根の高さ */
+function fQuad(C,F,hipY,hx,zf,zb,r,o){o=o||{};const h=-.7-hipY+(o.up||0);
+  [[1,zf,0],[-1,zf,Math.PI],[1,zb,Math.PI],[-1,zb,0]].forEach(([s,z,ph])=>fLeg(C,F,s*hx,hipY,z,[[0,h*.5,o.kz==null?.04:o.kz],[0,h,0]],r,{ph,amp:o.amp==null?.5:o.amp,m:o.m||C.bm,m2:o.m2||o.m||C.bm,jm:o.jm||o.m||C.bm,foot:o.foot}));}
+/* クモ・カニの脚（横へ広がる）。n=片側の本数 */
+function fSpider(C,F,hipY,hx,zs,r,reach,o){o=o||{};const h=-.7-hipY;
+  zs.forEach((z,i)=>{for(const s of[-1,1]){const yaw=s*Math.PI/2-(z>.05?s*.55:z<-.05?-s*.55:0)*1;
+    fLeg(C,F,s*hx,hipY,z,[[0,.17,reach*.55],[0,h,reach]],r,{yaw,ax:'y',ph:(i+(s>0?0:1))%2?Math.PI:0,amp:o.amp==null?.32:o.amp,m:o.m||C.dk,m2:o.m2,jm:o.jm,foot:o.foot});}});}
+/* ホバーの光の輪（下で回る） */
+function fRing(C,F,y,r,col){const g=C.add(gm.tor,bmat(col||0x9be7ff),0,y,0,r,r,.55);g.rotation.x=Math.PI/2;g.castShadow=false;F.hover=g;return g;}
+/* ホイール：大きな車輪1つ。R=半径 w=太さ */
+function fWheel(C,F,R,w,o){o=o||{};const wg=fGrp(C,0,-.7+R,0);
+  for(const s of[-1,1])C.add(gm.box,C.dk,s*(.12+w*.25),R*.55,0,.05,R*1.1+.1,.1,wg);
+  const wh=new THREE.Group();wg.add(wh);
+  C.add(gm.tire,C.dk,0,0,0,R/.7,R/.7,w,wh).rotation.y=Math.PI/2;
+  C.add(gm.cyl,C.tr,0,0,0,R*.32,.26*w/.4,R*.32,wh).rotation.z=Math.PI/2;
+  for(let q=0;q<3;q++){const sp=C.add(gm.box,C.tr,0,0,0,.05,R*1.5,.05,wh);sp.rotation.x=q*Math.PI/3;}
+  if(o.drill)for(const s of[-1,1]){const dr=C.add(gm.cone,mat(0xbfc6d4,.2),s*.24,0,0,.09,.22,.09,wg);dr.rotation.z=-s*Math.PI/2;}
+  F.wheel=wh;return wg;}
+/* マフラー（ホイール）：うしろの排気管と火 */
+function fMuffler(C,x,y,z,r,l){const p=C.add(gm.cyl,mat(0xbfc6d4,.15),x,y,z,r,l,r);p.rotation.x=1.25;const f=C.add(gm.cone,C.fire,x,y-.06-l*.12,z-l*.5,r*.85,l*.6,r*.85);f.rotation.x=Math.PI+1.25;C.flames.push(f);}
+/* 背中のジェット */
+function fJet(C,y,z,r){const j=C.add(gm.cyl,C.tr,0,y,z,r,r*2.7,r);j.rotation.x=.25;C.add(gm.cone,C.dk,0,y-r*1.6,z-r*.4,r*.85,r,r*.85).rotation.x=Math.PI+.25;
+  const f=C.add(gm.cone,C.fire,0,y-r*2.5,z-r*.7,r*.6,r*1.6,r*.6);f.rotation.x=Math.PI+.25;C.flames.push(f);}
+/* 動物の頭のパーツ */
+const fEar=(C,m,x,y,z,sx,sy,sz,rz,inner)=>{const e=C.add(gm.sph,m,x,y,z,sx,sy,sz);e.rotation.z=rz||0;if(inner){const i=C.add(gm.sph,mat(inner),x,y,z+sz*.35,sx*.6,sy*.7,sz*.5);i.rotation.z=rz||0;}return e;};
+const fNose=(C,x,y,z,r)=>C.add(gm.sphL,mat(0x26232e),x,y,z,r,r*.75,r*.7);
+const CREAM=0xf3e4c8,WHITE=0xf6f4f0,PINK=0xff9fb8,BEAK=0xffb030,HORN=0xf0e6cf;
+
+const FORMB={
+  /* ===== まるい：2本脚の人型 ===== */
+  hu1:C=>{const F=fNew({bw:.38,ay:-.02,fz:.3,vy:.28,hs:.8,top:.74,by:-.06,bz:.34,ks:.62,mk:[-.1,.33,.15]});
+    C.B(gm.sph,0,-.06,0,.36,.32,.32);C.B(gm.sph,0,.4,0,.38,.34,.36);C.add(gm.cyl,C.dk,0,.18,0,.14,.12,.14);
+    C.add(gm.tor,C.tr,0,-.28,0,.3,.3,.6).rotation.x=Math.PI/2;C.add(gm.box,C.dk,0,-.34,0,.4,.1,.24);
+    fBiLegs(C,F,-.34,.17,.075,1);return F;},
+  hu2:C=>{const F=fNew({bw:.38,ay:0,fz:.26,vy:.28,hs:.8,top:.66,by:-.06,bz:.26,ks:.6,mk:[-.06,.245,0]});
+    C.B(gm.box,0,-.06,0,.66,.46,.48);C.B(gm.box,0,.43,0,.56,.44,.5);C.add(gm.cyl,C.dk,0,.18,0,.12,.1,.12);
+    C.add(gm.box,C.tr,0,-.3,0,.7,.08,.52);C.add(gm.box,C.tr,0,.66,0,.36,.05,.36);{const e=C.add(gm.box,C.tr,0,.68,-.12,.04,.18,.16);e.rotation.x=-.4;}
+    for(const s of[-1,1]){C.add(gm.box,C.dk,s*.37,.08,0,.12,.2,.34);C.add(gm.box,C.tr,s*.3,.45,0,.04,.24,.3);} // 肩・耳
+    C.add(gm.box,C.dk,0,-.36,0,.44,.1,.28);fBiLegs(C,F,-.36,.19,.085,2);return F;},
+  hu3:C=>{const F=fNew({bw:.46,ay:.04,fz:.3,vy:.32,hs:.82,top:.84,by:-.04,bz:.38,ks:.64,mk:[-.14,.37,.2]});
+    C.B(gm.sph,0,-.04,0,.42,.36,.36);C.B(gm.sph,0,.46,0,.38,.36,.36);C.add(gm.cyl,C.dk,0,.22,0,.14,.12,.14);
+    {const c=C.add(gm.box,C.tr,0,.06,.27,.46,.24,.12);c.rotation.x=-.25;C.add(gm.sph,C.bm,0,.06,.35,.1,.1,.04);} // 胸のよろい
+    C.add(gm.cyl,C.tr,0,-.3,0,.36,.1,.36);
+    {const f=C.add(gm.box,C.tr,0,.86,-.1,.06,.34,.4);f.rotation.x=-.5;} // 頭のとさか
+    for(const s of[-1,1]){C.add(gm.sph,C.tr,s*.48,.2,0,.24,.17,.28);C.add(gm.sph,C.bm,s*.48,.12,0,.2,.14,.24);const sp=C.add(gm.cone,C.dk,s*.58,.34,0,.06,.16,.06);sp.rotation.z=-s*.5;} // 肩よろい
+    C.add(gm.box,C.dk,0,-.38,0,.44,.1,.28);
+    for(const s of[-1,1]){C.add(gm.cyl,C.tr,s*.18,.08,-.38,.08,.28,.08).rotation.x=.35;const f=C.add(gm.cone,C.fire,s*.18,-.09,-.44,.065,.22,.065);f.rotation.x=Math.PI+.35;C.flames.push(f);} // 背中のツインジェット
+    fBiLegs(C,F,-.38,.2,.09,3);return F;},
+  /* ===== 軽い：鳥 ===== */
+  bd1:C=>{const F=fNew({bw:.44,ay:.06,fz:.34,vy:.12,hs:.78,top:.66,by:.14,bz:.44,ks:.7,mk:[-.06,.42,.25]},{wk:2.6});
+    C.B(gm.sph,0,.14,0,.42,.52,.44);C.add(gm.tor,C.tr,0,-.26,0,.38,.38,.6).rotation.x=Math.PI/2;
+    {const b=C.add(gm.cone,mat(BEAK),0,.1,.5,.08,.2,.06);b.rotation.x=Math.PI/2;}
+    for(const s of[-1,1]){const t=C.add(gm.box,C.dk,s*.06,.04,-.44,.07,.04,.26);t.rotation.set(-.6,s*.25,0);}
+    for(const s of[-1,1])fLeg(C,F,s*.15,-.3,0,[[0,-.2,-.06],[0,-.4,.02]],.035,{ph:s>0?0:Math.PI,amp:.7,m:mat(BEAK),jm:mat(BEAK),foot:fToes(C)});return F;},
+  bd2:C=>{const F=fNew({bw:.42,ay:.06,fz:.36,vy:.12,hs:.78,top:.64,by:.12,bz:.42,ks:.68,mk:[-.06,.41,.25]},{wk:2.6});
+    {const b=C.B(gm.sph,0,.12,0,.4,.5,.46);b.rotation.x=.18;}C.add(gm.sph,mat(WHITE),0,.02,.18,.3,.34,.3);
+    C.add(gm.tor,C.tr,0,-.24,0,.36,.36,.6).rotation.x=Math.PI/2;
+    {const b=C.add(gm.cone,mat(BEAK),0,.12,.52,.08,.2,.06);b.rotation.x=Math.PI/2;}
+    {const c=C.add(gm.cone,C.tr,0,.66,-.1,.05,.24,.1);c.rotation.x=-.6;} // とさか
+    for(const s of[-1,1]){const t=C.add(gm.box,C.dk,s*.1,-.02,-.6,.06,.03,.5);t.rotation.set(-.35,s*.35,0);} // ふたまたのしっぽ
+    for(const s of[-1,1]){const g=fWing(C,F,s,s*.32,.24,-.12,{rest:-1.15,open:.15,yaw:.25});const w=C.add(gm.box,C.bm,s*.26,0,0,.52,.05,.26,g);C.add(gm.box,C.tr,s*.44,-.01,-.04,.2,.06,.22,g);}
+    for(const s of[-1,1])fLeg(C,F,s*.15,-.3,0,[[0,-.2,-.06],[0,-.4,.02]],.038,{ph:s>0?0:Math.PI,amp:.7,m:mat(BEAK),jm:mat(BEAK),foot:fToes(C)});return F;},
+  bd3:C=>{const F=fNew({bw:.44,ay:.06,fz:.38,vy:.14,hs:.8,top:.68,by:.14,bz:.46,ks:.7,mk:[-.04,.45,.25]},{wk:2.6});
+    {const b=C.B(gm.sph,0,.14,0,.42,.54,.5);b.rotation.x=.2;}C.add(gm.sph,mat(WHITE),0,.04,.2,.3,.36,.3);
+    C.add(gm.tor,C.tr,0,-.24,0,.38,.38,.6).rotation.x=Math.PI/2;
+    {const b=C.add(gm.cone,mat(BEAK),0,.14,.56,.09,.24,.07);b.rotation.x=Math.PI/2;}
+    for(let k=0;k<3;k++){const c=C.add(gm.cone,C.tr,0,.68-k*.05,-.08-k*.12,.05,.3-k*.05,.1);c.rotation.x=-.7-k*.25;} // 長いとさか
+    for(let k=-1;k<=1;k++){const t=C.add(gm.box,k?C.dk:C.tr,k*.1,-.04,-.64,.07,.03,.56-Math.abs(k)*.12);t.rotation.set(-.4,k*.3,0);}
+    for(const s of[-1,1]){const g=fWing(C,F,s,s*.3,.3,-.16,{rest:.05,open:.4,yaw:.3,flap:.06,fs:3});
+      for(let k=0;k<3;k++){const w=C.add(gm.box,k?C.bm:C.tr,s*(.42+k*.08),-k*.12,-k*.06,.86-k*.2,.05,.3,g);w.rotation.z=-s*k*.22;}}
+    fJet(C,.12,-.52,.15);
+    for(const s of[-1,1])fLeg(C,F,s*.16,-.3,0,[[0,-.2,-.06],[0,-.4,.02]],.04,{ph:s>0?0:Math.PI,amp:.7,m:mat(BEAK),jm:mat(BEAK),foot:fToes(C)});return F;},
+  /* ===== ホバー：クラゲ・UFO（脚なし。下に光の輪。ふわふわ浮く） ===== */
+  jf1:C=>{const F=fNew({bw:.52,ay:.04,fz:.42,vy:.1,hs:.8,top:.52,by:.05,bz:.54,ks:.7,mk:[-.04,.555,-.05]},{float:.08,fph:Math.random()*6});
+    C.B(gm.dome,0,-.1,0,.56,.62,.56);C.add(gm.tor,C.tr,0,-.1,0,.56,.56,.7).rotation.x=Math.PI/2;
+    C.add(gm.sphL,wmat(0xdff6ff),0,-.12,0,.42,.12,.42);
+    for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.4,t=fGrp(C,Math.sin(a)*.3,-.14,Math.cos(a)*.3);t.rotation.y=a;C.add(gm.cyl,C.bm,0,-.2,0,.035,.4,.035,t);C.add(gm.sphL,C.tr,0,-.42,0,.05,.05,.05,t);F.tent.push(t);}
+    fRing(C,F,-.62,.36);return F;},
+  jf2:C=>{const F=fNew({bw:.48,ay:.16,fz:.34,vy:.1,hs:.78,top:.52,by:.1,bz:.5,ks:.66,mk:[0,.445,.27]},{float:.1,fph:Math.random()*6});
+    C.B(gm.sph,0,.12,0,.46,.4,.46);C.B(gm.cyl,0,-.08,0,.82,.12,.82);C.add(gm.tor,C.tr,0,-.08,0,.82,.82,.5).rotation.x=Math.PI/2;
+    {const d=C.add(gm.dome,C.dk,0,-.14,0,.46,.18,.46);d.rotation.x=Math.PI;}
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const l=C.add(gm.sphL,bmat(i%2?0xfff36a:0x9be7ff),Math.sin(a)*.84,-.08,Math.cos(a)*.84,.05,.05,.05);l.castShadow=false;}
+    {const r=C.add(gm.tor,C.tr,0,.2,0,.44,.44,.4);r.rotation.x=Math.PI/2;} // 上の帯
+    for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4;const v=C.add(gm.box,C.dk,Math.sin(a)*.6,-.01,Math.cos(a)*.6,.14,.04,.2);v.rotation.y=a;} // 空気の出口
+    fRing(C,F,-.58,.42);return F;},
+  jf3:C=>{const F=fNew({bw:.5,ay:.16,fz:.36,vy:.1,hs:.8,top:.68,by:.1,bz:.52,ks:.68,mk:[0,.465,.27]},{float:.12,fph:Math.random()*6});
+    C.B(gm.sph,0,.12,0,.48,.42,.48);C.B(gm.cyl,0,-.08,0,.92,.13,.92);C.add(gm.tor,C.tr,0,-.08,0,.92,.92,.55).rotation.x=Math.PI/2;
+    {const g=C.add(gm.dome,wmat(0xbfeaff),0,.36,-.04,.3,.3,.3);g.castShadow=false;C.add(gm.sphL,bmat(0xfff36a),0,.5,-.04,.06,.06,.06);} // ガラスのドーム
+    {const d=C.add(gm.dome,C.dk,0,-.15,0,.5,.2,.5);d.rotation.x=Math.PI;}
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const l=C.add(gm.sphL,bmat(i%2?0xfff36a:0x9be7ff),Math.sin(a)*.94,-.08,Math.cos(a)*.94,.05,.05,.05);l.castShadow=false;}
+    for(const s of[-1,1]){const g=fWing(C,F,s,s*.7,-.04,-.25,{rest:.15,flap:.08,fs:2.5,yaw:.5});C.add(gm.box,C.bm,s*.3,0,0,.6,.05,.28,g);C.add(gm.box,C.tr,s*.56,.02,-.06,.12,.12,.3,g);}
+    for(let i=0;i<3;i++){const a=i/3*Math.PI*2+Math.PI;C.add(gm.cyl,C.dk,Math.sin(a)*.4,-.28,Math.cos(a)*.4,.07,.16,.07);const f=C.add(gm.cone,C.fire,Math.sin(a)*.4,-.42,Math.cos(a)*.4,.06,.2,.06);f.rotation.x=Math.PI;C.flames.push(f);}
+    fRing(C,F,-.6,.46);{const r2=C.add(gm.tor,bmat(0xfff36a),0,-.66,0,.3,.3,.4);r2.rotation.x=Math.PI/2;r2.castShadow=false;}return F;},
+  /* ===== 重い：カニ・クモ（横へ広がる脚） ===== */
+  cr1:C=>{const F=fNew({bw:.64,ay:.08,az:.14,fz:.5,vy:-.04,hs:.8,top:.32,by:-.02,bz:.6,ks:.7,mk:[.24,.4,-.9]},{wk:1.8,bounce:.02});
+    C.B(gm.sph,0,-.04,0,.72,.36,.6);{const t=C.add(gm.tor,C.tr,0,-.12,0,.7,.58,.5);t.rotation.x=Math.PI/2;}C.add(gm.sph,C.dk,0,-.2,0,.5,.16,.42);
+    fSpider(C,F,-.12,.48,[.2,-.2],.055,.34);return F;},
+  cr2:C=>{const F=fNew({bw:.68,ay:.1,az:.14,fz:.54,vy:-.02,hs:.82,top:.38,by:0,bz:.66,ks:.72,mk:[.3,.36,-1]},{wk:1.8,bounce:.02});
+    C.B(gm.sph,0,-.02,0,.78,.4,.64);{const t=C.add(gm.tor,C.tr,0,-.12,0,.76,.62,.55);t.rotation.x=Math.PI/2;}C.add(gm.sph,C.dk,0,-.2,0,.56,.17,.46);
+    for(const z of[-.1,-.36]){const p=C.add(gm.box,C.tr,0,.3+z*.2,z,.8,.08,.18);p.rotation.x=-.25;} // 背中のよろい
+    for(const s of[-1,1]){const p=C.add(gm.cyl,C.dk,s*.2,.08,-.62,.08,.26,.08);p.rotation.x=1.2;}
+    fSpider(C,F,-.12,.5,[.24,-.22],.07,.34,{jm:C.tr});return F;},
+  cr3:C=>{const F=fNew({bw:.72,ay:.12,az:.12,fz:.58,vy:0,hs:.84,top:.82,tz:-.05,by:.02,bz:.7,ks:.72,mk:[.22,.5,-.7]},{wk:1.7,bounce:.02});
+    C.B(gm.sph,0,0,0,.82,.42,.7);{const t=C.add(gm.tor,C.tr,0,-.1,0,.8,.68,.6);t.rotation.x=Math.PI/2;}C.add(gm.sph,C.dk,0,-.2,0,.6,.18,.5);
+    C.B(gm.cyl,0,.42,-.05,.34,.36,.34);C.add(gm.cyl,C.tr,0,.62,-.05,.38,.06,.38); // 城の塔
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;C.add(gm.box,C.tr,Math.sin(a)*.32,.7,-.05+Math.cos(a)*.32,.12,.12,.12);}
+    {const cn=C.add(gm.cyl,C.dk,0,.5,.3,.07,.4,.07);cn.rotation.x=Math.PI/2-.2;}
+    for(const s of[-1,1])C.add(gm.box,C.tr,s*.72,0,0,.08,.26,.6); // 横のよろい
+    fJet(C,.18,-.72,.14);
+    fSpider(C,F,-.1,.52,[.34,0,-.34],.07,.36,{jm:C.tr,amp:.28});return F;},
+  /* ===== ホイール：大きな車輪1つ ===== */
+  wh1:C=>{const F=fNew({bw:.48,ay:.12,fz:.4,vy:.16,hs:.82,top:.66,by:.18,bz:.5,ks:.68,mk:[.02,.47,.1]},{wk:0});
+    C.B(gm.sph,0,.18,0,.5,.48,.5);C.add(gm.tor,C.tr,0,-.12,0,.48,.48,.55).rotation.x=Math.PI/2;fWheel(C,F,.28,.32);return F;},
+  wh2:C=>{const F=fNew({bw:.58,ay:.14,fz:.46,vy:.18,hs:.9,top:.8,by:.22,bz:.58,ks:.8,mk:[.04,.54,.1]},{wk:0});
+    C.B(gm.sph,0,.22,0,.58,.56,.58);C.add(gm.tor,C.tr,0,-.06,0,.56,.56,.6).rotation.x=Math.PI/2;fWheel(C,F,.34,.4);fMuffler(C,.26,.0,-.5,.06,.3);return F;},
+  wh3:C=>{const F=fNew({bw:.58,ay:.24,fz:.5,vy:.3,hs:.9,top:.94,by:.32,bz:.64,ks:.8,mk:[.14,.6,.1]},{wk:0});
+    C.B(gm.sph,0,.32,0,.56,.6,.64);C.add(gm.tor,C.tr,0,.06,0,.56,.56,.6).rotation.x=Math.PI/2;{const f=C.add(gm.box,C.tr,0,.92,-.4,.06,.32,.4);f.rotation.x=-.6;}
+    {const sp=C.add(gm.box,C.tr,0,.62,-.64,.8,.05,.22);sp.rotation.x=.25;for(const s of[-1,1])C.add(gm.box,C.dk,s*.32,.48,-.62,.05,.24,.1);}
+    fWheel(C,F,.44,.52);for(const s of[-1,1])fMuffler(C,s*.3,.12,-.56,.09,.42);return F;},
+  /* ===== 特別なボディ：動物 ===== */
+  a_bear:C=>{const F=fNew({bw:.5,ay:0,fz:.3,vy:.42,hs:.6,top:.84,hz:.06,by:.06,bz:.46,ks:.55,mk:[-.04,.5,.05]});
+    C.B(gm.sph,0,.06,0,.5,.5,.46);C.add(gm.sph,mat(CREAM),0,0,.2,.36,.38,.3);C.B(gm.sph,0,.5,.06,.36,.33,.34);
+    for(const s of[-1,1])fEar(C,C.bm,s*.26,.76,.04,.11,.11,.07,0,PINK);
+    C.add(gm.sph,mat(CREAM),0,.42,.36,.15,.11,.1);fNose(C,0,.47,.46,.05);C.add(gm.sph,C.bm,0,-.2,-.46,.1,.1,.1);
+    {const cl=C.add(gm.tor,C.tr,0,.24,.05,.3,.3,.6);cl.rotation.x=Math.PI/2;}
+    for(const s of[-1,1])fLeg(C,F,s*.22,-.38,0,[[0,-.16,.03],[0,-.3,0]],.11,{ph:s>0?0:Math.PI,amp:.5,m:C.bm,jm:C.bm,foot:fPaw(C,.12)});return F;},
+  a_rabbit:C=>{const F=fNew({bw:.4,ay:.04,fz:.27,vy:.44,hs:.55,top:.84,hz:.04,by:.1,bz:.4,ks:.5,mk:[-.02,.4,.05]},{wk:1.4,bounce:.12});
+    C.B(gm.sph,0,.1,0,.4,.48,.4);C.add(gm.sph,mat(WHITE),0,.04,.16,.28,.34,.28);C.B(gm.sph,0,.56,.04,.3,.28,.3);
+    for(const s of[-1,1]){const e=fEar(C,C.bm,s*.12,1.0,-.04,.07,.3,.05,-s*.15,PINK);}
+    fNose(C,0,.56,.33,.035);C.add(gm.box,mat(WHITE),0,.47,.32,.06,.05,.02);C.add(gm.sph,mat(WHITE),0,-.14,-.4,.13,.13,.13);
+    C.add(gm.tor,C.tr,0,.32,.04,.24,.24,.6).rotation.x=Math.PI/2;
+    for(const s of[-1,1])fLeg(C,F,s*.18,-.32,0,[[0,-.18,.05],[0,-.36,0]],.07,{ph:0,amp:.55,m:C.bm,jm:C.bm,foot:(g,a)=>C.add(gm.sph,mat(WHITE),a[0],a[1]+.05,a[2]+.08,.1,.06,.2,g)});return F;},
+  a_eleph:C=>{const F=fNew({bw:.6,ay:.0,az:.3,fz:.78,vy:.16,hs:.55,top:.62,tz:.58,hz:.58,by:.02,bz:.76,ks:.5,mk:[.52,-.05,-1.45]},{wk:1.5,bounce:.025});
+    C.B(gm.sph,0,.02,-.05,.62,.5,.72);C.B(gm.sph,0,.26,.58,.36,.36,.34);
+    C.add(gm.box,C.tr,0,.46,-.08,.66,.08,.6);C.add(gm.box,mat(0xff4d5e),0,.5,-.08,.5,.04,.44); // 背中の布
+    for(const s of[-1,1]){const e=C.add(gm.cyl,C.bm,s*.36,.26,.5,.34,.05,.38);e.rotation.set(0,s*.35,s*Math.PI/2);const i=C.add(gm.cyl,mat(PINK),s*.385,.26,.5,.26,.02,.3);i.rotation.set(0,s*.35,s*Math.PI/2);}
+    {const P=[[0,.18,.86],[0,-.06,1],[0,-.34,1.02],[0,-.5,1.1]];for(let i=0;i<3;i++)fSeg(C,C.bm,P[i],P[i+1],.11-i*.022);C.add(gm.sphL,C.bm,0,-.5,1.1,.06,.06,.06);}
+    for(const s of[-1,1]){const t=C.add(gm.cone,mat(HORN),s*.15,.02,.92,.04,.26,.04);t.rotation.x=1.9;}
+    {const t=fGrp(C,0,.1,-.74);fSeg(C,C.bm,[0,0,0],[0,-.3,-.1],.03,t);C.add(gm.sphL,C.dk,0,-.32,-.1,.05,.07,.05,t);F.tails.push(t);}
+    fQuad(C,F,-.22,.34,.36,-.4,.14,{amp:.35,foot:fHoof(C,.15,mat(HORN))});return F;},
+  a_manta:C=>{const F=fNew({bw:.42,ay:.06,fz:.44,vy:-.06,hs:.62,top:.24,by:0,bz:.5,ks:.55,mk:[.17,0,-1.5]},{float:.14,fph:Math.random()*6});
+    C.B(gm.sph,0,0,0,.5,.2,.56);C.add(gm.sph,mat(WHITE),0,-.08,.06,.4,.12,.44);
+    for(const s of[-1,1]){const g=fWing(C,F,s,s*.38,0,0,{rest:.05,flap:.35,fs:2.6});const w=C.add(gm.box,C.bm,s*.3,0,-.06,.46,.06,.46,g);w.rotation.y=Math.PI/4;C.add(gm.box,C.tr,s*.56,.01,-.06,.1,.07,.3,g).rotation.y=s*.6;}
+    for(const s of[-1,1]){const c=C.add(gm.box,C.bm,s*.16,-.02,.6,.07,.05,.24);c.rotation.y=-s*.2;}
+    {const t=fGrp(C,0,0,-.52);fSeg(C,C.dk,[0,0,0],[0,.04,-.7],.025,t);C.add(gm.cone,C.tr,0,.05,-.72,.04,.12,.04,t).rotation.x=-Math.PI/2;F.tails.push(t);}
+    for(let i=0;i<4;i++){const l=C.add(gm.sphL,bmat(0x7be0ff),(i-1.5)*.16,.17,-.2,.035,.035,.035);l.castShadow=false;}
+    fRing(C,F,-.55,.36,0xb9a8ff);return F;},
+  a_shark:C=>{const F=fNew({bw:.5,ay:.12,fz:.6,vy:.12,hs:.78,top:.6,by:.2,bz:.78,ks:.66,mk:[.08,.68,.1]},{wk:0});
+    C.B(gm.sph,0,.2,.04,.48,.42,.76);C.add(gm.sph,mat(WHITE),0,.06,.18,.38,.26,.6);
+    {const f=C.add(gm.cone,C.bm,0,.68,-.12,.05,.4,.24);f.rotation.x=-.35;} // 背びれ
+    {const t=fGrp(C,0,.26,-.7);for(const q of[-1,1]){const b=C.add(gm.box,C.bm,0,q*.16,-.16,.05,.34,.16,t);b.rotation.x=q*.7;}C.add(gm.box,C.tr,0,0,-.04,.06,.1,.14,t);F.tails.push(t);}
+    for(const s of[-1,1]){const p=C.add(gm.box,C.bm,s*.46,.0,.12,.3,.04,.16);p.rotation.set(0,-s*.4,-s*.4);}
+    C.add(gm.box,C.dk,0,.02,.66,.3,.05,.1);for(let i=0;i<5;i++){const t=C.add(gm.cone,mat(WHITE),(i-2)*.055,.05,.7,.022,.06,.022);t.rotation.x=Math.PI;}
+    for(const s of[-1,1])for(let i=0;i<3;i++)C.add(gm.box,C.dk,s*.42,.2,.3-i*.08,.02,.18,.025);
+    C.add(gm.tor,C.tr,0,-.08,0,.5,.6,.5).rotation.x=Math.PI/2;fWheel(C,F,.34,.4,{drill:1});return F;},
+  a_lion:C=>{const F=fNew({bw:.58,ay:.02,az:.28,fz:.72,vy:.18,hs:.58,top:.84,tz:.55,hz:.55,by:0,bz:.74,ks:.55,mk:[.42,-.08,-1.45]},{wk:1.7});
+    const MANE=mat(0xc8782a);C.B(gm.sph,0,0,-.05,.56,.42,.68);C.B(gm.sph,0,.3,.55,.3,.3,.3);
+    {const m=C.add(gm.tor,MANE,0,.3,.5,.36,.36,1.9);for(let i=0;i<10;i++){const a=i/10*Math.PI*2,c=C.add(gm.cone,MANE,Math.sin(a)*.46,.3+Math.cos(a)*.46,.44,.08,.2,.08);c.rotation.z=-a;}}
+    C.add(gm.sph,mat(CREAM),0,.2,.8,.14,.1,.1);fNose(C,0,.26,.9,.05);for(const s of[-1,1])fEar(C,C.bm,s*.2,.56,.52,.08,.08,.05,0,PINK);
+    {const gd=mat(0xffc531,.35);C.add(gm.cyl,gd,0,.64,.55,.2,.08,.2);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;C.add(gm.cone,gd,Math.sin(a)*.18,.74,.55+Math.cos(a)*.18,.04,.12,.04);}C.add(gm.sphL,bmat(0xff4d5e),0,.65,.75,.04,.04,.04);}
+    C.add(gm.box,C.tr,0,.4,-.1,.6,.06,.56);C.add(gm.box,mat(0xffc531,.25),0,.43,-.1,.64,.02,.6);
+    {const t=fGrp(C,0,.15,-.7);fSeg(C,C.bm,[0,0,0],[0,.1,-.36],.03,t);fSeg(C,C.bm,[0,.1,-.36],[0,.3,-.5],.028,t);C.add(gm.sph,MANE,0,.32,-.52,.07,.09,.07,t);F.tails.push(t);}
+    fQuad(C,F,-.2,.3,.34,-.38,.1,{foot:fPaw(C,.11)});return F;},
+  a_pegas:C=>{const F=fNew({bw:.46,ay:.04,az:.25,fz:.96,vy:.5,hs:.45,top:.86,tz:.78,hz:.78,by:.05,bz:.66,ks:.45,mk:[.42,-.05,-1.45]},{float:.12,fph:Math.random()*6,wk:1.8});
+    C.B(gm.sph,0,.05,-.05,.42,.38,.62);fSeg(C,C.bm,[0,.2,.38],[0,.56,.62],.14);
+    {const h=C.B(gm.sph,0,.64,.8,.15,.16,.28);h.rotation.x=.5;}C.add(gm.sph,C.dk,0,.56,1.02,.08,.07,.06);
+    for(const s of[-1,1]){const e=C.add(gm.cone,C.bm,s*.08,.84,.72,.04,.14,.03);e.rotation.z=-s*.2;}
+    for(let i=0;i<6;i++){const k=i/5;C.add(gm.box,i%2?mat(0xffe680,.3):mat(WHITE),0,.42+k*.4,.34+k*.32,.05,.16,.1).rotation.x=-.7;} // たてがみ
+    for(const s of[-1,1]){const g=fWing(C,F,s,s*.3,.28,0,{rest:.35,open:.5,flap:.22,fs:2.2,yaw:.3});
+      for(let k=0;k<3;k++){const w=C.add(gm.box,k?mat(WHITE,.15):mat(0xffe680,.3),s*(.4+k*.08),-k*.14,-k*.05,.8-k*.18,.05,.3,g);w.rotation.z=-s*k*.26;}}
+    {const r=C.add(gm.tor,bmat(0xfff2a8),0,1.0,.74,.16,.16,.6);r.rotation.x=Math.PI/2-.3;r.castShadow=false;}
+    {const t=fGrp(C,0,.16,-.64);for(let k=0;k<3;k++)C.add(gm.box,k%2?mat(0xffe680,.3):mat(WHITE),0,-.06-k*.08,-.12-k*.06,.06,.14,.24,t).rotation.x=.6+k*.2;F.tails.push(t);}
+    C.add(gm.box,C.tr,0,.4,-.06,.46,.05,.4);C.add(gm.box,mat(0xffc531,.25),0,.42,-.06,.5,.02,.44);
+    fQuad(C,F,-.18,.24,.34,-.36,.06,{amp:.45,up:.08,foot:fHoof(C,.07,mat(0xffc531,.3))});return F;},
+  a_cheeta:C=>{const F=fNew({bw:.42,ay:.0,az:.28,fz:.78,vy:.08,hs:.5,top:.42,tz:.6,hz:.6,by:-.02,bz:.66,ks:.46,mk:[.3,-.05,-1.45]},{wk:1.9});
+    C.B(gm.sph,0,-.02,-.02,.38,.3,.64);C.add(gm.sph,mat(WHITE),0,-.12,.06,.28,.18,.5);C.B(gm.sph,0,.2,.6,.24,.22,.26);
+    for(const [x,y,z] of[[.22,.12,.3],[-.2,.16,.1],[.26,.08,-.2],[-.24,.1,-.34],[.05,.27,-.1],[-.08,.26,.32],[.12,.24,-.42],[-.3,.0,.12]])C.add(gm.sphL,C.dk,x,y,z,.05,.035,.05);
+    for(const s of[-1,1]){fEar(C,C.bm,s*.14,.4,.56,.06,.06,.04,0,0x26232e);C.add(gm.box,C.dk,s*.07,.12,.82,.015,.1,.015);}
+    C.add(gm.sph,mat(WHITE),0,.13,.8,.1,.08,.08);fNose(C,0,.17,.86,.035);
+    {const t=fGrp(C,0,.06,-.64);fSeg(C,C.bm,[0,0,0],[0,-.08,-.4],.03,t);fSeg(C,C.bm,[0,-.08,-.4],[0,.12,-.66],.026,t);C.add(gm.sphL,C.dk,0,.13,-.67,.035,.035,.035,t);F.tails.push(t);}
+    {const cl=C.add(gm.tor,C.tr,0,.2,.42,.17,.17,.7);cl.rotation.x=.9;}
+    fQuad(C,F,-.16,.2,.34,-.38,.055,{amp:.6,foot:fPaw(C,.065)});return F;},
+  a_rhino:C=>{const F=fNew({bw:.6,ay:-.02,az:.28,fz:.8,vy:.0,hs:.52,top:.46,tz:.56,hz:.6,by:0,bz:.72,ks:.5,mk:[.44,-.1,-1.45]},{wk:1.6,bounce:.02});
+    C.B(gm.sph,0,0,-.05,.58,.46,.68);C.B(gm.sph,0,.08,.62,.3,.28,.36);
+    for(const z of[.2,-.06,-.32]){const p=C.add(gm.box,C.tr,0,.4+z*.1,z,.62,.08,.2);p.rotation.x=-.2;}
+    {const h=C.add(gm.cone,mat(HORN),0,.3,.92,.08,.36,.08);h.rotation.x=.35;const h2=C.add(gm.cone,mat(HORN),0,.32,.74,.05,.18,.05);h2.rotation.x=.2;}
+    for(const s of[-1,1])fEar(C,C.bm,s*.2,.36,.48,.05,.12,.04,-s*.3,PINK);
+    {const t=fGrp(C,0,.1,-.72);fSeg(C,C.bm,[0,0,0],[0,-.26,-.08],.03,t);C.add(gm.sphL,C.dk,0,-.28,-.08,.04,.06,.04,t);F.tails.push(t);}
+    fQuad(C,F,-.22,.32,.36,-.4,.13,{amp:.35,foot:fHoof(C,.14)});return F;},
+  a_bat:C=>{const F=fNew({bw:.44,ay:.04,fz:.36,vy:.08,hs:.76,top:.54,by:.08,bz:.42,ks:.66,mk:[-.1,.41,.25]},{float:.14,fph:Math.random()*6});
+    C.B(gm.sph,0,.08,0,.44,.46,.42);C.add(gm.sph,mat(CREAM),0,-.02,.16,.3,.3,.28);
+    for(const s of[-1,1]){const e=C.add(gm.cone,C.bm,s*.22,.62,0,.12,.34,.08);e.rotation.z=-s*.3;const i=C.add(gm.cone,mat(PINK),s*.22,.6,.03,.07,.24,.04);i.rotation.z=-s*.3;}
+    for(const s of[-1,1]){const f=C.add(gm.cone,mat(WHITE),s*.07,.04,.4,.025,.08,.025);f.rotation.x=Math.PI;}
+    for(const s of[-1,1]){const g=fWing(C,F,s,s*.36,.2,-.1,{rest:.1,flap:.55,fs:7,yaw:.2});
+      for(let k=0;k<3;k++){const w=C.add(gm.box,C.bm,s*(.28+k*.16),-.06-k*.07,0,.36,.03,.36-k*.06,g);w.rotation.z=-s*(k*.32);}
+      for(let k=0;k<3;k++){const r=C.add(gm.box,C.dk,s*(.12+k*.2),-.02-k*.07,0,.34,.04,.03,g);r.rotation.z=-s*(k*.32);}}
+    for(const s of[-1,1])C.add(gm.cone,C.dk,s*.12,-.4,0,.04,.12,.04).rotation.x=Math.PI;
+    fRing(C,F,-.6,.32,0xb9a8ff);return F;},
+  a_beetle:C=>{const F=fNew({bw:.62,ay:.06,az:.16,fz:.8,vy:-.08,hs:.6,top:.44,tz:.1,hz:.58,by:0,bz:.76,ks:.5,mk:[.38,-.2,-1.4]},{wk:1.9,bounce:.015});
+    C.B(gm.sph,0,.02,-.1,.6,.42,.66);C.add(gm.box,C.dk,0,.4,-.1,.03,.1,1.1);C.add(gm.sph,C.dk,0,.05,.5,.42,.3,.3);
+    {const H=mat(0x3a3650);const P=[[0,.2,.7],[0,.46,.92],[0,.7,.88]];fSeg(C,H,P[0],P[1],.07);fSeg(C,H,P[1],P[2],.06);for(const s of[-1,1]){const c=C.add(gm.cone,H,s*.07,.76,.86,.04,.14,.04);c.rotation.z=-s*.5;}
+      const h2=C.add(gm.cone,H,0,.3,.56,.05,.22,.05);h2.rotation.x=.6;}
+    C.add(gm.tor,C.tr,0,-.1,-.1,.6,.66,.5).rotation.x=Math.PI/2;
+    fSpider(C,F,-.16,.36,[.36,.02,-.32],.04,.36,{amp:.3});return F;},
+  a_gorilla:C=>{const F=fNew({bw:.62,ay:.18,fz:.48,vy:.5,hs:.62,top:.86,tz:.16,hz:.2,by:.12,bz:.44,ks:.55,mk:[0,.425,0]},{wk:1.8,bounce:.05});
+    const ROCK=mat(0x3a2a24);C.B(gm.box,0,.12,0,1.0,.74,.8);C.B(gm.box,0,.62,.18,.42,.36,.4);C.add(gm.box,ROCK,0,.76,.36,.46,.08,.1);
+    for(const s of[-1,1])C.add(gm.box,ROCK,s*.56,.44,0,.36,.3,.5).rotation.set(.2,.3*s,.2*s);
+    C.add(gm.sph,mat(0x5a4038),0,.54,.4,.16,.1,.08);
+    for(const [x,y,z,sz] of[[-.38,-.1,.36,.18],[.3,-.16,-.4,.2],[.1,.42,-.36,.22]])C.add(gm.box,ROCK,x,y,z,sz,sz*.8,sz).rotation.set(.4,.7,.2);
+    for(const [x,z] of[[-.28,.41],[.28,.41],[0,-.41]]){const c=C.add(gm.box,mat(0xff6a1e,.85),x,.1,z,.05,.42,.03);c.castShadow=false;}
+    C.add(gm.box,C.tr,0,-.27,0,1.04,.1,.84);
+    for(const s of[-1,1])fLeg(C,F,s*.26,-.3,0,[[0,-.18,.04],[0,-.4,0]],.13,{ph:s>0?0:Math.PI,amp:.45,m:C.bm,jm:ROCK,foot:fFoot(C,.3,.36)});return F;}
+};
 function buildRobo(o){
   if(o.boss)return buildBoss(o); // ボスは生き物らしい形（buildBoss）
-  const root=new THREE.Group(),rig=new THREE.Group();root.add(rig);
-  const L=LOOK[o.body]||LOOK.round,own=[],flames=[],glows=[];
+  /* v2.8 B1：root → lift（ホバーの上下・歩くときの上下） → rig（今までどおり：つぶれ・傾き・ほかの画面の上下はこちら） */
+  const root=new THREE.Group(),lift=new THREE.Group(),rig=new THREE.Group();root.add(lift);lift.add(rig);
+  const FM=!o.foe&&HAS(FORMB,o.body)?FORMB[o.body]:null; // v2.8 B1：プレイヤーのボディの形（敵は今までの形）
+  let L=LOOK[o.body]||LOOK.round;const own=[],flames=[],glows=[];
   let bodyMat;
   // ゴールド（記念パーツの金色版）は少し光る
   if(o.foe){bodyMat=new THREE.MeshToonMaterial({color:o.color});own.push(bodyMat);}else bodyMat=(o.bc|0)===GOLD?mat(PCOL[GOLD].hex,.3):mat(PCOL[o.bc|0].hex,o.rb>=2?.12*(o.rb-1):0);
@@ -2530,8 +2807,10 @@ function buildRobo(o){
   const glowC=o.ac?PCOL[o.ac].hex:0x7be0ff;
   const add=(geo,m,x,y,z,sx,sy,sz,p)=>mesh(geo,m,x,y,z,sx,sy,sz,p||rig);
   const bodies=[];
-  const B=(geo,x,y,z,sx,sy,sz)=>{const m=add(geo,bodyMat,x,y,z,sx,sy,sz);bodies.push(m);return m;};
-  switch(o.body){
+  const B=(geo,x,y,z,sx,sy,sz,p)=>{const m=add(geo,bodyMat,x,y,z,sx,sy,sz,p);bodies.push(m);return m;};
+  let F=null;
+  if(FM){F=FM({add,B,rig,bm:bodyMat,tr:tr(o.rb),dk:dark,fire,flames});L=F.L;}
+  else switch(o.body){
     case 'egg':B(gm.sph,0,.06,0,.6,.78,.6);add(gm.tor,tr(o.rb),0,-.3,0,.53,.53,.9).rotation.x=Math.PI/2;break;
     case 'box':B(gm.box,0,0,0,1.18,1.06,1.04);add(gm.box,tr(o.rb),0,-.24,0,1.24,.14,1.1);add(gm.box,tr(o.rb),0,.56,-.05,.6,.08,.5);break;
     case 'tank':B(gm.sph,0,0,0,.84,.68,.82);add(gm.tor,tr(o.rb),0,-.3,0,.74,.74,.8).rotation.x=Math.PI/2;add(gm.box,tr(o.rb),0,.12,-.72,.7,.46,.2);break;
@@ -2555,18 +2834,20 @@ function buildRobo(o){
       for(const [x,z] of[[-.34,.56],[.34,.56],[0,-.56],[.64,0],[-.64,0]]){const c=add(gm.box,mat(0xff6a1e,.85),x,.02,z,Math.abs(x)>.6?.04:.06,.5,Math.abs(x)>.6?.06:.04);c.castShadow=false;}break;
     default:B(gm.sph,0,0,0,.7,.7,.7);if(!o.foe)add(gm.tor,tr(o.rb),0,-.12,0,.7,.7,.5).rotation.x=Math.PI/2;
   }
-  const vy=o.body==='egg'?.1:o.body==='box'||o.body==='golem'?.05:o.body==='wheel3'?.1:WHEELB.has(o.body)?.16:0;
-  add(gm.sph,dark,0,.14+vy,L.fz,.45,.28,.25);
-  const eyes=new THREE.Group();eyes.position.set(0,.16+vy,L.fz+.235);rig.add(eyes);
+  const vy=FM?L.vy:o.body==='egg'?.1:o.body==='box'||o.body==='golem'?.05:o.body==='wheel3'?.1:WHEELB.has(o.body)?.16:0,hs=FM?L.hs:1;
+  add(gm.sph,dark,0,.14+vy,L.fz,.45*hs,.28*hs,.25*hs);
+  /* 目（v2.8 B1：顔の大きさ hs は外側のグループで。まばたきは eyes の scale.y） */
+  const eh=new THREE.Group();eh.position.set(0,.16+vy,L.fz+.235*hs);eh.scale.setScalar(hs);rig.add(eh);const eyes=new THREE.Group();eh.add(eyes);
   for(const s of[-1,1]){const e=mesh(gm.sphL,o.foe?bmat(0xff5a4a):bmat(0xffffff),s*.16,0,0,.056,.1,.04,eyes);if(o.foe)e.rotation.z=s*.6;}
-  add(gm.cyl,dark,0,L.top+.15,0,.03,.35,.03);
+  const tz=FM?L.tz:0;
+  add(gm.cyl,dark,0,L.top+.15,tz,.03,.35,.03);
   const bulbMat=new THREE.MeshBasicMaterial({color:o.foe?0xff5a4a:o.color});own.push(bulbMat);
-  add(gm.sphL,bulbMat,0,L.top+.36,0,.11,.11,.11);
-  const hover=add(gm.tor,dark,0,-.58,0,.42,.42,.6);hover.rotation.x=Math.PI/2;
+  add(gm.sphL,bulbMat,0,L.top+.36,tz,.11,.11,.11);
+  let hover;if(FM)hover=F.hover||new THREE.Group();else{hover=add(gm.tor,dark,0,-.58,0,.42,.42,.6);hover.rotation.x=Math.PI/2;}
   /* 背中のブースター（ボディに付いている。ふち取りはボディのレア度） */
   const rbo=o.foe?o.rbo:o.rb;
-  let wheel=null;
-  switch(o.booster){
+  let wheel=FM?F.wheel:null;
+  if(!FM)switch(o.booster){
     /* v2.4 B：足のかわりの大きな車輪1つ（一輪車）。wheel2（ターボ）は大きく、うしろにターボの火 */
     case 'wheel':case 'wheel2':case 'wheel3':{const k=o.booster==='wheel2'?1.12:1,R=.34*k;hover.visible=false;
       const wg=new THREE.Group();wg.position.set(0,-.7+R,0);rig.add(wg);
@@ -2588,7 +2869,7 @@ function buildRobo(o){
   /* アーム（左右のグループ。攻撃で前に突き出す） */
   const arms=[];
   for(const s of[-1,1]){
-    const g=new THREE.Group();g.position.set(s*(L.bw+.06),WHEELB.has(o.body)?.12:-.06,.08);rig.add(g);arms.push(g);
+    const g=new THREE.Group();g.position.set(s*(L.bw+.06),FM?L.ay:WHEELB.has(o.body)?.12:-.06,FM?L.az:.08);g.userData.z0=g.position.z;rig.add(g);arms.push(g);
     switch(o.arm){
       case 'glove':{const st=add(gm.cyl,dark,s*.1,0,0,.05,.26,.05,g);st.rotation.z=Math.PI/2;add(gm.sph,armM,s*.26,0,.1,.24,.22,.26,g);add(gm.tor,o.ac?tr(o.ra):mat(0xff4d5e),s*.26,0,-.06,.17,.17,.6,g);break;}
       /* ドカボナックル：大きなこぶしに金のトゲ */
@@ -2599,8 +2880,11 @@ function buildRobo(o){
         const tip=add(gm.sphL,bmat(glowC),s*.26,Math.sin(6.6)*.06,1.1,.055,.055,.055,g);tip.castShadow=false;break;}
       case 'drill':{add(gm.sph,dark,s*.05,0,0,.14,.14,.14,g);const c=add(gm.cone,armM,s*.07,0,.34,.16,.56,.16,g);c.rotation.x=Math.PI/2;
         for(const zz of[.2,.34])add(gm.tor,dark,s*.07,0,zz,.12-(zz-.2)*.4,.12-(zz-.2)*.4,.4,g);break;}
-      case 'hammer':case 'hammer2':{const big=o.arm==='hammer2'?1.3:1;const st=add(gm.cyl,dark,s*.08,0,.18,.05,.46,.05,g);st.rotation.x=Math.PI/2;const hd=add(gm.cyl,armM,s*.08,0,.46,.2*big,.44*big,.2*big,g);hd.rotation.z=Math.PI/2;
+      case 'hammer':case 'hammer2':case 'phammer':{const big=o.arm==='hammer2'?1.3:o.arm==='phammer'?.72:1;const st=add(gm.cyl,dark,s*.08,0,.18,.05,.46,.05,g);st.rotation.x=Math.PI/2;const hd=add(gm.cyl,armM,s*.08,0,.46,.2*big,.44*big,.2*big,g);hd.rotation.z=Math.PI/2;
         add(gm.cyl,tr(o.ra),s*.08,0,.46,.21*big,.08,.21*big,g).rotation.z=Math.PI/2;break;}
+      /* v2.7 G ロングブレード：長めの刃と、四角いつば */
+      case 'lblade':{const len=.95;add(gm.sph,armM,s*.05,0,0,.13,.13,.13,g);const h=add(gm.cyl,dark,s*.07,0,.16,.05,.22,.05,g);h.rotation.x=Math.PI/2;add(gm.box,tr(o.ra),s*.07,0,.27,.2,.05,.05,g);
+        const bl=add(gm.box,bmat(glowC),s*.07,0,.29+len/2,.03,.1,len,g);bl.castShadow=false;break;}
       case 'saber':case 'saber2':{const len=o.arm==='saber2'?1:.78;add(gm.sph,armM,s*.05,0,0,.13,.13,.13,g);
         const h=add(gm.cyl,dark,s*.07,0,.16,.05,.22,.05,g);h.rotation.x=Math.PI/2;add(gm.cyl,armM,s*.07,0,.27,.08,.04,.08,g).rotation.x=Math.PI/2;
         const bl=add(gm.cyl,bmat(glowC),s*.07,0,.29+len/2,.045,len,.045,g);bl.rotation.x=Math.PI/2;bl.castShadow=false;
@@ -2620,11 +2904,17 @@ function buildRobo(o){
       case 'pod3':{const k=1.22;add(gm.box,mat(0x2a3a6a),s*.1,.04,.12,.32*k,.32*k,.42*k,g);add(gm.box,mat(0xffc531,.25),s*.1,.04,-.06*k,.34*k,.34*k,.06,g);
         for(let q=0;q<8;q++){const ox=((q%4)-1.5)*.075,oy=q<4?-.06:.07;const c=add(gm.cone,mat(0xffe066,.4),s*.1+ox*k,.04+oy*k,.36*k,.03,.1,.03,g);c.rotation.x=Math.PI/2;}
         for(let q=0;q<2;q++){const st=add(gm.box,bmat(0xffe066),s*(.1+.21*k),.06,.14,.02,.14,.04,g);st.rotation.x=q*Math.PI/2+.4;st.castShadow=false;}break;}
+      /* v2.7 G ダブルブラスター：上下2本の砲身 */
+      case 'dblaster':{add(gm.sph,armM,s*.06,0,.02,.17,.17,.2,g);for(const q of[-1,1]){const br=add(gm.cyl,dark,s*.06,q*.07,.28,.06,.36,.06,g);br.rotation.x=Math.PI/2;add(gm.cyl,armM,s*.06,q*.07,.46,.075,.06,.075,g).rotation.x=Math.PI/2;}
+        add(gm.box,tr(o.ra),s*.06,0,.2,.06,.22,.08,g);break;}
       case 'blaster':case 'laser':{const lz=o.arm==='laser';add(gm.sph,armM,s*.06,0,.02,.17,.17,.2,g);
         const br=add(gm.cyl,dark,s*.06,0,.28,lz?.06:.085,lz?.5:.36,lz?.06:.085,g);br.rotation.x=Math.PI/2;
         const tip=add(gm.cyl,lz?bmat(glowC):armM,s*.06,0,lz?.54:.46,lz?.08:.1,.06,lz?.08:.1,g);tip.rotation.x=Math.PI/2;break;}
-      case 'pod':case 'pod2':{const k=o.arm==='pod2'?1.2:1;add(gm.box,armM,s*.1,.04,.12,.3*k,.3*k,.4*k,g);add(gm.box,tr(o.ra),s*.1,.04,-.06*k,.32*k,.32*k,.06,g);
-        const n=o.arm==='pod2'?4:3;for(let q=0;q<n;q++){const ox=n===4?(q%2-.5)*.13:(q-1)*.09,oy=n===4?(q<2?-.06:.07):0;const c=add(gm.cone,mat(0xff4d5e),s*.1+ox*k,.04+oy*k,.34*k,.045,.12,.045,g);c.rotation.x=Math.PI/2;}break;}
+      case 'pod':case 'pod2':case 'mpod':{const k=o.arm==='pod2'?1.2:o.arm==='mpod'?.8:1;add(gm.box,armM,s*.1,.04,.12,.3*k,.3*k,.4*k,g);add(gm.box,tr(o.ra),s*.1,.04,-.06*k,.32*k,.32*k,.06,g);
+        const n=o.arm==='pod2'?4:o.arm==='mpod'?2:3;for(let q=0;q<n;q++){const ox=n===4?(q%2-.5)*.13:n===2?(q-.5)*.11:(q-1)*.09,oy=n===4?(q<2?-.06:.07):0;const c=add(gm.cone,mat(0xff4d5e),s*.1+ox*k,.04+oy*k,.34*k,.045,.12,.045,g);c.rotation.x=Math.PI/2;}break;}
+      /* v2.7 G ポップガン：太くて短い砲身1本と、先のコルク */
+      case 'popgun':{add(gm.box,armM,s*.07,0,.06,.18,.17,.24,g);const br=add(gm.cyl,dark,s*.07,0,.26,.075,.22,.075,g);br.rotation.x=Math.PI/2;
+        add(gm.cyl,mat(0xc9a36a),s*.07,0,.39,.06,.06,.06,g).rotation.x=Math.PI/2;add(gm.box,tr(o.ra),s*.07,-.08,.04,.07,.1,.12,g);break;}
       case 'shotgun':case 'shotgun2':{const k=o.arm==='shotgun2'?1.2:1;add(gm.box,armM,s*.07,0,.06,.22*k,.2*k,.3*k,g);
         for(const q of[-1,1]){const br=add(gm.cyl,dark,s*.07+q*.055*k,0,.3*k,.05*k,.36*k,.05*k,g);br.rotation.x=Math.PI/2;}
         add(gm.box,tr(o.ra),s*.07,-.09*k,.04,.08,.12,.16,g);break;}
@@ -2633,7 +2923,7 @@ function buildRobo(o){
       case 'boomer3':{add(gm.sph,armM,s*.05,0,0,.13,.13,.13,g);const v=new THREE.Group();v.position.set(s*.1,.02,.32);v.rotation.z=s*.3;g.add(v);
         for(let q=0;q<3;q++){const a=q/3*Math.PI*2,bl=add(gm.box,armM,Math.sin(a)*.15,0,Math.cos(a)*.15,.09,.06,.34,v);bl.rotation.y=a+.5;}
         const rg=add(gm.tor,bmat(glowC),0,0,0,.09,.09,.6,v);rg.rotation.x=Math.PI/2;rg.castShadow=false;add(gm.cyl,tr(o.ra),0,0,0,.07,.08,.07,v);break;}
-      case 'boomer':case 'boomer2':{const k=o.arm==='boomer2'?1.22:1;add(gm.sph,armM,s*.05,0,0,.13,.13,.13,g);
+      case 'boomer':case 'boomer2':case 'mboomer':{const k=o.arm==='boomer2'?1.22:o.arm==='mboomer'?.72:1;add(gm.sph,armM,s*.05,0,0,.13,.13,.13,g);
         const v=new THREE.Group();v.position.set(s*.1,.02,.3*k);v.rotation.z=s*.3;g.add(v);
         for(const q of[-1,1]){const bl=add(gm.box,armM,q*.13*k,0,0,.1*k,.06,.42*k,v);bl.rotation.y=q*.85;}
         add(gm.box,tr(o.ra),0,0,-.14*k,.13*k,.08,.1,v);
@@ -2643,54 +2933,59 @@ function buildRobo(o){
       case 'anchor3':{add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);const br=add(gm.cyl,dark,s*.06,0,.22,.08,.3,.08,g);br.rotation.x=Math.PI/2;add(gm.tor,tr(o.ra),s*.06,0,.12,.12,.12,.5,g);
         const wr=add(gm.cyl,mat(0x8f97a8),s*.06,0,.43,.02,.18,.02,g);wr.rotation.x=Math.PI/2;
         const hd=add(gm.cyl,mat(0xffc531,.25),s*.06,0,.6,.15,.3,.15,g);hd.rotation.z=Math.PI/2;add(gm.cyl,dark,s*.06,0,.6,.16,.06,.16,g).rotation.z=Math.PI/2;break;}
+      /* v2.7 G フックアーム：短い発射筒と、先のかぎ（半分の輪） */
+      case 'hook':{add(gm.sph,armM,s*.06,0,0,.14,.14,.16,g);const br=add(gm.cyl,dark,s*.06,0,.18,.065,.2,.065,g);br.rotation.x=Math.PI/2;add(gm.tor,tr(o.ra),s*.06,0,.1,.09,.09,.5,g);
+        const sh=add(gm.cyl,mat(0xbfc6d4),s*.06,0,.33,.025,.14,.025,g);sh.rotation.x=Math.PI/2;const hk=add(gm.half,mat(0xbfc6d4),s*.06,-.06,.42,.07,.07,.25,g);hk.rotation.set(0,Math.PI/2,Math.PI/2);break;}
       case 'anchor':case 'anchor2':{const k=o.arm==='anchor2'?1.22:1,hm=o.arm==='anchor2'?mat(0xffc531,.25):mat(0xbfc6d4);add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);
         const br=add(gm.cyl,dark,s*.06,0,.22,.075*k,.3*k,.075*k,g);br.rotation.x=Math.PI/2;add(gm.tor,tr(o.ra),s*.06,0,.12,.11*k,.11*k,.5,g);
         const sh=add(gm.cyl,hm,s*.06,0,.43*k,.03,.2*k,.03,g);sh.rotation.x=Math.PI/2;
         const hd=add(gm.cone,hm,s*.06,0,.6*k,.075*k,.16*k,.075*k,g);hd.rotation.x=Math.PI/2;
         for(const q of[-1,1]){const pr=add(gm.box,hm,s*.06+q*.085*k,0,.47*k,.045,.045,.18*k,g);pr.rotation.y=-q*.6;}break;}
       /* v2.4 タレット：腕にのせた小さな砲台の発射台（turret2 は砲身が2本） */
-      case 'turret':case 'turret2':case 'turret3':{const k=o.arm==='turret'?1:1.18;add(gm.sph,armM,s*.06,0,0,.15,.15,.15,g);
+      case 'turret':case 'turret2':case 'turret3':case 'pturret':{const k=o.arm==='turret'?1:o.arm==='pturret'?.78:1.18;add(gm.sph,armM,s*.06,0,0,.15,.15,.15,g);
         if(o.arm==='turret3'){add(gm.box,mat(0xbfc6d4),s*.08,.04,.38,.3,.24,.04,g);add(gm.box,mat(0xffc531,.2),s*.08,.17,.38,.32,.04,.05,g);} // フォートレス：正面の盾
         add(gm.box,dark,s*.08,-.03,.17,.2*k,.12*k,.32*k,g);add(gm.box,tr(o.ra),s*.08,-.03,.02,.22*k,.14*k,.05,g);
         add(gm.dome,armM,s*.08,.03,.2,.12*k,.11*k,.12*k,g);
-        for(const q of(o.arm!=='turret'?[-1,1]:[0])){const br=add(gm.cyl,dark,s*.08+q*.045*k,.08,.34*k,.028*k,.24*k,.028*k,g);br.rotation.x=Math.PI/2;}
+        for(const q of(o.arm!=='turret'&&o.arm!=='pturret'?[-1,1]:[0])){const br=add(gm.cyl,dark,s*.08+q*.045*k,.08,.34*k,.028*k,.24*k,.028*k,g);br.rotation.x=Math.PI/2;}
         const lp=add(gm.sphL,bmat(glowC),s*.08,.13,.13,.032,.032,.032,g);lp.castShadow=false;break;}
       /* v2.4 ビーム：太い砲身と、光るレンズ（beam2 は大きく、リングが2つ） */
       /* v2.4 E1 プリズムビーム：砲身の先に、光る三角の結晶 */
       case 'beam3':{add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);const br=add(gm.cyl,armM,s*.07,0,.26,.1,.32,.1,g);br.rotation.x=Math.PI/2;add(gm.tor,tr(o.ra),s*.07,0,.22,.11,.11,.5,g);
         for(const q of[-1,1]){const c=add(gm.cone,wmat(0xdff6ff),s*.07,0,.5+q*.07,.12,.14,.12,g);c.rotation.x=q*Math.PI/2;c.castShadow=false;}
         const ln=add(gm.sphL,bmat(glowC),s*.07,0,.5,.05,.05,.05,g);ln.castShadow=false;break;}
-      case 'beam':case 'beam2':{const k=o.arm==='beam2'?1.22:1;add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);
-        const br=add(gm.cyl,armM,s*.07,0,.26*k,.11*k,.36*k,.11*k,g);br.rotation.x=Math.PI/2;
+      case 'beam':case 'beam2':case 'minibeam':{const mb=o.arm==='minibeam',k=o.arm==='beam2'?1.22:mb?.8:1;add(gm.sph,armM,s*.06,0,0,.16,.16,.18,g);
+        const br=add(gm.cyl,armM,s*.07,0,.26*k,(mb?.07:.11)*k,.36*k,(mb?.07:.11)*k,g);br.rotation.x=Math.PI/2;
         for(const zz of(o.arm==='beam2'?[.17,.31]:[.24]))add(gm.tor,tr(o.ra),s*.07,0,zz*k,.12*k,.12*k,.5,g);
         const ln=add(gm.cyl,bmat(glowC),s*.07,0,.45*k,.08*k,.03,.08*k,g);ln.rotation.x=Math.PI/2;ln.castShadow=false;break;}
       default:add(gm.sph,o.foe?tr(o.ra):armM,s*.04,0,0,.16,.16,.16,g);
     }
   }
-  /* アクセサリ */
+  /* アクセサリ（v2.8 B1：体の形があるときは、胴の高さ by のグループに付け、せなかは bz、頭の上は hz） */
+  const LA=FM?{bw:L.bw,bz:L.bz,top:L.top-L.by,hz:L.hz}:{bw:L.bw,bz:L.bw,top:L.top,hz:0},ag=FM&&o.acc?new THREE.Group():rig;if(ag!==rig){ag.position.y=L.by;rig.add(ag);}
+  const aA=(geo,m,x,y,z,sx,sy,sz,p)=>mesh(geo,m,x,y,z,sx,sy,sz,p||ag);
   let pulse=null;
   switch(o.acc){
-    case 'shield':{const d=add(gm.cyl,accM,-.26,0,.1,.34,.06,.34,arms[0]);d.rotation.z=Math.PI/2;add(gm.sphL,mat(0xffc531),-.3,0,.1,.1,.1,.1,arms[0]);break;}
-    case 'magnet':{const m=add(gm.half,o.xc?accM:mat(0xff4d5e),0,.3,-L.bw-.16,.22,.22,.6);m.rotation.z=Math.PI;for(const s of[-1,1])add(gm.box,mat(0xdfe3ea),s*.22,.36,-L.bw-.16,.13,.1,.13);break;}
-    case 'wings':for(const s of[-1,1]){const w=add(gm.box,o.xc||o.rac?accM:mat(0xffffff),s*.36,L.top-.15,-.45,.56,.05,.24);w.rotation.z=s*.55;w.rotation.y=-s*.3;const w2=add(gm.box,mat(0xffffff),s*.32,L.top-.28,-.5,.4,.05,.18);w2.rotation.z=s*.35;w2.rotation.y=-s*.3;}break;
-    case 'repair':add(gm.box,o.xc?accM:mat(0xffffff),0,.12,-L.bw-.12,.5,.5,.26);add(gm.box,mat(0x2ed39a,.3),0,.12,-L.bw-.26,.3,.09,.02);add(gm.box,mat(0x2ed39a,.3),0,.12,-L.bw-.26,.09,.3,.02);if(o.rac)add(gm.box,tr(o.rac),0,.4,-L.bw-.12,.52,.06,.28);break;
+    case 'shield':{const d=aA(gm.cyl,accM,-.26,0,.1,.34,.06,.34,arms[0]);d.rotation.z=Math.PI/2;aA(gm.sphL,mat(0xffc531),-.3,0,.1,.1,.1,.1,arms[0]);break;}
+    case 'magnet':{const m=aA(gm.half,o.xc?accM:mat(0xff4d5e),0,.3,-LA.bz-.16,.22,.22,.6);m.rotation.z=Math.PI;for(const s of[-1,1])aA(gm.box,mat(0xdfe3ea),s*.22,.36,-LA.bz-.16,.13,.1,.13);break;}
+    case 'wings':for(const s of[-1,1]){const w=aA(gm.box,o.xc||o.rac?accM:mat(0xffffff),s*.36,LA.top-.15,-LA.bz*.65,.56,.05,.24);w.rotation.z=s*.55;w.rotation.y=-s*.3;const w2=aA(gm.box,mat(0xffffff),s*.32,LA.top-.28,-LA.bz*.72,.4,.05,.18);w2.rotation.z=s*.35;w2.rotation.y=-s*.3;}break;
+    case 'repair':aA(gm.box,o.xc?accM:mat(0xffffff),0,.12,-LA.bz-.12,.5,.5,.26);aA(gm.box,mat(0x2ed39a,.3),0,.12,-LA.bz-.26,.3,.09,.02);aA(gm.box,mat(0x2ed39a,.3),0,.12,-LA.bz-.26,.09,.3,.02);if(o.rac)aA(gm.box,tr(o.rac),0,.4,-LA.bz-.12,.52,.06,.28);break;
     case 'spike':for(let k=0;k<8;k++){const a=k/8*Math.PI*2+Math.PI/8;if(Math.abs(Math.atan2(Math.cos(a),Math.sin(a)))<.6)continue;
-      const pv=new THREE.Group();pv.rotation.y=a;pv.position.y=-.02;rig.add(pv);const c=add(gm.cone,o.foe?mat(0xbfc3cf):accM,L.bw+.06,0,0,.09,.3,.09,pv);c.rotation.z=-Math.PI/2;}break;
-    case 'shock':{pulse=add(gm.tor,o.xc?mat(PCOL[o.xc].hex,.6):mat(0xff8a3d,.6),0,-.3,0,L.bw+.08,L.bw+.08,1);pulse.rotation.x=Math.PI/2;break;}
+      const pv=new THREE.Group();pv.rotation.y=a;pv.position.y=-.02;ag.add(pv);const c=aA(gm.cone,o.foe?mat(0xbfc3cf):accM,LA.bw+.06,0,0,.09,.3,.09,pv);c.rotation.z=-Math.PI/2;}break;
+    case 'shock':{pulse=aA(gm.tor,o.xc?mat(PCOL[o.xc].hex,.6):mat(0xff8a3d,.6),0,-.3,0,LA.bw+.08,LA.bw+.08,1);pulse.rotation.x=Math.PI/2;break;}
     /* v2.4 C：ホログラムデコイ＝背中の投影機と水色のレンズ ピンチエンジン＝赤い2本のマフラー リフレクター＝頭の上のななめの鏡 バリアジェネレーター＝背中の光る球と輪 */
-    case 'holo':{add(gm.box,o.xc?accM:mat(0x3a3650),0,.22,-L.bw-.12,.36,.32,.24);const ln=add(gm.cyl,bmat(0x7be0ff),0,.22,-L.bw-.25,.11,.04,.11);ln.rotation.x=Math.PI/2;ln.castShadow=false;
-      const cn=add(gm.cone,wmat(0x7be0ff),0,.22,-L.bw-.5,.2,.44,.2);cn.rotation.x=Math.PI/2;cn.castShadow=false;if(o.rac)add(gm.box,tr(o.rac),0,.4,-L.bw-.12,.38,.05,.26);break;}
-    case 'pinch':{add(gm.box,o.xc?accM:mat(0x4a4458),0,.08,-L.bw-.1,.44,.36,.24);for(const s of[-1,1]){const pp=add(gm.cyl,mat(0xff4d3d,.25),s*.14,.0,-L.bw-.3,.07,.34,.07);pp.rotation.x=1.25;
-      const f=add(gm.cone,fire,s*.14,-.06,-L.bw-.48,.06,.18,.06);f.rotation.x=Math.PI+1.25;flames.push(f);}if(o.rac)add(gm.box,tr(o.rac),0,.28,-L.bw-.1,.46,.05,.26);break;}
+    case 'holo':{aA(gm.box,o.xc?accM:mat(0x3a3650),0,.22,-LA.bz-.12,.36,.32,.24);const ln=aA(gm.cyl,bmat(0x7be0ff),0,.22,-LA.bz-.25,.11,.04,.11);ln.rotation.x=Math.PI/2;ln.castShadow=false;
+      const cn=aA(gm.cone,wmat(0x7be0ff),0,.22,-LA.bz-.5,.2,.44,.2);cn.rotation.x=Math.PI/2;cn.castShadow=false;if(o.rac)aA(gm.box,tr(o.rac),0,.4,-LA.bz-.12,.38,.05,.26);break;}
+    case 'pinch':{aA(gm.box,o.xc?accM:mat(0x4a4458),0,.08,-LA.bz-.1,.44,.36,.24);for(const s of[-1,1]){const pp=aA(gm.cyl,mat(0xff4d3d,.25),s*.14,.0,-LA.bz-.3,.07,.34,.07);pp.rotation.x=1.25;
+      const f=aA(gm.cone,fire,s*.14,-.06,-LA.bz-.48,.06,.18,.06);f.rotation.x=Math.PI+1.25;flames.push(f);}if(o.rac)aA(gm.box,tr(o.rac),0,.28,-LA.bz-.1,.46,.05,.26);break;}
     /* v2.4 E1 ミラーシールド：左腕の鏡の盾（ふちは色） ゴーストデコイ：背中の2つのレンズの投影機 */
-    case 'mirror':{const d=add(gm.cyl,mat(0xe8f2ff,.4),-.27,0,.1,.38,.06,.38,arms[0]);d.rotation.z=Math.PI/2;const r=add(gm.tor,accM,-.3,0,.1,.38,.38,.8,arms[0]);r.rotation.y=Math.PI/2;
-      add(gm.sphL,bmat(0x9be7ff),-.31,0,.1,.08,.08,.08,arms[0]);break;}
-    case 'ghost':{add(gm.box,o.xc?accM:mat(0x4a3a6a),0,.22,-L.bw-.12,.48,.32,.24);for(const s of[-1,1]){const ln=add(gm.cyl,bmat(0xb9a8ff),s*.13,.22,-L.bw-.25,.09,.04,.09);ln.rotation.x=Math.PI/2;ln.castShadow=false;
-      const cn=add(gm.cone,wmat(0xb9a8ff),s*.16,.22,-L.bw-.48,.16,.38,.16);cn.rotation.x=Math.PI/2;cn.rotation.z=-s*.25;cn.castShadow=false;}if(o.rac)add(gm.box,tr(o.rac),0,.4,-L.bw-.12,.5,.05,.26);break;}
-    case 'refl':{const mr=new THREE.Group();mr.position.set(0,L.top+.08,-.28);mr.rotation.x=-.75;rig.add(mr);
-      add(gm.cyl,mat(0xe8f2ff,.35),0,0,0,.36,.04,.36,mr);add(gm.tor,o.xc||o.rac?accM:mat(0x8f97a8),0,0,0,.37,.37,.8,mr).rotation.x=Math.PI/2;add(gm.cyl,dark,0,-.16,.12,.03,.3,.03,mr).rotation.x=.6;break;}
-    case 'barrier':{const orb=add(gm.sphL,bmat(0x9be7ff),0,.3,-L.bw-.22,.17,.17,.17);orb.castShadow=false;add(gm.box,o.xc?accM:mat(0x4a4458),0,.3,-L.bw-.06,.3,.3,.12);
-      pulse=add(gm.tor,o.xc||o.rac?accM:mat(0x5ac8f0,.4),0,.3,-L.bw-.22,.27,.27,.8);break;}
+    case 'mirror':{const d=aA(gm.cyl,mat(0xe8f2ff,.4),-.27,0,.1,.38,.06,.38,arms[0]);d.rotation.z=Math.PI/2;const r=aA(gm.tor,accM,-.3,0,.1,.38,.38,.8,arms[0]);r.rotation.y=Math.PI/2;
+      aA(gm.sphL,bmat(0x9be7ff),-.31,0,.1,.08,.08,.08,arms[0]);break;}
+    case 'ghost':{aA(gm.box,o.xc?accM:mat(0x4a3a6a),0,.22,-LA.bz-.12,.48,.32,.24);for(const s of[-1,1]){const ln=aA(gm.cyl,bmat(0xb9a8ff),s*.13,.22,-LA.bz-.25,.09,.04,.09);ln.rotation.x=Math.PI/2;ln.castShadow=false;
+      const cn=aA(gm.cone,wmat(0xb9a8ff),s*.16,.22,-LA.bz-.48,.16,.38,.16);cn.rotation.x=Math.PI/2;cn.rotation.z=-s*.25;cn.castShadow=false;}if(o.rac)aA(gm.box,tr(o.rac),0,.4,-LA.bz-.12,.5,.05,.26);break;}
+    case 'refl':{const mr=new THREE.Group();mr.position.set(0,LA.top+.08,LA.hz-.28);mr.rotation.x=-.75;ag.add(mr);
+      aA(gm.cyl,mat(0xe8f2ff,.35),0,0,0,.36,.04,.36,mr);aA(gm.tor,o.xc||o.rac?accM:mat(0x8f97a8),0,0,0,.37,.37,.8,mr).rotation.x=Math.PI/2;aA(gm.cyl,dark,0,-.16,.12,.03,.3,.03,mr).rotation.x=.6;break;}
+    case 'barrier':{const orb=aA(gm.sphL,bmat(0x9be7ff),0,.3,-LA.bz-.22,.17,.17,.17);orb.castShadow=false;aA(gm.box,o.xc?accM:mat(0x4a4458),0,.3,-LA.bz-.06,.3,.3,.12);
+      pulse=aA(gm.tor,o.xc||o.rac?accM:mat(0x5ac8f0,.4),0,.3,-LA.bz-.22,.27,.27,.8);break;}
   }
   if(o.horns)for(const s of[-1,1]){const h=add(gm.cone,mat(0xffc531),s*.42,L.top-.05,.1,.12,.42,.12);h.rotation.z=-s*.5;}
   if(o.cannon){const c=add(gm.cyl,dark,0,.62,.15,.12,.6,.12);c.rotation.x=Math.PI/2;}
@@ -2716,11 +3011,18 @@ function buildRobo(o){
   if(o.pet&&!o.noPet&&!o.foe&&HAS(PARTS,o.pet)){pet=buildPet(o.pet,o.pc);pet.root.position.set(-.9,pet.fly?.5:-.66,.62);pet.root.scale.setScalar(1.05);root.add(pet.root);own.push(...pet.own);}
   scene.add(root);
 
-  return {root,rig,eyes,bulbMat,hover,bodies,bodyMat,own,flames,arms,pulse,glows,punch:0,blink:2,prop,plate,core,coreM,form:1,pet,wheel};
+  return {root,rig,lift,eyes,bulbMat,hover,bodies,bodyMat,own,flames,arms,pulse,glows,punch:0,blink:2,prop,plate,core,coreM,form:1,pet,wheel,fm:F,wph:0,wm:0};
 }
 function disposeRobo(b){if(!b)return;if(b.falls)for(const f of b.falls)if(f.o.parent)f.o.parent.remove(f.o);if(b.root.parent)b.root.parent.remove(b.root);if(b.pet&&b.pet.root.parent)b.pet.root.parent.remove(b.pet.root);for(const m of b.own)m.dispose();if(b.geos)for(const g of b.geos)g.dispose();}
 function animRobo(b,dt,s){
   b.hover.rotation.z+=dt*(4+(s.spd||0));
+  /* v2.8 B1：脚は動く速さで振る（どの端末でも、その人の速さ＝p.vel から）。ホバーはふわふわ上下、鳥はジャンプ中に翼を開く */
+  if(b.fm){const F=b.fm,sp=Math.min(s.spd||0,14),m=Math.min(1,sp/3);b.wm+=(m-b.wm)*Math.min(1,dt*10);b.wph+=dt*sp*F.wk;const wm=b.wm;
+    for(const l of F.legs)l.g.rotation[l.ax]=Math.sin(b.wph+l.ph)*l.amp*wm;
+    let y=F.bounce&&F.legs.length?Math.abs(Math.sin(b.wph))*F.bounce*wm:0;if(F.float)y+=F.float+Math.sin(clock*2.4+F.fph)*.06;b.lift.position.y=y;
+    for(const w of F.wings){const tg=s.air?w.open:w.rest;w.cur+=(tg-w.cur)*Math.min(1,dt*8);w.g.rotation.z=w.sx*(w.cur+(w.flap?Math.sin(clock*w.fs)*w.flap:0));}
+    for(let i=0;i<F.tails.length;i++)F.tails[i].rotation.y=Math.sin(clock*3+i)*.35*(1-wm*.5);
+    for(let i=0;i<F.tent.length;i++)F.tent[i].rotation.x=Math.sin(clock*2.6+i*1.1)*.22+wm*.45;}
   if(b.wheel)b.wheel.rotation.x+=dt*((s.spd||0)/.36+.8); // v2.4 B：車輪が転がる
   b.blink-=dt;if(b.blink<-.12)b.blink=1.5+Math.random()*3;
   b.eyes.scale.y=s.hurt?.25:(b.blink<0?.15:1);
@@ -2728,7 +3030,7 @@ function animRobo(b,dt,s){
   b.punch=Math.max(0,b.punch-dt*3);
   // raise=ハンマーのため（腕を持ち上げてふるえる）
   const rz=s.raise||0;
-  for(const a of b.arms){a.position.z=.08+b.punch*.5;a.rotation.x=-rz*1.25+(rz>.98?Math.sin(clock*40)*.05:0);}
+  for(const a of b.arms){a.position.z=(a.userData.z0==null?.08:a.userData.z0)+b.punch*.5;a.rotation.x=-rz*1.25+(rz>.98?Math.sin(clock*40)*.05:0);}
   if(b.pulse){if(!b.pulse.userData.s)b.pulse.userData.s=b.pulse.scale.x;const k=b.pulse.userData.s*(1+Math.sin(clock*6)*.06);b.pulse.scale.set(k,k,1);}
   if(b.pet){const g=b.pet,m=(s.spd||0)>.3;g.rig.position.y=g.fly?Math.sin(clock*3)*.08:m?Math.abs(Math.sin(clock*12))*.1:0;
     for(const w of g.wings)w.rotation.z=w.userData.sx*Math.sin(clock*(g.look==='firefly'?40:18))*.6;if(g.tail)g.tail.rotation.y=Math.sin(clock*9)*.5;
@@ -4261,7 +4563,7 @@ function rwBuild(key,opts){
     o.position.set(x,y,z);o.scale.set(s,s*.8,1);o.renderOrder=10;g.add(o);rw.puffs.push({o,x,y,ph:R()*6});}
 }
 /* 歩くロボ（投票する人ごと）。見た目はホストが送る specPack（ゲスト）か、その人の装備（ホスト・同じ画面） */
-function rwSpec(V){return V.spec||{color:COL[V.color|0],body:'round',rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0};}
+function rwSpec(V){return V.spec||{color:COL[V.color|0],body:PARTS.body_std.look,rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0};}
 function rwTick(dt){
   if(scr!=='route'||!RUN||!RUN.route||!ready){if(rw)rwClear();return;}
   const v=RUN.vote,opts=v?v.opts:rw?rw.opts:routeOpts(RUN.route,RUN.node);
@@ -5248,7 +5550,7 @@ function thTick(){
 }
 /* ---------- ガレージの3D ---------- */
 function showSpec(){
-  const base={color:COL[0],body:'round',rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0};
+  const base={color:COL[0],body:PARTS.body_std.look,rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0};
   if(scr==='create')return Object.assign(base,{color:COL[ui.createColor]});
   if(scr==='profiles'){const i=ui.hover>=0?ui.hover:save.cur,p=save.profiles[i];return p?Object.assign(base,{color:COL[p.color],kz:kzStr(p)}):Object.assign(base,{color:0xb9b1a2});}
   if(scr==='node'&&RUN&&curRunner())return specOf(curRunner());
@@ -5320,7 +5622,7 @@ function ringBuild(R){
     const hit=new THREE.Mesh(gm.cyl,RING.hitM);hit.position.y=1;hit.scale.set(.8,2.2,.8);hit.userData.j=j;g.add(hit);
     let bot=null,plus=null;
     if(e.p){bot=buildRobo(Object.assign(kitSpec(e.p,kitOf(e.p)),{noPet:true}));if(bot.root.parent)bot.root.parent.remove(bot.root);g.add(bot.root);bot.root.position.y=.74;}
-    else{bot=buildRobo({color:0xb9b1a2,body:'round',rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0,noPet:true});if(bot.root.parent)bot.root.parent.remove(bot.root);g.add(bot.root);bot.root.position.y=.74;
+    else{bot=buildRobo({color:0xb9b1a2,body:PARTS.body_std.look,rb:0,booster:'ring',bc:0,arm:'nub',ra:0,ac:0,acc:null,rac:0,xc:0,noPet:true});if(bot.root.parent)bot.root.parent.remove(bot.root);g.add(bot.root);bot.root.position.y=.74;
       bot.root.traverse(m=>{if(m.isMesh){m.material=RING.ghostM;m.castShadow=false;}});
       plus=new THREE.Group();plus.position.y=2.15;g.add(plus);const pm=mat(0xff8a3d,.55);mesh(gm.box,pm,0,0,0,.5,.14,.14,plus);mesh(gm.box,pm,0,0,0,.14,.5,.14,plus);}
     const tag=document.createElement('div');tag.className='tag';
@@ -6771,8 +7073,8 @@ function rollPart(pt,minR,rare,R,chest,pet,shop){
   if(pet)pool=Object.keys(PARTS).filter(k=>!PARTS[k].src&&PARTS[k].slot==='pet'&&PARTS[k].tier<=Math.max(1,pt));
   else if(chest&&pt>=2&&R()<.08)pool=Object.keys(PARTS).filter(k=>PARTS[k].src==='chest');
   const fav=DROP_FAV[RUN&&RUN.dun?RUN.dun.k:'']||{};
-  const w=pool.map(k=>(PARTS[k].tier===pt?1.4:1)*(fav[PARTS[k].kind||PARTS[k].fam]||1)*(PARTS[k].nx&&(chest||shop)?NEWX.w:1));
-  let x=R()*w.reduce((a,b)=>a+b,0),b=pool[0];
+  const w=pool.map(k=>(PARTS[k].tier===Math.min(pt,3)?1.4:1)*(fav[PARTS[k].kind||PARTS[k].fam]||1)*(PARTS[k].nx&&(chest||shop)?NEWX.w:1));
+  let x=R()*w.reduce((a,b)=>a+b,0),b=pool[0]; // v2.7 G：ふつうのパーツは ★3 まで。★4 の階（pt 4）では ★3 が出やすい
   for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0){b=pool[i];break;}}
   const e=.015+.02*(pt-1)+(rare?.05:0),r=.13+.05*(pt-1)+(rare?.22:0);
   const y=R();let rr=y<e?2:y<e+r?1:0;rr=clamp(Math.max(rr,minR||0),0,MAXR_FUSE);
@@ -9647,7 +9949,7 @@ function p4Vis(p,dt){
   else if(p.barV)p.barV.visible=false;
   if(p.pinch&&on&&Math.random()<dt*16){const a=Math.random()*Math.PI*2;particle(p.pos.x+Math.cos(a)*.7,p.pos.y+rand(-.3,.5),p.pos.z+Math.sin(a)*.7,Math.random()<.6?0xff4d3d:0xffa040,0,2.4,0,.35,false,1.2);}
   /* v2.4 E1 ドリフトマシン：いちばん速いときに曲がると、車輪の横から青い火花 */
-  if(p.whM&&on&&p.spec&&p.spec.body==='wheel3'){const tr=Math.abs(angDiff(p.dfA==null?p.face:p.dfA,p.face))/Math.max(dt,1e-3);
+  if(p.whM&&on&&p.spec&&p.spec.body===PARTS.body_drift.look){const tr=Math.abs(angDiff(p.dfA==null?p.face:p.dfA,p.face))/Math.max(dt,1e-3);
     if(tr>1.2&&p.pos.y<1.2&&Math.random()<dt*50){const fx=Math.sin(p.face),fz=Math.cos(p.face),sd=Math.random()<.5?-1:1;particle(p.pos.x+fz*.35*sd,.08,p.pos.z-fx*.35*sd,Math.random()<.5?0x7be0ff:0xffffff,fz*2.5*sd+rand(-1,1),rand(1.5,3),-fx*2.5*sd+rand(-1,1),.3,true,1.1);}}
   p.dfA=p.face;
   if(p.whM&&on&&p.pos.y<1.2&&Math.random()<dt*30){const fx=Math.sin(p.face),fz=Math.cos(p.face);particle(p.pos.x-fx*.35+rand(-.15,.15),.08,p.pos.z-fz*.35+rand(-.15,.15),Math.random()<.5?0xffe066:0xffffff,-fx*2+rand(-1,1),rand(1,2.5),-fz*2+rand(-1,1),.25,true,1);}
@@ -9666,7 +9968,7 @@ function floorVisuals(dt){
     b.root.visible=!p.down&&!p.left&&!(p.inv>0&&Math.sin(clock*40)>.3);
     if(p.swingT>0&&M.g&&!p.swung){b.punch=1;p.swung=true;}else if(!(p.swingT>0))p.swung=false;
     const raise=p.charging?(M.g?Math.min(1,(p.chT=(p.chT||0)+dt)/.75):Math.min(1,p.charge/p.arm.full)):0;if(!p.charging)p.chT=0;
-    animRobo(b,dt,{spd:hs,hurt:p.stun>0,dash:p.dashT>0,raise});
+    animRobo(b,dt,{spd:hs,hurt:p.stun>0,dash:p.dashT>0,raise,air:Math.abs(p.vel.y)>1.5});
     if(p.charging&&raise>=1&&Math.random()<dt*20)particle(p.pos.x+rand(-.6,.6),p.pos.y+.6,p.pos.z+rand(-.6,.6),0xffe066,0,2,0,.3,false,1.2);
     b.bulbMat.color.setHex(p.dashCd<=0?COL[p.color]:0x55526a);
     p.ring.visible=!p.down&&!p.left&&p.pos.y<9;
