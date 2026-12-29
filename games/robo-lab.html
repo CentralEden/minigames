@@ -730,6 +730,8 @@ kbd{display:inline-block;min-width:1.7em;padding:0 6px;border-radius:6px;backgro
 #bookDet p{margin:3px 0 0;color:#3a3650}
 #bookDet .bdr{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;margin-top:5px;font-size:11px;font-weight:800}
 #bookDet .bdr .bc2{height:15px}
+#bookDet .bdr .bdo{align-items:center;justify-content:center;font-size:10px;line-height:1;color:#9a94a6}#bookDet .bdr .bdo.on{background:var(--rc);color:#fff}
+#bookDet small.bdhn{color:#7a5a00}
 #bookDet small{display:block;margin-top:3px;color:#13805e;font-weight:800}
 #bookDet .bdrc{margin-top:5px;font-size:12px;font-weight:800;color:#3a3650;line-height:1.4}
 #bookDet .bdrc>b{color:#d46a00}#bookDet .bdrc .rq{font-weight:500;color:#6a6478;font-size:11px;white-space:nowrap}
@@ -1124,7 +1126,7 @@ const MELEE={guard:.8,kb:4,kbLast:10,kbHammer:1,wall:.5,wallSpd:6.5,hs:.06,hsFin
    cap=ボスへの1回のダメージがボスの最大体力のこの割合をこえると、こえたぶんは capOver 倍だけ効く（強い武器の一撃で一瞬でたおせないように） */
 const BOSS_A={kb:.15,kbMid:.3,wall:.5,flinch:.6,tap:1/3,hits:6,win:3,arm:2,rec:2.5,cr:5,cdmg:.7,cut:6,cutStun:.5,hs:.06,cap:.04,capOver:.4};
 /* ロックオン（v2.2）。range=これより離れるとはずれる hold=長押しで解除する秒 cone=「前方」とみなす向き（cos） */
-const LOCK={range:26,hold:.45,cone:Math.cos(1.3)}; // 部屋が 18→24m に広がったので、とどく距離も 20→26m
+const LOCK={range:26,hold:.45,cone:Math.cos(1.3),slide:.15}; // slide=たおしたあと次の敵へ移るとき、印がすべる秒数（v2.8 A） // 部屋が 18→24m に広がったので、とどく距離も 20→26m
 /* 敵の攻撃（体当たりではダメージなし。かまえ → 攻撃のときだけ当たる）。mul=近接の攻撃の倍率 reach=当たりの広さ wind=かまえの秒 every=攻撃の間隔の倍率
    boss=ボスの体当たり・弾の倍率 shot=ザコの弾の倍率（v2.2 A3 で mul .7→.9・boss 1→1.1） */
 const FOE_ATK={mul:.9,reach:.3,wind:.5,windSwarm:.4,every:1.55,boss:1.1,shot:1};
@@ -1386,7 +1388,7 @@ const KZ=[
   {id:'sh1',t:'h',d:'sky',hd:1,n:'金の王冠'},{id:'sh2',t:'p',d:'sky',hd:1,n:'虹メタリック'},{id:'sh3',t:'h',d:'sky',hd:1,n:'光の翼'}
 ];
 const KZK=Object.fromEntries(KZ.map(z=>[z.id,z]));
-const KZ_BASIC_MS=[14,36,64,100,143]; // v2.4 F：図鑑の数が v2.3 の約1.43倍（1099→1568）になったので、同じ割合で後ろへ（v2.3 は 10,25,45,70,100。もらったかざりはなくならない） // 図鑑の登録数がここに届くたびに、基本のかざりを1つ（KZ の base の順）
+const KZ_BASIC_MS=[2,6,10,15,21]; // v2.8 D：図鑑は色を数えなくなった（マスが 1/7）ので、v2.7 の 14,36,64,100,143 を 7 でわって切り上げ（前の数で届いていた人は、新しい数でもかならず届く） // v2.4 F：図鑑の数が v2.3 の約1.43倍（1099→1568）になったので、同じ割合で後ろへ（v2.3 は 10,25,45,70,100。もらったかざりはなくならない） // 図鑑の登録数がここに届くたびに、基本のかざりを1つ（KZ の base の順）
 const kzLine=(d,hd)=>KZ.filter(z=>z.d===d&&!!z.hd===!!hd);
 /* 特殊合成のレシピ（合成図鑑）。a=ベース b=素材 ra/rb=必要なレア度 out=できるパーツ（ベースと同じ枠・色はベースの色） */
 const RECIPES=[
@@ -1425,7 +1427,7 @@ const RECIPE=Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 /* パーツ図鑑のレア度の範囲（特殊合成のパーツはできあがりのレア度から。レアドロップ限定はレアから） */
 const rRange=b=>{const P=PARTS[b];return P.src==='mem'?[0,RAR.length-1]:P.src==='fuse'?[P.fr,Math.max(P.fr,MAXR_FUSE)]:P.src==='rare'?[1,MAXR_FUSE]:[0,MAXR_FUSE];};
 /* 図鑑の登録数でもらえるもの：ガラクタ（BP_MS の数に届くたび。v2.5 F：前は設計図）とスターターキット */
-const BP_MS=[11,29,50,78,114,157]; // v2.4 F：v2.3 は 8,20,35,55,80,110（図鑑の数の増えた割合 約1.43倍で後ろへ。もらった回数 bpm はそのまま）
+const BP_MS=[2,5,8,12,17,23]; // v2.8 D：v2.7 の 11,29,50,78,114,157 を 7 でわって切り上げ（色を数えなくなった） // v2.4 F：v2.3 は 8,20,35,55,80,110（図鑑の数の増えた割合 約1.43倍で後ろへ。もらった回数 bpm はそのまま）
 const MS_SCRAP=[30,40,50,60,70,80]; // v2.5 F：節目ごとのガラクタ（ぜんぶで 330。研究の合計 980 の約1/3）
 /* ロボの胴体ごとの寸法（bw=横幅 fz=顔の前後位置 top=頭の高さ） */
 const LOOK={wheel:{bw:.58,fz:.46,top:.82},wheel2:{bw:.58,fz:.5,top:.88},wheel3:{bw:.6,fz:.5,top:.74},tank2:{bw:.9,fz:.72,top:.72},dome2:{bw:.68,fz:.52,top:.76},round:{bw:.7,fz:.5,top:.7},egg:{bw:.6,fz:.42,top:.82},box:{bw:.6,fz:.5,top:.56},tank:{bw:.84,fz:.68,top:.62},dome:{bw:.68,fz:.52,top:.76},golem:{bw:.64,fz:.54,top:.6}};
@@ -1467,8 +1469,9 @@ const FOES={
 const BOSSM={boss:['charge','slam','summon'],crab:['charge','jet','bubble','summon'],kraken:['sweep','slam3','current','bubble','summon'],
   bull:['charge3','charge','slam'],golem:['lava','charge','slam','summon','spr'],
   core:[['spr','beam','summon','charge'],['lava','beam','spr','summon','sweep'],['beam','lava','current','charge','spr','slam']]};
-/* むずかしいモードの倍率 */
-const HARD={hp:1.35,dmg:1.2,n:1.2,boss:1.35,rare:2,coin:1.15};
+/* むずかしいモードの倍率（v2.8 G：ふつうはそのまま、むずかしいだけ 体力 1.35→1.48・攻撃 1.2→1.32・ボスの体力 1.35→1.48。どれも約 +10%。
+   +11〜13%（1.5 / 1.35）ではボットがむずかしいプラントを1回もクリアできなかったので、少し下げた） */
+const HARD={hp:1.48,dmg:1.32,n:1.2,boss:1.48,rare:2,coin:1.15};
 /* v2.3 F5：ガラクタ研究で強くなる分、敵を全体に強くする（体力・攻撃とも ×1.07 → 圧力 hp×dmg は約 +14.5%）。ザコ・ボス・ギミックのダメージ（M.dmgMul）すべて */
 /* v2.5 I：ダンジョンごとの倍率（後半のダンジョンほど強く）。atk=ザコの攻撃の間隔の倍率（小さいほど速い） elt=エリートの出やすさの上乗せ
    v2.3 の「全部 1.07」から：坑道はそのまま・プラント 1.10・タワー 1.15（攻撃の間隔 −5%）・天空 1.20（−10%・エリート少し多め） */
@@ -1638,12 +1641,13 @@ const VARS={
 const NODE_IC={normal:'q',heal:'heal',lab:'lab',shop:'shop',boss:'boss'}; // 道のマスのアイコン（ICO）
 const VOTE_T=10; // 多数決の秒数
 /* 出発パーツ。標準はまるボディ・ショートアーム（無色・ノーマル）。パーツ図鑑の登録数 need に届くとスターターキットが選べる
+   v2.8 D：need は v2.7 の 17,36,57 を 7 でわって切り上げ（図鑑は色を数えない）。need0 は v2.3 までのセーブ用（色ごとの古い数のまま）
    p=[[種類,色]…]（どれもノーマル） */
 const KITS=[
   {k:'std',name:'標準キット',need:0,p:[['body_std',0],['arm_std',0]],desc:'まるボディ・ショートアーム（突進）。いつもの出発'},
-  {k:'red',name:'赤の軽量キット',need:17,need0:12,p:[['body_light',1],['arm_saber',1]],desc:'赤いたまごシェル＋赤いビームソード。速くて攻撃 +15%'},
-  {k:'blue',name:'青のホバーキット',need:36,need0:25,p:[['body_hover',2],['arm_blaster',2]],desc:'青いふわりポッド＋青いブラスター。長く浮けてスピード +10%'},
-  {k:'green',name:'緑のガードキット',need:57,need0:40,p:[['body_box',4],['arm_std',4]],desc:'緑のブロックボディ＋緑のショートアーム。体力 +20%'},
+  {k:'red',name:'赤の軽量キット',need:3,need0:12,p:[['body_light',1],['arm_saber',1]],desc:'赤いたまごシェル＋赤いビームソード。速くて攻撃 +15%'},
+  {k:'blue',name:'青のホバーキット',need:6,need0:25,p:[['body_hover',2],['arm_blaster',2]],desc:'青いふわりポッド＋青いブラスター。長く浮けてスピード +10%'},
+  {k:'green',name:'緑のガードキット',need:9,need0:40,p:[['body_box',4],['arm_std',4]],desc:'緑のブロックボディ＋緑のショートアーム。体力 +20%'},
   /* v2.3 F5：研究キット（ガレージの「研究」で解放。res=研究のキー） */
   {k:'hammer',name:'紫のハンマーキット',need:0,res:'kitH',p:[['body_std',5],['arm_hammer',5]],desc:'紫のまるボディ＋紫のハンマーアーム。ためて叩きつけ、まわりに衝撃波。吹き飛ばし +20%'},
   {k:'shotgun',name:'白のショットガンキット',need:0,res:'kitS',p:[['body_light',6],['arm_shotgun',6]],desc:'白いたまごシェル＋白いショットガン。近くの敵を散弾でまとめて撃つ。ダッシュ回復 +15%'}
@@ -1706,7 +1710,8 @@ const BST_MAP={bst_std:'body_std',bst_twin:'body_light',bst_wing:'body_wing',bst
 /* 迷路の寸法。P=部屋の間隔 hw=ふつうの部屋の半分の広さ small=宝箱の小部屋 D=通路の半分の幅 wt=壁の厚さ wh=壁の高さ */
 /* 迷路の寸法（v2.2 で 18m → 24m 四方。3〜4人は big 倍して 27m）。cor=部屋どうしの通路の長さ foeK=部屋の敵の数の倍率（広さに合わせて） */
 const MZ={hw:12,small:7.3,start:9.3,boss:18.3,cor:6,big:1.125,D:2.3,wt:.6,wh:1.6,leash:8.5,foeK:1.25,foeKB:1.3};
-const BOOK_N=()=>Object.keys(PARTS).filter(b=>PARTS[b].src!=='mem').reduce((a,b)=>{const r=rRange(b);return a+(r[1]-r[0]+1)*NCOL;},0);
+/* v2.8 D：図鑑のマス＝パーツの種類×レア度（色は数えない。セーブには今までどおり「種類/レア度/色」で残すので、古い版でも読める） */
+const BOOK_N=()=>Object.keys(PARTS).filter(b=>PARTS[b].src!=='mem').reduce((a,b)=>{const r=rRange(b);return a+(r[1]-r[0]+1);},0);
 
 /* =====================================================================
    便利関数・音・入力
@@ -1829,26 +1834,29 @@ const HAS=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const bookKey=(b,r,c)=>b+'/'+r+'/'+c;
 /* パーツを作る。o=持ち主（ラン中の持ち物。pi があればそのプロフィールの図鑑に登録） */
 function makeItem(o,b,r,roll,lvl,c){const it={id:o.nid++,b,r,roll:+(+roll).toFixed(3),lvl:lvl||1,spent:0,c:clamp(c|0,0,PCOL.length-1)};if(it.c===GOLD&&PARTS[b].src!=='mem')it.c=0;discover(o,it);return it;}
-/* パーツ図鑑（パーツ×レア度×色）。新しく載ったものは o.nb に記録して結果画面で見せる */
+/* そのパーツのそのレア度を、どれかの色で持っているか（v2.8 D：図鑑は色を数えない） */
+const bookHas=(p,b,r)=>{for(let ci=0;ci<NCOL;ci++)if(p.book[bookKey(b,r,ci)])return true;return false;};
+/* パーツ図鑑（パーツ×レア度）。新しく載ったものは o.nb に記録して結果画面で見せる。キーには手に入れた色も残す（古い版との互換） */
 function discover(o,it){
   const prof=o&&o.pi>=0?save.profiles[o.pi]:null;if(!prof)return;
   if(PARTS[it.b].src==='mem')return; // 記念パーツは図鑑の「記念パーツ」に別に載る
+  if(bookHas(prof,it.b,it.r))return; // ほかの色で持っていれば、もう載っている
   const k=bookKey(it.b,it.r,clamp(it.c|0,0,NCOL-1));
-  if(!prof.book[k]){prof.book[k]=1;if(o.nb)o.nb.push(k);bookBonus(o,prof);persist();}
+  prof.book[k]=1;if(o.nb)o.nb.push(k);bookBonus(o,prof);persist();
 }
 /* 図鑑の登録数の節目（KZ_BASIC_MS）で、基本のかざりをもらう。silent=お知らせなし（古いセーブを読んだとき） */
 function kzBasic(prof,o,silent){
-  const n=Object.keys(prof.book).length,B=KZ.filter(z=>z.d==='base');let got=null;
+  const n=bookCount(prof),B=KZ.filter(z=>z.d==='base');let got=null;
   KZ_BASIC_MS.forEach((m,i)=>{const z=B[i];if(z&&n>=m&&!prof.kz[z.id]){prof.kz[z.id]=1;got=z;if(o&&o.nz)o.nz.push([z.id,0]);}});
   if(got&&!silent){persist();quiet(()=>toast(`図鑑${n}種類ボーナス！ かざり「${got.n}」を手に入れた！`,3));}
 }
 /* 図鑑の登録数のボーナス：BP_MS に届くたびにガラクタ（v2.5 F：前は設計図。設計図は自分で合成して見つけるだけ） */
-function bookBonus(o,prof){
-  const n=Object.keys(prof.book).length;
-  kzBasic(prof,o);
+function bookBonus(o,prof,silent){
+  const n=bookCount(prof);
+  kzBasic(prof,o,silent);
   while((prof.bpm|0)<BP_MS.length&&n>=BP_MS[prof.bpm|0]){
     const i=prof.bpm|0,v=MS_SCRAP[i]|0;prof.bpm=i+1;
-    prof.scrap=(prof.scrap|0)+v;prof.scrapT=(prof.scrapT|0)+v;persist();
+    prof.scrap=(prof.scrap|0)+v;prof.scrapT=(prof.scrapT|0)+v;if(silent)continue;persist();
     if(o)(o.nms||(o.nms=[])).push(v);
     quiet(()=>toast(`図鑑${BP_MS[i]}種類ボーナス！ ガラクタ ${v} をもらった！（ガレージの「研究」で使える）`,3));
   }
@@ -1886,7 +1894,7 @@ function normProfile(p,old){
   o.bpm=clamp(p.bpm|0,0,BP_MS.length);
   /* v2.4 F：図鑑の節目をのばした。ms がない（v2.3 まで）セーブは、前の数（need0）で解放ずみのキットを kitU に残す */
   if(p.kitU&&typeof p.kitU==='object')for(const K of KITS)if(p.kitU[K.k])o.kitU[K.k]=1;
-  if(!((p.ms|0)>=2)){const n=Object.keys(o.book).length;for(const K of KITS)if(K.need0!=null&&n>=K.need0)o.kitU[K.k]=1;}
+  if(!((p.ms|0)>=2)){const n=Object.keys(o.book).length;for(const K of KITS)if(K.need0!=null&&n>=K.need0)o.kitU[K.k]=1;} // v2.3 までの数え方（色ごと）のまま
   if(typeof p.kit==='string'&&[...KITS,...MKITS].some(x=>x.k===p.kit))o.kit=p.kit;
   // v2.1：見たヒント（古いセーブにはないので、最初から出る）
   if(p.tips&&typeof p.tips==='object')for(const k of TIPK)if(p.tips[k])o.tips[k]=1;
@@ -1902,6 +1910,8 @@ function normProfile(p,old){
   o.rf=clamp(p.rf|0,0,3);
   for(const g of RES_GONE)if(!(o.rf&g.bit)){if(p.res&&typeof p.res==='object'&&(p.res[g.k]|0)>0){o.scrap+=g.cost;MIG.ref+=g.cost;}o.rf|=g.bit;}
   if(o.kit&&[...KITS].some(K=>K.k===o.kit&&K.res)&&!resLv(o,KITS.find(K=>K.k===o.kit).res))o.kit='std';
+  /* v2.8 D：節目を新しいマスの数に合わせて下げたので、もう届いている節目のガラクタを、お知らせなしで渡す（もらったものはなくならない） */
+  bookBonus(null,o,true);
   return o;
 
 }
@@ -3262,7 +3272,8 @@ function keepFocus(fn){
   if(k){const n=document.querySelector(`[data-k="${CSS_ESC(k)}"]`);if(n&&n.offsetParent)n.focus();}
 }
 const CSS_ESC=s=>String(s).replace(/["\\]/g,'\\$&');
-const bookCount=p=>p?Object.keys(p.book).length:0;
+/* v2.8 D：図鑑の登録数＝持っている「種類×レア度」の数（同じレア度の色ちがいは1つ） */
+const bookCount=p=>{if(!p)return 0;const S=new Set();for(const k in p.book){const i=k.lastIndexOf('/');S.add(i>k.indexOf('/')?k.slice(0,i):k);}return S.size;};
 
 /* v2.6 P1：ターンテーブルにならぶもの＝ロボ（プロフィールの順）＋空きがあれば「＋ 新しいロボ」。i=プロフィールの番号 */
 function profRing(){
@@ -3309,7 +3320,7 @@ function renderProfiles(){
 }
 /* ---------- v2.6 E1：あそびかた（はじめの画面のメニューの1つ。短いページを ◀▶ でめくる） ---------- */
 const HOW_PAGES=[
-  ['ぼうけんの流れ',()=>`<ol class="howto"><li>ダンジョンを選んで、仲間と迷路を探検しよう。</li><li>敵や宝箱から手に入れたパーツを装備して、ロボを強くする。強化と合成は工房のマスで。</li><li>分かれ道は多数決。最後のボスを倒せばクリア！</li><li>持ち物はダンジョンごとにリセット。図鑑はずっと残る。</li></ol><p class="note">くわしいことは、遊んでいるときに初めての場面で教えるよ。</p>`],
+  ['ぼうけんの流れ',()=>`<ol class="howto"><li>ダンジョンを選んで、仲間と迷路を探検しよう。</li><li>敵や宝箱から手に入れたパーツを装備して、ロボを強くする。強化と合成は工房のマスで。</li><li>分かれ道は多数決。最後のボスを倒せばクリア！</li><li>持ち物はダンジョンごとにリセット。図鑑はずっと残る（パーツの種類とレア度で数える。色はどれでもOK）。</li></ol><p class="note">くわしいことは、遊んでいるときに初めての場面で教えるよ。</p>`],
   ['操作',()=>`<div class="keys">${KEYS_HELP}</div>`],
   ['パーツの色',()=>`<p style="margin:0">パーツには6つの色か無色が付きます。同じ色のパーツを2つ装備すると能力アップ、3つそろえると攻撃に属性が付きます。ペットの色も数えるので、4つそろえると属性がもっと強くなります（ペットの攻撃にも属性が乗る）。無色はそろわない代わりに性能が少し高い。記念パーツの金色版（${colDot(GOLD)}ゴールド）は、どの色にも数えます。</p>${colorLegend()}`], // v2.7 E：ガレージの「色のひみつ」から
   ['みんなで遊ぶ',()=>`<ol class="howto"><li>参加の画面で、パッドやキーボードのボタンを押すと参加（4人まで）。</li><li>ダウンしても、仲間が生き残っていれば5秒で復帰。</li><li>全員がダウンすると、予備電池を1つ使って全員復帰。電池がなくなると失敗。</li><li>ゲスト（ロボなし）でも参加できるけど、図鑑には記録されないよ。</li></ol>`]
@@ -3494,8 +3505,28 @@ function createOk(){
 /* ---------- ガレージ（図鑑とプロフィール） ---------- */
 function colorLegend(){return `<div class="clegend">${PCOL.slice(1,NCOL).map((c,i)=>
 `<span>${colDot(i+1)}<b>${c.name}</b></span><span>2つ：${c.two}</span><span>3つ：<b>${icon(c.el)}${ELEM[c.el].name}</b> ${ELEM[c.el].desc}<br>4つ：${ELEM[c.el].d4}</span>`).join('')}</div>`;}
-/* 入手方法のヒント（ふつうのドロップでは出ないパーツ） */
-function srcHint(P){return P.adv?'上級合成で作る':P.src==='fuse'?'特殊合成で作る':P.src==='rare'?`レアドロップ：${FOES[P.foe].name}`:P.src==='chest'?'宝箱でしか出ない':'';}
+/* v2.8 D：入手方法のヒント（どのパーツにも。まだ持っていないものにも出す）→ 文の配列 */
+const DUN_SN={mine:'坑道',plant:'プラント',tower:'タワー',sky:'制御塔'};
+/* 敵がその★のパーツを落としはじめる階（ダンジョンごと。FLV の pt。ペットは敵のペットのドロップが ★2 から） */
+function dropFloors(t,pet){const o={};for(const d of DUNS){const L=FLV[d.k]||[],i=L.findIndex(l=>(pet?Math.max(2,l.pt):l.pt)>=t);if(i>=0)o[d.k]=i+1;}return o;}
+/* その敵が、入れるダンジョンに出るか（見たことのある敵の記録はないので、その代わり） */
+function foeMet(p,k){
+  if(k==='guard'||k==='elite')return true; // 番人と強敵はどのダンジョンにも出る
+  return DUNS.some(d=>dunOpen(p,d)&&(d.pool.concat(d.deep).some(x=>x[0]===k)||(d.boss.summon||[]).includes(k)||d.mid.some(m=>(m.summon||[]).includes(k))));
+}
+function srcHint(P,p){
+  const sl=SLOTS.find(s=>s.k===P.slot).name;
+  if(P.src==='fuse'){const r0=P.fr|0;return [`${P.adv?'上級合成':'特殊合成'}で作る。できるのは ${RAR[r0].name}${r0<RAR.length-1?'以上':''}の${sl}パーツ`];}
+  if(P.src==='rare')return [`${p&&foeMet(p,P.foe)?FOES[P.foe].name:'ある敵'}がまれに落とす`];
+  if(P.src==='chest')return ['宝箱でしか出ない'];
+  if(P.src)return [];
+  const o=dropFloors(P.tier,P.slot==='pet'),ks=Object.keys(o),L=[];
+  if(ks.length){const f=Math.min(...ks.map(k=>o[k]));L.push(`★${P.tier}：${ks.length===DUNS.length?'どのダンジョンでも':ks.map(k=>DUN_SN[k]).join('・')+'の'} ${f}階から`);}
+  if(P.slot==='pet')L.push('敵がまれに落とす・宝箱から出る');
+  const fv=DUNS.filter(d=>(DROP_FAV[d.k]||{})[P.kind||P.fam]);if(fv.length)L.push(`${fv.map(d=>DUN_SN[d.k]).join('・')}で出やすい`);
+  if(P.nx)L.push('宝箱・闇市で出やすい');
+  return L;
+}
 /* 記念パーツ（図鑑のいちばん上）。まだのものは「？？？」 */
 function memHtml(p){
   return `<h3 style="margin-top:10px">記念パーツ ${Object.keys(MEMS).filter(dk=>memBits(p,dk)).length}/${Object.keys(MEMS).length}</h3>`+Object.keys(MEMS).map(dk=>{
@@ -3504,19 +3535,6 @@ function memHtml(p){
     const use='出発のとき、参加メンバーの画面のキットで選べる（ノーマルから）。闇市にレジェンドで並ぶことも';
     return `<div class="memc">${thumb(b,v&2?GOLD:P.col,3,{cls:'lg'})}<span><b>${P.name}</b>${v&2?' <span class="gtag">金色版も！</span>':''}<small>${P.desc}</small><small><b>${use}</b>${v&2?'。金色版はゴールド（色そろえでどの色にも数える）':''}</small></span></div>`;
   }).join('');
-}
-function bookHtml(p){
-  let rows='';
-  for(const s of SLOTS){
-    rows+=`<b style="grid-column:1/-1;margin-top:6px">${s.name}</b>`;
-    for(const k of Object.keys(PARTS).filter(k=>PARTS[k].slot===s.k&&PARTS[k].src!=='mem')){
-      const P=PARTS[k],rg=rRange(k),got=RAR.map((R,r)=>PCOL.slice(0,NCOL).map((c,ci)=>!!p.book[bookKey(k,r,ci)])),any=got.some(a=>a.some(Boolean)),h=srcHint(P);
-      let bt=null;for(let r=RAR.length-1;r>=0&&!bt;r--)for(let ci=0;ci<NCOL;ci++)if(got[r][ci]){bt=[r,ci];break;}
-      rows+=`<span class="bn">${bt?thumb(k,bt[1],bt[0],{cls:'sm'}):thumb(k,0,0,{sil:1,cls:'sm'})}<span>${any?P.name:P.src?'？':'？？？'} <span style="font-size:11px;color:#6a6478">★${P.tier}</span>${h?`<small class="bsrc">${h}</small>`:''}</span></span>`+
-        got.map((a,r)=>r<rg[0]||r>rg[1]?'<span class="bcx">—</span>':`<span class="bc2" style="--rc:${RAR[r].css}" title="${RAR[r].name}">${a.map((on,ci)=>`<i style="background:${on?PCOL[ci].css:'transparent'}"></i>`).join('')}</span>`).join('');
-    }
-  }
-  return `<div class="book"><span></span>${RAR.map(r=>`<span class="bh">${r.name}</span>`).join('')}${rows}</div>`;
 }
 /* 合成のレシピの材料の書き方（v2.7 C：図鑑の「合成」のくわしい説明）。いちばん低いレア度でもよいとき（特殊合成のパーツ・レアドロップ）はレア度を書かない */
 const bpReq=(b,r)=>`${PARTS[b].name}${r>rRange(b)[0]?`<span class="rq">（${RAR[r].name}以上）</span>`:''}`;
@@ -3549,12 +3567,12 @@ function bookCatTo(c,cur){
   if(cur||onC)gFocusDefault(true);
 }
 function bookCat(d){const i=Math.max(0,BOOK_CATS.findIndex(x=>x[0]===ui.bookCat));bookCatTo(BOOK_CATS[(i+d+BOOK_CATS.length)%BOOK_CATS.length][0],true);}
-/* そのパーツの記録：known=1つでも手に入れた r,c=カードに出すレア度と色 n/tot=そろえたマス */
+/* そのパーツの記録：known=1つでも手に入れた r,c=カードに出すレア度と色 n/tot=持っているレア度の数/レア度の数（v2.8 D：色は数えない） */
 function bookInfo(p,b){
   const P=PARTS[b];
   if(P.src==='mem'){const dk=Object.keys(MEMS).find(k=>MEMS[k]===b),v=memBits(p,dk);return {mem:dk,known:!!v,r:3,c:v&2?GOLD:P.col,n:v?1:0,tot:1,gold:!!(v&2)};}
   const rg=rRange(b);let n=0,tot=0,best=null;
-  for(let r=rg[1];r>=rg[0];r--)for(let ci=0;ci<NCOL;ci++){tot++;if(p.book[bookKey(b,r,ci)]){n++;if(!best)best=[r,ci];}}
+  for(let r=rg[1];r>=rg[0];r--){tot++;let c=-1;for(let ci=0;ci<NCOL;ci++)if(p.book[bookKey(b,r,ci)]){c=ci;break;}if(c>=0){n++;if(!best)best=[r,c];}}
   return {known:n>0,r:best?best[0]:rg[0],c:best?best[1]:0,n,tot};
 }
 function bookCardsHtml(p,nm){
@@ -3580,15 +3598,16 @@ function renderBookDet0(){
   if(I.mem){const D=DUNS.find(d=>d.k===I.mem);
     h=I.known?`<div class="bdh"><span class="bdsl">記念・${sl}</span><b style="color:#d46a00">${P.name}</b>${I.gold?'<span class="gtag">金色版も！</span>':''}</div><p>${P.desc}</p><small>出発のとき、参加メンバーの画面のキットで選べる（ノーマルから）</small>`:
       `<div class="bdh"><span class="bdsl">記念・${sl}</span><b>？？？</b></div><p>${D.name}のラスボスを はじめて たおすと載る</p>`;}
-  else{const rg=rRange(b),fu=P.src==='fuse',hn=fu?'':srcHint(P);
+  else{const rg=rRange(b),fu=P.src==='fuse',hn=srcHint(P,p).map(t=>`<small class="bdhn">${t}</small>`).join('');
     /* v2.7 C：合成のパーツは、レシピの行（見つけた設計図は材料、まだなら「？？？」）。上級合成には印 */
     const R=fu?RECIPES.find(x=>x.out===b):null,kn=!!(R&&p.bp[R.id]);
     const rc=R?`<div class="bdrc"><b>合成：</b>${kn?`${bpReq(R.a,R.ra)} ＋ ${bpReq(R.b,R.rb)}`:'？？？ ＋ ？？？'}${R.adv?'<i class="bdadv">★上級合成</i>':''}</div>`:'';
-    const rows=RAR.map((R,r)=>r<rg[0]||r>rg[1]?'':`<span style="color:${R.css}">${R.name}</span><span class="bc2" style="--rc:${R.css}">${PCOL.slice(0,NCOL).map((c,ci)=>`<i style="background:${p.book[bookKey(b,r,ci)]?c.css:'transparent'}"></i>`).join('')}</span>`).join('');
+    /* v2.8 D：レア度ごとに「持っている / まだ」（色は数えない） */
+    const rows=RAR.map((R,r)=>{if(r<rg[0]||r>rg[1])return '';const on=bookHas(p,b,r);return `<span style="color:${R.css}">${R.name}</span><span class="bc2 bdo ${on?'on':''}" style="--rc:${R.css}">${on?'持っている':'まだ'}</span>`;}).join('');
     h=`<div class="bdh"><span class="bdsl">${fu?'合成・':''}${sl}</span><b style="color:${I.known?RAR[I.r].css:'#6a6478'}">${I.known?P.name:'？？？'}</b><span style="font-size:11px;color:#6a6478">★${P.tier}・${I.n}/${I.tot}</span></div>
-      <p>${I.known?P.desc:'まだ手に入れていないパーツ。'}</p><div class="bdr">${rows}</div>${rc}${hn?`<small>${hn}</small>`:''}`;}
+      <p>${I.known?P.desc:'まだ手に入れていないパーツ。'}</p><div class="bdr">${rows}</div>${rc}${hn}`;}
   el.style.setProperty('--rc',I.known?(I.mem?'#d46a00':RAR[I.r].css):'#c9c1b2');
-  const k=b+'/'+I.n+'/'+I.c+'/'+(P.src==='fuse'&&RECIPES.some(R=>R.out===b&&p.bp[R.id])?1:0);if(el.dataset.k!==k){el.innerHTML=h;el.dataset.k=k;}
+  const k=b+'/'+I.n+'/'+I.c+'/'+(P.src==='fuse'&&RECIPES.some(R=>R.out===b&&p.bp[R.id])?1:0)+'/'+h.length;if(el.dataset.k!==k){el.innerHTML=h;el.dataset.k=k;}
   el.classList.remove('hidden');
 }
 function bookHover(b){if(ui.bookHov===b)return;ui.bookHov=b;renderBookDet();}
@@ -7512,19 +7531,24 @@ function fireShot(e,ux,uz,boss,o){
 /* ---------- アームの攻撃 ---------- */
 /* ---------- ロックオン（v2.2） ----------
    押す：前方でいちばん近い敵（ボスがいればボス）にロック。もう一度押す：次の敵へ。長押し：解除。
-   はずれるとき：敵がたおれた・LOCK.range より離れた・部屋を出た。ロック中は、いつも敵の方を向く（横歩き・後ろ歩き） */
+   v2.8 A：部屋の中では同じ部屋の敵だけを選ぶ。たおしたら同じ部屋の次の敵へ自動で移る。
+   はずれるとき：LOCK.range より離れた・部屋を出た・（たおして）部屋に敵がいなくなった。ロック中は、いつも敵の方を向く（横歩き・後ろ歩き） */
 function lockOk(p,e){
   if(!e||e.dead||p.down||p.left)return false;
   const dx=e.pos.x-p.pos.x,dz=e.pos.z-p.pos.z;if(dx*dx+dz*dz>LOCK.range*LOCK.range)return false;
   const r=roomAt(e.pos.x,e.pos.z,0);return !r||inRect(p.pos,r,1.5); // 敵のいる部屋から出たら、はずれる（通路の敵は距離だけ）
 }
-function lockList(p){
+/* v2.8 A：自分が部屋の中にいるときは、同じ部屋の敵だけが候補（待ちぶせで部屋の外にいる敵は選ばない）。
+   部屋に1体もいないときだけ、今までどおり通路やとなりの敵も。strict=部屋にいるなら広げない（たおしたあとの自動ロック） */
+function lockList(p,strict){
   const L=[];
   for(const e of M.foes){if(e.dead||(e.air&&e.pos.y>4)||e.hp<=0||!lockOk(p,e))continue;L.push([Math.hypot(e.pos.x-p.pos.x,e.pos.z-p.pos.z),e]);}
-  return L.sort((a,b)=>a[0]-b[0]||a[1].id-b[1].id).map(a=>a[1]);
+  const all=L.sort((a,b)=>a[0]-b[0]||a[1].id-b[1].id).map(a=>a[1]),R=roomAt(p.pos.x,p.pos.z,0);
+  if(R){const inR=all.filter(e=>roomAt(e.pos.x,e.pos.z,0)===R);if(inR.length||strict)return inR;}
+  return all;
 }
-function lockPick(p,cur){
-  const L=lockList(p);if(!L.length)return null;
+function lockPick(p,cur,strict){
+  const L=lockList(p,strict);if(!L.length)return null;
   if(cur){const i=L.indexOf(cur);return L[(i+1)%L.length];}
   const b=L.find(e=>e.boss);if(b)return b;
   const fx=Math.sin(p.faceT),fz=Math.cos(p.faceT);
@@ -7534,8 +7558,12 @@ function lockPick(p,cur){
 function lockCtl(p,inp,dt){
   const K=p.lk||(p.lk={on:false,h:0,fresh:false});
   if(p.down||p.left){p.lock=null;K.on=false;return;}
+  /* v2.8 A：ロックしていた敵をたおしたら、自動で次の敵へ（同じ部屋の、前にいるいちばん近い敵。いなければいちばん近い敵。部屋にいなければはずす）。
+     はなれた・部屋を出た・自分で解除したときは自動では付けない（それぞれ p.lock が先に null になる） */
+  if(p.lock&&(p.lock.dead||p.lock.hp<=0)){const o=p.lock,n=lockPick(p,null,true);p.lock=n;
+    if(n){p.lkSl={x:o.pos.x,z:o.pos.z,y:p.lkY!=null?p.lkY:o.pos.y+o.r+1.15,s:p.lkS||o.r*1.35+.25,t0:clock};quiet(()=>SFX.beep());}else p.lkSl=null;}
   if(inp.lock){K.on=true;K.h=0;K.fresh=!p.lock;
-    if(!p.lock){p.lock=lockPick(p,null);if(p.lock)quiet(()=>SFX.beep());}}
+    if(!p.lock){p.lock=lockPick(p,null);p.lkSl=null;if(p.lock)quiet(()=>SFX.beep());}}
   if(!K.on)return;
   if(inp.lockH){K.h+=dt;if(K.h>=LOCK.hold&&!K.fresh&&p.lock){p.lock=null;K.on=false;quiet(()=>SFX.click());if(!p.remote&&M)floater(p.pos.x,p.pos.y+1.6,p.pos.z,'ロック解除','#ffd0d0');}}
   else{if(!K.fresh&&p.lock&&K.h<LOCK.hold){const n=lockPick(p,p.lock);if(n&&n!==p.lock){p.lock=n;quiet(()=>SFX.beep());}}K.on=false;}
@@ -9555,13 +9583,17 @@ function lockDraw(){
     if(p.left||p.down||(M.g?p.seat!==NET.seat:p.remote))continue;
     const e=lockTgt(p);if(!e)continue;
     const g=lockMark(n),U=g.userData,same=lockMk.slice(0,n).filter(o=>o.visible&&o.userData.e===e).length;n++;
-    U.e=e;g.visible=true;g.position.set(e.pos.x,0,e.pos.z);
+    U.e=e;g.visible=true;
     /* 三角の高さ：見た目の頭の上（ボスは形ごとの高さ）。画面の上にはみ出すときは、体に重ねてでも画面の中に下ろす */
     let cy=e.pos.y+(e.bot&&e.bot.top?fTop(e)+.75:e.r+1.15)+same*.75;
     tmpV.set(e.pos.x,cy+.3,e.pos.z).project(camera);
     if(tmpV.y>.68){let lo=Math.max(.5,e.pos.y-e.r+.5),hi=cy;for(let i=0;i<8;i++){const m=(lo+hi)/2;tmpV.set(e.pos.x,m+.3,e.pos.z).project(camera);if(tmpV.y>.68)hi=m;else lo=m;}cy=lo;} // 上の体力バーにかくれない高さまで
+    /* v2.8 A：たおして次の敵へ自動で移ったときは、前の敵の場所から LOCK.slide 秒ですべって移る */
+    let px=e.pos.x,pz=e.pos.z,rs=e.r*1.35+.25;const S=p.lkSl;
+    if(S){const k=(clock-S.t0)/LOCK.slide;if(!(k>=0&&k<1))p.lkSl=null;else{const u=k*k*(3-2*k);px=S.x+(px-S.x)*u;pz=S.z+(pz-S.z)*u;cy=S.y+(cy-S.y)*u;rs=S.s+(rs-S.s)*u;}}
+    g.position.set(px,0,pz);p.lkY=cy;p.lkS=rs;
     U.cone.position.y=cy+Math.sin(clock*6)*.12;U.cone.rotation.y=clock*3;
-    U.ring.position.y=.07;U.ring.scale.setScalar(e.r*1.35+.25);U.ring.rotation.y=-clock*1.5;U.ring.material.opacity=.55+Math.sin(clock*8)*.25;
+    U.ring.position.y=.07;U.ring.scale.setScalar(rs);U.ring.rotation.y=-clock*1.5;U.ring.material.opacity=.55+Math.sin(clock*8)*.25;
   }
   for(let i=n;i<lockMk.length;i++){lockMk[i].visible=false;lockMk[i].userData.e=null;}
 }
