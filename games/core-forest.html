@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>コアフォレスト</title>
-<meta name="claude:search" content="動物の形をしたロボットが暮らす大陸を歩く、長く遊ぶ3Dの冒険。くみたて師の見習いの子どもが、迷子になった心のコアと出会い、ウサギ型・イヌ型・トリ型のパーツで体を組み立てて仲間にする。仲間の背中に乗って合体し、野生のロボと戦って解析を進め、設計図と素材でパーツを作る。コアには名前・才能・性格・好き嫌い・しるし・コアスキルがあり、2つと同じ子はいない。昼と夜、雨、流れ星、見張り塔、電池と充電。">
+<meta name="claude:search" content="動物の形をしたロボットが暮らす大陸を歩く、長く遊ぶ3Dの冒険。くみたて師の見習いの子どもが、迷子になった心のコアと出会い、ウサギ型・イヌ型・トリ型のパーツで体を組み立てて仲間にする。仲間の背中に乗って（ライド）、野生のロボと戦って解析を進め、設計図と素材でパーツを作る。コアには名前・得意な仕事・性格・好き嫌い・しるし・コアスキルがあり、2つと同じ子はいない。昼と夜、雨、流れ星（星のかけら）、見張り塔、電池と充電。">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1d1b2e;--panel:#fffdf7;--soft:#f1ebdf;--line:#e6dccb;--accent:#ff8a3d;--sub:#6a6478}
@@ -104,6 +104,24 @@ button{font:inherit;color:inherit}
 #scrAbil .sc{overflow:auto;min-height:0}
 #mapCv{display:block;width:100%;aspect-ratio:1;border-radius:14px;background:#e8dcc0}
 /* ===== HUD ===== */
+.hpwrap .wic{position:absolute;left:-38px;top:-25px;width:22px;height:22px;background:center/contain no-repeat}
+.hpwrap .wic.solo{left:-11px;top:-16px}
+.wic.calm{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23fffdf7' stroke='%231d1b2e' stroke-width='2'/%3E%3Cpath d='M6 17.5C6 10 10.5 6 18 6c0 7.5-4 11.5-12 11.5z' fill='%2334b35a'/%3E%3Cpath d='M7 17l7.5-7.5' stroke='%231d1b2e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}.wic.terr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23fffdf7' stroke='%231d1b2e' stroke-width='2'/%3E%3Cpath d='M8.5 5v14' stroke='%231d1b2e' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M9.5 5.5h8.5l-2.6 3.3 2.6 3.3H9.5z' fill='%23ff8a3d' stroke='%231d1b2e' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E")}.wic.aggr{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23fffdf7' stroke='%231d1b2e' stroke-width='2'/%3E%3Cpath d='M4.5 7.5Q12 11 19.5 7.5V10Q12 13.5 4.5 10z' fill='%23e0344b'/%3E%3Cpath d='M7.2 10.6l1.9 7 1.9-6.4zM13 11.2l1.9 6.4 1.9-7z' fill='%23fff' stroke='%231d1b2e' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E")}.wic.aggr2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.5' fill='%23fffdf7' stroke='%231d1b2e' stroke-width='2'/%3E%3Cpath d='M4.5 7.5Q12 11 19.5 7.5V10Q12 13.5 4.5 10z' fill='%239b4dff'/%3E%3Cpath d='M7.2 10.6l1.9 7 1.9-6.4zM13 11.2l1.9 6.4 1.9-7z' fill='%23fff' stroke='%231d1b2e' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.wic.warn::after{content:'!';position:absolute;left:22px;top:-6px;width:16px;height:20px;border-radius:6px;background:#ff4d5e;color:#fff;font:800 15px/20px 'M PLUS Rounded 1c',sans-serif;text-align:center;box-shadow:0 0 0 2px #1d1b2e;animation:miblink .35s ease-in-out infinite alternate}
+#mapOv{position:absolute;right:12px;top:66px;width:min(58vh,44vw);height:auto;aspect-ratio:1;border-radius:18px;opacity:.9;pointer-events:none;z-index:2;box-shadow:0 0 0 3px rgba(255,253,247,.85),0 8px 0 rgba(0,0,0,.16)}
+#mmap.dim{opacity:0}
+#staRing{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:2;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+#staRing circle{fill:none;stroke-width:5}#staRing circle.b{stroke:rgba(29,27,46,.55)}#staRing circle.f{stroke:#5ff0a8;stroke-linecap:round;stroke-dasharray:87.96;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke .2s}
+#staRing.low circle.f{stroke:#ffc531}#staRing.out circle.f{stroke:#ff4d5e}#staRing.out{animation:miblink .3s ease-in-out infinite alternate}
+.pc.ds{box-shadow:0 3px 0 rgba(0,0,0,.14),0 0 0 2px #ffc531}
+.tal span.no{background:rgba(230,223,209,.55);color:#a39cad}.tal span.no i{color:#b9b2c2}
+.tal span.ft{background:rgba(255,226,196,.8)}
+.tal span em{font-style:normal;font-size:10.5px;color:#3a3650}.tal span.no em{color:#b9b2c2;font-size:9.5px}.tal span.lv0 em{color:#c0485a}
+.aptN{margin:2px 0 0!important;font-size:12px;font-weight:800;color:#3a3650!important}.aptN small{font-weight:500;color:var(--sub)}
+#hudGoal .gn{display:inline-block;margin-left:2px;color:#ffe9a8;font-weight:800}#hudGoal .gn.ok{color:#5ff0a8}#hudGoal .gn.ok::before{content:'✔';margin-right:2px}
+.bars .no{color:#a39cad}.bars .bar.no{background:repeating-linear-gradient(45deg,#e6dfd1 0 5px,#efe9dd 5px 10px)}
+.cinfo h3{margin:0 0 4px;font-size:16px}.cinfo .chip{display:inline-block;margin:1px 4px 1px 0;padding:0 8px;border-radius:999px;background:rgba(241,235,223,.95);font-size:12px;font-weight:800}.cinfo .chip.mv{background:#dff1ff}
+
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .flt{position:absolute;font-weight:800;font-size:18px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;white-space:nowrap;transform:translate(-50%,-50%);animation:flt .8s ease-out forwards}
 .flt.s{font-size:14px;-webkit-text-stroke:3px var(--ink)}
@@ -142,7 +160,7 @@ button{font:inherit;color:inherit}
 #fguide{position:absolute;right:12px;bottom:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px 10px;max-width:min(520px,calc(100% - 260px));padding:5px 12px;border-radius:14px;background:rgba(255,253,247,.86);font-size:12px;font-weight:800;pointer-events:none;z-index:3}
 #fguide:empty,#app.gmouse #fguide{display:none}
 #fguide>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-#mmap{position:absolute;right:12px;top:12px;width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,253,247,.9),0 4px 0 rgba(0,0,0,.15);pointer-events:none;z-index:3}
+#mmap{position:absolute;right:12px;top:66px;transition:opacity .2s;width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,253,247,.9),0 4px 0 rgba(0,0,0,.15);pointer-events:none;z-index:3}
 #placeBan{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-weight:800;font-size:clamp(26px,5vw,48px);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 rgba(29,27,46,.3);pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap;z-index:3}
 #placeBan.on{opacity:1}
 #big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-weight:800;font-size:clamp(34px,8vw,84px);line-height:1.05;color:#fff;text-align:center;padding:0 16px;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 rgba(29,27,46,.35);transition:opacity .2s;opacity:0;z-index:4}
@@ -174,9 +192,9 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid #f3dcc0;
   #scrAbil .gsub{display:none}
   #scrAbil{max-height:34%;padding:8px 12px}
   #mmap{width:110px;height:110px}
-  #toasts{max-width:calc(100% - 24px);top:150px}
+  #toasts{max-width:calc(100% - 24px);top:236px}
   .tc{font-size:13px}
-  #fguide{max-width:calc(100% - 24px);bottom:auto;top:128px;right:12px;font-size:11px}
+  #fguide{max-width:calc(100% - 24px);bottom:auto;top:184px;right:12px;font-size:11px}
   .pc{width:170px}
   #scrAbil{top:auto;bottom:12px;right:12px;left:12px;width:auto;max-height:38%}
   .gm.side.asm{max-height:48%}
@@ -214,6 +232,8 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid #f3dcc0;
   <div id="loading"><i></i><span>3Dを読み込み中…</span><small>少しまってね</small></div>
   <div id="hudTL" class="hidden"><div class="pill" id="hudPlace">はじまりの草原</div><div class="pill" id="hudTime"></div><div class="pill" id="hudGoal"></div></div>
   <canvas id="mmap" class="hidden" width="150" height="150"></canvas>
+  <canvas id="mapOv" class="hidden" width="420" height="420" aria-label="地図"></canvas>
+  <svg id="staRing" class="hidden" viewBox="0 0 34 34" aria-hidden="true"><circle class="b" cx="17" cy="17" r="14"/><circle class="f" cx="17" cy="17" r="14"/></svg>
   <div id="party" class="hidden"></div>
   <div id="prompt" class="hidden"></div>
   <div id="fguide" class="hidden"></div>
@@ -249,7 +269,8 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid #f3dcc0;
 (()=>{'use strict';
 /* =====================================================================
    コアフォレスト（試作 第2段階）
-   はじまりの草原・主人公・仲間（心のコア＋体）・合体と戦い・解析と設計図・組み立て
+   はじまりの草原・主人公・仲間（心のコア＋体）・ライドと戦い・解析と設計図・組み立て
+   v1.1：ライド・ダッシュの切りかえ・野生の性格・得意な仕事・木を切る資材・地図の重ね表示
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -299,11 +320,12 @@ const SFX={
 };
 
 /* ---------- 入力：パッド（標準配置）とキーボード ----------
-   パッド：0=A 1=B 2=X 3=Y 4=LB 5=RB 6=LT 7=RT 9=START 11=右スティック押しこみ 12〜15=十字
-   キーボード：WASD 移動 / ←↑↓→ カメラ / Space=A / Shift=B / J=X / K=Y / Q=LB / E=RB / L=RT / F=LT / Esc・Tab=START / R=カメラを後ろへ */
-const KB={a:['Space'],b:['ShiftLeft','ShiftRight'],x:['KeyJ'],y:['KeyK'],lb:['KeyQ'],rb:['KeyE'],rt:['KeyL'],lt:['KeyF'],st:['Escape','Tab'],r3:['KeyR']};
-const KB_NAME={a:'Space',b:'Shift',x:'J',y:'K',lb:'Q',rb:'E',rt:'L',lt:'F',st:'Esc',r3:'R'};
-const PADB={a:0,b:1,x:2,y:3,lb:4,rb:5,lt:6,rt:7,st:9,r3:11};
+   パッド：0=A 1=B 2=X 3=Y 4=LB 5=RB 6=LT 7=RT 8=SELECT 9=START 11=右スティック押しこみ 12〜15=十字（メニューで使う。歩くのは左スティック）
+   キーボード：WASD 移動 / ←↑↓→ カメラ / Space=A / Shift=B / J=X / K=Y / Q=LB / E=RB / L=RT / F=LT / G=十字↑ / M=SELECT / Esc・Tab=START / R=カメラを後ろへ
+   あそびの中：B=ダッシュとふつうの切りかえ / LT=回避（ライド中） / 十字↑=仲間への指示 / SELECT=地図 */
+const KB={a:['Space'],b:['ShiftLeft','ShiftRight'],x:['KeyJ'],y:['KeyK'],lb:['KeyQ'],rb:['KeyE'],rt:['KeyL'],lt:['KeyF'],st:['Escape','Tab'],r3:['KeyR'],od:['KeyG'],sel:['KeyM']};
+const KB_NAME={a:'Space',b:'Shift',x:'J',y:'K',lb:'Q',rb:'E',rt:'L',lt:'F',st:'Esc',r3:'R',od:'G',sel:'M'};
+const PADB={a:0,b:1,x:2,y:3,lb:4,rb:5,lt:6,rt:7,st:9,r3:11,od:12,sel:8};
 const keys=new Set(),pressed=new Set();
 const typing=e=>{const t=e.target;return t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT');};
 const IN={dev:'kb'};
@@ -336,7 +358,6 @@ function readInput(dt){
   let mx=(kh(['KeyD'])?1:0)-(kh(['KeyA'])?1:0),mz=(kh(['KeyS'])?1:0)-(kh(['KeyW'])?1:0);
   let cx=(kh(['ArrowRight'])?1:0)-(kh(['ArrowLeft'])?1:0),cy=(kh(['ArrowDown'])?1:0)-(kh(['ArrowUp'])?1:0);
   if(padCur){const a=padCur.axes;let x=a[0]||0,z=a[1]||0;if(Math.hypot(x,z)>.2){mx=x;mz=z;}
-    if(pb(14))mx=-1;if(pb(15))mx=1;if(pb(12))mz=-1;if(pb(13))mz=1;
     const rx=a[2]||0,ry=a[3]||0;if(Math.abs(rx)>.18)cx=rx;if(Math.abs(ry)>.18)cy=ry;}
   const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml;}
   I.mx=mx;I.mz=mz;I.cx=cx;I.cy=cy;
@@ -353,10 +374,10 @@ function readInput(dt){
   I.stPad=pbe(PADB.st)||ke(['Tab']);
 }
 const gMode=()=>IN.dev==='mouse'?'mouse':IN.dev==='pad'?'pad':'kb';
-const GKP={a:['A','pa'],b:['B','pb'],x:['X','px'],y:['Y','py'],lb:['LB','sh'],rb:['RB','sh'],lt:['LT','sh'],rt:['RT','sh'],st:['START','sh'],r3:['R押しこみ','sh'],dpad:['✚','sh'],lr:['LB RB','sh'],ud:['✚▲▼','sh'],stick:['L','sh']};
-const KBG={a:'Space',b:'Shift',x:'J',y:'K',lb:'Q',rb:'E',lt:'F',rt:'L',st:'Esc',r3:'R',dpad:'↑↓←→',lr:'Q E',ud:'↑ ↓',stick:'WASD'};
+const GKP={a:['A','pa'],b:['B','pb'],x:['X','px'],y:['Y','py'],lb:['LB','sh'],rb:['RB','sh'],lt:['LT','sh'],rt:['RT','sh'],st:['START','sh'],sel:['SELECT','sh'],od:['✚▲','sh'],r3:['R押しこみ','sh'],dpad:['✚','sh'],lr:['LB RB','sh'],ud:['✚▲▼','sh'],stick:['L','sh']};
+const KBG={a:'Space',b:'Shift',x:'J',y:'K',lb:'Q',rb:'E',lt:'F',rt:'L',st:'Esc',sel:'M',od:'G',r3:'R',dpad:'↑↓←→',lr:'Q E',ud:'↑ ↓',stick:'WASD'};
 /* メニューでは A=Enter/Space, B=Esc と見せる */
-const KBM={a:'Enter',b:'Esc',x:'J',y:'K',lb:'Q',rb:'E',lt:'F',rt:'L',st:'Esc',dpad:'↑↓←→',lr:'Q E',ud:'↑ ↓'};
+const KBM={a:'Enter',b:'Esc',x:'J',y:'K',lb:'Q',rb:'E',lt:'F',rt:'L',st:'Esc',sel:'M',dpad:'↑↓←→',lr:'Q E',ud:'↑ ↓'};
 function gk(k,m,menu){
   if(m==='pad'){const g=GKP[k];if(k==='lr')return '<i class="gk sh">LB</i><i class="gk sh">RB</i>';return `<i class="gk ${g[1]}">${g[0]}</i>`;}
   const t=(menu?KBM:KBG)[k]||k;return t.split(' ').map(s=>`<i class="gk kb">${s}</i>`).join('');
@@ -371,7 +392,10 @@ const ABIL=[['mine','採掘'],['gather','採集'],['carry','運搬'],['craft','�
 const ABN=Object.fromEntries(ABIL);
 const TAL_K=['mine','gather','carry','craft','grow','fight'];
 const TAL_N={mine:'採掘',gather:'採集',carry:'運搬',craft:'加工',grow:'栽培',fight:'戦い'};
-const TAL_MUL={S:1.5,A:1.2,B:1,C:.8};
+const TAL_MUL={S:1.5,A:1.2,B:.8,C:.5}; // 作業の適性の係数
+/* 得意な仕事（v1.1）：コアは 1〜3 の仕事にだけ S〜C の適性を持つ。適性がない仕事は、その子にはできない */
+const JOB_K=['mine','gather','carry','craft','grow'];
+const GRADE_V={S:4,A:3,B:2,C:1};
 const FIGHT_MUL={S:1.3,A:1.15,B:1,C:.88};
 const SLOTS=[['head','頭'],['body','胴'],['legs','脚'],['back','背中'],['tail','しっぽ']];
 const SLN=Object.fromEntries(SLOTS);
@@ -383,25 +407,34 @@ const ANI={
 };
 /* パーツ（★1 の能力のレベル。★2 は、付いている能力に +1、いちばん得意な能力にさらに +1） */
 const PART={
-  r_head:{n:'ウサギの前歯',d:'速いかじり（3回つづけて）',ab:{gather:2,mine:1,grow:1},main:'gather'},
-  r_body:{n:'ウサギの軽い胴',d:'軽くて身軽',ab:{gather:1,carry:1},main:'gather'},
-  r_legs:{n:'ウサギのはねる脚',d:'ジャンプが高い',ab:{gather:1,climb:1},main:'gather'},
-  r_back:{n:'ウサギの大きな耳',d:'遠くの音を聞く（光るものに気づく）',ab:{gather:1,grow:1},main:'grow'},
-  r_tail:{n:'ウサギのまるいしっぽ',d:'採集が上手になる',ab:{gather:2},main:'gather'},
-  d_head:{n:'イヌのかみつき',d:'しっかりかむ（2回つづけて）',ab:{mine:2,craft:1},main:'mine'},
-  d_body:{n:'イヌのふつうの胴',d:'じょうぶで、体力が多い',ab:{carry:2,craft:1},main:'carry'},
-  d_legs:{n:'イヌの走る脚',d:'走るのが速い',ab:{carry:1,mine:1},main:'carry'},
-  d_back:{n:'イヌの荷かご',d:'たくさん運べる',ab:{carry:3},main:'carry'},
-  d_tail:{n:'イヌのふさふさしっぽ',d:'仲間を元気づける（電池の減りが少し遅い）',ab:{craft:1,carry:1},main:'carry'},
-  b_head:{n:'トリのくちばし',d:'遠くからつつく（光の弾）',ab:{craft:2,gather:1},main:'craft'},
-  b_body:{n:'トリの羽毛の胴',d:'軽い',ab:{fly:1,craft:1},main:'craft'},
-  b_legs:{n:'トリの細い脚',d:'すばやく向きを変える',ab:{craft:1,climb:1},main:'craft'},
-  b_back:{n:'トリの翼',d:'空中で A 長押しで、短く滑空',ab:{fly:2,gather:1},main:'fly'},
-  b_tail:{n:'トリの尾羽',d:'バランスがよい（ダッシュが長い）',ab:{fly:1,craft:1},main:'fly'},
-  k_head:{n:'シカの角',d:'角で突く。合体スキルで森の雷を呼ぶ（守り神のパーツ）',ab:{grow:4,craft:3,mine:2,gather:1},main:'grow',fixed:true}
+  r_head:{n:'ウサギの前歯',d:'速いかじり（3回つづけて）',ab:{gather:2,mine:1,grow:1},wv:{gather:6,mine:2,grow:3,carry:1,craft:1},main:'gather'},
+  r_body:{n:'ウサギの軽い胴',d:'軽くて身軽',ab:{gather:1,carry:1},wv:{gather:3,carry:3,grow:2,craft:1,mine:1},main:'gather'},
+  r_legs:{n:'ウサギのはねる脚',d:'ジャンプが高い',ab:{gather:1,climb:1},wv:{gather:3,carry:2,grow:1,mine:1},main:'gather'},
+  r_back:{n:'ウサギの大きな耳',d:'遠くの音を聞く（光るものに気づく）',ab:{gather:1,grow:1},wv:{gather:3,grow:5,carry:1,craft:1},main:'grow'},
+  r_tail:{n:'ウサギのまるいしっぽ',d:'採集が上手になる',ab:{gather:2},wv:{gather:5,grow:2,carry:1},main:'gather'},
+  d_head:{n:'イヌのかみつき',d:'しっかりかむ（2回つづけて）',ab:{mine:2,craft:1},wv:{mine:6,craft:2,carry:2,gather:1},main:'mine'},
+  d_body:{n:'イヌのふつうの胴',d:'じょうぶで、体力が多い',ab:{carry:2,craft:1},wv:{carry:5,craft:2,mine:2},main:'carry'},
+  d_legs:{n:'イヌの走る脚',d:'走るのが速い',ab:{carry:1,mine:1},wv:{carry:4,mine:3,gather:1},main:'carry'},
+  d_back:{n:'イヌの荷かご',d:'たくさん運べる',ab:{carry:3},wv:{carry:7,mine:1},main:'carry'},
+  d_tail:{n:'イヌのふさふさしっぽ',d:'仲間を元気づける（電池の減りが少し遅い）',ab:{craft:1,carry:1},wv:{carry:3,craft:2,grow:2},main:'carry'},
+  b_head:{n:'トリのくちばし',d:'遠くからつつく（光の弾）',ab:{craft:2,gather:1},wv:{craft:6,gather:2,carry:1,mine:1},main:'craft'},
+  b_body:{n:'トリの羽毛の胴',d:'軽い',ab:{fly:1,craft:1},wv:{craft:3,carry:4,grow:1},main:'craft'},
+  b_legs:{n:'トリの細い脚',d:'すばやく向きを変える',ab:{craft:1,climb:1},wv:{craft:3,carry:3,gather:1},main:'craft'},
+  b_back:{n:'トリの翼',d:'空中で A 長押しで、短く滑空',ab:{fly:2,gather:1},wv:{craft:4,gather:2,carry:2,grow:1},main:'fly'},
+  b_tail:{n:'トリの尾羽',d:'バランスがよい（回避が長い）',ab:{fly:1,craft:1},wv:{craft:4,carry:3,grow:1},main:'fly'},
+  k_head:{n:'シカの角',d:'角で突く。ライドスキルで森の雷を呼ぶ（守り神のパーツ）',ab:{grow:4,craft:3,mine:2,gather:1},wv:{grow:12,craft:9,mine:6,gather:4},main:'grow',fixed:true}
 };
 const partKey=(a,s)=>a+'_'+s;
-function partAb(k,st,bonus){const P=PART[k],o={};if(P.fixed){Object.assign(o,P.ab);if(bonus)o[bonus]=(o[bonus]||0)+1;return o;}for(const a in P.ab)o[a]=P.ab[a]+(st>=2?1:0)+(st>=2&&a===P.main?1:0);if(bonus)o[bonus]=(o[bonus]||0)+1;return o;}
+/* パーツの能力：仕事は「作業値」（wv。★2 は 1.6倍、得意な仕事 +3）、移動（登る・泳ぐ・飛ぶ）は今までのレベル（ab）
+   作る時のボーナス：仕事 +3、移動 +1 */
+const MOVE_K=['climb','swim','fly'];
+function partAb(k,st,bonus){const P=PART[k],o={};
+  for(const a of MOVE_K)if(P.ab[a])o[a]=P.ab[a]+(!P.fixed&&st>=2?1:0)+(!P.fixed&&st>=2&&a===P.main?1:0);
+  for(const a in P.wv)o[a]=P.fixed||st<2?P.wv[a]:Math.round(P.wv[a]*1.6)+(a===P.main?3:0);
+  if(bonus)o[bonus]=(o[bonus]||0)+(MOVE_K.includes(bonus)?1:3);return o;}
+/* 作業値 → 作業レベル（10〜19 が Lv1 … 90 以上が Lv9。10 未満は Lv0＝その仕事に向かない） */
+const workLv=v=>clamp(Math.floor(v/10),0,9);
+const MAST_MAX=15;
 /* 頭の攻撃のくせ */
 const HEAD_ATK={
   r:{n:'かじり',hits:3,mul:.62,range:1.7,cd:.2,end:.42},
@@ -411,7 +444,7 @@ const HEAD_ATK={
 };
 const LEG={r:{spd:8.2,jump:11.5,n:'はねる'},d:{spd:9.8,jump:8.6,n:'走る'},b:{spd:8.4,jump:9.2,n:'細い'}};
 const BODY_HP={r:.9,d:1.12,b:.88};
-/* 合体スキル（頭×背中） */
+/* ライドスキル（頭×背中） */
 const MSKILL={
   'r|r':{n:'ぴょんぴょんかじり',d:'近くの敵へ、とびうつりながらかじる'},
   'r|d':{n:'くるくる体当たり',d:'まわりながら前へ進んで体当たり'},
@@ -428,7 +461,8 @@ const MSKILL_KEYS=Object.keys(MSKILL);
 /* 素材 */
 const MATS=[
   ['wood','木',0x9b6b3d],['stone','石',0x9aa0a8],['scrap','鉄くず',0x7f8c9a],['iron','鉄',0x4f5a6e],['fiber','草のせんい',0x7cc46a],
-  ['oil','オイル',0x3a3550],['rubber','ゴム',0xe8d9a8],['screw','ネジ',0xc9ced6],['spring','バネ',0xffb020],['gear','ちいさな歯車',0xffd24a]
+  ['oil','オイル',0x3a3550],['rubber','ゴム',0xe8d9a8],['screw','ネジ',0xc9ced6],['spring','バネ',0xffb020],['gear','ちいさな歯車',0xffd24a],
+  ['star','星のかけら',0xf6d84a]
 ];
 const MATN=Object.fromEntries(MATS.map(m=>[m[0],m[1]]));
 const MATC=Object.fromEntries(MATS.map(m=>[m[0],'#'+m[2].toString(16).padStart(6,'0')]));
@@ -442,7 +476,7 @@ function recipe(k,st){
   for(const [m,n] of Object.entries(RECIPE_ANI[a]))o[m]=(o[m]||0)+n;
   if(k==='d_back'){o.wood=(o.wood||0)+3;}
   if(k==='b_back'){o.spring=(o.spring||0)+1;}
-  if(st>=2){for(const m in o)o[m]=Math.ceil(o[m]*1.8);o.gear=(o.gear||0)+1;o.iron=(o.iron||0)+2;if(s==='legs'||s==='back')o.rubber=(o.rubber||0)+1;}
+  if(st>=2){for(const m in o)o[m]=Math.ceil(o[m]*1.8);o.gear=(o.gear||0)+1;o.iron=(o.iron||0)+2;if(s==='legs'||s==='back')o.rubber=(o.rubber||0)+1;o.star=1;} /* ★2 は流れ星の「星のかけら」を1つ使う */
   return o;
 }
 const BATTERY_RECIPE={iron:2,rubber:1,oil:1};
@@ -500,11 +534,13 @@ const GLOW_COL=[0x35e0ff,0x7dff6a,0xffe14a,0xff6ad5,0xff8a3d,0xb48cff,0x5affc8,0
 const EYE_SHAPE=['まる','たて長','ねむそう','きらきら'];
 const GLOW_PAT=['せなかの線','ぽつぽつ','わっか','やじるし'];
 /* 野生のロボ */
+/* 性格（v1.1）：calm=おとなしい（草食・葉っぱ） terr=なわばり（旗） aggr=好戦的（きば） aggr2=とても好戦的（夜だけ） */
+const TEMPER={calm:{n:'おとなしい',d:'ふだんは草を食べている。近づくと逃げる'},terr:{n:'なわばり',d:'巣の木に近づくと、警告してから攻撃してくる'},aggr:{n:'好戦的',d:'見つけると群れでおそってくる'},aggr2:{n:'とても好戦的',d:'夜だけ。遠くからでも気づく'}};
 const WILD={
-  rabbit:{n:'野生のウサギ型',a:'r',hp:30,atk:6,spd:6.6,exp:8,drops:[['fiber',.5],['screw',.5],['spring',.25]]},
-  dog:{n:'野生のイヌ型',a:'d',hp:40,atk:7,spd:7.4,exp:10,drops:[['scrap',.5],['screw',.4],['spring',.35]]},
-  bird:{n:'野生のトリ型',a:'b',hp:26,atk:6,spd:7,exp:10,drops:[['fiber',.3],['screw',.4],['gear',.18]]},
-  ndog:{n:'夜のイヌ',a:'d',hp:80,atk:12,spd:8.4,exp:22,drops:[['scrap',.7],['spring',.5],['gear',.35]]}
+  rabbit:{n:'野生のウサギ型',a:'r',tm:'calm',hp:30,atk:6,spd:6.6,exp:8,drops:[['fiber',.5],['screw',.5],['spring',.25]]},
+  dog:{n:'野生のイヌ型',a:'d',tm:'aggr',hp:40,atk:7,spd:7.4,exp:10,drops:[['scrap',.5],['screw',.4],['spring',.35]]},
+  bird:{n:'野生のトリ型',a:'b',tm:'terr',hp:26,atk:6,spd:7,exp:10,drops:[['fiber',.3],['screw',.4],['gear',.18]]},
+  ndog:{n:'夜のイヌ',a:'d',tm:'aggr2',hp:80,atk:12,spd:8.4,exp:22,drops:[['scrap',.7],['spring',.5],['gear',.35]]}
 };
 const CORE_DROP=.03;
 const LV_MAX=12;
@@ -514,7 +550,7 @@ const expNeed=lv=>20+lv*15;
    ===================================================================== */
 /* 設備（レベル0＝まだない）。cost[L]＝L にするための素材 */
 const FAC={
-  bench:{n:'組み立て台',d:'パーツと予備電池を作る（加工の仕事）',max:2,cost:[null,null,{wood:10,iron:4,gear:1}],eff:['','ふつうの速さ','作る速さ ×1.4・+1 が付きやすい']},
+  bench:{n:'組み立て台',d:'パーツと予備電池を作る（加工の仕事）',max:2,cost:[null,null,{wood:10,iron:4,gear:1,star:2}],eff:['','ふつうの速さ','作る速さ ×1.4・+1 が付きやすい']},
   store:{n:'倉庫',d:'素材をためる。素材は倉庫に入るだけ持てる',max:3,cost:[null,null,{wood:12,stone:8},{wood:20,stone:14,iron:4}],eff:['','200こまで','320こまで','480こまで']},
   furnace:{n:'炉',d:'鉄くず2つを溶かして鉄1つにする（加工の仕事）',max:2,cost:[null,{stone:10,scrap:4},{stone:16,iron:6}],eff:['こわれている','溶かせる','溶かす速さ ×1.5']},
   oil:{n:'油田',d:'オイルがわく。くみ上げるのは採掘の仕事',max:2,cost:[null,{wood:8,scrap:8,stone:4},{iron:6,scrap:8,rubber:2}],eff:['','タンク 6','タンク 12・くみ上げ ×1.4']},
@@ -581,6 +617,24 @@ const ownerOf=id=>S.cores.find(c=>Object.values(c.body).includes(id))||null;
 /* ---------- コア ---------- */
 const coreById=id=>S.cores.find(c=>c.id===id)||null;
 function talRoll(){const r=Math.random();return r<.08?'S':r<.32?'A':r<.75?'B':'C';}
+/* 得意な仕事を 1〜3 つ決める（1つ 45%・2つ 40%・3つ 15%）。tal={fight, (得意な仕事だけ)} */
+function aptRoll(){const r=Math.random(),n=r<.45?1:r<.85?2:3,L=JOB_K.slice().sort(()=>Math.random()-.5).slice(0,n),o={};for(const j of L)o[j]=talRoll();return o;}
+const aptJobs=c=>JOB_K.filter(j=>c.tal&&c.tal[j]);
+const canJob=(c,j)=>!!(c&&c.tal&&c.tal[j]);
+/* 古いセーブ：6つの才能から、上位 1〜3 つ（S・A をとる。なければいちばん上の1つ。同じ段なら、いまの体のレベルが高い仕事）を残す */
+function migrateTalents(s){
+  for(const c of s.cores||[]){
+    if(c.aptV)continue;const T=c.tal||{};
+    if(c.story==='poko')c.tal={gather:'A',grow:'B',fight:T.fight||'B'};
+    else if(c.story==='lulu')c.tal={carry:'B',craft:'C',fight:T.fight||'B'};
+    else{const lv={};for(const j of JOB_K)lv[j]=0;
+      for(const sl in c.body||{}){const p=(s.parts||[]).find(q=>q.id===c.body[sl]);if(!p||!PART[p.k])continue;const ab=partAb(p.k,p.st,p.bonus);for(const a in ab)if(a in lv)lv[a]+=ab[a];}
+      const L=JOB_K.filter(j=>GRADE_V[T[j]]).sort((a,b)=>GRADE_V[T[b]]-GRADE_V[T[a]]||lv[b]-lv[a]||JOB_K.indexOf(a)-JOB_K.indexOf(b));
+      const n=clamp(L.filter(j=>GRADE_V[T[j]]>=3).length,1,3);
+      const o={fight:GRADE_V[T.fight]?T.fight:'B'};for(const j of (L.length?L:['gather']).slice(0,n))o[j]=T[j]||'C';c.tal=o;}
+    c.aptV=1;
+  }
+}
 function pickName(pers,place){
   const used=new Set(S.usedNames);
   const A=(NAMES_P[pers]||[]).filter(n=>!used.has(n)),B=(NAMES_L[place]||[]).filter(n=>!used.has(n));
@@ -600,14 +654,13 @@ function meetLine(place,how){
 function newCore(place,how,o){
   o=o||{};
   const pers=o.pers||pick(PERS_K);
-  const tal={};for(const k of TAL_K)tal[k]=talRoll();
-  if(o.tal)Object.assign(tal,o.tal);
+  const tal=o.tal?Object.assign({},o.tal):aptRoll();if(!tal.fight)tal.fight=talRoll();
   const name=o.name||pickName(pers,place);
   S.usedNames.push(name);
   const c={id:S.nid++,name,story:o.story||null,pers,tal,like:o.like||pick(['r','d','b']),hate:o.hate||pick(['rain','night','high']),
     sig:{eye:o.eye!=null?o.eye:EYE_COL[irand(0,EYE_COL.length-1)],shape:o.shape!=null?o.shape:irand(0,3),glow:o.glow!=null?o.glow:GLOW_COL[irand(0,GLOW_COL.length-1)],pat:o.pat!=null?o.pat:irand(0,3),pitch:+(o.pitch||rand(.8,1.35)).toFixed(2)},
     skill:o.skill!=null?o.skill:irand(0,CSKILL.length-1),lv:1,exp:0,friend:0,mem:[meetLine(place,how)],batt:100,mast:{},mxp:{},body:{head:null,body:null,legs:null,back:null,tail:null},
-    place,how,day:S.day,state:'base',firsts:{}};
+    place,how,day:S.day,state:'base',firsts:{},aptV:1};
   /* コアの色：持っているコアと被らない色（ポコとルルは決まった色） */
   c.look=o.look?Object.assign({},o.look):o.story&&STORY_LOOK[o.story]?Object.assign({},STORY_LOOK[o.story]):newLook(c.id);c.sig.glow=lookGlow(c.look);
   S.cores.push(c);
@@ -619,16 +672,25 @@ const baseCap=()=>S.fac&&S.fac.beds?8:4;
 function addMemory(c,t){if(!c.mem.includes(t)){c.mem.push(t);if(c.mem.length>12)c.mem.splice(1,1);const m=S.met.find(x=>x.id===c.id);if(m)m.mem=c.mem.slice(0,6);}}
 /* 体がそろっているか（頭・胴・脚があれば動ける） */
 const canMove=c=>!!(partById(c.body.head)&&partById(c.body.body)&&partById(c.body.legs));
-/* 能力＝パーツのレベルの合計 × 才能の倍率 ＋ 熟練（同じ動物3つで、その動物の得意な能力に +2） */
+/* 体の枠の中身：パーツの id か、試しに見るだけのパーツ {k,st,bonus} */
+const slotPart=v=>v&&typeof v==='object'?v:partById(v);
+/* 仕事（採掘・採集・運搬・加工・栽培）：作業値＝全身のパーツの作業値の合計 × 適性の係数 ＋ 熟練 → 作業レベル 1〜9（total＝レベル、val＝作業値）
+   適性がない仕事は no:true・total 0（その子にはできない）。同じ動物3つで、その動物の得意な仕事 +4
+   移動（登る・泳ぐ・飛ぶ）は、パーツのレベルの合計（同じ動物3つで +2） */
 function abilStats(c,bodyOverride){
   const body=bodyOverride||c.body,sum={},set={},cnt={r:0,d:0,b:0,k:0};
   for(const [a] of ABIL){sum[a]=0;set[a]=0;}
-  for(const [s] of SLOTS){const p=partById(body[s]);if(!p)continue;cnt[partAni(p)]++;const ab=partAb(p.k,p.st,p.bonus);for(const a in ab)sum[a]+=ab[a];}
-  for(const an in cnt)if(cnt[an]>=3)for(const a of ANI[an].str)set[a]+=2;
+  for(const [s] of SLOTS){const p=slotPart(body[s]);if(!p)continue;cnt[partAni(p)]++;const ab=partAb(p.k,p.st,p.bonus);for(const a in ab)sum[a]+=ab[a];}
+  for(const an in cnt)if(cnt[an]>=3)for(const a of ANI[an].str)set[a]+=MOVE_K.includes(a)?2:4;
   const out={};
-  for(const [a] of ABIL){const t=c.tal[a],mul=t?TAL_MUL[t]:1,m=c.mast[a]|0,base=sum[a]+set[a];out[a]={sum:sum[a],set:set[a],mul,tal:t||'',mast:m,total:Math.round(base*mul)+m};}
+  for(const [a] of ABIL){const job=JOB_K.includes(a),base=sum[a]+set[a];
+    if(!job){out[a]={sum:sum[a],set:set[a],mul:1,tal:'',mast:0,no:false,val:base,lv:base,total:base,job:false};continue;}
+    const t=c.tal[a]||'',no=!t,mul=t?TAL_MUL[t]:0,m=no?0:Math.min(MAST_MAX,c.mast[a]|0),val=no?0:Math.floor(base*mul)+m,lv=no?0:workLv(val);
+    out[a]={sum:sum[a],set:set[a],mul,tal:t,mast:m,no,val,lv,total:lv,job:true};}
   return {ab:out,cnt};
 }
+/* その仕事ができるか（適性があって、作業レベル1以上） */
+const jobOk=(c,j,ab)=>canJob(c,j)&&(ab||abilStats(c).ab)[j].lv>=1;
 function mood(c,body){
   const {cnt}=abilStats(c,body);const n=cnt[c.like]||0;
   const sad=(c.hate==='rain'&&isRain())||(c.hate==='night'&&isNight())||(c.hate==='high'&&G.hero&&G.hero.y>14);
@@ -637,7 +699,7 @@ function mood(c,body){
 /* 戦いの強さ：レベルと頭の攻撃 */
 function fightStats(c,body){
   body=body||c.body;
-  const P={};for(const [s] of SLOTS)P[s]=partById(body[s]);
+  const P={};for(const [s] of SLOTS)P[s]=slotPart(body[s]);
   const ha=P.head?partAni(P.head):'r',la=P.legs?partAni(P.legs):'r',ba=P.body?partAni(P.body):'r';
   const hpMax=Math.round((52+11*c.lv)*BODY_HP[ba]*(P.body&&P.body.st>=2?1.12:1));
   const atk=(6+2.2*c.lv)*FIGHT_MUL[c.tal.fight]*(P.head&&P.head.st>=4?1.3:P.head&&P.head.st>=2?1.15:1);
@@ -662,7 +724,7 @@ function normSave(d){
   for(const k of ['memos','bond','ms'])if(!s[k]||typeof s[k]!=='object')s[k]={};
   if(!Array.isArray(s.cq))s.cq=[];
   s.cap=STORE_CAP[s.fac.store]||200;
-  migrateLooks(s);
+  migrateLooks(s);migrateTalents(s);
   return s;
 }
 /* 古いセーブ：色（look）のないコアに、被らない色をつける（id の順に決まる。同じセーブなら同じ色） */
@@ -805,6 +867,7 @@ function buildGround(){
 }
 const regOf=(x,z)=>REGS[clamp(Math.floor((x+WORLD)/REG),0,NREG-1)*NREG+clamp(Math.floor((z+WORLD)/REG),0,NREG-1)];
 /* ---------- 木・岩・草（区画ごとの まとめ描き） ---------- */
+const TREES=[]; // 木の場所（トリ型の巣の木をさがす）
 function buildVeg(){
   const R=rng(20261229);
   const trunkG=new THREE.CylinderGeometry(.22,.32,2.2,6);trunkG.translate(0,1.1,0);
@@ -834,7 +897,7 @@ function buildVeg(){
     put('trunk',x,z,s,R()*6);
     if(pine)put('pine',x,z,s,R()*6,cc.setHSL(.33+R()*.05,.45,.28+R()*.08).getHex());
     else put('crown',x,z,s,R()*6,cc.setHSL(.26+R()*.08,.5,.42+R()*.1).getHex());
-    addColl(x,z,.55*s,'tree');
+    addColl(x,z,.55*s,'tree');TREES.push([x,z]);
   }
   // 岩
   for(let k=0;k<2600;k++){
@@ -947,41 +1010,90 @@ function buildLandmarks(){
    const a=new THREE.Group();a.position.set(0,hgt(0,-392)+6,-392);scene.add(a);G.farAntler=a; // 遠くに見える大きな角
    for(const s of[-1,1]){const h=mesh(gm.cyl,mat(0xf0e6cf),s*1.4,2,0,.25,4,.25,a);h.rotation.z=-s*.5;for(let b=0;b<3;b++){const t=mesh(gm.cyl,mat(0xf0e6cf),s*(1.6+b*.5),2.4+b*.8,0,.15,1.6,.15,a);t.rotation.z=s*.6;}}}
 }
-/* ---------- 採集の場所 ---------- */
-const NODE_T={wood:{n:'木',mat:'wood',verb:'拾う'},stone:{n:'石',mat:'stone',verb:'拾う'},scrap:{n:'鉄くず',mat:'scrap',verb:'拾う'},fiber:{n:'草のせんい',mat:'fiber',verb:'つむ'}};
+/* ---------- 採集の場所（v1.1：丸太は落ちていない）----------
+   木＝木を切って木材（X で何回か → 切り株 → 時間がたつと、また生える）
+   岩・こわれた機械の山＝叩いて石・鉄くず（機械の山からはバネ・ネジも）／草むら＝草のせんい
+   地面に落ちているのは、枝と小石だけ。ride：ライド中に攻撃でとれる仕事（その適性がある仲間だけ） */
+const NODE_T={
+  tree:{n:'木',t:'木を切る',mat:'wood',work:'chop',ride:'gather',r:.55,left:3,cd:150,sy:3.9,wt:.85},
+  rock:{n:'岩',t:'岩を叩く',mat:'stone',work:'strike',ride:'mine',r:.85,left:3,cd:120,sy:1.9,wt:.85},
+  heap:{n:'こわれた機械の山',t:'こわれた機械の山をばらす',mat:'scrap',work:'strike',ride:'mine',r:.85,left:3,cd:120,sy:1.9,wt:.85},
+  bush:{n:'草むら',t:'草むらで草をかる',mat:'fiber',work:'pick',ride:'gather',r:.45,left:3,cd:100,sy:1.6,wt:.7},
+  twig:{n:'枝',t:'枝を拾う',mat:'wood',work:'pick',ride:null,r:.3,left:1,cd:150,sy:.9,wt:.5},
+  pebble:{n:'小石',t:'小石を拾う',mat:'stone',work:'pick',ride:null,r:.3,left:1,cd:150,sy:.9,wt:.5}
+};
+/* 1回でとれる物（n＝基本の数） */
+function nodeDrop(t,n){
+  const o={};const add=(m,k)=>{if(k>0)o[m]=(o[m]||0)+k;};
+  if(t==='rock'){for(let i=0;i<n;i++)add(Math.random()<.22?'scrap':'stone',1);}
+  else if(t==='heap'){add('scrap',n);if(Math.random()<.28)add('spring',1);if(Math.random()<.18)add('screw',1);}
+  else add(NODE_T[t].mat,n);
+  return o;
+}
 let nodeIM={},sparkIM=null;
 function nodeGeo(t){
   const b=new GB();
-  if(t==='wood'){for(const [y,z,r] of [[.25,0,0],[.25,.55,0],[.7,.27,0]])b.add(gm.cyl,0x9b6b3d,0,y,z-.27,.24,1.4,.24,0,0,Math.PI/2);b.add(gm.sphL,0x5aa04a,.5,.3,.5,.3);}
-  else if(t==='stone'){b.add(gm.dode,0xa9a9b0,0,.45,0,.75,.6,.7);b.add(gm.cone,0xe8f6ff,.25,.95,.1,.14,.4,.14,0,0,.3);b.add(gm.cone,0xe8f6ff,-.2,.9,-.15,.12,.34,.12,0,0,-.3);}
-  else if(t==='scrap'){b.add(gm.box,0x7f8c9a,0,.25,0,1.2,.5,.9,0,.3,0);b.add(gm.box,0x9aa6b4,.2,.6,.1,.6,.3,.5,0,.8,.2);b.add(gm.tor,0xffb020,-.3,.6,.2,.25,.25,.6,0,0,.4);b.add(gm.cyl,0x5a6378,.4,.5,-.3,.1,.8,.1,.6,0,.3);}
-  else{for(let k=0;k<7;k++){const a=k/7*Math.PI*2;b.add(gm.cone,0x9be07a,Math.cos(a)*.25,.55,Math.sin(a)*.25,.12,1.1,.12,Math.sin(a)*.25,0,-Math.cos(a)*.25);}b.add(gm.sphL,0xfff2a0,0,1.05,0,.12);}
+  if(t==='tree'){b.add(gm.cyl,0x8a5a36,0,1,0,.2,2,.2);b.add(gm.cyl,0x7a4c2c,0,.12,0,.3,.24,.3);
+    b.add(gm.dode,0x5aa84a,0,2.55,0,1.15,1,1.15,0,.3,0);b.add(gm.dode,0x4c9a42,.55,2.1,.25,.75,.65,.75,.2,1,0);b.add(gm.dode,0x66b552,-.45,2.95,-.2,.7,.62,.7,.4,2,0);
+    b.add(gm.cyl,0x6b4528,.32,1.45,0,.06,.6,.06,0,0,-.8);}
+  else if(t==='stump'){b.add(gm.cyl,0x8a5a36,0,.22,0,.24,.44,.24);b.add(gm.cyl,0xe0b880,0,.445,0,.21,.02,.21);b.add(gm.cyl,0xb98a56,0,.452,0,.12,.02,.12);b.add(gm.cyl,0x7a4c2c,0,.08,0,.32,.16,.32);
+    for(const [x,z,r] of [[.5,.2,.4],[-.4,.45,1.2],[.15,-.5,2.2]])b.add(gm.box,0xd8a868,x,.04,z,.16,.05,.09,0,r,0);
+    b.add(gm.cyl,0x5aa84a,-.12,.52,.05,.025,.16,.025,0,0,.4);b.add(gm.sphL,0x6cc05a,-.17,.6,.05,.06);}
+  else if(t==='rock'){b.add(gm.dode,0xa3a3aa,0,.55,0,.95,.75,.85,0,.4,0);b.add(gm.dode,0x8e8e96,.6,.35,.35,.5,.4,.45);
+    b.add(gm.cone,0xbfe6ff,.25,1.1,.15,.13,.38,.13,0,0,.3);b.add(gm.cone,0xbfe6ff,-.25,1.02,-.12,.11,.32,.11,0,0,-.35);b.add(gm.dode,0xc98a4a,-.45,.75,.4,.14,.12,.14);}
+  else if(t==='heap'){b.add(gm.box,0x7f8c9a,0,.3,0,1.3,.6,1,0,.3,0);b.add(gm.box,0x9aa6b4,.25,.72,.1,.7,.35,.55,0,.8,.2);b.add(gm.box,0x5a6378,-.4,.55,-.25,.45,.45,.45,.3,.4,0);
+    b.add(gm.tor,0xffb020,-.35,.75,.3,.28,.28,.6,0,0,.4);b.add(gm.tor,0xc9ced6,.5,.95,-.2,.18,.18,.6,1.2,0,0);b.add(gm.cyl,0x5a6378,.45,.55,-.4,.1,.9,.1,.6,0,.3);
+    b.add(gm.sph,0x35e0ff,.05,1.02,.12,.08);b.add(gm.box,0x464d59,.05,.95,.12,.2,.12,.16);}
+  else if(t==='bush'){for(const [x,y,z,r] of [[0,.45,0,.55],[.42,.35,.15,.4],[-.38,.38,-.1,.42],[.05,.32,-.42,.38]])b.add(gm.dode,0x5fae4a,x,y,z,r,r*.85,r,0,x*3,0);
+    for(let k=0;k<6;k++){const a=k/6*Math.PI*2;b.add(gm.cone,0x9be07a,Math.cos(a)*.5,.55,Math.sin(a)*.5,.07,.7,.07,Math.sin(a)*.3,0,-Math.cos(a)*.3);}
+    b.add(gm.sphL,0xfff2a0,.2,.92,.1,.07);b.add(gm.sphL,0xffffff,-.25,.85,.2,.06);}
+  else if(t==='twig'){b.add(gm.cyl,0x8a5a36,0,.05,0,.035,.75,.035,0,.4,Math.PI/2);b.add(gm.cyl,0x7a4c2c,.1,.06,.1,.025,.45,.025,0,-.6,Math.PI/2);b.add(gm.sphL,0x6cc05a,.3,.07,.12,.05);}
+  else if(t==='pebble'){b.add(gm.dode,0xb0b0b6,0,.08,0,.13,.1,.12);b.add(gm.dode,0x9a9aa2,.18,.06,.1,.09,.07,.09,0,1,0);b.add(gm.dode,0xc0c0c6,-.12,.06,.14,.08,.06,.08);}
   return b.build();
 }
 function buildNodes(){
   const R=rng(777);
-  const want={wood:26,stone:24,scrap:26,fiber:26};
-  const zonesFor={wood:['tori','sogen','tori'],stone:['ishi','ishi','sogen'],scrap:['sogen','kaze','ishi'],fiber:['kaze','sogen','kaze']};
+  const want={tree:30,rock:22,heap:24,bush:26,twig:16,pebble:14};
+  const zonesFor={tree:['tori','sogen','tori'],rock:['ishi','ishi','sogen'],heap:['sogen','kaze','ishi'],bush:['kaze','sogen','kaze'],twig:['tori','sogen','kaze'],pebble:['ishi','sogen','ishi']};
   for(const t in want){
-    let n=0,tries=0;
+    let n=0,tries=0;const T=NODE_T[t];
     // 村の近く（はじめの採集）に2つずつ
-    for(let k=0;k<2;k++){const a=R()*Math.PI*2,d=70+R()*30;const x=Math.cos(a)*d,z=292+Math.sin(a)*d-20;if(!blocked(x,z)&&Math.abs(x-riverX(z))>22){G.nodes.push({t,x,z,left:3,cd:0});n++;}}
+    for(let k=0;k<2;k++){const a=R()*Math.PI*2,d=66+R()*28;const x=Math.cos(a)*d,z=292+Math.sin(a)*d;if(!blocked(x,z)&&Math.abs(x-riverX(z))>22){G.nodes.push({t,x,z,left:T.left,cd:0});n++;}}
     while(n<want[t]&&tries++<4000){
       const zk=zonesFor[t][Math.floor(R()*3)],P=PLACES[zk];
       const x=zk==='sogen'?(R()*2-1)*330:P.x+(R()*2-1)*P.r*.9,z=zk==='sogen'?(R()*2-1)*330:P.z+(R()*2-1)*P.r*.9;
       if(Math.abs(x)>340||Math.abs(z)>335)continue;
-      if(Math.hypot(x,z-292)<60||blocked(x,z)||Math.abs(x-riverX(z))<(t==='stone'?13:22)||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+4)continue;
-      if(G.nodes.some(o=>Math.hypot(o.x-x,o.z-z)<14))continue;
-      G.nodes.push({t,x,z,left:3,cd:0});n++;
+      if(Math.hypot(x,z-292)<60||blocked(x,z)||Math.abs(x-riverX(z))<(t==='rock'||t==='pebble'?13:22)||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+4)continue;
+      if(G.nodes.some(o=>Math.hypot(o.x-x,o.z-z)<12))continue;
+      G.nodes.push({t,x,z,left:T.left,cd:0});n++;
     }
   }
   const o3=new THREE.Object3D();
-  for(const t in want){const L=G.nodes.filter(o=>o.t===t);const im=new THREE.InstancedMesh(nodeGeo(t),RMAT,L.length);im.frustumCulled=false;
-    L.forEach((o,k)=>{o.k=k;o.im=im;o.y=hgt(o.x,o.z);o3.position.set(o.x,o.y,o.z);o3.rotation.set(0,R()*6,0);o3.scale.setScalar(1);o3.updateMatrix();o.m=o3.matrix.clone();im.setMatrixAt(k,o.m);addColl(o.x,o.z,.5,'node');});
-    im.instanceMatrix.needsUpdate=true;scene.add(im);nodeIM[t]=im;}
+  const mk=(t,n)=>{const im=new THREE.InstancedMesh(nodeGeo(t),RMAT,Math.max(1,n));im.frustumCulled=false;scene.add(im);nodeIM[t]=im;return im;};
+  for(const t in want){const L=G.nodes.filter(o=>o.t===t);const im=mk(t,L.length),st=t==='tree'?mk('stump',L.length):null;
+    L.forEach((o,k)=>{o.k=k;o.im=im;o.st=st;o.y=hgt(o.x,o.z);o.ry=R()*6;o.s=t==='tree'?.9+R()*.3:t==='rock'||t==='heap'?.9+R()*.35:1;
+      o3.position.set(o.x,o.y,o.z);o3.rotation.set(0,o.ry,0);o3.scale.setScalar(o.s);o3.updateMatrix();o.m=o3.matrix.clone();im.setMatrixAt(k,o.m);if(st)st.setMatrixAt(k,NODE_ZERO());
+      if(NODE_T[t].r>.4)addColl(o.x,o.z,NODE_T[t].r*o.s,'node');});
+    im.instanceMatrix.needsUpdate=true;if(st)st.instanceMatrix.needsUpdate=true;}
   sparkIM=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.16,0),new THREE.MeshBasicMaterial({color:0xfff3a0}),G.nodes.length);sparkIM.frustumCulled=false;scene.add(sparkIM);
 }
-function nodeVis(o){const im=o.im,m=o.left>0?o.m:new THREE.Matrix4().makeScale(0,0,0);im.setMatrixAt(o.k,m);im.instanceMatrix.needsUpdate=true;}
+let _nz=null;const NODE_ZERO=()=>_nz||(_nz=new THREE.Matrix4().makeScale(0,0,0));
+const NANIM=[];let _no3=null;
+/* 見た目：残りがあれば本体、なくなれば（木は）切り株 */
+function nodeVis(o){
+  const im=o.im;im.setMatrixAt(o.k,o.left>0?o.m:NODE_ZERO());im.instanceMatrix.needsUpdate=true;
+  if(o.st){o.st.setMatrixAt(o.k,o.left>0?NODE_ZERO():o.m);o.st.instanceMatrix.needsUpdate=true;}
+}
+/* 叩いたときにゆれる・木がまた生える（動いている物だけ行列を書きかえる） */
+function nodeAnim(o,kind){if(!NANIM.includes(o))NANIM.push(o);if(kind==='wob')o.wob=.4;else{o.grow=0;}}
+function nodeAnimTick(dt){
+  if(!NANIM.length)return;if(!_no3)_no3=new THREE.Object3D();const o3=_no3;
+  for(let i=NANIM.length-1;i>=0;i--){const o=NANIM[i];let sc=o.s,rz=0,rx=0;
+    if(o.wob>0){o.wob-=dt;const f=o.wob/.4;rz=Math.sin(o.wob*40)*.09*f;rx=Math.cos(o.wob*33)*.05*f;}
+    if(o.grow!=null){o.grow=Math.min(1,o.grow+dt/2.6);const g=o.grow,e=1-Math.pow(1-g,3);sc=o.s*(.25+.75*e)*(1+Math.sin(g*Math.PI)*.06);if(g>=1)o.grow=null;}
+    if(o.left>0){o3.position.set(o.x,o.y,o.z);o3.rotation.set(rx,o.ry,rz);o3.scale.setScalar(sc);o3.updateMatrix();o.im.setMatrixAt(o.k,o3.matrix);o.im.instanceMatrix.needsUpdate=true;}
+    if(!(o.wob>0)&&o.grow==null){if(o.left>0){o.im.setMatrixAt(o.k,o.m);o.im.instanceMatrix.needsUpdate=true;}NANIM.splice(i,1);}}
+}
 /* ---------- 空：昼と夜・雨・星 ---------- */
 const SKYK=[[0,0x18224a,0x1d2850,.32,.0],[.2,0x18224a,0x1d2850,.32,0],[.26,0xffa98a,0xffc9a8,.6,.5],[.33,0x8fd0ff,0xcdeaff,.95,1],[.68,0x8fd0ff,0xcdeaff,.95,1],[.75,0xff9e6b,0xffc08f,.62,.5],[.82,0x18224a,0x1d2850,.32,0],[1,0x18224a,0x1d2850,.32,0]];
 const isNight=()=>S&&(S.tod<.22||S.tod>=.81);
@@ -1956,9 +2068,11 @@ function animate(bot,dt,o){
     bot.head.rotation.y=run?0:Math.sin(t*.45+bot.ph)*.25;
     if(bot.jaw)bot.jaw.rotation.x=a*.5+(run?0:Math.max(0,Math.sin(t*.7+1))*.0);}
   for(let e=0;e<bot.ears.length;e++){const E=bot.ears[e],sx=e?1:-1;E.rotation.x=run?.35*w:Math.sin(t*1.7+e)*.05;E.rotation.z=sx*(run?-.05:.08+Math.max(0,Math.sin(t*.6+e*2)-.9)*2);}
-  if(bot.wingy){for(let e=0;e<bot.backB.length;e++){const W=bot.backB[e],sx=e?1:-1;
-      const tgt=o.air?(Math.sin(t*14)*.5):run?(Math.sin(ph)*.04):(Math.sin(t*1.5+bot.ph)*.02);
-      W.rotation.z+=(sx*tgt-W.rotation.z)*k;const fy=o.air?-sx*1.25:0;W.rotation.y+=(fy-W.rotation.y)*k;}}
+  if(bot.wingy){const md=o.wing||(o.air?'flap':'');const kw=Math.min(1,dt*(md==='flare'?22:16));
+    for(let e=0;e<bot.backB.length;e++){const W=bot.backB[e],sx=e?1:-1;
+      /* flap＝ふつうの羽ばたき glide＝広げてすべる flare＝着地の前に大きく羽ばたいて止まる spread＝広げて止まる（警告・予告） */
+      const tgt=md==='flap'?Math.sin(t*14)*.5:md==='flare'?Math.sin(t*10)*.8+.15:md==='glide'?.06+Math.sin(t*2.2+bot.ph)*.05:md==='spread'?-.42+Math.sin(t*5)*.06:run?(Math.sin(ph)*.04):(Math.sin(t*1.5+bot.ph)*.02);
+      W.rotation.z+=(sx*tgt-W.rotation.z)*kw;const fy=md?-sx*1.25:0;W.rotation.y+=(fy-W.rotation.y)*k;}}
   else for(let e=0;e<bot.backB.length;e++){const W=bot.backB[e],sx=e?1:-1;W.rotation.z=sx*(Math.sin(t*1.1+e)*.04);W.rotation.x=run?.2*w:0;}
   if(bot.tail.length){const sw=Math.sin(t*(run?12:4)+bot.ph)*(run?.4:.25);bot.tail[0].rotation.y=sw;if(bot.tail[1])bot.tail[1].rotation.y=sw*.8;}
 }
@@ -2393,13 +2507,13 @@ function buildBot(spec){
 }
 function disposeBot(b){if(!b)return;if(b.mesh)MECHA.dispose(b);else if(b.root&&b.root.parent)b.root.parent.remove(b.root);}
 /* 動き：o={spd, air} */
-function animBot(b,dt,o){MECHA.animate(b,dt,{spd:o.spd||0,air:!!o.air,t:G.t});}
+function animBot(b,dt,o){MECHA.animate(b,dt,{spd:o.spd||0,air:!!o.air,wing:o.wing,t:G.t});}
 /* 主人公をロボの座席にすわらせる（体のゆれ・かたむきについていく） */
 let _sv=null,_sq=null,_su=null;
 function seatHero(H,b){
   if(!_sv){_sv=new THREE.Vector3();_sq=new THREE.Quaternion();_su=new THREE.Vector3();}
   b.root.updateMatrixWorld(true);b.seat.getWorldPosition(_sv);b.seat.getWorldQuaternion(_sq);
-  H.root.quaternion.copy(_sq);_su.set(0,-.36,-.02).applyQuaternion(_sq);H.root.position.copy(_sv).add(_su);
+  H.root.quaternion.copy(_sq);_su.set(0,-(HERO_HIP-.035),-.03).applyQuaternion(_sq);H.root.position.copy(_sv).add(_su);
   return H.root.position.y;
 }
 /* 運んでいる素材の箱（座席の上） */
@@ -2408,42 +2522,83 @@ const liftK=b=>SZ/(b.sc||SZ);
 /* コアのデータから見た目の spec を作る */
 function coreSpec(c,body){
   body=body||c.body;const lk=c.look||{palId:'snow',pattern:'std'};const sp={look:lookKeyOf(lk),shape:c.sig.shape};if(lk.glow!=null)sp.glow=lk.glow;
-  for(const [s] of SLOTS){const p=partById(body[s]);sp[s]=p?{a:partAni(p),st:p.st}:null;}
+  for(const [s] of SLOTS){const p=slotPart(body[s]);sp[s]=p?{a:partAni(p),st:p.st}:null;}
   return sp;
 }
 const wildSpec=(a,st,night)=>({head:{a,st},body:{a,st},legs:{a,st},back:{a,st},tail:{a,st},pal:night?'night':'wild'});
 /* 心のコア（体のないコア）：拾う前・めざめの場面 */
 function coreOrb(glow,eye){const b=MECHA.build({body:null,pal:{main:0xe6e9ec,sub:0x3c424e,glow,eye:eye!=null?eye:glow},scale:1.25});b.core.position.y=0;return b;}
-/* ---------- 主人公：人間の子ども（工具ベルトとゴーグル） ---------- */
+/* ---------- 主人公：人間の子ども（v1.1：頭の大きい 2〜3 頭身。ゴーグルと工具ベルト）
+   ロボと同じトゥーン＋縁取り（MECHA.kit：スキン付きメッシュ1つ＋縁取り＝2回の描画）。骨：pose / legL legR / armL armR / head / tool ---------- */
+const HERO_HIP=.30; // 足のつけね（座席に乗るときの高さの基準）
+let HERO_Q=null;
 function buildHero(){
-  const root=new THREE.Group(),pose=new THREE.Group();root.add(pose);
-  const skin=mat(0xffd8b8),shirt=mat(0x3fb5a8),pants=mat(0x3d5a9a),hair=mat(0x6a3f22),shoe=mat(0xd04a3a),belt=mat(0x7a4a2a),metal=mat(0xbfc6d4);
-  const H={root,pose,legs:[],arms:[]};
-  for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.1,.42,0);pose.add(p);mesh(gm.cyl,pants,0,-.2,0,.065,.4,.065,p);mesh(gm.box,shoe,0,-.4,.04,.12,.08,.2,p);H.legs.push(p);}
-  mesh(gm.cyl,shirt,0,.6,0,.19,.38,.16,pose).scale.set(.19,.38,.16);
-  mesh(gm.tor,belt,0,.46,0,.19,.19,.5,pose).rotation.x=Math.PI/2;
-  mesh(gm.box,belt,.15,.42,.08,.08,.1,.06,pose);mesh(gm.box,belt,-.15,.42,.08,.08,.1,.06,pose);
-  const wr=mesh(gm.box,metal,.19,.4,0,.03,.16,.03,pose);wr.rotation.z=.2;
-  for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.21,.74,0);pose.add(p);mesh(gm.cyl,shirt,0,-.08,0,.055,.16,.055,p);mesh(gm.cyl,skin,0,-.22,0,.045,.14,.045,p);mesh(gm.sph,skin,0,-.31,0,.05,.05,.05,p);H.arms.push(p);}
-  const head=new THREE.Group();head.position.y=.98;pose.add(head);H.head=head;
-  mesh(gm.sph,skin,0,0,0,.2,.19,.19,head);
-  mesh(gm.sph,hair,0,.06,-.02,.21,.17,.2,head);mesh(gm.cone,hair,.06,.19,.02,.05,.14,.05,head).rotation.z=-.5;
-  for(const s of[-1,1]){mesh(gm.sph,mat(0x26232e),s*.07,-.01,.175,.025,.035,.02,head);mesh(gm.sph,mat(0xff9fb8),s*.12,-.06,.15,.035,.02,.02,head);}
-  mesh(gm.tor,mat(0x5a4a3a),0,.08,0,.205,.205,.35,head).rotation.x=Math.PI/2+.25;
-  for(const s of[-1,1]){const g=mesh(gm.tor,metal,s*.07,.11,.17,.055,.055,.45,head);g.rotation.x=-.35;mesh(gm.sph,mat(0x8fe0ff,.25),s*.07,.11,.175,.045,.045,.02,head).rotation.x=-.35;}
-  return H;
+  if(!HERO_Q)HERO_Q=(()=>{const q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v=new THREE.Vector3();return d=>{v.set(d[0],d[1],d[2]).normalize();return q.clone().setFromUnitVectors(up,v);};})();
+  const Q=HERO_Q;
+  const tok={sk:[0xffdcc4,0,.62,0],hr:[0x7a4426,0,.7,0],hr2:[0x5e321b,0,.7,0],sh:[0x36b3a4,0,.6,0],sh2:[0x2a8f84,0,.6,0],pa:[0x3d5a9a,0,.62,0],so:[0xe2503c,0,.5,0],sl:[0xf6f0e4,0,.55,0],
+    bl:[0x8a5532,.1,.6,0],mt:[0xc8ced9,.9,.25,0],ln:[0x8fe8ff,.2,.2,.35],st:[0x5a4636,0,.7,0],ey:[0x2a2440,.2,.15,0],wh:[0xffffff,0,.3,.6],ck:[0xff9fb4,0,.6,.1],mo:[0x7a3a3a,0,.6,0],wd:[0xb07a48,0,.7,0],ye:[0xf2c12e,.3,.4,0]};
+  const K=MECHA.kit({accent:0x36b3a4,tok,ol:1.7});const D=K.D,bn=K.bone;
+  bn('pose','root',[0,0,0]);
+  bn('legL','pose',[-.075,HERO_HIP,0]);bn('legR','pose',[.075,HERO_HIP,0]);
+  bn('armL','pose',[-.155,.5,0]);bn('armR','pose',[.155,.5,0]);
+  bn('head','pose',[0,.55,0]);bn('tool','armR',[0,-.215,.015]);
+  /* 脚：短い半ズボンとくつ */
+  for(const L of ['legL','legR']){D.cyl(L,'pa',[0,-.04,0],.066,.09,{seg:10});D.cyl(L,'sk',[0,-.12,0],.046,.1,{seg:8});D.cyl(L,'sl',[0,-.185,0],.052,.04,{seg:8});
+    D.box(L,'so',[0,-.235,.03],[.105,.075,.16],{c:.03});D.box(L,'sl',[0,-.268,.03],[.11,.018,.165],{c:.006});}
+  /* 胴：丸いシャツ＋工具ベルト（ポーチ・スパナ） */
+  D.cyl('pose','sh',[0,.42,0],.125,.24,{r2:.16,seg:12});D.cyl('pose','sh2',[0,.535,0],.09,.04,{seg:12});
+  D.cyl('pose','pa',[0,.31,0],.162,.06,{seg:12});
+  D.cyl('pose','bl',[0,.335,0],.17,.045,{seg:14});D.box('pose','ye',[0,.335,.168],[.05,.04,.014],{c:.004});
+  for(const sx of[-1,1]){D.box('pose','bl',[sx*.125,.3,.1],[.075,.08,.05],{c:.012});D.box('pose','st',[sx*.125,.335,.122],[.072,.02,.012],{c:0});}
+  D.box('pose','mt',[.17,.29,-.02],[.022,.12,.03],{c:.006});D.box('pose','mt',[.17,.36,-.02],[.05,.03,.03],{c:.006});
+  D.box('pose','bl',[-.03,.3,-.165],[.12,.07,.04],{c:.01});
+  /* 腕：短くて丸い */
+  for(const A of ['armL','armR']){D.ball(A,'sh',[0,-.02,0],.06,1);D.cyl(A,'sh',[0,-.08,0],.05,.08,{seg:8});D.cyl(A,'sk',[0,-.15,0],.04,.08,{seg:8});D.ball(A,'sk',[0,-.205,0],.052,1);}
+  /* 工具（作業のときだけ見える）：小さなハンマー */
+  D.rod('tool','wd',[0,0,-.02],[0,0,.24],.017);D.box('tool','mt',[0,0,.26],[.055,.11,.065],{c:.012});D.box('tool','ye',[0,0,.18],[.03,.03,.03],{c:.004});
+  /* 頭：大きくて丸い。大きな目・ほっぺ・ゴーグル */
+  const H='head',hc=[0,.24,0],R=.25;
+  D.ball(H,'sk',hc,R,2);
+  D.ball(H,'hr',[0,.315,-.045],.245,2);
+  for(const [x,y,z,r] of [[-.11,.4,.14,.07],[0,.43,.16,.075],[.11,.4,.14,.07],[-.19,.3,.08,.07],[.19,.3,.08,.07]])D.ball(H,'hr',[x,y,z],r,1);
+  D.cyl(H,'hr2',[.035,.55,-.03],.032,.13,{r2:.006,seg:6,q:Q([.35,1,-.1])});
+  for(const sx of[-1,1]){const d=[sx*.36,.02,.93];
+    D.cyl(H,'ey',[sx*.088,.215,.222],.056,.03,{seg:14,q:Q(d)});
+    D.cyl(H,'wh',[sx*.075,.24,.247],.02,.012,{seg:8,q:Q(d)});D.cyl(H,'wh',[sx*.1,.195,.243],.009,.01,{seg:6,q:Q(d)});
+    D.cyl(H,'ck',[sx*.155,.15,.19],.034,.01,{seg:10,q:Q([sx*.62,-.1,.78])});
+    D.ball(H,'sk',[sx*.245,.22,0],.045,1);}
+  D.box(H,'mo',[0,.125,.243],[.045,.014,.012],{c:0});
+  /* ゴーグル（おでこの上） */
+  D.cyl(H,'st',[0,.37,-.01],.258,.05,{seg:18,q:Q([0,1,.3])});
+  for(const sx of[-1,1]){const d=[sx*.3,.45,.84];D.cyl(H,'mt',[sx*.078,.4,.2],.07,.045,{seg:14,q:Q(d)});D.cyl(H,'ln',[sx*.078,.405,.212],.056,.03,{seg:14,q:Q(d)});D.cyl(H,'wh',[sx*.06,.42,.222],.016,.01,{seg:6,q:Q(d)});}
+  D.box(H,'mt',[0,.4,.215],[.05,.022,.03],{c:.006});
+  const r=K.done();const B=r.bones;
+  const HH={root:r.root,pose:B.pose,legs:[B.legL,B.legR],arms:[B.armL,B.armR],head:B.head,tool:B.tool,lab:r};
+  MECHA.boneVis(B.tool,false);
+  return HH;
 }
 function animHero(H,dt,o){
   const t=G.t;H.ph=(H.ph||0)+dt*(o.spd>0?6+o.spd*1.2:0);
-  if(o.ride){for(const L of H.legs)L.rotation.x=-1.3;for(const A of H.arms)A.rotation.x=-.9;H.pose.rotation.x=0;H.pose.position.y=0;return;}
-  if(o.stun){H.pose.rotation.x=-1.45;H.pose.position.y=.12;H.head.rotation.z=Math.sin(t*6)*.2;return;}
-  H.pose.rotation.x=0;H.pose.position.y=0;H.head.rotation.z=0;
+  const P=H.pose,A=H.arms,L=H.legs;
+  const showTool=!!(o.work&&o.work!=='pick'&&o.work!=='fix');if(H.toolOn!==showTool){H.toolOn=showTool;MECHA.boneVis(H.tool,showTool);}
+  for(const a of A){a.rotation.y=0;a.rotation.z=0;}H.head.rotation.x=0;H.head.rotation.y=0;P.rotation.z=0;
+  if(o.ride){for(const l of L)l.rotation.x=-1.35;L[0].rotation.z=-.25;L[1].rotation.z=.25;for(const a of A)a.rotation.x=-.95;A[0].rotation.z=-.2;A[1].rotation.z=.2;P.rotation.x=0;P.position.y=0;H.head.rotation.z=0;return;}
+  L[0].rotation.z=0;L[1].rotation.z=0;
+  if(o.stun){P.rotation.x=-1.45;P.position.y=.14;H.head.rotation.z=Math.sin(t*6)*.2;return;}
+  P.rotation.x=0;P.position.y=0;H.head.rotation.z=0;
+  if(o.winded){/* 息切れ：ひざに手をついて、肩で息をする */const b=Math.sin(t*9);P.rotation.x=.42;P.position.y=-.02+b*.008;for(const l of L)l.rotation.x=-.25;A[0].rotation.x=-.55;A[1].rotation.x=-.55;A[0].rotation.z=-.15;A[1].rotation.z=.15;H.head.rotation.x=-.35+b*.06;return;}
   const w=clamp(o.spd/5,0,1);
-  if(o.air){H.legs[0].rotation.x=-.6;H.legs[1].rotation.x=.3;H.arms[0].rotation.x=-2.4;H.arms[1].rotation.x=-2.4;return;}
-  if(o.work){H.arms[0].rotation.x=-1.2+Math.sin(t*14)*.6;H.arms[1].rotation.x=-.8;for(const L of H.legs)L.rotation.x=0;return;}
-  H.legs[0].rotation.x=Math.sin(H.ph)*.8*w;H.legs[1].rotation.x=-Math.sin(H.ph)*.8*w;
-  H.arms[0].rotation.x=-Math.sin(H.ph)*.7*w;H.arms[1].rotation.x=Math.sin(H.ph)*.7*w;
-  H.pose.position.y=Math.abs(Math.sin(H.ph))*.04*w;
+  if(o.air){L[0].rotation.x=-.7;L[1].rotation.x=.35;A[0].rotation.x=-2.5;A[1].rotation.x=-2.5;A[0].rotation.z=-.3;A[1].rotation.z=.3;return;}
+  if(o.work){const k=o.work;for(const l of L)l.rotation.x=0;
+    if(k==='chop'){/* 木を切る：横にふる */const s=Math.sin(t*9);A[1].rotation.x=-1.35;A[1].rotation.y=.9*s;A[1].rotation.z=.25;A[0].rotation.x=-1.1;A[0].rotation.y=.5*s;P.rotation.y=0;H.head.rotation.y=-.15;P.rotation.z=-.06*s;L[0].rotation.x=.2;L[1].rotation.x=-.2;}
+    else if(k==='strike'){/* 岩・機械の山を叩く：上からふりおろす */const ph=(t*2.6)%1,s=ph<.6?ph/.6:1-(ph-.6)/.4*1;A[1].rotation.x=-2.7+2.1*Math.pow(s,2);A[0].rotation.x=-.6;P.rotation.x=.1+.12*s;L[0].rotation.x=.25;L[1].rotation.x=-.15;}
+    else{/* つむ・拾う：しゃがんで両手で */const s=Math.sin(t*10);P.rotation.x=.5;P.position.y=-.05;for(const l of L)l.rotation.x=-.55;A[0].rotation.x=-1.25+s*.25;A[1].rotation.x=-1.25-s*.25;H.head.rotation.x=.2;}
+    return;}
+  const run=o.spd>6.2;
+  L[0].rotation.x=Math.sin(H.ph)*.85*w;L[1].rotation.x=-Math.sin(H.ph)*.85*w;
+  A[0].rotation.x=-Math.sin(H.ph)*(run?1.1:.7)*w;A[1].rotation.x=Math.sin(H.ph)*(run?1.1:.7)*w;A[0].rotation.z=-.12*w;A[1].rotation.z=.12*w;
+  P.rotation.x=run?.22:.04*w;P.position.y=Math.abs(Math.sin(H.ph))*.045*w;H.head.rotation.x=run?-.15:0;
+  if(o.spd<=0){H.head.rotation.y=Math.sin(t*.5)*.18;P.position.y=Math.sin(t*2.2)*.006;}
 }
 /* ---------- 足もとの丸い影（まとめ描き） ---------- */
 let shadowIM=null,shadowN=0;
@@ -2456,14 +2611,14 @@ const _sh=()=>new THREE.Object3D();let SHO=null;
 function shadowAt(x,z,r){if(shadowN>=SHMAX)return;if(!SHO)SHO=_sh();SHO.position.set(x,hgt(x,z)+.06,z);SHO.scale.set(r,1,r);SHO.updateMatrix();shadowIM.setMatrixAt(shadowN++,SHO.matrix);}
 
 /* =====================================================================
-   あそび：主人公・仲間・合体
+   あそび：主人公・仲間・ライド
    ===================================================================== */
 const GRAV=24;
 const inBase=(x,z)=>Math.hypot(x,z-292)<58;
 const nearTower=(x,z)=>S.flags.tower&&Math.hypot(x-G.tower.x,z-G.tower.z)<18;
 function makeHero(){
   const H=buildHero();scene.add(H.root);
-  G.hero={x:S.hero.x,z:S.hero.z,y:hgt(S.hero.x,S.hero.z),vy:0,yaw:S.hero.yaw,onG:true,H,state:'walk',stunT:0,inv:0,workT:0,ride:null,spd:0,blockT:0,isHero:true,P:null};
+  G.hero={x:S.hero.x,z:S.hero.z,y:hgt(S.hero.x,S.hero.z),vy:0,yaw:S.hero.yaw,onG:true,H,state:'walk',stunT:0,inv:0,workT:0,ride:null,spd:0,blockT:0,isHero:true,P:null,dash:false,sta:100,staT:0,windT:0};
 }
 /* 連れて歩く仲間（最大3）を、データに合わせて作る */
 function partyCores(){return S.cores.filter(c=>c.state==='party'&&canMove(c)&&!G.borrow[c.id]).slice(0,partyLimit());}
@@ -2487,7 +2642,7 @@ function rebuildComp(cp,fresh){
 const battF=cp=>cp.c.batt<=0?.6:1;
 const atkF=cp=>(cp.c.batt<=0?.5:1)*(G.just>0?1.5:1)*(cp.c.skill===4&&isNight()?1.15:1)*(mood(cp.c).sad?.9:1);
 function drain(cp,n){if(n>0){n*=cp.fs.drain;if(cp.c.skill===1&&isRain())n*=.8;}cp.c.batt=clamp(cp.c.batt-n,0,100);if(cp.c.batt<=0&&!cp.emptyTold&&!NET.g){cp.emptyTold=true;toast(`${cp.c.name}の電池が空になった。動きがゆっくりになる`,'r');}if(cp.c.batt>5)cp.emptyTold=false;}
-/* ---------- 合体 ---------- */
+/* ---------- ライド ---------- */
 function canMergeWith(cp){return cp&&!cp.down&&canMove(cp.c);}
 function merge(cp){
   const h=G.hero;if(!canMergeWith(cp)||h.state==='stun')return false;
@@ -2495,7 +2650,7 @@ function merge(cp){
   if(Math.hypot(cp.x-h.x,cp.z-h.z)>3){cp.x=h.x;cp.z=h.z;cp.y=hgt(h.x,h.z);}
   h.ride=cp;h.state='ride';cp.target=null;cp.seq=null;cp.yaw=h.yaw;
   burst(cp.x,cp.y+1,cp.z,0x7dffb0,18,5);SFX.merge();
-  if(!cp.c.firsts.merge){cp.c.firsts.merge=1;addMemory(cp.c,`はじめて合体した（${S.day}日目）`);}
+  if(!cp.c.firsts.merge){cp.c.firsts.merge=1;addMemory(cp.c,`はじめてライドした（${S.day}日目）`);}
   if(S.goal===0)S.goal=1;
   return true;
 }
@@ -2513,24 +2668,41 @@ function switchMerge(dir){
 }
 /* ---------- 主人公（歩いているとき） ---------- */
 function camRel(mx,mz){const c=Math.cos(G.camYaw),s=Math.sin(G.camYaw);return [mx*c+mz*s,-mx*s+mz*c];}
+/* ---------- ダッシュ（B で ダッシュ ⇄ ふつう を切りかえ） ----------
+   歩いているとき：主人公のスタミナが減る。0 で息切れ（少し動けない）。ダッシュしていない・止まっているときに回復
+   ライド中：電池が速く減る。電池が空になるとダッシュは止まる */
+const HERO_WALK=5.2,HERO_DASH=8.4,STA_USE=20,STA_REC=34,WIND_T=1.5,RIDE_DASH=1.55;
+function dashToggle(){
+  const h=G.hero;
+  if(h.state==='winded'){SFX.ng();return;}
+  if(!h.dash&&h.ride&&h.ride.c.batt<=0){toast(`${h.ride.c.name}の電池が空で、ダッシュできない`,'r');SFX.ng();return;}
+  h.dash=!h.dash;if(h.dash)SFX.dash();else SFX.click();
+}
 function heroUpdate(dt){
   const h=G.hero;h.inv=Math.max(0,h.inv-dt);
+  if(I.b)dashToggle();
   if(h.ride){const cp=h.ride,b=cp.bot;
     h.x=cp.x;h.z=cp.z;h.y=cp.y+b.seatY-.36;h.yaw=cp.yaw;
+    h.staT=0;h.sta=Math.min(100,h.sta+STA_REC*dt);
     animHero(h.H,dt,{ride:true});return;}
-  let spd=0;
+  let spd=0,drainSta=false;
   if(h.state==='stun'){h.stunT-=dt;if(h.stunT<=0)h.state='walk';}
+  else if(h.state==='winded'){h.windT-=dt;if(h.windT<=0){h.state='walk';}}
   else if(h.state==='work'){h.workT-=dt;if(h.workT<=0){h.state='walk';finishWork();}}
   else{
     const [dx,dz]=camRel(I.mx,I.mz),m=Math.hypot(dx,dz);
-    if(m>.05){spd=5.2*Math.min(1,m);const tx=h.x+dx/m*spd*dt,tz=h.z+dz/m*spd*dt;moveEnt(h,tx,tz,.35);h.yaw+=angDiff(h.yaw,Math.atan2(dx,dz))*Math.min(1,dt*12);}
+    if(m>.05){const dash=h.dash&&h.sta>0;spd=(dash?HERO_DASH:HERO_WALK)*Math.min(1,m);drainSta=dash;const tx=h.x+dx/m*spd*dt,tz=h.z+dz/m*spd*dt;moveEnt(h,tx,tz,.35);h.yaw+=angDiff(h.yaw,Math.atan2(dx,dz))*Math.min(1,dt*12);}
     if(I.a&&h.onG){h.vy=7.2;h.onG=false;SFX.jump();}
     if(I.x&&G.interact)doInteract(G.interact);
   }
+  /* スタミナ */
+  if(drainSta){h.sta=Math.max(0,h.sta-STA_USE*dt);h.staT=.7;
+    if(h.sta<=0){h.dash=false;h.state='winded';h.windT=WIND_T;h.spd=0;floater(h.x,h.y+1.5,h.z,'はぁ、はぁ…','#bfe8ff',true);SFX.fall();}}
+  else{h.staT=Math.max(0,h.staT-dt);if(h.staT<=0&&h.state!=='winded')h.sta=Math.min(100,h.sta+STA_REC*dt);else if(h.state==='winded')h.sta=Math.min(100,h.sta+STA_REC*.4*dt);}
   h.vy-=GRAV*dt;h.y+=h.vy*dt;const gy=hgt(h.x,h.z);if(h.y<=gy){h.y=gy;h.vy=0;h.onG=true;}else if(h.y>gy+.05)h.onG=false;
   h.spd=spd;
   h.H.root.position.set(h.x,h.y,h.z);h.H.root.rotation.set(0,h.yaw,0);
-  animHero(h.H,dt,{spd,air:!h.onG,stun:h.state==='stun',work:h.state==='work'});
+  animHero(h.H,dt,{spd,air:!h.onG,stun:h.state==='stun',winded:h.state==='winded',work:h.state==='work'?(h.workK||'pick'):null});
 }
 /* 動く（ぶつかる物・入れない場所） */
 function moveEnt(e,tx,tz,r){
@@ -2541,21 +2713,24 @@ function moveEnt(e,tx,tz,r){
     return false;}
   return true;
 }
-/* ---------- 合体している仲間を動かす ---------- */
+/* ---------- ライドしている仲間を動かす ---------- */
 function controlComp(cp,dt){
   const fs=cp.fs;cp.dashCd=Math.max(0,cp.dashCd-dt);
   if(cp.seq||cp.leap||cp.charge>0)return; // スキルの動きの最中
   const [dx,dz]=camRel(I.mx,I.mz),m=Math.hypot(dx,dz);
-  let spd=fs.spd*battF(cp)*(cp.spin>0?1.3:1);
-  if(cp.dashT>0){cp.dashT-=dt;spd*=2.4;const dd=cp.dashDir;moveEnt(cp,cp.x+dd[0]*spd*dt,cp.z+dd[1]*spd*dt,.6);}
-  else if(m>.05){const s=spd*Math.min(1,m);moveEnt(cp,cp.x+dx/m*s*dt,cp.z+dz/m*s*dt,.6);if(!(G.lock&&cp.atkCd>0))cp.yaw+=angDiff(cp.yaw,Math.atan2(dx,dz))*Math.min(1,dt*12);cp.spd=s;}else cp.spd=0;
+  const h=G.hero,dashing=h.dash&&cp.c.batt>0;
+  if(h.dash&&cp.c.batt<=0){h.dash=false;toast(`${cp.c.name}の電池が空。ダッシュが止まった`,'r');}
+  let spd=fs.spd*battF(cp)*(cp.spin>0?1.3:1)*(dashing?RIDE_DASH:1);
+  if(cp.dashT>0){cp.dashT-=dt;spd*=2.4/(dashing?RIDE_DASH:1);const dd=cp.dashDir;moveEnt(cp,cp.x+dd[0]*spd*dt,cp.z+dd[1]*spd*dt,.6);}
+  else if(m>.05){const s=spd*Math.min(1,m);moveEnt(cp,cp.x+dx/m*s*dt,cp.z+dz/m*s*dt,.6);if(!(G.lock&&cp.atkCd>0))cp.yaw+=angDiff(cp.yaw,Math.atan2(dx,dz))*Math.min(1,dt*12);cp.spd=s;if(dashing)drain(cp,BAL.drainDash*dt*Math.min(1,m));}else cp.spd=0;
   if(G.lock&&!G.lock.dead&&(cp.atkCd>0||I.xh)){const a=Math.atan2(G.lock.x-cp.x,G.lock.z-cp.z);cp.yaw+=angDiff(cp.yaw,a)*Math.min(1,dt*14);}
   if(I.a&&cp.onG){cp.vy=fs.jump;cp.onG=false;SFX.jump();}
   if(I.ah&&!cp.onG&&fs.glide&&cp.vy<-1.5){cp.vy=-1.5;cp.glide=true;}else cp.glide=false;
-  if(I.b&&cp.dashCd<=0){const d=m>.05?[dx/m,dz/m]:[Math.sin(cp.yaw),Math.cos(cp.yaw)];cp.dashDir=d;cp.dashT=.22*fs.dashMul;cp.dashCd=.55;cp.inv=.28*fs.dashMul;drain(cp,.6);SFX.dash();
+  /* 回避（LT）：短くとびのく。敵の攻撃に合わせるとジャスト回避 */
+  if(I.lt&&cp.dashCd<=0){const d=m>.05?[dx/m,dz/m]:[Math.sin(cp.yaw),Math.cos(cp.yaw)];cp.dashDir=d;cp.dashT=.22*fs.dashMul;cp.dashCd=.55;cp.inv=.28*fs.dashMul;drain(cp,.6);SFX.dash();burst(cp.x,cp.y+.3,cp.z,0xe8f4ff,5,3);
     if(G.wilds.some(w=>w.state==='act'&&w.target===cp&&Math.hypot(w.x-cp.x,w.z-cp.z)<4.5)||G.wilds.some(w=>w.state==='wind'&&w.windT<.22&&w.target===cp&&Math.hypot(w.x-cp.x,w.z-cp.z)<5)){
       G.just=1.6;G.slow=.45;cp.inv=.6;showBig('ジャスト！','#7dffb0',.6);SFX.just();}}
-  if(I.x)compAttack(cp,true);
+  if(I.x){if(G.interact&&(G.interact.k==='npc'||G.interact.k==='res'))doInteract(G.interact);else compAttack(cp,true);}
 }
 /* ---------- 頭の攻撃 ---------- */
 function compAttack(cp,player){
@@ -2571,7 +2746,24 @@ function compAttack(cp,player){
   const fx=Math.sin(cp.yaw),fz=Math.cos(cp.yaw);let hit=false;
   for(const w of G.wilds){if(w.dead)continue;const dx=w.x-cp.x,dz=w.z-cp.z,d=Math.hypot(dx,dz);if(d>A.range+.9+w.r)continue;if(Math.abs(w.y-cp.y)>2.4)continue;
     const dot=(dx*fx+dz*fz)/(d||1);if(dot<.35&&d>1.2)continue;hurtWild(w,dmg,cp,fx,fz,3.5);hit=true;}
+  if(player&&!hit)rideGather(cp);
   slashFx(cp.x+fx*1.2,cp.y+1,cp.z+fz*1.2,cp.yaw,hit?0xffffff:0xd8f0ff);
+}
+/* ---------- ライド中の採集：その仕事の適性がある仲間なら、攻撃で資材がとれる ---------- */
+function rideNode(cp){
+  const fx=Math.sin(cp.yaw),fz=Math.cos(cp.yaw);let best=null,bs=1e9;
+  for(const o of G.nodes){if(o.left<=0||!NODE_T[o.t].ride)continue;const dx=o.x-cp.x,dz=o.z-cp.z,d=Math.hypot(dx,dz);if(d>2.9+NODE_T[o.t].r)continue;
+    const dot=(dx*fx+dz*fz)/(d||1);if(dot<.2&&d>1.6)continue;const sc=d-dot;if(sc<bs){bs=sc;best=o;}}
+  return best;
+}
+function rideGather(cp){
+  const o=rideNode(cp);if(!o)return false;const T=NODE_T[o.t],job=T.ride,c=cp.c;
+  if(!canJob(c,job)){if(G.t>(cp.ngT||0)){cp.ngT=G.t+1.6;toast(`${c.name}は${JOBN[job]}が苦手`,'b',1.8);SFX.ng();}floater(o.x,o.y+1.4,o.z,'×','#bfc6d4',true);return true;}
+  const ab=abilStats(c).ab[job];
+  if(ab.lv<1){if(G.t>(cp.ngT||0)){cp.ngT=G.t+1.6;toast(`${c.name}の${JOBN[job]}レベルが足りない（作業値 ${ab.val}/10）`,'b',2);SFX.ng();}floater(o.x,o.y+1.4,o.z,'×','#bfc6d4',true);return true;}
+  const a=ab.lv,extra=Math.random()<clamp(.1+a*.06,.1,.65)?1:0;
+  gatherNode(o,1+extra,cp);drain(cp,.15);
+  return true;
 }
 /* ---------- 仲間（自分で動く） ---------- */
 const FORM=[[-2.8,-1.4],[2.8,-1.4],[-1.2,-3.6]];
@@ -2585,7 +2777,7 @@ function compAI(cp,dt,i){
   if(cp.ai<=0){cp.ai=.4+Math.random()*.3;
     const R=S.order==='def'?7:{brave:24,careful:18,calm:13,worker:17,caring:18,lonely:10}[P];
     let best=null,bd=1e9;
-    for(const w of G.wilds){if(w.dead)continue;const dl=Math.hypot(w.x-leader.x,w.z-leader.z);if(dl>R)continue;let d=Math.hypot(w.x-cp.x,w.z-cp.z);
+    for(const w of G.wilds){if(w.dead||(w.tm==="calm"&&!(w.mad>0)&&w!==G.lock)||(w.fly&&w.fs==="ground"&&!(w.mad>0)&&w!==G.lock))continue;const dl=Math.hypot(w.x-leader.x,w.z-leader.z);if(dl>R)continue;let d=Math.hypot(w.x-cp.x,w.z-cp.z);
       if(P==='caring'&&(w.target===h||w.target===h.ride))d*=.3;if(G.lock===w)d*=.6;if(d<bd){bd=d;best=w;}}
     cp.target=best;}
   const T=cp.target&&!cp.target.dead?cp.target:null;
@@ -2634,7 +2826,7 @@ function compUpdate(dt){
   });
   // 主人公を座席へ（ロボの動きのあとで）
   if(h.ride&&h.ride.bot){h.y=seatHero(h.H,h.ride.bot);}
-  // なかよし：合体している時間
+  // なかよし：ライドしている時間
   if(h.ride){const c=h.ride.c;c.friend=Math.min(100,c.friend+dt/60*(mood(c).good?1.5:1));}
 }
 /* ---------- 体力が減る ---------- */
@@ -2683,14 +2875,21 @@ function defeat(){
 let WID=1;
 function zoneMix(z){return {kaze:[['rabbit',.7],['dog',.15],['bird',.15]],ishi:[['dog',.65],['rabbit',.2],['bird',.15]],tori:[['bird',.65],['rabbit',.2],['dog',.15]],shika:[['dog',.5],['bird',.5]]}[z]||[['rabbit',.4],['dog',.35],['bird',.25]];}
 function wPick(L){let r=Math.random(),s=0;for(const [k,p] of L){s+=p;if(r<s)return k;}return L[0][0];}
-function spawnWild(type,x,z,lv,st){
-  const D=WILD[type],night=type==='ndog';
-  const bot=buildBot(wildSpec(D.a,st,night));scene.add(bot.root);
+function nestNear(x,z){let b=null,bd=40;for(const t of TREES){const d=Math.hypot(t[0]-x,t[1]-z);if(d<bd&&!blocked(t[0],t[1])){bd=d;b=t;}}return b?{x:b[0],z:b[1],tree:true}:{x,z,tree:false};}
+function spawnWild(type,x,z,lv,st,o){
+  const D=WILD[type],night=type==='ndog';o=o||{};
+  const bot=buildBot(wildSpec(D.a,st,night));scene.add(bot.root);bot.root.rotation.order='YXZ';
   const hpMax=Math.round(D.hp*(1+.28*(lv-1))*(st>=2?1.4:1));
-  const w={id:WID++,type,D,lv,st,hp:hpMax,hpMax,atk:D.atk*(1+.18*(lv-1))*(st>=2?1.2:1),x,z,y:hgt(x,z)+(D.a==='b'?6:0),vy:0,yaw:Math.random()*6,bot,state:'idle',t:rand(1,3),home:{x,z},target:null,
-    atkCd:0,r:.7,stun:0,kbx:0,kbz:0,dead:false,flee:type==='rabbit'&&Math.random()<.5,fly:D.a==='b',alt:rand(5,7),ang:Math.random()*6,spd:0,windT:0,hitDone:false,dir:[0,1],flash:0};
+  const w={id:WID++,type,D,tm:D.tm,lv,st,hp:hpMax,hpMax,atk:D.atk*(1+.18*(lv-1))*(st>=2?1.2:1),x,z,y:hgt(x,z),vy:0,yaw:Math.random()*6,bot,state:'idle',t:rand(1,3),home:{x,z},target:null,
+    atkCd:0,r:.7,stun:0,kbx:0,kbz:0,dead:false,mad:0,graze:0,fly:D.a==='b',alt:0,ang:Math.random()*6,spd:0,windT:0,hitDone:false,dir:[0,1],flash:0,am:0,pitch:0,ic:0};
+  if(w.fly){/* トリ型：巣の木（近くの木）。遠くの空から、ゆるい弧をえがいて巣へ下りてくる */
+    const n=o.nest||nestNear(x,z);w.nest=n;const a=Math.random()*Math.PI*2,ln=landSpot(w);
+    if(o.perched){w.x=ln.x;w.z=ln.z;w.fs='ground';w.alt=0;w.t=rand(1,3);}
+    else{const R=rand(34,44);w.x=ln.x+Math.cos(a)*R;w.z=ln.z+Math.sin(a)*R;w.alt=rand(13,16);startLand(w,ln);w.fs='arrive';}
+    w.y=hgt(w.x,w.z)+w.alt;w.home={x:n.x,z:n.z};}
   G.wilds.push(w);return w;
 }
+function landSpot(w){const n=w.nest,a=(w.id*2.39)%(Math.PI*2);return {x:n.x+Math.cos(a)*(n.tree?1.9:.5),z:n.z+Math.sin(a)*(n.tree?1.9:.5)};}
 function spawnTick(dt){
   G.spawnT-=dt;if(G.spawnT>0)return;G.spawnT=1;
   const h=G.hero,alive=G.wilds.filter(w=>!w.dead);
@@ -2703,7 +2902,8 @@ function spawnTick(dt){
     const zn=zoneOf(x,z);let type=wPick(zoneMix(zn));if(isNight()&&Math.random()<.35)type='ndog';
     const lv=clamp(1+Math.floor(Math.hypot(x,z-292)/95)+irand(0,1),1,9),st=Math.random()<.15?2:1;
     const n=type==='dog'?irand(2,3):1;
-    for(let k=0;k<n;k++)spawnWild(type,x+rand(-3,3),z+rand(-3,3),lv,st);
+    /* 遠くのトリ型は、はじめから巣の木の下にいる（見えるところに出るものだけ、空から下りてくる） */
+    for(let k=0;k<n;k++)spawnWild(type,x+rand(-3,3),z+rand(-3,3),lv,st,type==='bird'?{perched:d>85}:null);
     return;
   }
 }
@@ -2715,48 +2915,56 @@ function wildTargets(w){
   return L;
 }
 function wildUpdate(dt){
-  for(let i=G.wilds.length-1;i>=0;i--){const w=G.wilds[i];if(w.dead){G.wilds.splice(i,1);continue;}if(!w.boss)wildAI(w,dt);}
+  for(let i=G.wilds.length-1;i>=0;i--){const w=G.wilds[i];if(w.dead){G.wilds.splice(i,1);continue;}if(!w.boss){if(w.fly)birdAI(w,dt);else wildAI(w,dt);}}
 }
+const noticeR=w=>w.tm==='aggr2'?26:w.tm==='aggr'?14:w.mad>0?22:0;
+/* 地面を歩くロボ（ウサギ型・イヌ型・夜のイヌ） */
 function wildAI(w,dt){
-  const D=w.D;w.atkCd=Math.max(0,w.atkCd-dt);w.flash=Math.max(0,w.flash-dt);
-  let spd=0,tx=null,tz=null,fast=1;
+  const D=w.D;w.atkCd=Math.max(0,w.atkCd-dt);w.flash=Math.max(0,w.flash-dt);w.mad=Math.max(0,w.mad-dt);
+  let spd=0,tx=null,tz=null;w.ic=0;
   if(w.stun>0){w.stun-=dt;}
   else{
     w.t-=dt;
-    // 相手をさがす
-    if(!w.target||w.target.down||(w.target.isHero&&(w.target.ride||w.target.inv>0))||Math.random()<dt*.5){
-      const R=w.type==='ndog'?20:w.fly?18:14;let best=null,bd=R;
+    /* おとなしい（ウサギ型）：近づかれると逃げる。攻撃されたときだけ、少し反撃する */
+    if(w.tm==='calm'&&w.mad<=0&&w.state!=='act'&&w.state!=='wind'){
+      let near=null,nd=7.5;for(const T of wildTargets(w)){const d=Math.hypot(T.x-w.x,T.z-w.z);if(d<nd){nd=d;near=T;}}
+      if(near){w.state='flee';w.target=near;w.graze=0;}
+      else if(w.state==='flee'&&(!w.target||Math.hypot(w.target.x-w.x,w.target.z-w.z)>18)){w.state='idle';w.target=null;w.t=rand(1,2);}
+      else if(w.state==='chase'||w.state==='rec'){w.state='flee';}
+    }
+    // 相手をさがす（好戦的なロボ・怒ったウサギ型）
+    else if(!w.target||w.target.down||(w.target.isHero&&(w.target.ride||w.target.inv>0))||Math.random()<dt*.5){
+      const R=noticeR(w);let best=null,bd=R;
       for(const T of wildTargets(w)){const d=Math.hypot(T.x-w.x,T.z-w.z);if(d<bd){bd=d;best=T;}}
-      if(best&&!w.target&&w.state==='idle'){w.state=w.flee?'flee':'chase';w.t=0;}
+      if(best&&!w.target&&w.state==='idle'){w.state='chase';w.t=0;}
       w.target=best;if(!best&&w.state!=='idle'&&w.state!=='act'&&w.state!=='rec'){w.state='idle';w.t=1;}
     }
     const T=w.target;
     const dT=T?Math.hypot(T.x-w.x,T.z-w.z):99;
     switch(w.state){
-      case 'idle':if(w.t<=0){w.t=rand(2,5);w.ang=Math.random()*6;}
+      case 'idle':
+        if(w.tm==='calm'){/* 草を食べる → 少し歩く */if(w.graze>0){w.graze-=dt;break;}
+          if(w.t<=0){w.t=rand(2.5,4.5);w.ang=Math.random()*6;w.graze=rand(2.5,5);break;}}
+        else if(w.t<=0){w.t=rand(2,5);w.ang=Math.random()*6;}
         {const hx=w.home.x+Math.cos(w.ang)*8,hz=w.home.z+Math.sin(w.ang)*8;if(Math.hypot(hx-w.x,hz-w.z)>1.5){tx=hx;tz=hz;spd=D.spd*.3;}}break;
-      case 'flee':if(!T||dT>26){w.state='idle';w.t=2;break;}tx=w.x-(T.x-w.x);tz=w.z-(T.z-w.z);spd=D.spd*1.15;break;
+      case 'flee':if(!T){w.state='idle';w.t=2;break;}tx=w.x-(T.x-w.x);tz=w.z-(T.z-w.z);spd=D.spd*1.15;break;
       case 'chase':
         if(!T){w.state='idle';break;}
-        if(w.fly){/* 空からまわりこむ */w.ang+=dt*.9;tx=T.x+Math.cos(w.ang)*7;tz=T.z+Math.sin(w.ang)*7;spd=D.spd;
-          if(w.atkCd<=0&&dT<11){w.state='wind';w.windT=.7;w.tgtPos=[T.x,T.z];}}
-        else{const range=w.type==='rabbit'?6:1.9;tx=T.x;tz=T.z;spd=D.spd;
+        {const range=w.type==='rabbit'?6:1.9;tx=T.x;tz=T.z;spd=D.spd;
           if(w.type==='dog'||w.type==='ndog'){const pack=G.wilds.filter(o=>!o.dead&&o!==w&&o.target===T&&(o.state==='wind'||o.state==='act')).length;if(pack>=2&&dT<5){spd=D.spd*.5;tx=T.x+Math.cos(w.id)*4.5;tz=T.z+Math.sin(w.id)*4.5;}}
           if(dT<range&&w.atkCd<=0){w.state='wind';w.windT=w.type==='rabbit'?.55:.38;w.dir=[(T.x-w.x)/(dT||1),(T.z-w.z)/(dT||1)];}}
         break;
-      case 'wind':w.windT-=dt;if(T&&!w.fly){const a=Math.atan2(T.x-w.x,T.z-w.z);w.yaw+=angDiff(w.yaw,a)*Math.min(1,dt*10);w.dir=[Math.sin(w.yaw),Math.cos(w.yaw)];}
-        if(w.fly&&w.tgtPos){tx=w.tgtPos[0];tz=w.tgtPos[1];spd=D.spd*.6;}
-        if(w.windT<=0){w.state='act';w.t=w.type==='rabbit'?.45:w.fly?.9:.22;w.hitDone=false;if(w.fly&&T)w.tgtPos=[T.x,T.z];}
+      case 'wind':w.windT-=dt;if(T){const a=Math.atan2(T.x-w.x,T.z-w.z);w.yaw+=angDiff(w.yaw,a)*Math.min(1,dt*10);w.dir=[Math.sin(w.yaw),Math.cos(w.yaw)];}
+        if(w.windT<=0){w.state='act';w.t=w.type==='rabbit'?.45:.22;w.hitDone=false;}
         break;
       case 'act':
         if(w.type==='rabbit'){moveEnt(w,w.x+w.dir[0]*14*dt,w.z+w.dir[1]*14*dt,.6);}
-        else if(w.fly){const [px,pz]=w.tgtPos||[w.x,w.z];const dx=px-w.x,dz=pz-w.z,d=Math.hypot(dx,dz);if(d>.3)moveEnt(w,w.x+dx/d*Math.min(d,16*dt),w.z+dz/d*Math.min(d,16*dt),.6);w.alt=Math.max(.6,w.alt-dt*14);}
         else moveEnt(w,w.x+w.dir[0]*5*dt,w.z+w.dir[1]*5*dt,.6);
-        if(!w.hitDone)for(const T2 of wildTargets(w)){const d=Math.hypot(T2.x-w.x,T2.z-w.z),r=w.type==='rabbit'?1.5:w.fly?1.8:2.2;
-          if(d<r&&(!w.fly||w.alt<2.2)&&Math.abs((T2.y||0)-(w.y-(w.fly?w.alt:0)))<2.5){w.hitDone=true;if(T2.isHero)withP(T2.P,()=>hurtHero(w,T2));else withP(T2.P,()=>hurtComp(T2,w.atk*rand(.9,1.1),w));break;}}
-        w.t-=0;if(w.t<=0){w.state='rec';w.t=w.fly?1.4:w.type==='rabbit'?1:.7;w.atkCd=w.fly?2.4:w.type==='rabbit'?1.6:1.2;}
+        if(!w.hitDone)for(const T2 of wildTargets(w)){const d=Math.hypot(T2.x-w.x,T2.z-w.z),r=w.type==='rabbit'?1.5:2.2;
+          if(d<r&&Math.abs((T2.y||0)-w.y)<2.5){w.hitDone=true;const dm=w.atk*rand(.9,1.1)*(w.tm==='calm'?.5:1);if(T2.isHero)withP(T2.P,()=>hurtHero(w,T2));else withP(T2.P,()=>hurtComp(T2,dm,w));break;}}
+        if(w.t<=0){w.state='rec';w.t=w.type==='rabbit'?1:.7;w.atkCd=w.type==='rabbit'?1.6:1.2;if(w.tm==='calm'&&w.hitDone)w.mad=Math.min(w.mad,1.2);}
         break;
-      case 'rec':if(w.fly){w.alt=Math.min(rand(5,7),w.alt+dt*(w.t<.6?6:0));}if(w.t<=0){w.state=T?(w.flee&&w.hp>w.hpMax*.5?'flee':'chase'):'idle';}break;
+      case 'rec':if(w.t<=0){w.state=T?(w.tm==='calm'&&w.mad<=0?'flee':'chase'):'idle';}break;
     }
     if(w.state==='act'&&w.t>0)w.t-=dt;
   }
@@ -2764,20 +2972,89 @@ function wildAI(w,dt){
   if(w.kbx||w.kbz){moveEnt(w,w.x+w.kbx*dt,w.z+w.kbz*dt,.6);w.kbx*=Math.pow(.01,dt);w.kbz*=Math.pow(.01,dt);if(Math.abs(w.kbx)+Math.abs(w.kbz)<.2)w.kbx=w.kbz=0;}
   if(Math.hypot(w.x,w.z-292)<64){const dx=w.x,dz=w.z-292,d=Math.hypot(dx,dz)||1;w.x=dx/d*64;w.z=292+dz/d*64;if(w.state==='chase'){w.state='idle';w.target=null;w.t=3;}}
   const gy=hgt(w.x,w.z);
-  if(w.fly){if(w.state!=='act'&&w.state!=='rec'&&w.alt<5)w.alt=Math.min(6,w.alt+dt*4);w.y=gy+w.alt;}
-  else{w.vy-=GRAV*dt;w.y+=w.vy*dt;if(w.y<gy){w.y=gy;w.vy=0;}}
-  const b=w.bot;b.root.position.set(w.x,w.y,w.z);b.root.rotation.y=w.yaw;
+  w.vy-=GRAV*dt;w.y+=w.vy*dt;if(w.y<gy){w.y=gy;w.vy=0;}
+  const b=w.bot;b.root.position.set(w.x,w.y,w.z);b.root.rotation.y=w.yaw;b.root.rotation.x=0;
   const sc=b.sc0*(w.st>=2?1.12:1)*(w.type==='ndog'?1.2:1)*(1+w.flash*.5);b.root.scale.setScalar(sc);
-  b.root.rotation.z=w.state==='wind'&&!w.fly?Math.sin(G.t*40)*.06:0;
-  animBot(b,dt,{spd:w.spd,air:w.fly});
+  b.root.rotation.z=w.state==='wind'?Math.sin(G.t*40)*.06:0;
+  animBot(b,dt,{spd:w.spd,air:false});
+  w.grz=w.tm==='calm'&&w.state==='idle'&&w.graze>0;
+  if(w.grz&&b.head)b.head.rotation.x+=.55+Math.max(0,Math.sin(G.t*7+w.id))*.18;
 }
+/* ---------- トリ型（なわばり）：巣の木のそばに下りている。近づくと飛び立って警告 → 予告してから、斜めにすべるように急降下 ----------
+   高さは「ゆるい弧」と「速さ」で決める（上から落ちる・瞬間移動はしない）
+   fs：arrive（遠くから下りてくる）/ground/takeoff/warn/aim/dive/climb/circle/land  am：0 地面 1 羽ばたき 2 すべる 3 着地前の羽ばたき 4 羽を広げて止まる */
+const BIRD_ALT=5.5,BIRD_TERR=12,BIRD_LEAVE=17;
+function startLand(w,p){const dx=p.x-w.x,dz=p.z-w.z;w.lp={x0:w.x,z0:w.z,a0:w.alt,x1:p.x,z1:p.z,D:Math.max(1,Math.hypot(dx,dz),w.alt*3.2),u:0};}
+function birdIntruder(w){let best=null,bd=BIRD_TERR;const n=w.nest;for(const T of wildTargets(w)){const d=Math.hypot(T.x-n.x,T.z-n.z);if(d<bd){bd=d;best=T;}}return best;}
+function birdAI(w,dt){
+  const D=w.D;w.atkCd=Math.max(0,w.atkCd-dt);w.flash=Math.max(0,w.flash-dt);w.mad=Math.max(0,w.mad-dt);w.t-=dt;
+  const n=w.nest;let spd=0,tx=null,tz=null,aT=null,pitch=0;w.ic=w.fs==='warn'||w.fs==='aim'?1:0;
+  if(w.stun>0){w.stun-=dt;if(w.alt>0)aT=w.alt;}
+  else switch(w.fs){
+    case 'arrive':case 'land':{/* 弧をえがいて下りる：高さ＝a0×(1−smoothstep(u))（始めと着地で縦の速さが0）、横の速さは最後にゆっくり */
+      const L=w.lp,u=L.u,v=lerp(6.5,1.8,sstep((u-.55)/.45));L.u=Math.min(1,u+v*dt/L.D);
+      const f=sstep(L.u)*.35+L.u*.65;w.x=lerp(L.x0,L.x1,f);w.z=lerp(L.z0,L.z1,f);w.alt=L.a0*(1-sstep(L.u));
+      w.yaw+=angDiff(w.yaw,Math.atan2(L.x1-L.x0,L.z1-L.z0))*Math.min(1,dt*4);w.spd=v;
+      w.am=L.u>.7?3:2;pitch=L.u>.7?-.38*sstep((L.u-.7)/.2):.12;
+      if(L.u>=1){w.fs='ground';w.alt=0;w.t=rand(1.5,3);w.am=0;}
+      if(w.fs!=='arrive'&&birdIntruder(w)&&L.u<.8){w.fs='circle';w.t=1;}
+      break;}
+    case 'ground':{w.am=0;w.alt=0;
+      const T=birdIntruder(w);if(T||w.mad>0){w.target=T||w.target;w.fs="takeoff";w.t=1.1;break;}
+      if(w.t<=0){w.t=rand(2,4.5);w.ang=Math.random()*6;w.peck=rand(1,2.5);}
+      if(w.peck>0){w.peck-=dt;w.spd=0;}else{const ln=landSpot(w),hx=ln.x+Math.cos(w.ang)*2,hz=ln.z+Math.sin(w.ang)*2;if(Math.hypot(hx-w.x,hz-w.z)>.5){tx=hx;tz=hz;spd=1.4;}}
+      break;}
+    case 'takeoff':{/* 羽ばたいて、ふわっと上がる */w.am=1;const k=1-Math.max(0,w.t)/1.1;aT=BIRD_ALT*sstep(k)*.85+.2;pitch=-.25*(1-k);
+      const T=w.target;if(T){w.yaw+=angDiff(w.yaw,Math.atan2(T.x-w.x,T.z-w.z))*Math.min(1,dt*3);}tx=w.x+Math.sin(w.yaw)*2;tz=w.z+Math.cos(w.yaw)*2;spd=1.6;
+      if(w.t<=0){w.fs=w.warned?'circle':'warn';w.t=w.warned?.5:1.5;w.warned=true;}break;}
+    case 'warn':{/* 警告：巣と相手のあいだで羽を広げて止まり、鳴く */w.am=4;w.ic=1;aT=4.6;const T=birdIntruder(w)||(w.mad>0?w.target:null);
+      if(T){w.target=T;const mx=(n.x+T.x)/2,mz=(n.z+T.z)/2;tx=mx;tz=mz;spd=3;w.yaw+=angDiff(w.yaw,Math.atan2(T.x-w.x,T.z-w.z))*Math.min(1,dt*5);}
+      if(w.t<=0){if(T){w.fs='aim';w.t=.65;}else{w.fs='circle';w.t=2;}}break;}
+    case 'circle':{w.am=1;aT=BIRD_ALT+Math.sin(G.t*.8+w.id)*.4;w.ang+=dt*.75;tx=n.x+Math.cos(w.ang)*7;tz=n.z+Math.sin(w.ang)*7;spd=D.spd*.8;
+      const T=birdIntruder(w)||(w.mad>0&&w.target&&!w.target.down?w.target:null);
+      if(T){w.target=T;w.lost=0;if(w.atkCd<=0&&Math.hypot(T.x-w.x,T.z-w.z)<15){w.fs='aim';w.t=.65;}}
+      else{w.lost=(w.lost||0)+dt;if(w.lost>3){w.lost=0;w.warned=false;startLand(w,landSpot(w));w.fs='land';}}
+      break;}
+    case 'aim':{/* 予告：羽を広げて止まる（光る） */w.am=4;w.ic=1;aT=Math.max(w.alt,4.2);pitch=-.3;const T=w.target;
+      let dT=99;if(T){w.yaw+=angDiff(w.yaw,Math.atan2(T.x-w.x,T.z-w.z))*Math.min(1,dt*8);dT=Math.hypot(T.x-w.x,T.z-w.z);
+        /* 近すぎると急な角度になるので、少し下がって間をとる（斜めにすべるように下りるため） */
+        if(dT<7.5){tx=w.x-(T.x-w.x)/(dT||1)*3;tz=w.z-(T.z-w.z)/(dT||1)*3;spd=5.5;}}w.flash=Math.max(w.flash,.04);
+      if(w.t<=0&&T&&dT<6.5&&(w.aimX=(w.aimX||0)+1)<6)w.t=.2;
+      if(w.t<=0){w.aimX=0;if(T&&!T.down){const dx=T.x-w.x,dz=T.z-w.z,d=Math.hypot(dx,dz)||1;w.dv={x0:w.x,z0:w.z,a0:w.alt,dx:dx/d,dz:dz/d,L:d+4,tgt:d,u:0};w.fs='dive';w.hitDone=false;w.yaw=Math.atan2(dx,dz);SFX.shoot();}else{w.fs='circle';w.t=1;}}
+      break;}
+    case 'dive':{/* 斜めにすべるように：まっすぐの線の上を進み、相手の手前で一番低くなる */w.am=2;const V=w.dv,sp=11;V.u+=sp*dt;const s=Math.min(V.u,V.L);
+      w.x=V.x0+V.dx*s;w.z=V.z0+V.dz*s;const k=clamp(s/V.tgt,0,1);w.alt=Math.max(.8,lerp(V.a0,.8,k*.7+sstep(k)*.3));if(s>V.tgt)w.alt=.8+(s-V.tgt)*.25;
+      pitch=s<V.tgt?.42:-.2;w.spd=sp;
+      if(!w.hitDone&&w.alt<2.3)for(const T2 of wildTargets(w)){const d=Math.hypot(T2.x-w.x,T2.z-w.z);if(d<1.9&&Math.abs((T2.y||0)+.6-(hgt(w.x,w.z)+w.alt))<2.4){w.hitDone=true;if(T2.isHero)withP(T2.P,()=>hurtHero(w,T2));else withP(T2.P,()=>hurtComp(T2,w.atk*rand(.9,1.1),w));break;}}
+      if(V.u>=V.L){w.fs='climb';w.t=1.3;w.atkCd=2.6;}
+      break;}
+    case 'climb':{/* 弧をえがいて上がる */w.am=1;const k=1-Math.max(0,w.t)/1.3;aT=lerp(w.alt,BIRD_ALT,.9);pitch=-.35*(1-k);tx=w.x+Math.sin(w.yaw)*4;tz=w.z+Math.cos(w.yaw)*4;spd=lerp(9,4,k);
+      if(w.t<=0){w.fs='circle';w.t=1;}break;}
+    default:w.fs='circle';
+  }
+  /* 高さは急に変えない（上がる・下がるの速さに上限） */
+  if(aT!=null){const d=aT-w.alt,up=3.2,dn=2.6;w.alt+=clamp(d*Math.min(1,dt*2.5),-dn*dt,up*dt);}
+  if(tx!=null&&spd>0){const dx=tx-w.x,dz=tz-w.z,d=Math.hypot(dx,dz);if(d>.3){const s=Math.min(spd,d*4);moveEnt(w,w.x+dx/d*s*dt,w.z+dz/d*s*dt,.5);if(w.fs!=='warn'&&w.fs!=='aim'&&w.fs!=='takeoff')w.yaw+=angDiff(w.yaw,Math.atan2(dx,dz))*Math.min(1,dt*5);w.spd=s;}else if(w.fs!=='dive'&&w.fs!=='arrive'&&w.fs!=='land')w.spd=0;}
+  else if(w.fs==='ground'||w.fs==='warn'||w.fs==='aim')w.spd=0;
+  if(w.kbx||w.kbz){moveEnt(w,w.x+w.kbx*dt,w.z+w.kbz*dt,.5);w.kbx*=Math.pow(.01,dt);w.kbz*=Math.pow(.01,dt);if(Math.abs(w.kbx)+Math.abs(w.kbz)<.2)w.kbx=w.kbz=0;}
+  if(Math.hypot(w.x,w.z-292)<64){const dx=w.x,dz=w.z-292,d=Math.hypot(dx,dz)||1;w.x=dx/d*64;w.z=292+dz/d*64;if(w.fs==='dive'){w.fs='climb';w.t=1.3;}}
+  w.y=hgt(w.x,w.z)+w.alt;
+  w.pitch+=(pitch-w.pitch)*Math.min(1,dt*6);
+  const b=w.bot;b.root.position.set(w.x,w.y,w.z);b.root.rotation.y=w.yaw;b.root.rotation.x=w.pitch;b.root.rotation.z=0;
+  const sc=b.sc0*(w.st>=2?1.12:1)*(1+w.flash*.5);b.root.scale.setScalar(sc);
+  animBot(b,dt,{spd:w.am?0:w.spd,air:w.am>0,wing:BIRD_WING[w.am]});
+  if(w.am===0&&w.peck>0&&b.head)b.head.rotation.x+=.5+Math.max(0,Math.sin(G.t*11+w.id))*.35;
+}
+const BIRD_WING=['','flap','glide','flare','spread'];
 function hurtWild(w,dmg,by,fx,fz,kb){
   if(w.dead)return;
   if(w.boss){bossHurt(w,dmg,by);return;}
   dmg=Math.max(1,Math.round(dmg*rand(.92,1.08)));
   w.hp-=dmg;w.flash=.12;w.stun=Math.max(w.stun,.18);w.kbx=(fx||0)*(kb||3);w.kbz=(fz||0)*(kb||3);
-  if(w.flee&&w.state==='flee'&&Math.random()<.5){w.flee=false;w.state='chase';}
-  if(by&&!w.target)w.target=by;if(w.state==='idle'){w.state='chase';}
+  /* 攻撃されると：ウサギ型は少しだけ反撃、トリ型は飛び立ってねらう、イヌ型は向かってくる */
+  if(by){w.target=by;w.mad=w.tm==='calm'?4:8;}
+  if(w.fly){if(w.fs==='ground'||w.fs==='land'||w.fs==='arrive'){w.fs='takeoff';w.t=.9;w.warned=true;}}
+  else if(w.state==='idle'||w.state==='flee'){w.state='chase';w.graze=0;}
   floater(w.x,w.y+1.8,w.z,String(dmg),G.just>0?'#7dffb0':'#fff');SFX.hit();
   burst(w.x,w.y+.9,w.z,0xffe9a0,5,4);
   if(w.hp<=0)killWild(w,by);
@@ -2796,7 +3073,7 @@ function killWild(w,by){
   addAnalysis(a,g);
   // 素材
   const got=[];for(const [m,p] of w.D.drops)if(Math.random()<p){const n=addMat(m,1);if(n)got.push(MATN[m]);}
-  if(Math.random()<.5){const m=pick(['wood','stone','scrap','fiber']);if(addMat(m,1))got.push(MATN[m]);}
+  if(Math.random()<.5){const m=pick(['scrap','scrap','screw','spring']);if(addMat(m,1))got.push(MATN[m]);}
   if(got.length)floater(w.x,w.y+2.4,w.z,'+'+got.join(' +'),'#ffe08a',true);
   if(matTotal()>=S.cap)toast('倉庫がいっぱい。素材が入らない','r');
   // まれに、眠っていた心がめざめる
@@ -2859,17 +3136,17 @@ function shotUpdate(dt){
   }
 }
 /* =====================================================================
-   合体スキル（頭×背中）
+   ライドスキル（頭×背中）
    ===================================================================== */
 function aoe(cp,x,z,r,mul,o){o=o||{};let n=0;for(const w of G.wilds){if(w.dead)continue;const dx=w.x-x,dz=w.z-z,d=Math.hypot(dx,dz);if(d>r)continue;if(o.once){if(o.once.has(w))continue;o.once.add(w);}
   if(o.pull){w.kbx=-dx/(d||1)*o.pull;w.kbz=-dz/(d||1)*o.pull;}hurtWild(w,cp.fs.atk*mul*atkF(cp),cp,dx/(d||1),dz/(d||1),o.kb||5);if(o.stun)w.stun=Math.max(w.stun,o.stun);n++;}return n;}
 function nearestWild(x,z,r,except){let b=null,bd=r;for(const w of G.wilds){if(w.dead||(except&&except.has(w)))continue;const d=Math.hypot(w.x-x,w.z-z);if(d<bd){bd=d;b=w;}}return b;}
 function doSkill(cp){
   const sk=cp.fs.skill;
-  if(!sk){toast('合体スキルには、頭と背中のパーツがいる','r');SFX.ng();return false;}
+  if(!sk){toast('ライドスキルには、頭と背中のパーツがいる','r');SFX.ng();return false;}
   if(cp.skillCd>0){SFX.ng();return false;}
   cp.skillCd=7;drain(cp,5);SFX.skill();
-  if(!S.skillsFound[sk.k]){S.skillsFound[sk.k]=true;toast(`合体スキル「${sk.n}」を見つけた！ 図鑑にのった`,'p');}
+  if(!S.skillsFound[sk.k]){S.skillsFound[sk.k]=true;toast(`ライドスキル「${sk.n}」を見つけた！ 図鑑にのった`,'p');}
   showBig(sk.n,'#ffd27a',.8);
   const fx=Math.sin(cp.yaw),fz=Math.cos(cp.yaw);
   switch(sk.k){
@@ -2914,7 +3191,7 @@ function lockAuto(dead){const me=G.hero.ride||G.hero;let b=null,bd=20;for(const 
    ===================================================================== */
 const NPCDEF=[
   {n:'ガンじい',a:'d',x:-14,z:296,lines:['わしはガンじい。この村のいちばんの年寄りロボじゃ。','師匠は「炉のようすを見てくる」と言って、北へ行ったよ。','野生のロボは、心のコアをなくしておる。こわがらずに、なおしてやっておくれ。']},
-  {n:'モモばあ',a:'r',x:16,z:284,lines:['あらあら、見習いさん。おなかはすいてない？','流れ星の夜は、どこかで心のコアが光るんだって。','（依頼は、もう少ししたら たのむわね）']},
+  {n:'モモばあ',a:'r',x:16,z:284,lines:['あらあら、見習いさん。おなかはすいてない？','流れ星の夜は、どこかで何かが光るの。ごくまれに、心のコアのこともあるそうよ。','（依頼は、もう少ししたら たのむわね）']},
   {n:'テオ',a:'b',x:-4,z:270,lines:['ぼくテオ！ 北の見張り塔、こわれたままなんだ。','木と鉄くずがあれば、なおせるかも！ 塔の上で、何か光ってたよ。','湖の向こうには、まだ行けないんだって。泳げる体が いるんだ。']}
 ];
 function buildNpcs(){
@@ -2923,15 +3200,23 @@ function buildNpcs(){
 }
 /* 近くで調べられるもの（いちばん近いもの1つ） */
 function findInteract(){
-  const h=G.hero;if(h.ride||h.state!=='walk'){G.interact=null;return;}
+  const h=G.hero;
+  /* ライド中：話す（村のロボ・拠点の仲間）だけ。資材は攻撃でとる（案内だけ出す） */
+  if(h.ride){const cp=h.ride;let best=null,bd=9;const consider=(o,d,lim)=>{if(d<lim&&d<bd){bd=d;best=o;}};const D=(x,z)=>Math.hypot(x-cp.x,z-cp.z);
+    for(const n of G.npcs)consider({k:'npc',n,t:`${n.D.n}と話す`},D(n.x,n.z),3.4);
+    if(!NET.g)for(const R of G.res)if(R.bot&&R.st!=='rest')consider({k:'res',R,t:`${R.c.name}と話す`},D(R.x,R.z),3.2);
+    if(!best){const o=rideNode(cp);if(o){const T=NODE_T[o.t];best={k:'rnode',o,t:jobOk(cp.c,T.ride)?`攻撃で${T.t}`:canJob(cp.c,T.ride)?`${JOBN[T.ride]}レベルが足りない`:`${cp.c.name}は${JOBN[T.ride]}が苦手`};}}
+    G.interact=best;return;}
+  if(h.state!=='walk'){G.interact=null;return;}
   let best=null,bd=9;
   const consider=(o,d,lim)=>{if(d<lim&&d<bd){bd=d;best=o;}};
   const D=(x,z)=>Math.hypot(x-h.x,z-h.z);
   for(const cp of G.comps)if(cp.down)consider({k:'fix',cp,t:`${cp.c.name}をなおす`},D(cp.x,cp.z),2.6);
   for(const o of G.coreDrops)consider({k:'core',o,t:'光るコアを拾う'},D(o.x,o.z),2.4);
   for(const o of G.dropObjs)consider({k:'drop',o,t:'落とした素材を拾う'},D(o.d.x,o.d.z),2.4);
-  for(const o of G.nodes)if(o.left>0)consider({k:'node',o,t:`${NODE_T[o.t].n}を${NODE_T[o.t].verb}`},D(o.x,o.z),2.2);
+  for(const o of G.nodes)if(o.left>0)consider({k:'node',o,t:NODE_T[o.t].t},D(o.x,o.z)-NODE_T[o.t].r*.6,2.2);
   for(const n of G.npcs)consider({k:'npc',n,t:`${n.D.n}と話す`},D(n.x,n.z),2.6);
+  if(!NET.g)for(const R of G.res)if(R.bot&&R.st!=='rest')consider({k:'res',R,t:`${R.c.name}と話す`},D(R.x,R.z),2.4);
   for(const s of SIGNS)consider({k:'sign',s,t:'看板を読む'},D(s.x,s.z),2);
   consider({k:'bench',t:S.flags.poko?'組み立て台（パーツをたのむ）':'作業台を調べる'},D(G.bench.x,G.bench.z),2.8);
   consider({k:'tower',t:S.flags.tower?'見張り塔（ここで充電できる）':'見張り塔をなおす（木6・鉄くず4）'},D(G.tower.x,G.tower.z),4.2);
@@ -2948,17 +3233,18 @@ function findInteract(){
   if(G.starObj)consider({k:'star',t:'光るものを拾う'},D(G.starObj.x,G.starObj.z),2.6);
   G.interact=best;
 }
-const GUEST_OK=['node','fix','drop','npc','sign','note','store','memo','furnace','oil','rubber','deer','well','hillmill','rabbit'];
+const GUEST_OK=['node','fix','drop','npc','res','sign','note','store','memo','furnace','oil','rubber','deer','well','hillmill','rabbit'];
 function doInteract(o){
   const h=G.hero;
   if(CTX&&!GUEST_OK.includes(o.k)){toast('ここは ホストが調べられる','b');return;}
   switch(o.k){
-    case 'node':h.state='work';h.workT=.7;h.work=o.o;h.yaw=Math.atan2(o.o.x-h.x,o.o.z-h.z);SFX.click();break;
-    case 'fix':h.state='work';h.workT=G.comps.some(c=>c.c.skill===3)?.9:1.2;h.work={fix:o.cp};SFX.click();break;
+    case 'node':h.state='work';h.workT=NODE_T[o.o.t].wt;h.work=o.o;h.workK=NODE_T[o.o.t].work;h.yaw=Math.atan2(o.o.x-h.x,o.o.z-h.z);SFX.click();if(h.workK!=='pick')nodeAnim(o.o,'wob');break;
+    case 'fix':h.state='work';h.workT=G.comps.some(c=>c.c.skill===3)?.9:1.2;h.work={fix:o.cp};h.workK='fix';SFX.click();break;
     case 'core':pickCore(o.o);break;
     case 'drop':{const d=o.o.d;let got=0,left=0;for(const k in d.m){const n=addMat(k,d.m[k]);got+=n;d.m[k]-=n;left+=d.m[k];}
       if(left<=0)S.drops.splice(S.drops.indexOf(d),1);buildDropObjs();toast(got?`落とした素材を ${got}こ 拾った${left?'（倉庫がいっぱいで、まだ残っている）':''}`:'倉庫がいっぱい',got?'g':'r');SFX.mat();break;}
     case 'npc':talkNpc(o.n);break;
+    case 'res':talkRes(o.R);break;
     case 'sign':talk([o.s.text],'看板');break;
     case 'note':talk(['「炉のようすを見てくる。工房はたのんだぞ。」','……師匠の書き置きだ。'],'師匠の書き置き');break;
     case 'bench':if(!S.flags.poko)startPoko();else openMenu('craft');break;
@@ -2985,12 +3271,23 @@ function finishWork(){
   if(w.fix){const cp=w.fix;if(cp.down){cp.down=false;cp.hp=cp.fs.hpMax*.4;toast(`${cp.c.name}をなおした！`,'g');burst(cp.x,cp.y+1,cp.z,0x7dffb0,12,4);SFX.up();}return;}
   const o=w;if(o.left<=0)return;
   let n=1+(Math.random()<.35?1:0)+(G.comps.some(c=>c.c.skill===6)&&Math.random()<.5?1:0);
-  const got=addMat(NODE_T[o.t].mat,n);
-  if(!got){toast('倉庫がいっぱい。素材が入らない','r');SFX.ng();return;}
-  o.left--;if(o.left<=0){o.cd=90;nodeVis(o);}
-  floater(o.x,o.y+1.6,o.z,`+${NODE_T[o.t].n} ${got}`,'#ffe08a');SFX.mat();burst(o.x,o.y+.6,o.z,0xfff2a0,6,3);
+  if(o.t==='twig'||o.t==='pebble')n=1+(Math.random()<.25?1:0);
+  gatherNode(o,n,null);
 }
-function nodeTick(dt){for(const o of G.nodes)if(o.left<=0){o.cd-=dt;if(o.cd<=0){o.left=3;nodeVis(o);}}
+/* 採集の場所から1回とる（主人公の作業・ライド中の攻撃） */
+const NODE_FX={tree:0xd8a868,rock:0xb8b0a0,heap:0xc9ced6,bush:0x9be07a,twig:0xd8a868,pebble:0xb8b0a0};
+function gatherNode(o,n,by){
+  const drop=nodeDrop(o.t,n),got=[];let any=0;
+  for(const m in drop){const k=addMat(m,drop[m]);if(k){got.push(`+${MATN[m]} ${k}`);any+=k;}}
+  if(!any){toast('倉庫がいっぱい。素材が入らない','r');SFX.ng();return 0;}
+  o.left--;const T=NODE_T[o.t];
+  if(o.left<=0){o.cd=T.cd;nodeVis(o);if(o.t==='tree'){burst(o.x,o.y+2.4,o.z,0x5aa84a,14,4);toast('木を切りたおした。しばらくすると、また生えてくる','b',2.2);}}
+  else if(T.work!=='pick')nodeAnim(o,'wob');
+  floater(o.x,o.y+Math.min(2.4,T.sy*.6),o.z,got.join(' '),'#ffe08a');SFX.mat();burst(o.x,o.y+(o.t==='tree'?1.1:.6),o.z,NODE_FX[o.t]||0xfff2a0,6,3);
+  G.lastGather={t:o.t,drop,by:by?by.c.name:''};
+  return any;
+}
+function nodeTick(dt){for(const o of G.nodes)if(o.left<=0){o.cd-=dt;if(o.cd<=0){o.left=NODE_T[o.t].left;nodeVis(o);if(o.t==='tree')nodeAnim(o,'grow');}}
   S.cool.oil=Math.max(0,S.cool.oil-dt);S.cool.rubber=Math.max(0,S.cool.rubber-dt);}
 /* 拠点に入ったら、持っている素材を倉庫へ */
 function baseTick(){
@@ -2999,10 +3296,11 @@ function baseTick(){
   S.bag={};if(L.length){toast('倉庫にしまった：'+L.slice(0,4).join('、')+(L.length>4?' など':''),'g');persist();}
 }
 /* ---------- 見張り塔 ---------- */
+const TOWER_COST={wood:6,scrap:4};
 function towerVis(){const T=G.tower;T.broken.visible=!S.flags.tower;T.fixed.visible=!!S.flags.tower;if(G.luluGlow)G.luluGlow.visible=!S.flags.tower;}
 function towerAct(){
   if(S.flags.tower){S.lastTower=true;toast('見張り塔。近くにいると、仲間の電池がたまる。負けたときは、ここにもどる','b');return;}
-  const cost={wood:6,scrap:4};
+  const cost=TOWER_COST;
   if(!payMats(cost)){toast('見張り塔をなおすには、木6・鉄くず4 がいる','r');SFX.ng();return;}
   S.flags.tower=true;S.lastTower=true;towerVis();SFX.up();burst(G.tower.x,hgt(G.tower.x,G.tower.z)+9,G.tower.z,0xffe14a,24,6);
   toast('見張り塔をなおした！ 地図がくわしくなった。ここで充電もできる','y');
@@ -3042,15 +3340,44 @@ function starTick(){
   }
   if(st.on&&S.tod>.45&&S.tod<.8){st.on=false;buildStarObj();toast('光は、朝の空に消えてしまった','b');}
 }
+/* 流れ星が落ちた所：光る星のかけらの山（コアではない。コアが出るのは約5%） */
+let starGeo=null;
+function starMesh(){
+  if(!starGeo){const b=new GB();b.add(gm.dode,0x8a8270,0,.15,0,.7,.25,.6);for(const [x,y,z,s,r] of [[0,.55,0,.32,.2],[.35,.35,.2,.2,1],[-.3,.4,-.15,.22,2],[.1,.35,-.38,.16,3],[-.2,.3,.35,.15,4]])b.add(gm.cone4,0xfff2a0,x,y,z,s*.6,s*2.2,s*.6,r*.3,r,r*.2);starGeo=b.build();}
+  const g=new THREE.Group();const m=new THREE.Mesh(starGeo,RMAT);g.add(m);
+  const c=new THREE.Mesh(gm.sphL,bmat(0xfff3a0));c.scale.setScalar(.22);c.position.y=1.1;g.add(c);
+  const p=new THREE.Mesh(gm.cyl,pillarMat(0xfff3a0));p.scale.set(.5,40,.5);p.position.y=20;g.add(p);
+  g.userData.core=c;return g;
+}
 function buildStarObj(){
   if(G.starObj){scene.remove(G.starObj.g);G.starObj=null;}
   if(!S.star.on)return;const x=S.star.x,z=S.star.z;
-  const g=coreMesh(0xffffff,0xfff3a0);g.position.set(x,hgt(x,z),z);scene.add(g);G.starObj={x,z,g};
+  const g=starMesh();g.position.set(x,hgt(x,z),z);scene.add(g);G.starObj={x,z,g};
+}
+const STAR_CORE=.05;
+/* 出る物：コア 5%・星のかけら・予備電池・設計図・多めの鉄 */
+function starLoot(){
+  const r=G.forceStar!=null?G.forceStar:Math.random();G.forceStar=null;
+  if(r<STAR_CORE)return {k:'core'};
+  const q=(r-STAR_CORE)/(1-STAR_CORE);
+  if(q<.42)return {k:'star',n:irand(2,3)};
+  if(q<.6)return {k:'bat'};
+  if(q<.78){const L=[];for(const a of ['r','d','b'])for(const st of [1,2])for(const [s] of SLOTS){const k=partKey(a,s)+'_'+st;if(!S.bp[k]&&(st===1||S.bp[partKey(a,s)+'_1']))L.push(k);}
+    if(L.length)return {k:'bp',bp:pick(L)};return {k:'star',n:3};}
+  return {k:'iron',n:irand(4,6)};
 }
 function pickStar(){
   const o=G.starObj;if(!o)return;S.star.on=false;scene.remove(o.g);G.starObj=null;
-  const c=newCore(zoneOf(o.x,o.z)==='sogen'?'sora':Math.random()<.5?'sora':zoneOf(o.x,o.z),'star');
-  awaken(c,{x:o.x,z:o.z});
+  const L=starLoot();S.starLog=(S.starLog||0)+1;G.lastStar=L;
+  burst(o.x,hgt(o.x,o.z)+1,o.z,0xfff3a0,24,5);
+  if(L.k==='core'){const c=newCore(zoneOf(o.x,o.z)==='sogen'?'sora':Math.random()<.5?'sora':zoneOf(o.x,o.z),'star');awaken(c,{x:o.x,z:o.z});return;}
+  const sh=L.k==='star'?0:1;let msg='';
+  if(L.k==='star')msg=`星のかけらを ${addMat('star',L.n)}こ 拾った`;
+  else if(L.k==='bat'){S.batteries++;msg='流れ星の中から、予備電池が出てきた';}
+  else if(L.k==='bp'){S.bp[L.bp]=true;const [a,sl,st]=L.bp.split('_');msg=`設計図を見つけた：${PART[a+'_'+sl].n}★${st}`;}
+  else msg=`鉄を ${addMat('iron',L.n)}こ 拾った`;
+  if(sh&&addMat('star',1))msg+='（星のかけら 1こ も）';
+  toast(msg+'。星のかけらは、★2 のパーツや組み立て台に使う',L.k==='bp'?'p':'y',4);SFX.up();persist();
 }
 /* 落とした素材 */
 function buildDropObjs(){
@@ -3109,8 +3436,16 @@ const ME=c=>c.pers==='brave'&&c.id%2?'おれ':c.id%3===0?'わたし':'ぼく';
 function coreCardHtml(c){
   return `<h3><span class="coreDot" style="${lookDot(c.look)}"></span> ${esc(c.name)}</h3>
   <div class="kv"><b>性格</b><span>${PERS[c.pers].n}</span><b>好き</b><span>${ANI[c.like].name}</span><b>苦手</b><span>${HATE[c.hate]}</span><b>コアスキル</b><span>${CSKILL[c.skill].n}</span><b>色</b><span class="lookNm">${esc(lookName(c.look))}<small>　目：${EYE_SHAPE[c.sig.shape]}</small></span></div>
-  <div class="tal">${TAL_K.map(k=>`<span class="${c.tal[k]}">${TAL_N[k]}<i>${c.tal[k]}</i></span>`).join('')}</div>`;
+  ${aptHtml(c)}`;
 }
+/* 得意な仕事（適性）：ある仕事だけランク。ない仕事は「—」（できない） */
+function aptHtml(c,body){
+  const ab=abilStats(c,body).ab;
+  return `<div class="tal">${JOB_K.map(k=>c.tal[k]?`<span class="${c.tal[k]}${ab[k].lv<1?' lv0':''}">${TAL_N[k]}<i>${c.tal[k]}</i><em>Lv${ab[k].lv}</em></span>`:`<span class="no" title="できない">${TAL_N[k]}<i>—</i><em>できない</em></span>`).join('')}<span class="${c.tal.fight} ft">${TAL_N.fight}<i>${c.tal.fight}</i></span></div>
+  <p class="aptN">得意な仕事：${aptJobs(c).map(j=>`${JOBN[j]} ${c.tal[j]}（Lv${ab[j].lv}・作業値 ${ab[j].val}）`).join('　')}<br><small>「—」の仕事は、この子にはできない。作業値が 10 たまるごとにレベルが1上がる（パーツ×適性＋熟練）</small></p>`;
+}
+/* 拠点の仲間に話しかける（ライド中でも） */
+function talkRes(R){const c=R.c;R.talkCd=25;const t=resLine(R);R.bub=null;c.friend=Math.min(100,c.friend+.3);talk([t],c.name,null,c.sig.pitch);}
 function awaken(c,at){
   G.mode='scene';G.scene={c,x:at.x,z:at.z,t:0,obj:null};
   if(G.hero.ride)unmerge(false);
@@ -3127,7 +3462,7 @@ function awaken(c,at){
 function endAwaken(c){
   const sc=G.scene;if(sc&&sc.obj)scene.remove(sc.obj);G.scene=null;G.mode='play';
   setTimeout(syncRes,0);
-  if(c.story==='poko'){c.state='party';syncParty();S.sel=0;toast('ポコが仲間になった！ Y で合体して、野生のロボと戦おう','g');if(!S.ms.poko)S.ms.poko=S.gt;}
+  if(c.story==='poko'){c.state='party';syncParty();S.sel=0;toast('ポコが仲間になった！ Y でライドして、野生のロボと戦おう','g');if(!S.ms.poko)S.ms.poko=S.gt;}
   else if(c.story==='lulu'){c.state=partyCores().length<partyLimit()?'party':'base';syncParty();toast(`ルルが仲間になった！ ${c.state==='party'?'一緒に旅をする':'拠点で待っている'}`,'g');if(!S.ms.lulu)S.ms.lulu=S.gt;
     setTimeout(()=>{if(G.mode==='play')talk(['……あなたが、塔をなおしてくれたの？ ありがとう。','わたし、ずっと谷を見てた。守り神の大きなシカが、あばれているの。','村のガンじいなら、谷のことを知っているはず。'],'ルル',null,1.3);},600);}
   else if(corePlaceCount()>baseCap()){c.state='wait';toast(`${c.name}は、拠点に空きができるまで待っている（いまは ${baseCap()}体まで）`,'y');}
@@ -3137,7 +3472,7 @@ function endAwaken(c){
 /* ---------- 物語の出会い（試作では短い仮の文） ---------- */
 function startPoko(){
   S.flags.poko=true;
-  const c=newCore('mura','story',{name:'ポコ',story:'poko',pers:'calm',tal:{gather:'A',fight:'B'},like:'r',hate:'rain',eye:0x7dff6a,shape:0,glow:0x7dff6a,pat:1,skill:6,pitch:1.15});
+  const c=newCore('mura','story',{name:'ポコ',story:'poko',pers:'calm',tal:{gather:'A',grow:'B',fight:'B'},like:'r',hate:'rain',eye:0x7dff6a,shape:0,glow:0x7dff6a,pat:1,skill:6,pitch:1.15});
   c.mem[0]='師匠の工房の作業台の上で、眠っていたところを見つけた';S.met[S.met.length-1].mem=[c.mem[0]];
   for(const [s] of SLOTS){const p=makePart(partKey('r',s),1,'師匠');c.body[s]=p.id;}
   if(G.pokoCore){scene.remove(G.pokoCore);G.pokoCore=null;}
@@ -3145,7 +3480,7 @@ function startPoko(){
 }
 function startLulu(){
   S.flags.lulu=true;
-  const c=newCore('tori','story',{name:'ルル',story:'lulu',pers:'caring',tal:{craft:'S'},like:'b',hate:'high',eye:0xff6ad5,shape:3,glow:0xff6ad5,pat:2,skill:3,pitch:1.3});
+  const c=newCore('tori','story',{name:'ルル',story:'lulu',pers:'caring',tal:{carry:'B',craft:'C',fight:'B'},like:'b',hate:'high',eye:0xff6ad5,shape:3,glow:0xff6ad5,pat:2,skill:3,pitch:1.3});
   c.mem[0]='鳥の木立の見張り塔の上で、古い体といっしょに出会った';S.met[S.met.length-1].mem=[c.mem[0]];
   for(const [s] of SLOTS){const p=makePart(partKey('b',s),1,'古い体');c.body[s]=p.id;}
   awaken(c,{x:G.tower.x+2,z:G.tower.z+4});
@@ -3154,13 +3489,13 @@ function startLulu(){
    作る・分解・予備電池・炉へ帰す（第2段階で、拠点の仲間の仕事にする）
    ===================================================================== */
 /* 作る子：拠点か連れている仲間のうち、加工のいちばん上手な子（第2段階では、加工の仕事をしている子が時間をかけて作る） */
-function bestCrafter(){let b=null,bv=-1;for(const c of S.cores){if(c.state==='wait')continue;const v=abilStats(c).ab.craft.total;if(v>bv){bv=v;b=c;}}return {c:b,v:Math.max(0,bv)};}
+function bestCrafter(){let b=null,bv=-1;for(const c of S.cores){if(c.state==='wait'||!jobOk(c,'craft'))continue;const v=abilStats(c).ab.craft.total;if(v>bv){bv=v;b=c;}}return {c:b,v:Math.max(0,bv)};}
 const CRAFT_HOOK={queue:[]}; // 第2段階：ここに仕事を積んで、作る子が組み立て台へ歩いていく
 function craftPart(k,st){
   const bpk=k+'_'+st;if(!S.bp[bpk])return {ok:false,why:'設計図がない'};
   const cost=recipe(k,st);if(!payMats(cost))return {ok:false,why:'素材が足りない'};
   const {c,v}=bestCrafter();
-  const chance=clamp(.1+v*.04,.1,.6);
+  const chance=clamp(.1+v*.05,.1,.6);
   const P=PART[k];const bonus=Math.random()<chance?P.main:null;
   const p=makePart(k,st,c?c.name:'主人公',bonus);
   if(c&&!c.firsts.craft){c.firsts.craft=1;addMemory(c,`はじめてパーツを作った：${P.n}`);}
@@ -3260,7 +3595,7 @@ function hudTick(dt){
   // 仲間のカード
   let ph='';
   if(NET.g)ph=guestParty();else G.comps.forEach((cp,i)=>{const c=cp.c,hpF=cp.hp/cp.fs.hpMax,b=c.batt;
-    ph+=`<div class="pc${h.ride===cp?' mg':i===S.sel&&!h.ride?' sel':''}${cp.down?' dn':''}"><span class="coreDot" style="${lookDot(c.look)}"></span><div class="bw"><div class="nm"><span>${esc(c.name)} <small>Lv${c.lv}</small></span><small>${cp.down?'倒れた':h.ride===cp?'合体中':mood(c).good?'ごきげん':mood(c).sad?'しょんぼり':''}</small></div><div class="b2"><i style="width:${(hpF*100).toFixed(0)}%"></i></div><div class="b2 bt${b<20?' low':''}"><i style="width:${b.toFixed(0)}%"></i></div></div></div>`;});
+    ph+=`<div class="pc${h.ride===cp?' mg':i===S.sel&&!h.ride?' sel':''}${cp.down?' dn':''}${h.ride===cp&&h.dash?' ds':''}"><span class="coreDot" style="${lookDot(c.look)}"></span><div class="bw"><div class="nm"><span>${esc(c.name)} <small>Lv${c.lv}</small></span><small>${cp.down?'倒れた':h.ride===cp?'ライド中':mood(c).good?'ごきげん':mood(c).sad?'しょんぼり':''}</small></div><div class="b2"><i style="width:${(hpF*100).toFixed(0)}%"></i></div><div class="b2 bt${b<20?' low':''}"><i style="width:${b.toFixed(0)}%"></i></div></div></div>`;});
   ph+=G.comps.length>1?`<div id="order" class="${S.order==='def'?'def':''}">${S.order==='def'?'みんな：守る':'みんな：攻める'}</div>`:'';
   if(G.hudPh!==ph){G.hudPh=ph;$('party').innerHTML=ph;}
   // 調べるの案内
@@ -3272,11 +3607,12 @@ function hudTick(dt){
   if(pr.dataset.t!==pt){pr.dataset.t=pt;pr.innerHTML=pt;pr.classList.toggle('hidden',!pt);}
   // 下の操作の案内（できることだけ）
   const m=gMode();let L=[];
+  const mp=['sel',G.mapOv?'地図をとじる':'地図'];
   if(G.mode==='play'&&NET.g){const me=NET.px[NET.seat],n=me&&me.list?me.list.length:0;
-    L=h.ride?[['x','攻撃'],['a','ジャンプ'],['b','ダッシュ'],['y','スキル（長押しで合体をとく）'],['rt','ロックオン'],...(n>1?[['lr','合体を切りかえ']]:[]),['st','メニュー']]:[['a','ジャンプ'],...(n?[['y','合体']]:[]),...(n>1?[['lr','仲間をえらぶ']]:[]),['st','メニュー']];}
+    L=h.ride?[['x','攻撃'],['a','ジャンプ'],['b','ダッシュ切りかえ'],['lt','回避'],['y','スキル（長押しでおりる）'],['rt','ロックオン'],...(n>1?[['lr','ライドを切りかえ']]:[]),mp,['st','メニュー']]:[['a','ジャンプ'],['b','ダッシュ切りかえ'],...(n?[['y','ライド']]:[]),...(n>1?[['lr','仲間をえらぶ']]:[]),mp,['st','メニュー']];}
   else if(G.mode==='play'){
-    if(h.ride){const cp=h.ride;L=[['x','攻撃'],['a','ジャンプ'],['b','ダッシュ'],...(cp.fs.skill?[['y',(cp.skillCd>0?'('+Math.ceil(cp.skillCd)+') ':'')+cp.fs.skill.n]]:[]),['y','長押し 合体をとく'],['rt',G.lock?'次の敵（長押しで解除）':'ロックオン'],...(G.comps.filter(canMergeWith).length>1?[['lr','合体を切りかえ']]:[]),...(G.comps.length>1?[['lt','指示']]:[]),['st','メニュー']];}
-    else{L=[['a','ジャンプ'],...(G.comps.some(canMergeWith)?[['y','合体']]:[]),...(G.comps.length>1?[['lr','仲間をえらぶ']]:[]),...(G.comps.length>1?[['lt','指示']]:[]),['st','メニュー']];}
+    if(h.ride){const cp=h.ride;L=[['x','攻撃'],['a','ジャンプ'],...(h.dash?[['b','ふつうに走る']]:cp.c.batt>0?[['b','ダッシュ']]:[]),['lt','回避'],...(cp.fs.skill?[['y',(cp.skillCd>0?'('+Math.ceil(cp.skillCd)+') ':'')+cp.fs.skill.n]]:[]),['y','長押し おりる'],['rt',G.lock?'次の敵（長押しで解除）':'ロックオン'],...(G.comps.filter(canMergeWith).length>1?[['lr','ライドを切りかえ']]:[]),...(G.comps.length>1?[['od','指示']]:[]),mp,['st','メニュー']];}
+    else{L=[['a','ジャンプ'],...(h.state==='winded'?[]:[['b',h.dash?'ふつうに歩く':'ダッシュ']]),...(G.comps.some(canMergeWith)?[['y','ライド']]:[]),...(G.comps.length>1?[['lr','仲間をえらぶ']]:[]),...(G.comps.length>1?[['od','指示']]:[]),mp,['st','メニュー']];}
   }
   const fg=guideHtml(L,m);const el=$('fguide');if(el.dataset.h!==fg+m){el.dataset.h=fg+m;el.innerHTML=fg;}
 }
@@ -3285,11 +3621,15 @@ const HPB=[];
 function hpBarsTick(){
   if(!tmpV)tmpV=new THREE.Vector3();
   const W=app.clientWidth,H=app.clientHeight,me=camT();let n=0;
-  const L=G.wilds.filter(w=>!w.dead&&!w.boss&&Math.hypot(w.x-me.x,w.z-me.z)<30&&(w.hp<w.hpMax||w===G.lock||Math.hypot(w.x-me.x,w.z-me.z)<16)).slice(0,12);
-  for(const w of L){tmpV.set(w.x,w.y+2.3*(w.st>=2?1.1:1),w.z).project(camera);if(tmpV.z>1||Math.abs(tmpV.x)>1.1||Math.abs(tmpV.y)>1.1)continue;
-    let e=HPB[n];if(!e){e=document.createElement('div');e.className='hpwrap';e.innerHTML='<div class="hpb"><b></b><i></i></div>';$('labels').appendChild(e);HPB.push(e);}
+  /* 頭の上：性格の印（葉っぱ・旗・きば）はいつも。体力バーは、けがをしている・ねらっている・近いときだけ */
+  const L=G.wilds.filter(w=>!w.dead&&!w.boss&&Math.hypot(w.x-me.x,w.z-me.z)<28).sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z)).slice(0,14);
+  for(const w of L){const dm=Math.hypot(w.x-me.x,w.z-me.z),bar=w.hp<w.hpMax||w===G.lock||dm<16;
+    tmpV.set(w.x,w.y+2.3*(w.st>=2?1.1:1),w.z).project(camera);if(tmpV.z>1||Math.abs(tmpV.x)>1.1||Math.abs(tmpV.y)>1.1)continue;
+    let e=HPB[n];if(!e){e=document.createElement('div');e.className='hpwrap';e.innerHTML='<i class="wic"></i><div class="hpb"><b></b><i></i></div>';$('labels').appendChild(e);HPB.push(e);}
     e.style.display='';e.style.transform=`translate(${((tmpV.x+1)/2*W).toFixed(0)}px,${((1-tmpV.y)/2*H).toFixed(0)}px)`;
-    const b=e.firstChild,t=`Lv${w.lv}${w.st>=2?' ★2':''}${w.type==='ndog'?' 夜':''}`;if(b.firstChild.textContent!==t)b.firstChild.textContent=t;b.lastChild.style.width=(w.hp/w.hpMax*100).toFixed(0)+'%';b.classList.toggle('n',w.type==='ndog');n++;}
+    const ic=e.firstChild,cl='wic '+(w.tm||'aggr')+(w.ic===1?' warn':'')+(bar?'':' solo');if(ic.className!==cl)ic.className=cl;
+    const b=e.lastChild;b.style.display=bar?'':'none';
+    if(bar){const t=`Lv${w.lv}${w.st>=2?' ★2':''}${w.type==='ndog'?' 夜':''}`;if(b.firstChild.textContent!==t)b.firstChild.textContent=t;b.lastChild.style.width=(w.hp/w.hpMax*100).toFixed(0)+'%';b.classList.toggle('n',w.type==='ndog');}n++;}
   for(let k=n;k<HPB.length;k++)HPB[k].style.display='none';
   // ロックオン
   const lr=$('lockRet');
@@ -3337,6 +3677,24 @@ function drawMapMarks(x,N,big){
   if(!big&&G.comps.some(c=>c.c.skill===2))for(const o of G.nodes)if(o.left>0&&Math.hypot(o.x-G.hero.x,o.z-G.hero.z)<70)dot(o.x,o.z,'#fff3a0',1.6);
 }
 function drawArrow(x,px,pz,yaw,s){x.save();x.translate(px,pz);x.rotate(-yaw+Math.PI);x.fillStyle='#1d1b2e';x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(0,-s);x.lineTo(s*.7,s*.7);x.lineTo(0,s*.3);x.lineTo(-s*.7,s*.7);x.closePath();x.stroke();x.fill();x.restore();}
+/* 地図を画面に重ねる（SELECT / M）。開いたまま歩ける */
+function mapOvTick(){
+  const cv=$('mapOv'),on=!!G.mapOv&&G.mode==='play';
+  if(cv.classList.contains('hidden')===on){cv.classList.toggle('hidden',!on);$('mmap').classList.toggle('dim',on);}
+  if(!on)return;
+  drawBigMap(cv);const x=cv.getContext('2d'),W=cv.width;
+  x.font='800 13px "M PLUS Rounded 1c",sans-serif';const t=gMode()==='pad'?'SELECT でとじる':'M でとじる';const tw=x.measureText?x.measureText(t).width:90;
+  x.fillStyle='rgba(29,27,46,.82)';x.beginPath();x.rect(W-tw-26,W-30,tw+16,22);x.fill();x.fillStyle='#fff';x.fillText(t,W-tw-18,W-14);
+}
+/* スタミナの輪（主人公の近く。減っているときだけ） */
+function staTick(){
+  const h=G.hero,el=$('staRing');const on=G.mode==='play'&&!h.ride&&!NET.g&&(h.sta<99.5||h.state==='winded');
+  if(!on){el.classList.add('hidden');return;}
+  if(!tmpV)tmpV=new THREE.Vector3();tmpV.set(h.x,h.y+1.25,h.z).project(camera);if(tmpV.z>1){el.classList.add('hidden');return;}el.classList.remove('hidden');
+  const W=app.clientWidth,H=app.clientHeight;el.style.transform=`translate(${((tmpV.x+1)/2*W+34).toFixed(0)}px,${((1-tmpV.y)/2*H).toFixed(0)}px)`;
+  const f=h.sta/100,c=el.querySelector('circle.f');c.style.strokeDashoffset=(87.96*(1-f)).toFixed(1);
+  const cl=h.state==='winded'?'out':f<.3?'low':'';if(el.getAttribute('class')!==cl)el.setAttribute('class',cl);
+}
 function minimapTick(){
   const cv=$('mmap'),x=cv.getContext('2d'),W=cv.width,me=camT();const N=mapImg.width,sc=2.6,R=W/2;
   x.save();x.clearRect(0,0,W,W);x.beginPath();x.arc(R,R,R,0,7);x.clip();
@@ -3375,7 +3733,7 @@ function menuBack(){
   if(!M.stack.length){if(G.mode==='title')return;closeMenu();return;}
   const [v,t,f]=M.stack.pop();M.view=v;M.tab=t;M.focusKey=f;M.prevPart=undefined;renderMenu();
 }
-const TABS={book:['パーツ','解析','合体スキル','出会ったコア','メモ'],craft:['たのむ','分解','予備電池']};
+const TABS={book:['パーツ','解析','ライドスキル','出会ったコア','メモ'],craft:['たのむ','分解','予備電池']};
 const hex=c=>'#'+(c>>>0).toString(16).padStart(6,'0');
 const dotH=c=>`<span class="coreDot" style="${lookDot(c.look)}"></span>`;
 const stateTxt=c=>G.borrow[c.id]!=null?'ゲストに貸している':c.state==='party'?(canMove(c)?'連れている':'連れている（体が足りない）'):c.state==='wait'?'待っている（空きがない）':'拠点にいる';
@@ -3386,13 +3744,14 @@ function renderMenu(){
   const tabs=TABS[v];
   $('menuTabs').classList.toggle('hidden',!tabs);
   if(tabs)$('menuTabs').innerHTML=`<span class="lr" data-lr="L"></span>${tabs.map((t,i)=>`<button class="tb${i===M.tab?' sel':''}" data-tab="${i}">${t}</button>`).join('')}<span class="lr" data-lr="R"></span>`;
-  $('scrMenu').classList.toggle('asm',v==='asm');
-  $('scrAbil').classList.toggle('hidden',v!=='asm');
+  const side=v==='asm'||(v==='craft'&&M.tab===0);
+  $('scrMenu').classList.toggle('asm',side);
+  $('scrAbil').classList.toggle('hidden',!side);
   if(v==='main'){
     sub=`${S.day}日目　倉庫 ${matTotal()}/${S.cap}`;
     if(NET.g){sub='ホストのお話に参加中';h=`<div class="pmenu">${btn('quest','go:quest','依頼','ホストの依頼のようす')}${btn('map','go:map','地図','はじまりの草原')}${btn('help','go:help','操作','ボタンとキーの一覧')}${btn('close','close','ゲームにもどる','','go')}</div><p class="note">ゲストは、ホストの仲間を借りて遊ぶ。進み具合はホストのセーブに残る（自分のセーブは変わらない）。</p>`;}
     else{
-    h=`<div class="pmenu">${btn('comps','go:comps','仲間',`${S.cores.length}体（拠点は ${baseCap()}体まで）・コアの中身と思い出`)}${btn('base','go:base','拠点',`設備を作る・電気 ${G.psup|0}/${Math.max(1,G.pdem|0)}`)}${btn('asm','go:asmPick','組み立て','体のパーツを組みかえる')}${btn('book','go:book','図鑑','パーツ・解析・合体スキル・出会ったコア')}${btn('map','go:map','地図',S.flags.tower?'はじまりの草原':'見張り塔をなおすと、くわしくなる')}${btn('quest','go:quest','依頼','村のロボからのたのみごと')}${btn('save','go:save','セーブコード','データを文字にして持ち運ぶ')}${btn('help','go:help','操作','ボタンとキーの一覧')}${btn('close','close','ゲームにもどる','','go')}${btn('title','title','タイトルへ','セーブしてタイトルにもどる')}</div>`;
+    h=`<div class="pmenu">${btn('comps','go:comps','仲間',`${S.cores.length}体（拠点は ${baseCap()}体まで）・コアの中身と思い出`)}${btn('base','go:base','拠点',`設備を作る・電気 ${G.psup|0}/${Math.max(1,G.pdem|0)}`)}${btn('asm','go:asmPick','組み立て','体のパーツを組みかえる')}${btn('book','go:book','図鑑','パーツ・解析・ライドスキル・出会ったコア')}${btn('map','go:map','地図',S.flags.tower?'はじまりの草原':'見張り塔をなおすと、くわしくなる')}${btn('quest','go:quest','依頼','村のロボからのたのみごと')}${btn('save','go:save','セーブコード','データを文字にして持ち運ぶ')}${btn('help','go:help','操作','ボタンとキーの一覧')}${btn('close','close','ゲームにもどる','','go')}${btn('title','title','タイトルへ','セーブしてタイトルにもどる')}</div>`;
     h+=`<div class="info"><b>素材</b> ${matsHtml(Object.fromEntries(MATS.map(m=>[m[0],matHave(m[0])]).filter(a=>a[1]>0)))}<p>予備電池 ${S.batteries}こ</p></div>`;}
   }else if(v==='comps'||v==='asmPick'){
     const L=S.cores;sub=`${L.filter(c=>c.state!=='wait').length} / ${baseCap()}体`;
@@ -3413,7 +3772,7 @@ function renderMenu(){
     }
     h=`<div class="info">${coreCardHtml(c)}
       <div class="kv"><b>レベル</b><span>Lv${c.lv}　経験値 ${c.exp}/${expNeed(c.lv)}</span><b>なかよし</b><span>${'♥'.repeat(Math.floor(c.friend/20))}${'♡'.repeat(5-Math.floor(c.friend/20))}</span><b>電池</b><span>${Math.round(c.batt)}%</span><b>きげん</b><span>${md.good?'ごきげん（好きなパーツ '+md.like+'つ）':md.sad?'しょんぼり（'+HATE[c.hate]+'が苦手）':'ふつう'}</span>
-      <b>戦い</b><span>体力 ${fs.hpMax}・攻撃 ${Math.round(fs.atk)}（${HEAD_ATK[fs.head].n}）</span><b>合体スキル</b><span>${fs.skill?fs.skill.n:'なし（頭と背中がいる）'}</span><b>コアスキル</b><span>${CSKILL[c.skill].n}：${CSKILL[c.skill].d}</span><b>拠点の仕事</b><span>${resTxt(c)}</span><b>熟練</b><span>${JOBS.map(j=>JOBN[j]+' '+(c.mast[j]|0)).join('・')}</span></div>
+      <b>戦い</b><span>体力 ${fs.hpMax}・攻撃 ${Math.round(fs.atk)}（${HEAD_ATK[fs.head].n}）</span><b>ライドスキル</b><span>${fs.skill?fs.skill.n:'なし（頭と背中がいる）'}</span><b>コアスキル</b><span>${CSKILL[c.skill].n}：${CSKILL[c.skill].d}</span><b>拠点の仕事</b><span>${resTxt(c)}</span><b>作業レベル</b><span>${(()=>{const ab=abilStats(c).ab;return JOB_K.map(j=>canJob(c,j)?`${JOBN[j]} Lv${ab[j].lv}（作業値 ${ab[j].val}・熟練 ${Math.min(MAST_MAX,c.mast[j]|0)}）`:`<span class="no">${JOBN[j]} —</span>`).join('　');})()}</span></div>
       <p><b>体</b>　${SLOTS.map(([s,n])=>{const p=partById(c.body[s]);return n+'：'+(p?partName(p):'なし');}).join('　')}</p>
       <b>思い出</b><ul class="mem">${c.mem.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div><div class="pmenu">${acts.join('')}</div>`;
   }else if(v==='asm'){
@@ -3424,7 +3783,7 @@ function renderMenu(){
     $('menuTabs').innerHTML=`<span class="lr" data-lr="L"></span>${SLOTS.map(([k,n],i)=>`<button class="tb${i===M.slot?' sel':''}" data-slot="${i}">${n}</button>`).join('')}<span class="lr" data-lr="R"></span>`;
     const L=S.parts.filter(p=>partSlot(p)===s).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:b.st-a.st);
     const cur=c.body[s];
-    h=`<div class="pmenu">${L.map(p=>{const o=ownerOf(p.id),ab=partAb(p.k,p.st,p.bonus);return `<button class="pmi${cur===p.id?' on':''}" data-f="p${p.id}" data-a="equip:${p.id}" data-pp="${p.id}"><b><span class="tag ${partAni(p)}">${ANI[partAni(p)].short}</span> ${PART[p.k].n}${p.st>=2?' <span class="stars">★2</span>':''}</b><small>${Object.entries(ab).map(([a,n])=>ABN[a]+' '+n).join('・')}${p.bonus?'（+1）':''}　${p.by?'作った子：'+esc(p.by):''}${o&&o!==c?'　'+esc(o.name)+'がつけている':''}${cur===p.id?'　つけている':''}</small></button>`;}).join('')}
+    h=`<div class="pmenu">${L.map(p=>{const o=ownerOf(p.id),ab=partAb(p.k,p.st,p.bonus);return `<button class="pmi${cur===p.id?' on':''}" data-f="p${p.id}" data-a="equip:${p.id}" data-pp="${p.id}"><b><span class="tag ${partAni(p)}">${ANI[partAni(p)].short}</span> ${PART[p.k].n}${p.st>=2?' <span class="stars">★2</span>':''}</b><small>${Object.entries(ab).map(([a,n])=>ABN[a]+' '+n).join('・')}${p.bonus?'（ボーナス）':''}　${p.by?'作った子：'+esc(p.by):''}${o&&o!==c?'　'+esc(o.name)+'がつけている':''}${cur===p.id?'　つけている':''}</small></button>`;}).join('')}
       ${btn('none','equip:none','はずす',s==='head'||s==='body'||s==='legs'?'頭・胴・脚がないと動けない':'この枠を空にする',cur==null?'on':'',cur==null)}</div>`;
     if(!L.length)h=`<p class="note">この枠のパーツを持っていない。組み立て台で、設計図と素材から作ろう。</p>`+h;
   }else if(v==='craft'){
@@ -3444,7 +3803,7 @@ function renderMenu(){
   }else if(v==='book'){
     if(M.tab===0){
       h='<div class="pmenu">'+['r','d','b','k'].map(a=>SLOTS.filter(([s])=>a!=='k'||s==='head').map(([s,sn])=>{const k=partKey(a,s);if(a==='k'&&!S.bp.k_head_4&&!S.parts.some(p=>p.k===k))return '';const b1=S.bp[k+'_1'],b2=S.bp[k+'_2'],own=S.parts.some(p=>p.k===k);
-        return `<button class="pmi sm" data-f="bk${k}" data-a="nop"><b><span class="tag ${a}">${ANI[a].short}</span> ${b1||own?PART[k].n:'？？？'}</b><small>${b1||own?PART[k].d+'　'+Object.entries(PART[k].ab).map(([x,n])=>ABN[x]+' '+n).join('・'):''}　設計図：${a==='k'?(S.bp.k_head_4?'★4':'－'):(b1?'★1':'－')+(b2?' ★2':'')}</small></button>`;}).join('')).join('')+'</div>';
+        return `<button class="pmi sm" data-f="bk${k}" data-a="nop"><b><span class="tag ${a}">${ANI[a].short}</span> ${b1||own?PART[k].n:'？？？'}</b><small>${b1||own?PART[k].d+'　'+Object.entries(partAb(k,1,null)).map(([x,n])=>ABN[x]+' '+n).join('・'):''}　設計図：${a==='k'?(S.bp.k_head_4?'★4':'－'):(b1?'★1':'－')+(b2?' ★2':'')}</small></button>`;}).join('')).join('')+'</div>';
       sub=`設計図 ${Object.keys(S.bp).filter(k=>S.bp[k]).length} / 30`;
     }else if(M.tab===1){
       h=['r','d','b'].map(a=>{const v=S.ana[a];return `<div class="info"><h3><span class="tag ${a}">${ANI[a].name}</span> 解析 ${v}%</h3><div class="bar"><i class="t" style="width:${Math.min(100,v/2)}%"></i><em style="left:50%"></em></div><p>100% で★1 の設計図、200% で★2 の設計図。たおした数：${a==='d'?(S.kills.dog|0)+'（夜のイヌ '+(S.kills.ndog|0)+'）':S.kills[a==='r'?'rabbit':'bird']|0}</p></div>`;}).join('');
@@ -3480,13 +3839,15 @@ function renderMenu(){
     h=`<p class="gsub">セーブコードを書き出して、別のブラウザで読みこめる。ゲームは自動でセーブされる。</p><textarea id="codeBox" spellcheck="false" aria-label="セーブコード">${encodeSave()}</textarea><div class="pmenu">${btn('copy','copy','コピーする','セーブコードを、クリップボードへ')}${btn('load','load',M.arm==='load'?'もう一度押すと、読みこむ':'読みこむ','上の文字を書きかえてから押す（いまのデータは上書き）',M.arm==='load'?'arm2':'')}</div><p class="note" id="saveMsg">${esc(M.msg||'')}</p>`;
   }else if(v==='help'){
     const r=(a,b)=>`<b>${a}</b><span>${b}</span>`;
-    h=`<div class="info"><h3>パッド</h3><div class="kv">${r('左スティック','移動')}${r('A','ジャンプ・決定')}${r('B','もどる／合体中はダッシュ（敵の攻撃に合わせるとジャスト）')}${r('X','調べる・拾う・話す／合体中は攻撃')}${r('Y','合体する／合体中は合体スキル（長押しで合体をとく）')}${r('LB / RB','合体する仲間の切りかえ')}${r('RT','ロックオン（もう一度で次、長押しで解除）')}${r('LT','仲間への指示（攻める／守る）')}${r('右スティック','カメラ（押しこむと後ろへ）')}${r('START','メニュー')}</div></div>
-      <div class="info"><h3>キーボード</h3><div class="kv">${r('W A S D','移動')}${r('← ↑ ↓ →','カメラ（R で後ろへ）')}${r('Space','ジャンプ（メニューでは Enter も決定）')}${r('Shift','ダッシュ')}${r('J','調べる／攻撃')}${r('K','合体／スキル（長押しでとく）')}${r('Q / E','仲間の切りかえ')}${r('L','ロックオン')}${r('F','指示')}${r('Esc / Tab','メニュー・もどる')}</div></div>`;
+    h=`<div class="info"><h3>パッド</h3><div class="kv">${r('左スティック','移動')}${r('A','ジャンプ・決定')}${r('B','ダッシュ／ふつう の切りかえ（メニューでは もどる）')}${r('X','調べる・拾う・木を切る・話す／ライド中は攻撃（得意な仲間なら資材もとれる）')}${r('Y','ライドする／ライド中はライドスキル（長押しでおりる）')}${r('LT','ライド中の回避（敵の攻撃に合わせるとジャスト）')}${r('LB / RB','ライドする仲間の切りかえ')}${r('RT','ロックオン（もう一度で次、長押しで解除）')}${r('十字キー ↑','仲間への指示（攻める／守る）')}${r('SELECT','地図を重ねる（開いたまま歩ける）')}${r('右スティック','カメラ（押しこむと後ろへ）')}${r('START','メニュー')}</div></div>
+      <div class="info"><h3>キーボード</h3><div class="kv">${r('W A S D','移動')}${r('← ↑ ↓ →','カメラ（R で後ろへ）')}${r('Space','ジャンプ（メニューでは Enter も決定）')}${r('Shift','ダッシュ／ふつう の切りかえ')}${r('J','調べる／攻撃')}${r('K','ライド／スキル（長押しでおりる）')}${r('F','ライド中の回避')}${r('Q / E','仲間の切りかえ')}${r('L','ロックオン')}${r('G','指示')}${r('M','地図を重ねる')}${r('Esc / Tab','メニュー・もどる')}</div></div>
+      <p class="note">ダッシュ中は、歩くとスタミナ（ライド中は電池）が速く減る。スタミナがなくなると、少しのあいだ動けない。</p>`;
   }
   $('menuSub').textContent=sub;
   $('menuBody').innerHTML=h;
   if(v==='map')drawBigMap($('mapCv'));
   if(v==='asm')renderAbil();
+  if(v==='craft'&&M.tab===0){const f=M.focusKey&&M.focusKey[0]==='b'?M.focusKey.slice(1):Object.keys(S.bp).find(k=>S.bp[k]);renderCraftInfo(f);}
   fillLR();
   // カーソルをもどす
   let f=M.focusKey&&$('menuBody').querySelector(`[data-f="${CSS.escape(M.focusKey)}"]`);
@@ -3507,23 +3868,53 @@ function onFocus(el){
   else if(M.view==='asm'){const c=M.core,s=SLOTS[M.slot][0];const body=Object.assign({},c.body);
     const a=el.dataset.a||'';if(a.startsWith('equip:')){const id=a.slice(6);body[s]=id==='none'?null:+id;}
     M.prevBody=body;showPreview(c,body);renderAbil();}
+  else if(M.view==='craft'&&M.tab===0){const a=el.dataset.a||'';showPreview(null);if(a.startsWith('craft:'))renderCraftInfo(a.slice(6));}
   else showPreview(null);
+}
+/* 能力の表：仕事は作業レベル（Lv0〜9）と作業値、移動はパーツのレベル */
+function abilBars(c,now,pv){
+  let h='<div class="bars">';
+  for(const [a,n] of ABIL){const o=pv.ab[a],q=now.ab[a];
+    if(o.job){if(o.no){h+=`<b class="no">${n}</b><div class="bar no"></div><span class="num no">できない <small>（適性がない）</small></span>`;continue;}
+      const d=o.lv-q.lv,dv=o.val-q.val;
+      h+=`<b>${n}</b><div class="bar"><i class="t" style="width:${Math.min(100,o.val/90*100)}%"></i>${[1,2,3,4,5,6,7,8].map(k=>`<em style="left:${(k/9*100).toFixed(1)}%"></em>`).join('')}</div><span class="num">Lv${o.lv}${d?` <span class="${d>0?'up':'down'}">${d>0?'+':''}${d}</span>`:''} <small>${o.val}${dv?`<span class="${dv>0?'up':'down'}">(${dv>0?'+':''}${dv})</span>`:''}＝${o.sum}${o.set?'+'+o.set:''}×${o.mul}${o.mast?'+'+o.mast:''}</small></span>`;}
+    else{const d=o.total-q.total;h+=`<b>${n}</b><div class="bar"><i class="t" style="width:${Math.min(100,o.total/12*100)}%"></i>${a==='climb'||a==='swim'?'<em style="left:33.3%"></em>':''}</div><span class="num">${o.total}${d?` <span class="${d>0?'up':'down'}">${d>0?'+':''}${d}</span>`:''}</span>`;}}
+  return h+'</div>';
 }
 function renderAbil(){
   const c=M.core;if(!c)return;const body=M.prevBody||c.body,now=abilStats(c),pv=abilStats(c,body),fsN=fightStats(c),fs=fightStats(c,body),md=mood(c,body);
-  let h=`<h3>${dotH(c)} ${esc(c.name)} の能力</h3><p class="gsub" style="margin:2px 0 6px">パーツのレベルの合計 × 才能 ＋ 熟練</p><div class="bars">`;
-  for(const [a,n] of ABIL){const o=pv.ab[a],d=o.total-now.ab[a].total;
-    h+=`<b>${n}</b><div class="bar"><i class="t" style="width:${Math.min(100,o.total/12*100)}%"></i>${a==='climb'||a==='swim'?'<em style="left:33.3%"></em>':''}</div><span class="num">${o.total}${d?` <span class="${d>0?'up':'down'}">${d>0?'+':''}${d}</span>`:''} <small>(${o.sum}${o.set?'+'+o.set:''}${o.tal?'×'+o.mul:''}${o.mast?'+'+o.mast:''})</small></span>`;}
-  h+=`</div>`;
-  const sets=Object.entries(pv.cnt).filter(([k,n])=>n>=3).map(([k])=>`${ANI[k].short}を3つ：${ANI[k].str.map(a=>ABN[a]).join('・')} +2`);
-  h+=`<div class="tal">${TAL_K.map(k=>`<span class="${c.tal[k]}">${TAL_N[k]}<i>${c.tal[k]}</i></span>`).join('')}</div>`;
+  let h=`<h3>${dotH(c)} ${esc(c.name)} の能力</h3><p class="gsub" style="margin:2px 0 6px">仕事のレベル：作業値（パーツの合計 × 適性 ＋ 熟練）が 10 ごとに Lv1〜9</p>`+abilBars(c,now,pv);
+  const sets=Object.entries(pv.cnt).filter(([k,n])=>n>=3).map(([k])=>`${ANI[k].short}を3つ：${ANI[k].str.map(a=>ABN[a]).join('・')} アップ`);
+  h+=aptHtml(c,body).replace(/<p class="aptN">[\s\S]*$/,'');
   h+=`<p style="margin:4px 0;font-size:12.5px"><b>好き</b> ${ANI[c.like].name}（${md.like}つ）${md.good?' <span class="up">ごきげん♪</span>':''}　<b>苦手</b> ${HATE[c.hate]}</p>`;
   if(sets.length)h+=`<p style="margin:2px 0;font-size:12.5px" class="up"><b>そろえボーナス</b> ${sets.join('　')}</p>`;
   const dh=fs.hpMax-fsN.hpMax,da=Math.round(fs.atk)-Math.round(fsN.atk);
   h+=`<p style="margin:4px 0 0;font-size:12.5px"><b>戦い</b> Lv${c.lv}　体力 ${fs.hpMax}${dh?` <span class="${dh>0?'up':'down'}">${dh>0?'+':''}${dh}</span>`:''}　攻撃 ${Math.round(fs.atk)}${da?` <span class="${da>0?'up':'down'}">${da>0?'+':''}${da}</span>`:''}（${HEAD_ATK[fs.head].n}）</p>`;
-  h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>合体スキル</b> ${fs.skill?(S.skillsFound[fs.skill.k]?fs.skill.n:fs.skill.n+'（まだ使っていない）'):'なし'}　<b>速さ</b> ${fs.spd.toFixed(1)}</p>`;
+  h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>ライドスキル</b> ${fs.skill?(S.skillsFound[fs.skill.k]?fs.skill.n:fs.skill.n+'（まだ使っていない）'):'なし'}　<b>速さ</b> ${fs.spd.toFixed(1)}</p>`;
   if(!(body.head!=null&&body.body!=null&&body.legs!=null))h+=`<p class="down" style="font-size:12.5px;margin:4px 0 0"><b>頭・胴・脚がそろわないと、動けない</b></p>`;
   $('abilBody').innerHTML=h;
+}
+/* 組み立て台：えらんだパーツの能力と、いまの仲間につけたときの変化 */
+function craftCmpCore(){const h=G.hero;if(h.ride)return h.ride.c;const pc=partyCores();return pc[S.sel]||pc[0]||S.cores.find(c=>c.state!=='wait')||null;}
+function renderCraftInfo(key){
+  const el=$('abilBody');if(!key){el.innerHTML='<p class="note">設計図をえらぶと、パーツの能力が見られる。</p>';return;}
+  const [a,sl,st]=key.split('_'),pk=a+'_'+sl,P=PART[pk],vp={k:pk,st:+st,bonus:null},ab=partAb(pk,+st,null);
+  const job=JOB_K.filter(j=>ab[j]).sort((x,y)=>ab[y]-ab[x]),mv=MOVE_K.filter(j=>ab[j]);
+  let h=`<div class="cinfo"><h3><span class="tag ${a}">${ANI[a].short}</span> ${P.n}${+st>=2?' ★'+st:''}</h3><p class="gsub" style="margin:0 0 4px">${P.d}</p>
+    <div><b style="font-size:12px">作業値</b> ${job.map(j=>`<span class="chip">${ABN[j]} ${ab[j]}</span>`).join('')}</div>
+    ${mv.length?`<div><b style="font-size:12px">移動</b> ${mv.map(j=>`<span class="chip mv">${ABN[j]} ${ab[j]}</span>`).join('')}</div>`:''}`;
+  if(sl==='head')h+=`<p style="margin:4px 0 0;font-size:12.5px"><b>攻撃</b> ${HEAD_ATK[a].n}${+st>=4?'（攻撃 ×1.3）':+st>=2?'（攻撃 ×1.15）':''}</p>`;
+  if(sl==='legs')h+=`<p style="margin:4px 0 0;font-size:12.5px"><b>脚</b> 速さ ${(LEG[a].spd*(+st>=2?1.06:1)).toFixed(1)}・ジャンプ ${LEG[a].jump}</p>`;
+  if(sl==='head'||sl==='back'){const L=Object.entries(MSKILL).filter(([k])=>sl==='head'?k.startsWith(a+'|')||(a==='k'&&k==='k|*'):k.endsWith('|'+a)).map(([k,v])=>v.n);if(L.length)h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>ライドスキル</b>（頭と背中の組み合わせ）${[...new Set(L)].slice(0,3).join('・')}</p>`;}
+  if(sl==='tail'&&a==='b')h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>しっぽ</b> 回避が長い・ダッシュ ×1.35</p>`;
+  if(sl==='tail'&&a==='d')h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>しっぽ</b> 電池の減りが少し遅い</p>`;
+  h+='</div>';
+  const c=craftCmpCore();
+  if(c){const body=Object.assign({},c.body);body[sl]=vp;const now=abilStats(c),pv=abilStats(c,body),cur=partById(c.body[sl]);
+    h+=`<h3 style="margin:8px 0 2px;font-size:14px">${dotH(c)} ${esc(c.name)}につけると <small class="gsub">（いま：${cur?partName(cur):'なし'}）</small></h3>`+abilBars(c,now,pv);
+    const fsN=fightStats(c),fs=fightStats(c,body),dh=fs.hpMax-fsN.hpMax,da=Math.round(fs.atk)-Math.round(fsN.atk);
+    if(dh||da)h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>戦い</b> 体力 ${fs.hpMax}${dh?` <span class="${dh>0?'up':'down'}">${dh>0?'+':''}${dh}</span>`:''}　攻撃 ${Math.round(fs.atk)}${da?` <span class="${da>0?'up':'down'}">${da>0?'+':''}${da}</span>`:''}</p>`;}
+  el.innerHTML=h;
 }
 function menuAct(a,el){
   const [k,arg]=a.split(':');
@@ -3657,7 +4048,7 @@ function craftQueueHtml(){
    設備の見た目は buildBaseFac() だけで作る（あとで見た目を作りかえやすいように）
    ===================================================================== */
 const BAL={drainWalk:.055,drainRide:.035,workDrain:100/(DAY_SEC*.5),walkDrain:100/(DAY_SEC*1.3),charge:100/70,craftT1:240,craftT2:330,craftBat:120,craftK:400,
-  smeltT:14,pumpT:9,tendT:11,gatherT:6,rockT:7,lowBatt:20,heroCraft:.35};
+  smeltT:14,pumpT:9,tendT:11,gatherT:6,rockT:7,lowBatt:20,heroCraft:.35,heroSmelt:.3,drainDash:.25};
 const SITE={bench:{x:6,z:294,wx:6,wz:295.9},store:{x:12.7,z:316.5,wx:12.2,wz:313.4},furnace:{x:-8,z:318,wx:-8,wz:315.3},oil:{x:34,z:318,wx:31.4,wz:316.2},
   rubber:[{x:-36,z:314},{x:-44,z:305},{x:-42,z:323}],mill:{x:-47,z:284},gen:{x:43,z:306},beds:{x:-24,z:276},pile:{x:5,z:268},well:{x:16,z:274}};
 const CHARGE0=[{x:-10.6,z:287.2},{x:-7.4,z:287.2}];
@@ -3708,9 +4099,12 @@ function buildBaseFac(V){
   // 拠点のかご（運ぶ子が倉庫へ運ぶ）
   {const x=SITE.pile.x,z=SITE.pile.z,y=hgt(x,z);put(labPile(),x,z,V);
    G.pileMesh=mesh(gm.sphL,lmat(0x7cc46a),x,y+.7,z,.55,.3,.55,V);addColl(x,z,.8,'pile');}
-  // 拠点の草むら・枝・岩
-  G.bn=BNODE_DEF.map(([t,x,z])=>{const g=new THREE.Mesh(nodeGeo(t==='grass'?'fiber':t==='branch'?'wood':'stone'),RMAT);g.position.set(x,hgt(x,z),z);g.rotation.y=x*.7;if(t==='rock')g.scale.setScalar(1.5);V.add(g);
-    return {t,x,z,y:hgt(x,z),left:t==='rock'?5:4,cd:0,m:g,mat:t==='grass'?'fiber':t==='branch'?'wood':'stone'};});
+  // 拠点の草むら・木（切ると切り株）・岩
+  const BG={};const bg=t=>BG[t]||(BG[t]=nodeGeo(t));
+  G.bn=BNODE_DEF.map(([t,x,z])=>{const gt=t==='grass'?'bush':t==='branch'?'tree':'rock';const g=new THREE.Mesh(bg(gt),RMAT);g.position.set(x,hgt(x,z),z);g.rotation.y=x*.7;if(t==='rock')g.scale.setScalar(1.3);if(t==='branch')g.scale.setScalar(.8);V.add(g);
+    let st=null;if(t==='branch'){st=new THREE.Mesh(bg('stump'),RMAT);st.position.copy(g.position);st.rotation.y=g.rotation.y;st.scale.setScalar(.8);st.visible=false;V.add(st);}
+    if(t!=='grass')addColl(x,z,t==='rock'?.8:.4,'bnode');
+    return {t,x,z,y:hgt(x,z),left:t==='rock'?5:4,cd:0,m:g,st,mat:t==='grass'?'fiber':t==='branch'?'wood':'stone'};});
 }
 /* 建てた設備に合わせて、見た目とぶつかる物を切りかえる */
 function facVis(){
@@ -3770,12 +4164,13 @@ function syncRes(){
     R.ab=abilStats(c).ab;
   }
 }
-function jobRank(R){const a=R.ab||abilStats(R.c).ab;return JOBS.map(j=>[j,a[j].total]).sort((x,y)=>y[1]-x[1]||JOBS.indexOf(x[0])-JOBS.indexOf(y[0]));}
+/* 仕事の順番：適性がある仕事だけ（ない仕事は、その子にはできない） */
+function jobRank(R){const a=R.ab||abilStats(R.c).ab;return JOBS.filter(j=>canJob(R.c,j)&&a[j].lv>=1).map(j=>[j,a[j].total]).sort((x,y)=>y[1]-x[1]||JOBS.indexOf(x[0])-JOBS.indexOf(y[0]));}
 const reservedBy=(t,R)=>G.res.some(o=>o!==R&&o.tgt&&o.tgt.id===t.id);
 const bufN=k=>{let n=0;const b=S.buf[k]||{};for(const m in b)n+=b[m]|0;return n;};
 const oilCap=()=>S.fac.oil>=2?12:6;
 const rubCap=()=>S.fac.rubber>=2?12:4;
-const anyCarrier=()=>G.res.some(r=>r.job==='carry'&&canMove(r.c));
+const anyCarrier=()=>G.res.some(r=>r.job==='carry'&&canMove(r.c)&&jobOk(r.c,'carry',r.ab));
 const bondKey=(a,b)=>a.id<b.id?a.id+'-'+b.id:b.id+'-'+a.id;
 function bondAdd(a,b,n){const k=bondKey(a,b);S.bond[k]=Math.min(100,(S.bond[k]||0)+n);}
 function bestFriendRes(R){
@@ -3810,10 +4205,10 @@ function findTarget(R,job){
   }
   return null;
 }
-function bestCrafterRes(){let b=null,bv=-1;for(const R of G.res){if(!canMove(R.c))continue;const v=(R.ab||abilStats(R.c).ab).craft.total;if(v>bv){bv=v;b=R;}}return b;}
+function bestCrafterRes(){let b=null,bv=-1;for(const R of G.res){if(!canMove(R.c)||!jobOk(R.c,'craft',R.ab))continue;const v=(R.ab||abilStats(R.c).ab).craft.total;if(v>bv){bv=v;b=R;}}return b;}
 function pickJob(R){
   R.slot=null;
-  const rank=jobRank(R);R.job=rank[0][0];
+  const rank=jobRank(R);R.job=rank.length?rank[0][0]:null;
   // 組み立て台にたのまれた仕事があれば、いちばん加工の上手な子が作る
   if(S.cq.length&&bestCrafterRes()===R){const t=findTarget(R,'craft');if(t&&t.k==='bench')return setJob(R,'craft',t);}
   for(const [j] of rank){const t=findTarget(R,j);if(t)return setJob(R,j,t);}
@@ -3822,9 +4217,10 @@ function pickJob(R){
 function setJob(R,j,t){R.cur=j;R.tgt=t;R.st='walk';R.t=0;R.next='work';R.tx=t.x;R.tz=t.z;return true;}
 function workRate(R,j){
   const a=(R.ab||abilStats(R.c).ab)[j].total,md=mood(R.c);
-  return (.55+a*.07)*(md.good?1.15:1)*(md.sad?.85:1)*(R.c.pers==='worker'?1.15:1)*(R.c.skill===1&&isRain()?1.2:1)*(R.c.batt<=0?.5:1);
+  /* 作業レベル（1〜9）で速さが決まる：Lv1 0.95倍 … Lv9 2.15倍 */
+  return (.8+a*.15)*(md.good?1.15:1)*(md.sad?.85:1)*(R.c.pers==='worker'?1.15:1)*(R.c.skill===1&&isRain()?1.2:1)*(R.c.batt<=0?.5:1);
 }
-function handCap(R,j){const a=(R.ab||abilStats(R.c).ab);return j==='carry'?2+Math.floor(a.carry.total/2):2+Math.floor(a[j].total/4);}
+function handCap(R,j){const a=(R.ab||abilStats(R.c).ab);return j==='carry'?3+a.carry.total:3+Math.floor(a[j].total/2);}
 /* 動く（ぶつかる物をよける・止まったら横へ） */
 function resMove(R,tx,tz,dt,fast){
   const dx=tx-R.x,dz=tz-R.z,d=Math.hypot(dx,dz);if(d<.45){R.spd=0;return true;}
@@ -3864,8 +4260,8 @@ function resLine(R){
 }
 /* 熟練：同じ仕事を続けると上がる */
 function addMastery(R,j,dt){
-  const c=R.c;c.mxp[j]=(c.mxp[j]||0)+dt;const lv=c.mast[j]|0,need=50+lv*45;
-  if(lv<10&&c.mxp[j]>=need){c.mxp[j]-=need;c.mast[j]=lv+1;R.ab=abilStats(c).ab;say(R,`${JOBN[j]}の熟練 ${lv+1}！`,3);
+  const c=R.c;c.mxp[j]=(c.mxp[j]||0)+dt;const lv=c.mast[j]|0,need=60+lv*55;
+  if(lv<MAST_MAX&&c.mxp[j]>=need){c.mxp[j]-=need;c.mast[j]=lv+1;R.ab=abilStats(c).ab;say(R,`${JOBN[j]}の熟練 ${lv+1}！`,3);
     if(inBase(G.hero.x,G.hero.z))floater(R.x,R.y+2.4,R.z,`熟練↑ ${JOBN[j]}${lv+1}`,'#9be7ff',true);
     if(lv+1===3||lv+1===6)addMemory(c,`${JOBN[j]}の熟練が ${lv+1} になった（${S.day}日目）`);}
 }
@@ -3896,7 +4292,7 @@ function workDone(R){
   if(t.k==='bn'){const o=t.o;if(o.left<=0){R.tgt=null;if(R.hand)toPileOrStore(R);else pickJob(R);return;}
     o.left--;const m=o.t==='rock'?(Math.random()<.25?'scrap':'stone'):o.mat;addHand(R,m,1+(c.skill===6&&Math.random()<.3?1:0));
     if(inBase(G.hero.x,G.hero.z))burst(o.x,o.y+.6,o.z,o.t==='rock'?0xb8b0a0:0x9be07a,5,3);
-    if(o.left<=0){o.cd=o.t==='rock'?150:110;o.m.visible=false;}
+    if(o.left<=0){o.cd=o.t==='rock'?150:110;o.m.visible=false;if(o.st)o.st.visible=true;}
     if(handN(R)>=handCap(R,R.cur)||o.left<=0)toPileOrStore(R);
     return;}
   if(t.k==='oil'){const b=S.buf.oil;b.oil=(b.oil|0)+1;
@@ -3922,7 +4318,7 @@ function finishCraft(job,R){
   const c=R?R.c:null,who=c?c.name:'見習い';
   if(job.kind==='bat'){S.batteries++;toast(`${who}が予備電池を作った！`,'g');SFX.up();if(!S.ms.firstBat)S.ms.firstBat=S.gt;if(R)say(R,'できた！',3);persist();return null;}
   const a=c?abilStats(c).ab.craft:null,v=a?a.total:0,m=c?(c.mast.craft|0):0;
-  const chance=clamp(.08+v*.03+m*.02+(S.fac.bench>=2?.08:0),.08,.65);
+  const chance=clamp(.08+v*.05+m*.01+(S.fac.bench>=2?.08:0),.08,.65); // v＝加工の作業レベル
   const P=PART[job.k],bonus=c&&(G.forceBonus||Math.random()<chance)?P.main:null;
   const p=makePart(job.k,job.st,who,bonus);
   if(c&&!c.firsts.craft){c.firsts.craft=1;addMemory(c,`はじめてパーツを作った：${P.n}`);}
@@ -4028,7 +4424,7 @@ function playTick(dt){
 /* 拠点のようす（ゲームを開いている間だけ進む） */
 function baseSim(dt){
   if(!S||!G.bn)return;
-  for(const o of G.bn)if(o.left<=0){o.cd-=dt;if(o.cd<=0){o.left=o.t==='rock'?5:4;o.m.visible=true;}}
+  for(const o of G.bn)if(o.left<=0){o.cd-=dt;if(o.cd<=0){o.left=o.t==='rock'?5:4;o.m.visible=true;if(o.st)o.st.visible=false;}}
   let demand=0;
   for(const R of G.res){if(R.st==='charge'||(R.st==='sleep'&&R.slot!=null))demand++;if(R.st==='work'&&R.tgt&&(R.tgt.k==='bench'||R.tgt.k==='furnace'))demand++;}
   if(inBase(G.hero.x,G.hero.z)&&G.comps.some(cp=>cp.c.batt<99))demand++;
@@ -4036,8 +4432,12 @@ function baseSim(dt){
   for(const R of G.res)resStep(R,dt);
   playTick(dt);
   if(S.cq.length){const q=S.cq[0];if(G.res.some(R=>R.tgt&&R.tgt.k==='bench'))q.wait=0;else q.wait=(q.wait||0)+dt;}
-  // 作れる子がいないときは、見習いが拠点にいる間だけ ゆっくり作る
-  if(S.cq.length&&!G.res.some(R=>canMove(R.c))&&inBase(G.hero.x,G.hero.z))craftStep(null,dt);
+  // 加工の得意な子がいないときは、見習いが拠点にいる間だけ ゆっくり作る（炉も、ゆっくり見る）
+  const noCrafter=!G.res.some(R=>canMove(R.c)&&jobOk(R.c,'craft',R.ab));
+  if(noCrafter&&inBase(G.hero.x,G.hero.z)){
+    if(S.cq.length)craftStep(null,dt);
+    else if(S.fac.furnace&&(S.store.scrap|0)>=2&&bufN('furnace')<8){G.heroSmelt=(G.heroSmelt||0)+dt*BAL.heroSmelt*(.5+.5*powerF());const need=BAL.smeltT/(S.fac.furnace>=2?1.5:1);
+      if(G.heroSmelt>=need){G.heroSmelt=0;S.store.scrap-=2;const b=S.buf.furnace;b.iron=(b.iron|0)+1;if(!anyCarrier()){const n=b.iron;b.iron=0;addMat('iron',n,true);}if(!S.ms.firstIron)S.ms.firstIron=S.gt;burst(SITE.furnace.x,hgt(SITE.furnace.x,SITE.furnace.z)+1,SITE.furnace.z-1.2,0xff9a3d,6,3);}}}
 }
 const MATC_N=Object.fromEntries(MATS.map(m=>[m[0],m[2]]));
 /* 見た目（近いときだけ動かす） */
@@ -4051,7 +4451,7 @@ function baseVisTick(dt){
     animBot(b,dt,{spd:still?0:R.spd,air:false});
     if(R.st==='play')b.lift.position.y+=Math.abs(Math.sin(G.t*9+R.c.id))*.35*liftK(b);
     else if(R.st==='work'&&R.tgt&&R.tgt.k!=='bench')b.lift.position.y+=Math.abs(Math.sin(G.t*6))*.06*liftK(b);
-    if(G.mode==='play'&&R.talkCd<=0&&Math.hypot(G.hero.x-R.x,G.hero.z-R.z)<4.5&&!G.hero.ride){R.talkCd=25;say(R,resLine(R),3.4);R.c.friend=Math.min(100,R.c.friend+.3);}
+    if(G.mode==='play'&&R.talkCd<=0&&Math.hypot(G.hero.x-R.x,G.hero.z-R.z)<4.5){R.talkCd=25;say(R,resLine(R),3.4);R.c.friend=Math.min(100,R.c.friend+.3);}
   }
   labTick(dt);
   if(G.pileMesh)G.pileMesh.visible=bufN('pile')>0;
@@ -4061,7 +4461,7 @@ function labTick(dt){
   const L=G.lab;if(!L)return;const t=G.t,pw=powerF()>0,working=k=>G.res.some(R=>R.st==='work'&&R.tgt&&R.tgt.k===k);
   const near=Math.hypot(camera.position.x,camera.position.z-292)<170;if(!near)return;
   // 組み立て台：ロボットアーム
-  const B=G.benchK;if(B){const on=working('bench')||(S.cq.length&&!G.res.some(R=>canMove(R.c))&&inBase(G.hero.x,G.hero.z)),b=B.bones;const k=Math.min(1,dt*6);
+  const B=G.benchK;if(B){const on=working('bench')||(S.cq.length&&!G.res.some(R=>canMove(R.c)&&jobOk(R.c,'craft',R.ab))&&inBase(G.hero.x,G.hero.z)),b=B.bones;const k=Math.min(1,dt*6);
     const ty=on?Math.sin(t*1.7)*.9-.4:-.2,t1=on?.35+Math.sin(t*3.1)*.3:.55,t2=on?-1.5+Math.sin(t*3.1+1)*.35:-1.75,t3=on?.4+Math.sin(t*6)*.3:.7;
     b.arm0.rotation.y+=(ty-b.arm0.rotation.y)*k;b.arm1.rotation.x+=(t1-b.arm1.rotation.x)*k;b.arm2.rotation.x+=(t2-b.arm2.rotation.x)*k;b.arm3.rotation.x+=(t3-b.arm3.rotation.x)*k;
     const bl=on&&Math.sin(t*8)>-.3;bvis(b.blOn,bl);bvis(b.blOff,!bl);}
@@ -4128,7 +4528,7 @@ function talkNpc(n){
   if(nm==='モモばあ'){
     if(S.q.rabbit===0){talk(['あらあら、見習いさん。こまったわ。','うちのウサギ型が、風車の丘へ遊びに行ったまま帰ってこないの。','野生のイヌ型にかこまれているみたい。たすけてくれる？'],nm,()=>{questTake('rabbit');},P);return;}
     if(S.q.rabbit===1){talk(['風車の丘は、村から東よ。地図に しるしをつけておいたわ。','イヌ型は群れで来るから、気をつけてね。'],nm,null,P);return;}
-    talk([pick(['ウサギ型が帰ってきて、ほっとしたわ。','流れ星の夜は、どこかで心のコアが光るんだって。','たまには拠点の子たちに、話しかけてあげてね。'])],nm,null,P);return;
+    talk([pick(['ウサギ型が帰ってきて、ほっとしたわ。','流れ星の夜は、どこかで何かが光るの。ごくまれに、心のコアのこともあるそうよ。','たまには拠点の子たちに、話しかけてあげてね。'])],nm,null,P);return;
   }
   if(nm==='テオ'){
     if(S.q.mill===0){talk(['ぼくテオ！ 風車の丘の大きな風車、止まっちゃったんだ。','木8・草のせんい6・ネジ2 があれば、なおせるはず！','なおったら、風車の作り方を教えてあげる。拠点でも電気が作れるよ！'],nm,()=>questTake('mill'),P);return;}
@@ -4401,7 +4801,7 @@ function bossDefeat(){
       talk(['「見習いへ。','炉が止まった理由は、森の鉄塔の先にある。','森の鉄塔へ来い。——師匠」'],'師匠の手紙',()=>{
         talk(['……森の鉄塔。霧の森の、もっとおくだ。','霧の森に入るには、がけを「登る」力が いる。','（大きなシカから、シカの角の設計図をもらった！）'],'見習い',()=>{
           S.bp.k_head_4=true;MSKILL['k|*'].future=false;for(const [m,n] of [['iron',4],['gear',2],['spring',3]])addMat(m,n,true);
-          S.flags.deer=true;deerVis();SFX.core();toast('シカの角（★4・頭）の設計図を手に入れた！ 合体スキル「もりのいかずち」が使えるようになる','p',4.5);
+          S.flags.deer=true;deerVis();SFX.core();toast('シカの角（★4・頭）の設計図を手に入れた！ ライドスキル「もりのいかずち」が使えるようになる','p',4.5);
           persist();setTimeout(showEnd,600);
         });},.6);},.6);});
 }
@@ -4431,13 +4831,19 @@ function boltFx(x,z,col){
 }
 function boltTick(dt){for(const b of boltPool)if(b.t>0){b.t-=dt;b.m.material.opacity=b.t/.25;if(b.t<=0)b.m.visible=false;}}
 /* ---------- 目標（画面の上） ---------- */
+/* 集める物の、いまの数（例：木 4/6・鉄くず 1/4）。足りた物は色が変わる。ゲストはホストの倉庫が分からないので、数だけ */
+function needHtml(cost){
+  if(NET.g)return '（'+Object.entries(cost).map(([k,n])=>MATN[k]+n).join('・')+'）';
+  const done=hasMats(cost);
+  return (done?' <span class="gn ok">そろった！届けよう</span>':'')+'<br>'+Object.entries(cost).map(([k,n])=>{const h=matHave(k);return `<span class="gn${h>=n?' ok':''}">${MATN[k]} ${h}/${n}</span>`;}).join('・');
+}
 function storyGoal(){
   if(!S.flags.poko)return '作業台を調べよう（工房の前）';
-  if(S.goal<2)return 'Y でポコと合体して、野生のロボをたおそう';
+  if(S.goal<2)return 'Y でポコにライドして、野生のロボをたおそう';
   const act=QUESTS.filter(q=>S.q[q.id]===1);
   if(QUESTS.some(q=>!S.q[q.id]))return '村のロボと話して、依頼を受けよう（X で話す）';
-  if(act.length){const q=act[0];return q.id==='well'?'依頼：井戸をなおそう（石6・木4）':q.id==='mill'?'依頼：風車の丘の大きな風車をなおそう':S.flags.rabbitSafe?'依頼：迷子のウサギ型に話しかけよう':'依頼：風車の丘で、迷子のウサギ型をたすけよう';}
-  if(!S.flags.tower)return '北の鳥の木立へ。見張り塔をなおそう（木6・鉄くず4）';
+  if(act.length){const q=act[0];return q.id==='well'?'依頼：井戸をなおそう'+needHtml(q.cost):q.id==='mill'?'依頼：風車の丘の大きな風車をなおそう'+needHtml(q.cost):S.flags.rabbitSafe?'依頼：迷子のウサギ型に話しかけよう':'依頼：風車の丘で、迷子のウサギ型をたすけよう';}
+  if(!S.flags.tower)return '北の鳥の木立へ。見張り塔をなおそう'+needHtml(TOWER_COST);
   if(!S.flags.valley)return 'ガンじいに、シカの谷のことを聞こう';
   if(!S.flags.deer)return 'シカの谷（北のおく）へ。守り神をしずめよう';
   return '「森の鉄塔へ」……（試作はここまで。自由に遊べる）';
@@ -4445,7 +4851,7 @@ function storyGoal(){
 /* ---------- 試作はここまで ---------- */
 function showEnd(){
   G.mode='end';setHud(false);const m=Math.floor(S.gt/60);
-  $('endBody').innerHTML=`<div class="info"><div class="kv"><b>遊んだ時間</b><span>${Math.floor(m/60)}時間${m%60}分（${S.day}日目）</span><b>仲間</b><span>${S.cores.length}体（出会ったコア ${S.met.length}体）</span><b>作ったパーツ</b><span>${S.parts.filter(p=>p.by&&p.by!=='師匠'&&p.by!=='古い体').length}こ</span><b>師匠のメモ</b><span>${Object.keys(S.memos).length} / ${MEMOS.length}</span><b>見つけた合体スキル</b><span>${Object.keys(S.skillsFound).length} / ${MSKILL_KEYS.length}</span></div></div>
+  $('endBody').innerHTML=`<div class="info"><div class="kv"><b>遊んだ時間</b><span>${Math.floor(m/60)}時間${m%60}分（${S.day}日目）</span><b>仲間</b><span>${S.cores.length}体（出会ったコア ${S.met.length}体）</span><b>作ったパーツ</b><span>${S.parts.filter(p=>p.by&&p.by!=='師匠'&&p.by!=='古い体').length}こ</span><b>師匠のメモ</b><span>${Object.keys(S.memos).length} / ${MEMOS.length}</span><b>見つけたライドスキル</b><span>${Object.keys(S.skillsFound).length} / ${MSKILL_KEYS.length}</span></div></div>
     <p class="gsub">霧の森・青い湖・雷の高原……つづきは、次の試作で。このまま草原で自由に遊べます（仲間を育てる・パーツを作る・メモを集める）。</p>
     <div class="pmenu"><button class="pmi go" data-a="endgo" data-f="endgo"><b>つづけて遊ぶ</b><small>はじまりの草原で、自由に</small></button></div>`;
   $('scrEnd').classList.remove('hidden');const b=$('endBody').querySelector('button');if(b)b.focus({preventScroll:true});renderGuide();
@@ -4458,7 +4864,7 @@ function endFrame(){if(I.ok||I.x){$('scrEnd').classList.add('hidden');G.mode='pl
    ===================================================================== */
 let CTX=null;
 const NET={g:false,host:false,net:null,P:{},ev:[],evId:0,seen:0,pubT:0,inT:0,cnt:{},snapK:0,cRot:0,last:null,lastV:null,hostSeat:0,seat:0,px:{},wpx:{},rpx:{},tk:null,cache:{}};
-const NBTN=['a','b','x','y','lb','rb','rt','lt','r3'];
+const NBTN=['a','b','x','y','lb','rb','rt','lt','r3','od'];
 const r1=v=>Math.round(v*10)/10;
 const remotes=()=>Object.values(NET.P);
 function partyLimit(){const n=1+(NET.host?remotes().length:0);return n<=1?3:n===2?2:1;}
@@ -4487,7 +4893,7 @@ function withP(P,fn){
 function mkRemote(seat,nick){
   const H=buildHero();scene.add(H.root);
   const x=G.hero.x+rand(-2,2),z=G.hero.z+rand(1,3);
-  const hero={x,z,y:hgt(x,z),vy:0,yaw:G.hero.yaw,onG:true,H,state:'walk',stunT:0,inv:0,workT:0,ride:null,spd:0,blockT:0,isHero:true};
+  const hero={x,z,y:hgt(x,z),vy:0,yaw:G.hero.yaw,onG:true,H,state:'walk',stunT:0,inv:0,workT:0,ride:null,spd:0,blockT:0,isHero:true,dash:false,sta:100,staT:0,windT:0};
   const P={seat,nick,hero,comps:[],cores:[],lock:null,camYaw:G.camYaw,switchCd:0,just:0,slow:0,yDown:false,yT:0,rtT:0,interact:null,sel:0,order:'atk',I:{mx:0,mz:0,cx:0,cy:0},cnt:{},hold:{},out:[]};
   hero.P=P;return P;
 }
@@ -4533,11 +4939,11 @@ function remoteStep(P,dt){
   withP(P,()=>{
     const h=G.hero;
     if(P.menu){for(const k of NBTN)I[k]=false;I.mx=I.mz=0;}
-    if(I.lt&&G.comps.length){S.order=S.order==='atk'?'def':'atk';toast(S.order==='atk'?'みんな：攻める':'みんな：守る','b');}
+    if(I.od&&G.comps.length>1){S.order=S.order==='atk'?'def':'atk';toast(S.order==='atk'?'みんな：攻める':'みんな：守る','b');}
     if(I.lb)switchMerge(-1);if(I.rb)switchMerge(1);
     if(I.rt){lockPress();G.rtT=0;}
     if(I.rth){G.rtT=(G.rtT||0)+dt;if(G.rtT>.6&&G.lock)G.lock=null;}
-    if(I.y){if(!h.ride){const cp=canMergeWith(G.comps[S.sel])?G.comps[S.sel]:G.comps.find(canMergeWith);if(!cp)toast(G.comps.length?'合体できる仲間がいない':'借りている仲間がいない','r');else if(Math.hypot(cp.x-h.x,cp.z-h.z)<=40){merge(cp);S.sel=G.comps.indexOf(cp);}G.yDown=false;}else{G.yDown=true;G.yT=0;}}
+    if(I.y){if(!h.ride){const cp=canMergeWith(G.comps[S.sel])?G.comps[S.sel]:G.comps.find(canMergeWith);if(!cp)toast(G.comps.length?'ライドできる仲間がいない':'借りている仲間がいない','r');else if(Math.hypot(cp.x-h.x,cp.z-h.z)<=40){merge(cp);S.sel=G.comps.indexOf(cp);}G.yDown=false;}else{G.yDown=true;G.yT=0;}}
     if(G.yDown){if(I.yh){G.yT+=dt;if(G.yT>.55){G.yDown=false;unmerge(false);}}else{G.yDown=false;if(h.ride)doSkill(h.ride);}}
     heroUpdate(dt);compUpdate(dt);
     G.switchCd=Math.max(0,G.switchCd-dt);G.just=Math.max(0,G.just-dt);G.slow=0;
@@ -4576,7 +4982,7 @@ function netPublish(){
     snap.p.push([seat,r1(h.x),r1(h.y),r1(h.z),r1(h.yaw),h.ride?Q.comps.indexOf(h.ride):-1,STC[h.state]|0,Q.comps.map(cp=>[cp.c.id,r1(cp.x),r1(cp.y),r1(cp.z),r1(cp.spin>0?cp.yaw+G.t*18:cp.yaw),Math.round(cp.hp/cp.fs.hpMax*100),cp.down?1:0,r1(cp.spd),Math.round(cp.c.batt),cp.bot.atkT>0?1:0]),
       Q.P?(Q.P.lock&&!Q.P.lock.dead?Q.P.lock.id:0):0,Q.P&&Q.P.interact?Q.P.interact.t:'',Q.P?Q.P.sel:0,Q.P?Q.P.order:'']);}
   const L=G.wilds.filter(w=>!w.dead&&!w.boss).map(w=>[w,nearestPlayerD(w.x,w.z)]).filter(q=>q[1]<70).sort((a,b)=>a[1]-b[1]).slice(0,22);
-  for(const [w] of L)snap.w.push([w.id,w.type,w.st,r1(w.x),r1(w.y),r1(w.z),r1(w.yaw),Math.round(w.hp/w.hpMax*100),w.lv]);
+  for(const [w] of L)snap.w.push([w.id,w.type,w.st,r1(w.x),r1(w.y),r1(w.z),r1(w.yaw),Math.round(w.hp/w.hpMax*100),w.lv,(w.am|0)+(w.ic===1?10:0)+(w.grz||w.peck>0?20:0),Math.round((w.pitch||0)*100)/100]);
   for(const R of G.res)snap.r.push([R.c.id,r1(R.x),r1(R.z),r1(R.yaw),RSC.indexOf(R.st),R.hand?Object.keys(R.hand).find(k=>R.hand[k]>0)||'':'',R.bub&&R.bub.T>0?R.bub.t:'',r1(R.spd)]);
   const B=G.boss;if(B&&(B.active||S.flags.valley)){const pp=B.parts.filter(p=>p.part!=='body');snap.b=[r1(B.x),r1(B.z),r1(B.yaw),B.state,B.phase,Math.round(B.hp/B.hpMax*1000),pp.map(p=>p.dead?-1:Math.round(p.hp/p.hpMax*100)),B.active?1:0,B.parts.map(p=>p.id)];}
   snap.sh=G.shots.slice(0,10).map(s=>[r1(s.x),r1(s.y),r1(s.z),s.m.material.color.getHex(),r1(s.size)]);
@@ -4643,9 +5049,9 @@ function guestApply(){
   for(const seat in NET.px)if(!seen[seat]){const X=NET.px[seat];disposeBot({root:X.H.root});for(const id in X.comps)if(X.comps[id].bot)disposeBot(X.comps[id].bot);delete NET.px[seat];}
   // 野生のロボ
   const ws={};
-  for(const q of s.w){const [id,type,st,x,y,z,yaw,hp,lv]=q;ws[id]=1;let w=NET.wpx[id];
-    if(!w){const D=WILD[type];const bot=buildBot(wildSpec(D.a,st,type==='ndog'));scene.add(bot.root);w=NET.wpx[id]={id,type,st,D,lv,bot,x,y,z,yaw,dead:false,hpMax:100,r:.7,fly:D.a==='b'};G.wilds.push(w);}
-    Object.assign(w,{tx:x,ty:y,tz:z,tyaw:yaw,hp:hp});}
+  for(const q of s.w){const [id,type,st,x,y,z,yaw,hp,lv,fl,pt]=q;ws[id]=1;let w=NET.wpx[id];
+    if(!w){const D=WILD[type];const bot=buildBot(wildSpec(D.a,st,type==='ndog'));bot.root.rotation.order='YXZ';scene.add(bot.root);w=NET.wpx[id]={id,type,st,D,tm:D.tm,lv,bot,x,y,z,yaw,dead:false,hpMax:100,r:.7,fly:D.a==='b',pitch:0};G.wilds.push(w);}
+    const f=fl|0;Object.assign(w,{tx:x,ty:y,tz:z,tyaw:yaw,hp:hp,am:f%10,ic:Math.floor(f/10)%2,grz:f>=20,tpitch:pt||0});}
   for(const id in NET.wpx)if(!ws[id]){const w=NET.wpx[id];burst(w.x,w.y+.6,w.z,0xbfc6d4,6,4);killQuiet(w);delete NET.wpx[id];}
   G.wilds=G.wilds.filter(w=>!w.dead);
   // 拠点の仲間
@@ -4703,7 +5109,8 @@ function guestFrame(dt){
   if(me){const h=G.hero;h.x=me.x;h.y=me.y;h.z=me.z;h.yaw=me.yaw;h.ride=me.ride?{x:me.ride.x,y:me.ride.y,z:me.ride.z,yaw:me.ride.yaw}:null;
     G.lock=me.lockId?(NET.wpx[me.lockId]||null):null;
     G.interact=me.itx?{t:me.itx}:null;}
-  for(const w of G.wilds){w.x+=(w.tx-w.x)*k;w.y+=(w.ty-w.y)*k;w.z+=(w.tz-w.z)*k;w.yaw+=angDiff(w.yaw,w.tyaw)*k;w.bot.root.position.set(w.x,w.y,w.z);w.bot.root.rotation.y=w.yaw;animBot(w.bot,dt,{spd:Math.hypot(w.tx-w.x,w.tz-w.z)*8,air:w.fly});}
+  for(const w of G.wilds){w.x+=(w.tx-w.x)*k;w.y+=(w.ty-w.y)*k;w.z+=(w.tz-w.z)*k;w.yaw+=angDiff(w.yaw,w.tyaw)*k;w.pitch+=((w.tpitch||0)-w.pitch)*k;w.bot.root.position.set(w.x,w.y,w.z);w.bot.root.rotation.y=w.yaw;w.bot.root.rotation.x=w.pitch;
+    animBot(w.bot,dt,{spd:w.am?0:Math.hypot(w.tx-w.x,w.tz-w.z)*8,air:w.fly&&w.am>0,wing:w.fly?BIRD_WING[w.am|0]:''});if(w.grz&&w.bot.head)w.bot.head.rotation.x+=.55;}
   for(const R of G.res){R.x+=(R.tx-R.x)*k;R.z+=(R.tz-R.z)*k;R.yaw+=angDiff(R.yaw,R.tyaw)*k;}
   const B=G.boss;if(B&&B.tx!=null){const ox=B.x,oz=B.z;B.x+=(B.tx-B.x)*k;B.z+=(B.tz-B.z)*k;B.yaw+=angDiff(B.yaw,B.tyaw)*k;B.y=hgt(B.x,B.z);deerPose(dt,Math.hypot(B.x-ox,B.z-oz)/Math.max(dt,1e-3));if(B.active)bossBarTick();}
   // ショット
@@ -4716,7 +5123,7 @@ function guestFrame(dt){
 function guestParty(){
   const me=NET.px[NET.seat];if(!me)return '';let ph='';
   (me.list||[]).forEach((C,i)=>{const c=NET.cache[C.id];if(!c)return;
-    ph+=`<div class="pc${me.ride===C?' mg':i===me.sel&&!me.ride?' sel':''}${C.down?' dn':''}"><span class="coreDot" style="background:${hex(c[2])}"></span><div class="bw"><div class="nm"><span>${esc(c[0])} <small>Lv${c[1]}</small></span><small>${C.down?'倒れた':me.ride===C?'合体中':'借りている'}</small></div><div class="b2"><i style="width:${C.hp}%"></i></div><div class="b2 bt${C.batt<20?' low':''}"><i style="width:${C.batt}%"></i></div></div></div>`;});
+    ph+=`<div class="pc${me.ride===C?' mg':i===me.sel&&!me.ride?' sel':''}${C.down?' dn':''}"><span class="coreDot" style="background:${hex(c[2])}"></span><div class="bw"><div class="nm"><span>${esc(c[0])} <small>Lv${c[1]}</small></span><small>${C.down?'倒れた':me.ride===C?'ライド中':'借りている'}</small></div><div class="b2"><i style="width:${C.hp}%"></i></div><div class="b2 bt${C.batt<20?' low':''}"><i style="width:${C.batt}%"></i></div></div></div>`;});
   if(!ph)ph='<div class="pc"><div class="bw"><div class="nm"><span>借りている仲間はいない</span></div></div></div>';
   return ph;
 }
@@ -4759,7 +5166,7 @@ function resize(){if(!renderer)return;const w=app.clientWidth,h=app.clientHeight
 function warmUp(){
   const tmp=[];const h=G.hero;
   for(const t of ['rabbit','dog','bird','ndog']){const w=spawnWild(t,h.x+3,h.z-6,1,t==='dog'?2:1);tmp.push(w);}
-  const cs=coreMesh(0xffffff,0xfff3a0);cs.position.set(h.x,h.y,h.z-4);scene.add(cs);
+  const cs=coreMesh(0xffffff,0xfff3a0);cs.position.set(h.x,h.y,h.z-4);scene.add(cs);const sm=starMesh();sm.position.set(h.x+2,h.y,h.z-4);scene.add(sm);
   const sh=fireShot(h.x,h.y+1,h.z,h.x,h.y+1,h.z-5,1,0,'ally',null,0xffffff,.2,null);
   for(const R of ringPool)R.m.visible=true;for(const P of slashPool)P.m.visible=true;rainLines.visible=true;
   const B=G.boss,bv=B.M.root.visible;B.M.root.visible=true;B.M.root.position.set(h.x,h.y,h.z-8);for(const t of B.tel){t.m.visible=true;t.m.position.set(h.x,h.y+.2,h.z-5);}
@@ -4771,11 +5178,11 @@ function warmUp(){
   try{renderer.compile(scene,camera);renderer.render(scene,camera);}catch(e){}
   const sb=buildBot(wildSpec('b',2,false));turn.add(sb.root);try{renderer.compile(showScene,showCam);renderer.render(showScene,showCam);}catch(e){}disposeBot(sb);
   B.M.root.visible=bv;B.M.root.position.set(B.x,B.y,B.z);for(const t of B.tel)t.m.visible=false;for(const b of boltPool){b.t=0;b.m.visible=false;}G.lostRabbit.bot.root.visible=rb;for(const [g,v] of fvv)g.visible=v;
-  for(const w of tmp){killQuiet(w);}G.wilds=[];scene.remove(cs);sh.on=false;sh.m.visible=false;G.shots=[];
+  for(const w of tmp){killQuiet(w);}G.wilds=[];scene.remove(cs);scene.remove(sm);sh.on=false;sh.m.visible=false;G.shots=[];
   for(const R of ringPool)R.m.visible=false;for(const P of slashPool)P.m.visible=false;rainLines.visible=false;FXP.length=0;fxUpdate(0);
   G.programs=renderer.info.programs?renderer.info.programs.length:0;
 }
-function setHud(play){for(const id of ['hudTL','mmap','party','fguide'])$(id).classList.toggle('hidden',!play);if(!play)$('prompt').classList.add('hidden');}
+function setHud(play){for(const id of ['hudTL','mmap','party','fguide'])$(id).classList.toggle('hidden',!play);if(!play){$('prompt').classList.add('hidden');$('mapOv').classList.add('hidden');$('staRing').classList.add('hidden');}}
 /* ---------- タイトル ---------- */
 let titleArm='';
 function toTitle(){
@@ -4816,7 +5223,7 @@ function applySave(){
   for(const w of G.wilds)killQuiet(w);G.wilds=[];
   for(const cp of G.comps)disposeBot(cp.bot);G.comps=[];
   for(const o of G.coreDrops)scene.remove(o.g);G.coreDrops=[];
-  const h=G.hero;h.ride=null;h.state='walk';h.x=S.hero.x;h.z=S.hero.z;h.y=hgt(h.x,h.z);h.yaw=S.hero.yaw;h.vy=0;
+  const h=G.hero;h.ride=null;h.state='walk';h.dash=false;h.sta=100;G.mapOv=false;h.x=S.hero.x;h.z=S.hero.z;h.y=hgt(h.x,h.z);h.yaw=S.hero.yaw;h.vy=0;
   G.lock=null;G.place='';G.camYaw=h.yaw+Math.PI;G.camPitch=.32;
   if(S.star.day!==S.day){S.star={day:S.day,on:false,done:false,at:rand(.83,.97),x:0,z:0};}
   if(G.boss&&G.boss.active)bossReset();
@@ -4834,13 +5241,14 @@ let last=performance.now();
 function playFrame(dt){
   const h=G.hero;
   if(I.menu){openMenu('main');return;}
-  if(I.lt&&G.comps.length){S.order=S.order==='atk'?'def':'atk';toast(S.order==='atk'?'みんな：攻める':'みんな：守る（そばをはなれない）','b');SFX.click();}
+  if(I.od&&G.comps.length>1){S.order=S.order==='atk'?'def':'atk';toast(S.order==='atk'?'みんな：攻める':'みんな：守る（そばをはなれない）','b');SFX.click();}
+  if(I.sel){G.mapOv=!G.mapOv;SFX.click();}
   if(I.lb)switchMerge(-1);if(I.rb)switchMerge(1);
   if(I.rt){lockPress();G.rtT=0;}
   if(I.rth){G.rtT=(G.rtT||0)+dt;if(G.rtT>.6&&G.lock){G.lock=null;SFX.click();}}
   if(I.y){
     if(!h.ride){const cp=canMergeWith(G.comps[S.sel])?G.comps[S.sel]:G.comps.find(canMergeWith);
-      if(!cp){toast(G.comps.length?'合体できる仲間がいない（倒れている・体が足りない）':'まだ仲間がいない','r');SFX.ng();}
+      if(!cp){toast(G.comps.length?'ライドできる仲間がいない（倒れている・体が足りない）':'まだ仲間がいない','r');SFX.ng();}
       else if(Math.hypot(cp.x-h.x,cp.z-h.z)>40){toast('仲間が遠すぎる','r');}
       else{merge(cp);S.sel=G.comps.indexOf(cp);}
       G.yDown=false;}
@@ -4868,6 +5276,7 @@ function frame(now){
   else if(G.mode==='talk'){if(TALK&&!TALK.ro){if(I.ok||I.x)talkAdvance();else if(I.b)talkSkip();}talkTick(dt);if(G.scene&&G.scene.m){G.scene.t+=dt;G.scene.m.position.y=1+Math.min(1,G.scene.t)*.8+Math.sin(G.t*2)*.08;G.scene.m.rotation.y+=dt*1.5;}}
   if(NET.g){
     if(G.mode==='play'&&m0==='play'&&I.menu)openMenu('main');
+    if(G.mode==='play'&&I.sel){G.mapOv=!G.mapOv;SFX.click();}
     if(G.mode!=='title'){G.t+=dt;if(G.mode!=='guest')updateSky(dt);guestFrame(dt);}
   }else if(S&&G.mode!=='title'){
     baseSim(dt);
@@ -4886,7 +5295,8 @@ function frame(now){
     for(const o of G.coreDrops){o.g.userData.core.rotation.y+=dt*1.5;o.g.userData.core.position.y=1.1+Math.sin(G.t*2.4)*.12;}
     if(G.starObj){G.starObj.g.userData.core.rotation.y+=dt*1.5;G.starObj.g.userData.core.position.y=1.1+Math.sin(G.t*2.4)*.12;}
     boltTick(dt);if(S&&G.mode!=='title'){baseVisTick(dt);bubbleTick();}
-    if(G.mode!=='title'&&G.mode!=='guest'){updateCamera(dt);hudTick(dt);hpBarsTick();G.mmT=(G.mmT||0)-dt;if(G.mmT<=0){G.mmT=.1;minimapTick();}}
+    nodeAnimTick(dt);
+    if(G.mode!=='title'&&G.mode!=='guest'){updateCamera(dt);hudTick(dt);hpBarsTick();staTick();G.mmT=(G.mmT||0)-dt;if(G.mmT<=0){G.mmT=.1;if(G.mapOv)mapOvTick();else minimapTick();}if(!G.mapOv&&!$('mapOv').classList.contains('hidden'))mapOvTick();}
     // 影
     shadowN=0;const h=G.hero;if(!h.ride)shadowAt(h.x,h.z,.4);for(const cp of G.comps)shadowAt(cp.x,cp.z,.8);for(const w of G.wilds)if(!w.dead)shadowAt(w.x,w.z,w.fly?.6:.75);for(const n of G.npcs)shadowAt(n.x,n.z,.8);for(const R of G.res)if(R.bot&&R.bot.root.visible)shadowAt(R.x,R.z,.7);if(G.boss&&G.boss.M.root.visible)shadowAt(G.boss.x,G.boss.z,2.6);
     if(NET.g)for(const s in NET.px){const X=NET.px[s];shadowAt(X.x,X.z,.4);for(const C of X.list||[])shadowAt(C.x,C.z,.8);}
