@@ -128,7 +128,9 @@ button{font:inherit;color:inherit}
 @keyframes flt{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-40px}}
 .hpb{position:absolute;left:0;top:0;width:52px;height:7px;margin:-3px 0 0 -26px;border-radius:4px;background:rgba(29,27,46,.75);border:1.5px solid rgba(255,255,255,.85);overflow:hidden}
 .hpb i{position:absolute;left:0;top:0;bottom:0;background:#ff4d5e}
-.hpb b{position:absolute;left:0;top:-15px;width:100%;text-align:center;font-size:10px;font-weight:800;color:#fff;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;white-space:nowrap}
+.wlv{position:absolute;left:30px;top:-11px;text-align:left;font-size:13px;font-weight:900;font-style:normal;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;white-space:nowrap;letter-spacing:.02em}
+.wlv.lo{color:#a9dc9e}.wlv.eq{color:#fff3b8}.wlv.hi{color:#ffa43c}.wlv.x{color:#ff5b52}
+#bossBar .wlv{position:static;display:inline-block;width:auto;margin-right:8px;font-size:14px}
 .hpb.n i{background:#9b4dff}
 .hpwrap{position:absolute;left:0;top:0;will-change:transform}
 .mk{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:1px 8px;border-radius:999px;background:rgba(29,27,46,.86);color:#ffe9a8;font-size:12px;font-weight:800;white-space:nowrap}
@@ -420,7 +422,7 @@ const PART={
   b_head:{n:'トリのくちばし',d:'遠くからつつく（光の弾）',ab:{craft:2,gather:1},wv:{craft:6,gather:2,carry:1,mine:1},main:'craft'},
   b_body:{n:'トリの羽毛の胴',d:'軽い',ab:{fly:1,craft:1},wv:{craft:3,carry:4,grow:1},main:'craft'},
   b_legs:{n:'トリの細い脚',d:'すばやく向きを変える',ab:{craft:1,climb:1},wv:{craft:3,carry:3,gather:1},main:'craft'},
-  b_back:{n:'トリの翼',d:'空中で A 長押しで、短く滑空',ab:{fly:2,gather:1},wv:{craft:4,gather:2,carry:2,grow:1},main:'fly'},
+  b_back:{n:'トリの翼',d:'空を飛べる（空中でもう一度 A）',ab:{fly:2,gather:1},wv:{craft:4,gather:2,carry:2,grow:1},main:'fly'},
   b_tail:{n:'トリの尾羽',d:'バランスがよい（回避が長い）',ab:{fly:1,craft:1},wv:{craft:4,carry:3,grow:1},main:'fly'},
   k_head:{n:'シカの角',d:'角で突く。ライドスキルで森の雷を呼ぶ（守り神のパーツ）',ab:{grow:4,craft:3,mine:2,gather:1},wv:{grow:12,craft:9,mine:6,gather:4},main:'grow',fixed:true}
 };
@@ -544,6 +546,7 @@ const WILD={
 };
 const CORE_DROP=.03;
 const LV_MAX=12;
+const NIGHT_LV=3,LV_SHOW_MAX=14; // 野生のロボの見せるレベル（夜のイヌ +3・★2 +1）
 const expNeed=lv=>20+lv*15;
 /* =====================================================================
    第2段階：拠点の設備・仕事・依頼・師匠のメモ・守り神
@@ -581,7 +584,7 @@ const MEMOS=[
   {x:20,z:-330,t:['（師匠のメモ）','シカの谷の守り神が、谷の入口をふさいだ。','わしが通ったあとで、だれも入れぬように……。あの子に、たのみごとをしてしまった。']}
 ];
 /* 守り神：大きなシカ */
-const DEER={n:'大きなシカ',hp:4200,antHp:700,ant2Hp:520,x:0,z:-378,r:36,atkCharge:24,atkStomp:17,atkSweep:15,atkBolt:21,exp:260};
+const DEER={n:'大きなシカ',lv:10,hp:4200,antHp:700,ant2Hp:520,x:0,z:-378,r:36,atkCharge:24,atkStomp:17,atkSweep:15,atkBolt:21,exp:260};
 
 /* =====================================================================
    セーブデータ・コア・パーツの計算
@@ -824,9 +827,10 @@ function rng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Mat
 const COLL=new Map(),CELL=8;
 function addColl(x,z,r,tag){const o={x,z,r,tag:tag||''};const i0=Math.floor((x-r)/CELL),i1=Math.floor((x+r)/CELL),j0=Math.floor((z-r)/CELL),j1=Math.floor((z+r)/CELL);
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i*4096+j;let L=COLL.get(k);if(!L)COLL.set(k,L=[]);L.push(o);}return o;}
-function collide(e,r){
+const GATE_TAG={cliff:1,boulder:1},TALL_TAG={tower:1,mill:1,bigtree:1};
+function collide(e,r,alt){ // alt＝飛んでいる高さ。高く飛んでいるときは、低い物の上を通れる（がけ・谷の岩は通れない）
   const k=Math.floor(e.x/CELL)*4096+Math.floor(e.z/CELL),L=COLL.get(k);
-  if(L)for(const o of L){if(o.off)continue;const dx=e.x-o.x,dz=e.z-o.z,d=Math.hypot(dx,dz),m=r+o.r;if(d<m&&d>1e-4){e.x=o.x+dx/d*m;e.z=o.z+dz/d*m;}}
+  if(L)for(const o of L){if(o.off)continue;if(alt>4.5&&!GATE_TAG[o.tag]&&!(alt<14&&TALL_TAG[o.tag]))continue;const dx=e.x-o.x,dz=e.z-o.z,d=Math.hypot(dx,dz),m=r+o.r;if(d<m&&d>1e-4){e.x=o.x+dx/d*m;e.z=o.z+dz/d*m;}}
   e.x=clamp(e.x,-BOUND,BOUND);e.z=clamp(e.z,-BOUND,BOUND);
 }
 /* 入れない場所（湖＝泳ぐ、霧の森＝登る、シカの谷＝まだ） */
@@ -2536,7 +2540,7 @@ function buildHero(){
   if(!HERO_Q)HERO_Q=(()=>{const q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v=new THREE.Vector3();return d=>{v.set(d[0],d[1],d[2]).normalize();return q.clone().setFromUnitVectors(up,v);};})();
   const Q=HERO_Q;
   const tok={sk:[0xffdcc4,0,.62,0],hr:[0x7a4426,0,.7,0],hr2:[0x5e321b,0,.7,0],sh:[0x36b3a4,0,.6,0],sh2:[0x2a8f84,0,.6,0],pa:[0x3d5a9a,0,.62,0],so:[0xe2503c,0,.5,0],sl:[0xf6f0e4,0,.55,0],
-    bl:[0x8a5532,.1,.6,0],mt:[0xc8ced9,.9,.25,0],ln:[0x8fe8ff,.2,.2,.35],st:[0x5a4636,0,.7,0],ey:[0x2a2440,.2,.15,0],wh:[0xffffff,0,.3,.6],ck:[0xff9fb4,0,.6,.1],mo:[0x7a3a3a,0,.6,0],wd:[0xb07a48,0,.7,0],ye:[0xf2c12e,.3,.4,0]};
+    bl:[0x8a5532,.1,.6,0],mt:[0xc8ced9,.9,.25,0],ln:[0x9fd6e0,.1,.5,.06],st:[0x5a4636,0,.7,0],ey:[0x2e2430,0,.85,0],hl:[0xf4f1ea,0,.8,.12],wh:[0xffffff,0,.3,.6],ck:[0xff9fb4,0,.6,.1],mo:[0x7a3a3a,0,.6,0],wd:[0xb07a48,0,.7,0],ye:[0xf2c12e,.3,.4,0]};
   const K=MECHA.kit({accent:0x36b3a4,tok,ol:1.7});const D=K.D,bn=K.bone;
   bn('pose','root',[0,0,0]);
   bn('legL','pose',[-.075,HERO_HIP,0]);bn('legR','pose',[.075,HERO_HIP,0]);
@@ -2563,14 +2567,16 @@ function buildHero(){
   for(const [x,y,z,r] of [[-.11,.4,.14,.07],[0,.43,.16,.075],[.11,.4,.14,.07],[-.19,.3,.08,.07],[.19,.3,.08,.07]])D.ball(H,'hr',[x,y,z],r,1);
   D.cyl(H,'hr2',[.035,.55,-.03],.032,.13,{r2:.006,seg:6,q:Q([.35,1,-.1])});
   for(const sx of[-1,1]){const d=[sx*.36,.02,.93];
-    D.cyl(H,'ey',[sx*.088,.215,.222],.056,.03,{seg:14,q:Q(d)});
-    D.cyl(H,'wh',[sx*.075,.24,.247],.02,.012,{seg:8,q:Q(d)});D.cyl(H,'wh',[sx*.1,.195,.243],.009,.01,{seg:6,q:Q(d)});
+    /* 目（v1.1.1）：つやのない こげ茶の たまご形（うすい円を5枚かさねる＝縁取りなし）。小さな光は 1つだけ、左上に */
+    const onFace=(x,y,lift)=>{const n=[x,y-hc[1],0];n[2]=Math.sqrt(Math.max(0,R*R-n[0]*n[0]-n[1]*n[1]));const l=Math.hypot(n[0],n[1],n[2]);return {p:[n[0]/l*(R+lift),hc[1]+n[1]/l*(R+lift),n[2]/l*(R+lift)],q:Q(n)};};
+    for(const dy of[-.014,-.007,0,.007,.014]){const e=onFace(sx*.084,.208+dy,.004);D.cyl(H,'ey',e.p,.036,.012,{seg:16,q:e.q});}
+    {const e=onFace(sx*.084-.012,.23,.0115);D.cyl(H,'hl',e.p,.009,.006,{seg:8,q:e.q});}
     D.cyl(H,'ck',[sx*.155,.15,.19],.034,.01,{seg:10,q:Q([sx*.62,-.1,.78])});
     D.ball(H,'sk',[sx*.245,.22,0],.045,1);}
   D.box(H,'mo',[0,.125,.243],[.045,.014,.012],{c:0});
   /* ゴーグル（おでこの上） */
   D.cyl(H,'st',[0,.37,-.01],.258,.05,{seg:18,q:Q([0,1,.3])});
-  for(const sx of[-1,1]){const d=[sx*.3,.45,.84];D.cyl(H,'mt',[sx*.078,.4,.2],.07,.045,{seg:14,q:Q(d)});D.cyl(H,'ln',[sx*.078,.405,.212],.056,.03,{seg:14,q:Q(d)});D.cyl(H,'wh',[sx*.06,.42,.222],.016,.01,{seg:6,q:Q(d)});}
+  for(const sx of[-1,1]){const d=[sx*.3,.45,.84];D.cyl(H,'mt',[sx*.078,.4,.2],.07,.045,{seg:14,q:Q(d)});D.cyl(H,'ln',[sx*.078,.405,.212],.056,.03,{seg:14,q:Q(d)});}
   D.box(H,'mt',[0,.4,.215],[.05,.022,.03],{c:.006});
   const r=K.done();const B=r.bones;
   const HH={root:r.root,pose:B.pose,legs:[B.legL,B.legR],arms:[B.armL,B.armR],head:B.head,tool:B.tool,lab:r};
@@ -2634,9 +2640,10 @@ function syncParty(){
 }
 function rebuildComp(cp,fresh){
   const key=JSON.stringify(coreSpec(cp.c));
+  cp.flyLv=abilStats(cp.c).ab.fly.lv;
   if(cp.bot&&cp.key===key){cp.fs=fightStats(cp.c);cp.hp=Math.min(cp.hp,cp.fs.hpMax);return;}
   if(cp.bot)disposeBot(cp.bot);
-  cp.key=key;cp.bot=buildBot(coreSpec(cp.c));scene.add(cp.bot.root);
+  cp.key=key;cp.bot=buildBot(coreSpec(cp.c));cp.bot.root.rotation.order='YXZ';scene.add(cp.bot.root);
   const was=cp.fs?cp.hp/cp.fs.hpMax:1;cp.fs=fightStats(cp.c);cp.hp=fresh?cp.fs.hpMax:Math.max(1,Math.round(cp.fs.hpMax*was));
 }
 const battF=cp=>cp.c.batt<=0?.6:1;
@@ -2656,11 +2663,14 @@ function merge(cp){
 }
 function unmerge(stun){
   const h=G.hero,cp=h.ride;if(!cp)return;
-  h.ride=null;h.state='walk';h.x=cp.x+Math.cos(cp.yaw)*1.4;h.z=cp.z-Math.sin(cp.yaw)*1.4;h.y=hgt(h.x,h.z)+1;h.vy=3;
+  h.ride=null;h.state='walk';h.x=cp.x+Math.cos(cp.yaw)*1.4;h.z=cp.z-Math.sin(cp.yaw)*1.4;
+  const gy=hgt(h.x,h.z);if(cp.y>gy+2){h.y=cp.y+.6;h.vy=1;h.floatDown=true;}else{h.y=gy+1;h.vy=3;}
+  if(cp.fly){cp.fly=false;cp.fallGlide=true;}
   if(stun){h.state='stun';h.stunT=1.3;h.inv=2.2;floater(h.x,h.y+1.5,h.z,'ふらふら…','#ffe08a');}
 }
 function switchMerge(dir){
   const h=G.hero,alive=G.comps.filter(canMergeWith);if(!alive.length)return;
+  if(h.ride&&h.ride.fly){toast('飛んでいるあいだは、ライドを切りかえられない','b',1.6);SFX.ng();return;}
   if(!h.ride){const L=G.comps;if(!L.length)return;S.sel=(S.sel+dir+L.length)%L.length;SFX.click();return;}
   if(G.switchCd>0){SFX.ng();return;}
   const i=G.comps.indexOf(h.ride);for(let k=1;k<=G.comps.length;k++){const cp=G.comps[(i+dir*k+G.comps.length*3)%G.comps.length];if(cp!==h.ride&&canMergeWith(cp)){merge(cp);S.sel=G.comps.indexOf(cp);G.switchCd=1.2;return;}}
@@ -2699,32 +2709,80 @@ function heroUpdate(dt){
   if(drainSta){h.sta=Math.max(0,h.sta-STA_USE*dt);h.staT=.7;
     if(h.sta<=0){h.dash=false;h.state='winded';h.windT=WIND_T;h.spd=0;floater(h.x,h.y+1.5,h.z,'はぁ、はぁ…','#bfe8ff',true);SFX.fall();}}
   else{h.staT=Math.max(0,h.staT-dt);if(h.staT<=0&&h.state!=='winded')h.sta=Math.min(100,h.sta+STA_REC*dt);else if(h.state==='winded')h.sta=Math.min(100,h.sta+STA_REC*.4*dt);}
-  h.vy-=GRAV*dt;h.y+=h.vy*dt;const gy=hgt(h.x,h.z);if(h.y<=gy){h.y=gy;h.vy=0;h.onG=true;}else if(h.y>gy+.05)h.onG=false;
+  h.vy-=GRAV*dt;if(h.floatDown&&h.vy<-3.2)h.vy=-3.2; // 空でおりたとき：ふわっと下りる
+  h.y+=h.vy*dt;const gy=hgt(h.x,h.z);if(h.y<=gy){h.y=gy;h.vy=0;h.onG=true;h.floatDown=false;}else if(h.y>gy+.05)h.onG=false;
   h.spd=spd;
   h.H.root.position.set(h.x,h.y,h.z);h.H.root.rotation.set(0,h.yaw,0);
   animHero(h.H,dt,{spd,air:!h.onG,stun:h.state==='stun',winded:h.state==='winded',work:h.state==='work'?(h.workK||'pick'):null});
 }
 /* 動く（ぶつかる物・入れない場所） */
 function moveEnt(e,tx,tz,r){
-  const ox=e.x,oz=e.z;e.x=tx;e.z=tz;collide(e,r);
-  const b=blocked(e.x,e.z);
+  const ox=e.x,oz=e.z,air=!!e.c&&(e.fly||e.fallGlide);e.x=tx;e.z=tz;collide(e,r,e.c&&e.fly?e.y-hgt(e.x,e.z):0); // e.c＝仲間（野生のトリの w.fly とは別）
+  const b=blocked(e.x,e.z)||(air?flyBlocked(e.x,e.z):'');
   if(b){e.x=ox;e.z=oz;if(e===G.hero||(G.hero.ride===e)){if(G.t>(G.hero.blockT||0)){G.hero.blockT=G.t+3.5;
-    toast(b==='swim'?'湖は深い。「泳ぐ」力が 4 ないと入れない':b==='climb'?'がけが高い。「登る」力が 4 ないと進めない':'大きな岩でふさがっている。シカの谷には、まだ入れない','b');}}
+    toast(b==='flyfog'?'霧が濃すぎて、空からは霧の森に入れない。がけを「登る」力がいる':b==='flydeer'?'谷の上に、見えない風の壁がある。岩をどかさないと入れない':b==='swim'?(air?'湖の上は風が強くて、飛んでわたれない':'湖は深い。「泳ぐ」力が 4 ないと入れない'):b==='climb'?'がけが高い。「登る」力が 4 ないと進めない':'大きな岩でふさがっている。シカの谷には、まだ入れない','b');}}
     return false;}
   return true;
+}
+/* ---------- 空を飛ぶ（「飛ぶ」Lv1 以上の仲間にライドしているとき） ----------
+   空中でもう一度 A（または A 長押し）で飛びはじめる。A 長押し＝上がる／はなす＝その高さで止まる／LT 長押し＝下がる（地面についたら着地）
+   B＝速く飛ぶ⇄ふつう。高さの上限は「飛ぶ」レベルで決まる（地面から Lv1 8m 〜 Lv9 40m）。飛んでいると電池がダッシュくらい減る。
+   電池が空になると、ゆっくり すべり下りる。霧の森・シカの谷（岩があるあいだ）の上は飛べない（flyBlocked） */
+const FLY_SPD=7.2,FLY_DASH=1.5,FLY_UP=5,FLY_DOWN=6,FLY_MIN=1.1,FLY_DRAIN=.28,GLIDE_VY=-2.4;
+const flyAlt=lv=>Math.min(40,8+Math.max(0,lv-1)*4);
+const canFly=cp=>cp&&(cp.flyLv|0)>=1;
+function flyBlocked(x,z){
+  if(x+z<-662)return 'flyfog';            // 霧の森（北西のがけの向こう）：「登る」で入る場所
+  if(!S.flags.valley&&z<-318)return 'flydeer'; // シカの谷：岩をどかすまで
+  return '';
+}
+const btnName=k=>gMode()==='pad'?GKP[k][0]:KBG[k];
+function startFly(cp){
+  if(cp.c.batt<=0){if(G.t>(cp.ngT||0)){cp.ngT=G.t+1.6;toast(`${cp.c.name}の電池が空で、飛べない`,'r',1.8);}SFX.ng();return false;}
+  cp.fly=true;cp.fallGlide=false;cp.glide=false;cp.onG=false;cp.fvx=Math.sin(cp.yaw)*(cp.spd||0);cp.fvz=Math.cos(cp.yaw)*(cp.spd||0);cp.vy=Math.max(cp.vy,1.5);
+  burst(cp.x,cp.y+.4,cp.z,0xe8f4ff,8,4);SFX.jump();
+  if(!cp.c.firsts.fly){cp.c.firsts.fly=1;addMemory(cp.c,`はじめていっしょに空を飛んだ（${S.day}日目）`);}
+  if(!S.flags.flew){S.flags.flew=1;toast(`空を飛んだ！ ${btnName('a')} 長押しで上がる・${btnName('lt')} 長押しで下がる`,'p',4);}
+  return true;
+}
+function endFly(cp,empty){cp.fly=false;cp.climb=false;cp.fDown=false;cp.fallGlide=true;
+  if(empty){toast(`${cp.c.name}の電池が空。ゆっくり下りる`,'r');G.hero.dash=false;}}
+function flyControl(cp,dt,dx,dz,m){
+  const h=G.hero;if(h.dash&&cp.c.batt<=0)h.dash=false;const dashing=h.dash;
+  const sp=(FLY_SPD+cp.flyLv*.25)*(dashing?FLY_DASH:1);
+  const tvx=m>.05?dx/m*sp*Math.min(1,m):0,tvz=m>.05?dz/m*sp*Math.min(1,m):0,ka=Math.min(1,dt*3.2);
+  cp.fvx+=(tvx-cp.fvx)*ka;cp.fvz+=(tvz-cp.fvz)*ka;
+  if(Math.abs(cp.fvx)+Math.abs(cp.fvz)>.02&&!moveEnt(cp,cp.x+cp.fvx*dt,cp.z+cp.fvz*dt,.6)){cp.fvx*=.3;cp.fvz*=.3;}
+  cp.spd=Math.hypot(cp.fvx,cp.fvz);
+  if(m>.05&&!(G.lock&&cp.atkCd>0))cp.yaw+=angDiff(cp.yaw,Math.atan2(dx,dz))*Math.min(1,dt*6);
+  if(G.lock&&!G.lock.dead&&(cp.atkCd>0||I.xh)){const a=Math.atan2(G.lock.x-cp.x,G.lock.z-cp.z);cp.yaw+=angDiff(cp.yaw,a)*Math.min(1,dt*14);}
+  const gy=hgt(cp.x,cp.z),ceil=gy+flyAlt(cp.flyLv),up=!!I.ah,down=!!I.lth&&!up;
+  let tv=0;
+  if(up)tv=FLY_UP*(dashing?1.25:1)*clamp((ceil-cp.y)/3,0,1);else if(down)tv=-FLY_DOWN;
+  if(cp.y>ceil)tv=Math.min(tv,-clamp((cp.y-ceil)*.8,.6,4));      // 地面が下がった：ゆっくり高さをあわせる
+  if(!down&&cp.y<gy+FLY_MIN)tv=Math.max(tv,clamp((gy+FLY_MIN-cp.y)*2.5,0,6)); // 地面が上がった：すれすれで浮く
+  cp.vy+=(tv-cp.vy)*Math.min(1,dt*3.5);
+  cp.climb=up;cp.fDown=down;
+  drain(cp,FLY_DRAIN*(dashing?2:1)*dt);
+  if(cp.c.batt<=0)endFly(cp,true);
+  if(I.x){if(G.interact&&(G.interact.k==='npc'||G.interact.k==='res'))doInteract(G.interact);else compAttack(cp,true);}
 }
 /* ---------- ライドしている仲間を動かす ---------- */
 function controlComp(cp,dt){
   const fs=cp.fs;cp.dashCd=Math.max(0,cp.dashCd-dt);
   if(cp.seq||cp.leap||cp.charge>0)return; // スキルの動きの最中
   const [dx,dz]=camRel(I.mx,I.mz),m=Math.hypot(dx,dz);
+  if(cp.fly){flyControl(cp,dt,dx,dz,m);return;}
   const h=G.hero,dashing=h.dash&&cp.c.batt>0;
   if(h.dash&&cp.c.batt<=0){h.dash=false;toast(`${cp.c.name}の電池が空。ダッシュが止まった`,'r');}
   let spd=fs.spd*battF(cp)*(cp.spin>0?1.3:1)*(dashing?RIDE_DASH:1);
   if(cp.dashT>0){cp.dashT-=dt;spd*=2.4/(dashing?RIDE_DASH:1);const dd=cp.dashDir;moveEnt(cp,cp.x+dd[0]*spd*dt,cp.z+dd[1]*spd*dt,.6);}
   else if(m>.05){const s=spd*Math.min(1,m);moveEnt(cp,cp.x+dx/m*s*dt,cp.z+dz/m*s*dt,.6);if(!(G.lock&&cp.atkCd>0))cp.yaw+=angDiff(cp.yaw,Math.atan2(dx,dz))*Math.min(1,dt*12);cp.spd=s;if(dashing)drain(cp,BAL.drainDash*dt*Math.min(1,m));}else cp.spd=0;
   if(G.lock&&!G.lock.dead&&(cp.atkCd>0||I.xh)){const a=Math.atan2(G.lock.x-cp.x,G.lock.z-cp.z);cp.yaw+=angDiff(cp.yaw,a)*Math.min(1,dt*14);}
-  if(I.a&&cp.onG){cp.vy=fs.jump;cp.onG=false;SFX.jump();}
+  /* 飛べる子：空中でもう一度 A、またはジャンプから A を長押し で飛びはじめる */
+  if(canFly(cp)&&!cp.onG&&!cp.fallGlide){cp.ahT=I.ah?(cp.ahT||0)+dt:0;if((I.a||cp.ahT>.3)&&startFly(cp))return;}
+  else cp.ahT=0;
+  if(I.a&&cp.onG){cp.vy=fs.jump;cp.onG=false;cp.ahT=0;SFX.jump();}
   if(I.ah&&!cp.onG&&fs.glide&&cp.vy<-1.5){cp.vy=-1.5;cp.glide=true;}else cp.glide=false;
   /* 回避（LT）：短くとびのく。敵の攻撃に合わせるとジャスト回避 */
   if(I.lt&&cp.dashCd<=0){const d=m>.05?[dx/m,dz/m]:[Math.sin(cp.yaw),Math.cos(cp.yaw)];cp.dashDir=d;cp.dashT=.22*fs.dashMul;cp.dashCd=.55;cp.inv=.28*fs.dashMul;drain(cp,.6);SFX.dash();burst(cp.x,cp.y+.3,cp.z,0xe8f4ff,5,3);
@@ -2804,11 +2862,16 @@ function compUpdate(dt){
   const h=G.hero;
   G.comps.forEach((cp,i)=>{
     cp.atkCd=Math.max(0,cp.atkCd-dt);cp.comboT=Math.max(0,cp.comboT-dt);cp.skillCd=Math.max(0,cp.skillCd-dt);cp.inv=Math.max(0,cp.inv-dt);
+    if(h.ride!==cp&&cp.fly)endFly(cp,false);
     if(h.ride===cp)controlComp(cp,dt);else compAI(cp,dt,i);
     skillTick(cp,dt);
     if(cp.kbx||cp.kbz){moveEnt(cp,cp.x+cp.kbx*dt,cp.z+cp.kbz*dt,.6);cp.kbx*=Math.pow(.02,dt);cp.kbz*=Math.pow(.02,dt);if(Math.abs(cp.kbx)+Math.abs(cp.kbz)<.2)cp.kbx=cp.kbz=0;}
-    cp.vy-=GRAV*dt*(cp.leap?0:1);cp.y+=cp.vy*dt;const gy=hgt(cp.x,cp.z);
-    if(cp.y<=gy){if(!cp.onG&&cp.slam){cp.slam=false;skillSlam(cp);}cp.y=gy;cp.vy=0;cp.onG=true;}else if(cp.y>gy+.08)cp.onG=false;
+    cp.vy-=GRAV*dt*(cp.leap||cp.fly?0:1);if(cp.fallGlide&&cp.vy<GLIDE_VY)cp.vy=GLIDE_VY; // 電池切れ・おりたあと：ゆっくり すべり下りる
+    cp.y+=cp.vy*dt;const gy=hgt(cp.x,cp.z);
+    if(cp.fly&&cp.y<=gy&&!cp.fDown){cp.y=gy;cp.vy=Math.max(cp.vy,0);}
+    else if(cp.y<=gy){if(!cp.onG&&cp.slam){cp.slam=false;skillSlam(cp);}
+      if(cp.fly||cp.fallGlide){cp.fly=false;cp.fallGlide=false;cp.climb=cp.fDown=false;cp.fvx=cp.fvz=0;burst(cp.x,gy+.2,cp.z,0xd8d0b8,7,3);}
+      cp.y=gy;cp.vy=0;cp.onG=true;}else if(cp.y>gy+.08)cp.onG=false;
     // 電池
     const base=inBase(cp.x,cp.z),tw=nearTower(cp.x,cp.z),cheer=G.comps.some(o=>o.c.skill===3)?1.3:1;
     if(base)drain(cp,-5*dt*cheer*(.3+.7*powerF()));else if(tw)drain(cp,-2.5*dt*cheer);else drain(cp,(BAL.drainWalk+(h.ride===cp?BAL.drainRide:0))*dt);
@@ -2818,11 +2881,13 @@ function compUpdate(dt){
     if(!cp.down&&!fight&&cp.hp<cp.fs.hpMax)cp.hp=Math.min(cp.fs.hpMax,cp.hp+dt*(base?25:2));
     if(!fight)cp.fumb=false;
     // 見た目
-    const b=cp.bot;b.root.position.set(cp.x,cp.y,cp.z);
+    const b=cp.bot;b.root.position.set(cp.x,cp.y+(cp.fly?Math.sin(G.t*3.1+i)*.06:0),cp.z);
+    const pt=cp.fly?clamp(cp.spd/12,0,1)*.2-(cp.climb?.08:0)+(cp.fDown?.06:0):0;cp.pitch=(cp.pitch||0)+(pt-(cp.pitch||0))*Math.min(1,dt*4);b.root.rotation.x=cp.pitch;
     b.root.visible=h.ride===cp||Math.hypot(camera.position.x-cp.x,camera.position.z-cp.z)>2.4; // カメラのすぐ前の仲間は消して、主人公が見えるように
     b.root.rotation.y=cp.spin>0?cp.yaw+G.t*18:cp.yaw;
     b.root.rotation.z=cp.down?1.3:0;
-    animBot(b,dt,{spd:cp.down?0:cp.spd,air:!cp.onG});
+    cp.wing=cp.fly?(cp.fDown?(cp.y-gy<2.6?'flare':'glide'):'flap'):cp.fallGlide?'glide':'';
+    animBot(b,dt,{spd:cp.down?0:cp.spd,air:!cp.onG,wing:cp.wing||undefined});
   });
   // 主人公を座席へ（ロボの動きのあとで）
   if(h.ride&&h.ride.bot){h.y=seatHero(h.H,h.ride.bot);}
@@ -2880,7 +2945,9 @@ function spawnWild(type,x,z,lv,st,o){
   const D=WILD[type],night=type==='ndog';o=o||{};
   const bot=buildBot(wildSpec(D.a,st,night));scene.add(bot.root);bot.root.rotation.order='YXZ';
   const hpMax=Math.round(D.hp*(1+.28*(lv-1))*(st>=2?1.4:1));
-  const w={id:WID++,type,D,tm:D.tm,lv,st,hp:hpMax,hpMax,atk:D.atk*(1+.18*(lv-1))*(st>=2?1.2:1),x,z,y:hgt(x,z),vy:0,yaw:Math.random()*6,bot,state:'idle',t:rand(1,3),home:{x,z},target:null,
+  /* 見せるレベル：強さ（体力・攻撃）が仲間のレベルとくらべられるように。夜のイヌは同じ場所のイヌより NIGHT_LV 上、★2 は +1 */
+  const shown=Math.min(LV_SHOW_MAX,lv+(night?NIGHT_LV:0)+(st>=2?1:0));
+  const w={id:WID++,type,D,tm:D.tm,lv:shown,slv:lv,st,hp:hpMax,hpMax,atk:D.atk*(1+.18*(lv-1))*(st>=2?1.2:1),x,z,y:hgt(x,z),vy:0,yaw:Math.random()*6,bot,state:'idle',t:rand(1,3),home:{x,z},target:null,
     atkCd:0,r:.7,stun:0,kbx:0,kbz:0,dead:false,mad:0,graze:0,fly:D.a==='b',alt:0,ang:Math.random()*6,spd:0,windT:0,hitDone:false,dir:[0,1],flash:0,am:0,pitch:0,ic:0};
   if(w.fly){/* トリ型：巣の木（近くの木）。遠くの空から、ゆるい弧をえがいて巣へ下りてくる */
     const n=o.nest||nestNear(x,z);w.nest=n;const a=Math.random()*Math.PI*2,ln=landSpot(w);
@@ -3066,7 +3133,7 @@ function killWild(w,by){
   if(S.goal===1){S.goal=2;toast('やった！ 野生のロボをたおすと、解析が進む','g');}
   if(w.quest)questKill(w);
   // 経験値
-  const ex=Math.round(w.D.exp*(1+.3*(w.lv-1))*(w.st>=2?1.4:1));
+  const ex=Math.round(w.D.exp*(1+.3*((w.slv||w.lv)-1))*(w.st>=2?1.4:1));
   for(const cp of G.comps){if(cp.down)continue;gainExp(cp,Math.round(ex*(G.hero.ride===cp?1.5:1)));cp.c.friend=Math.min(100,cp.c.friend+.5*(mood(cp.c).good?1.5:1));}
   // 解析
   const a=w.D.a,g=Math.round(rand(10,20)*(w.st>=2?1.3:1)*(w.type==='ndog'?1.3:1))+(G.comps.some(cp=>cp.c.skill===7)?5:0);
@@ -3143,6 +3210,7 @@ function aoe(cp,x,z,r,mul,o){o=o||{};let n=0;for(const w of G.wilds){if(w.dead)c
 function nearestWild(x,z,r,except){let b=null,bd=r;for(const w of G.wilds){if(w.dead||(except&&except.has(w)))continue;const d=Math.hypot(w.x-x,w.z-z);if(d<bd){bd=d;b=w;}}return b;}
 function doSkill(cp){
   const sk=cp.fs.skill;
+  if(cp.fly){toast('飛んでいるあいだは、スキルを使えない','b',1.6);SFX.ng();return false;}
   if(!sk){toast('ライドスキルには、頭と背中のパーツがいる','r');SFX.ng();return false;}
   if(cp.skillCd>0){SFX.ng();return false;}
   cp.skillCd=7;drain(cp,5);SFX.skill();
@@ -3535,7 +3603,8 @@ function updateCamera(dt,snap){
     if(G.camReset>0){G.camReset-=dt;G.camYaw+=angDiff(G.camYaw,(T.yaw||0)+Math.PI)*Math.min(1,dt*12);}
     if(G.lock&&!G.lock.dead){const a=Math.atan2(G.lock.x-T.x,G.lock.z-T.z)+Math.PI;G.camYaw+=angDiff(G.camYaw,a)*Math.min(1,dt*2.2);}
   }
-  let tx=T.x,ty=T.y+1.6,tz=T.z,dist=G.hero.ride?8.4:6.6;
+  G.camFly=(G.camFly||0)+((G.hero.ride&&G.hero.ride.fly?1:0)-(G.camFly||0))*(snap?1:Math.min(1,dt*1.5));
+  let tx=T.x,ty=T.y+1.6,tz=T.z,dist=G.hero.ride?8.4+2.8*G.camFly:6.6;
   if(G.cine){const c=G.cine,k=snap?1:Math.min(1,dt*3);camera.position.x+=(c.p[0]-camera.position.x)*k;camera.position.y+=(c.p[1]-camera.position.y)*k;camera.position.z+=(c.p[2]-camera.position.z)*k;
     if(!camLook)camLook=new THREE.Vector3();camLook.x+=(c.l[0]-camLook.x)*k;camLook.y+=(c.l[1]-camLook.y)*k;camLook.z+=(c.l[2]-camLook.z)*k;camera.lookAt(camLook);return;}
   if(G.scene){tx=G.scene.x;tz=G.scene.z;ty=hgt(tx,tz)+1.1;dist=4.2;G.camYaw+=dt*.35;}
@@ -3609,27 +3678,39 @@ function hudTick(dt){
   const m=gMode();let L=[];
   const mp=['sel',G.mapOv?'地図をとじる':'地図'];
   if(G.mode==='play'&&NET.g){const me=NET.px[NET.seat],n=me&&me.list?me.list.length:0;
-    L=h.ride?[['x','攻撃'],['a','ジャンプ'],['b','ダッシュ切りかえ'],['lt','回避'],['y','スキル（長押しでおりる）'],['rt','ロックオン'],...(n>1?[['lr','ライドを切りかえ']]:[]),mp,['st','メニュー']]:[['a','ジャンプ'],['b','ダッシュ切りかえ'],...(n?[['y','ライド']]:[]),...(n>1?[['lr','仲間をえらぶ']]:[]),mp,['st','メニュー']];}
+    const fl=me&&me.ride?me.ride.fl|0:0;
+    L=h.ride&&(fl&1)?[['x','攻撃'],['a','長押し 上がる'],['lt','長押し 下がる'],['b','速さ切りかえ'],['rt','ロックオン'],mp,['st','メニュー']]:h.ride?[['x','攻撃'],['a',fl&2?'ジャンプ／飛ぶ':'ジャンプ'],['b','ダッシュ切りかえ'],['lt','回避'],['y','スキル（長押しでおりる）'],['rt','ロックオン'],...(n>1?[['lr','ライドを切りかえ']]:[]),mp,['st','メニュー']]:[['a','ジャンプ'],['b','ダッシュ切りかえ'],...(n?[['y','ライド']]:[]),...(n>1?[['lr','仲間をえらぶ']]:[]),mp,['st','メニュー']];}
   else if(G.mode==='play'){
-    if(h.ride){const cp=h.ride;L=[['x','攻撃'],['a','ジャンプ'],...(h.dash?[['b','ふつうに走る']]:cp.c.batt>0?[['b','ダッシュ']]:[]),['lt','回避'],...(cp.fs.skill?[['y',(cp.skillCd>0?'('+Math.ceil(cp.skillCd)+') ':'')+cp.fs.skill.n]]:[]),['y','長押し おりる'],['rt',G.lock?'次の敵（長押しで解除）':'ロックオン'],...(G.comps.filter(canMergeWith).length>1?[['lr','ライドを切りかえ']]:[]),...(G.comps.length>1?[['od','指示']]:[]),mp,['st','メニュー']];}
+    if(h.ride&&h.ride.fly){const cp=h.ride;L=[['x','攻撃'],['a','長押し 上がる'],['lt','長押し 下がる'],...(h.dash?[['b','ふつうに飛ぶ']]:cp.c.batt>0?[['b','速く飛ぶ']]:[]),['rt',G.lock?'次の敵（長押しで解除）':'ロックオン'],mp,['st','メニュー']];}
+    else if(h.ride){const cp=h.ride,fa=canFly(cp)&&cp.c.batt>0&&!cp.fallGlide;L=[['x','攻撃'],['a',fa?(cp.onG?'ジャンプ／飛ぶ':'飛ぶ'):'ジャンプ'],...(h.dash?[['b','ふつうに走る']]:cp.c.batt>0?[['b','ダッシュ']]:[]),['lt','回避'],...(cp.fs.skill?[['y',(cp.skillCd>0?'('+Math.ceil(cp.skillCd)+') ':'')+cp.fs.skill.n]]:[]),['y','長押し おりる'],['rt',G.lock?'次の敵（長押しで解除）':'ロックオン'],...(G.comps.filter(canMergeWith).length>1?[['lr','ライドを切りかえ']]:[]),...(G.comps.length>1?[['od','指示']]:[]),mp,['st','メニュー']];}
     else{L=[['a','ジャンプ'],...(h.state==='winded'?[]:[['b',h.dash?'ふつうに歩く':'ダッシュ']]),...(G.comps.some(canMergeWith)?[['y','ライド']]:[]),...(G.comps.length>1?[['lr','仲間をえらぶ']]:[]),...(G.comps.length>1?[['od','指示']]:[]),mp,['st','メニュー']];}
   }
   const fg=guideHtml(L,m);const el=$('fguide');if(el.dataset.h!==fg+m){el.dataset.h=fg+m;el.innerHTML=fg;}
 }
 /* ---------- 頭の上の体力バー・目じるし・ロックオン ---------- */
 const HPB=[];
+/* レベルの色：ライドしている仲間（歩いているときは仲間でいちばん高いレベル）とくらべる
+   lo＝弱い（-2 以下） eq＝同じくらい（±1） hi＝強い（+2〜3） x＝とても強い（+4 以上、「！」つき） */
+function refLv(){
+  if(NET.g){const me=NET.px[NET.seat];if(!me)return 1;const lv=C=>{const q=NET.cache[C.id];return q?q[1]:1;};
+    if(me.ride)return lv(me.ride);let m=0;for(const C of me.list||[])m=Math.max(m,lv(C));return m||1;}
+  const h=G.hero;if(h&&h.ride&&h.ride.c)return h.ride.c.lv;let m=0;for(const cp of G.comps)m=Math.max(m,cp.c.lv);return m||1;
+}
+const lvCls=d=>d>=4?'x':d>=2?'hi':d>=-1?'eq':'lo';
+const lvText=(lv,ref)=>(lv-ref>=4?'！':'')+'Lv'+lv;
 function hpBarsTick(){
   if(!tmpV)tmpV=new THREE.Vector3();
-  const W=app.clientWidth,H=app.clientHeight,me=camT();let n=0;
+  const W=app.clientWidth,H=app.clientHeight,me=camT(),ref=refLv();let n=0;
   /* 頭の上：性格の印（葉っぱ・旗・きば）はいつも。体力バーは、けがをしている・ねらっている・近いときだけ */
   const L=G.wilds.filter(w=>!w.dead&&!w.boss&&Math.hypot(w.x-me.x,w.z-me.z)<28).sort((a,b)=>Math.hypot(a.x-me.x,a.z-me.z)-Math.hypot(b.x-me.x,b.z-me.z)).slice(0,14);
   for(const w of L){const dm=Math.hypot(w.x-me.x,w.z-me.z),bar=w.hp<w.hpMax||w===G.lock||dm<16;
     tmpV.set(w.x,w.y+2.3*(w.st>=2?1.1:1),w.z).project(camera);if(tmpV.z>1||Math.abs(tmpV.x)>1.1||Math.abs(tmpV.y)>1.1)continue;
-    let e=HPB[n];if(!e){e=document.createElement('div');e.className='hpwrap';e.innerHTML='<i class="wic"></i><div class="hpb"><b></b><i></i></div>';$('labels').appendChild(e);HPB.push(e);}
+    let e=HPB[n];if(!e){e=document.createElement('div');e.className='hpwrap';e.innerHTML='<i class="wic"></i><div class="hpb"><i></i></div><b class="wlv"></b>';$('labels').appendChild(e);HPB.push(e);}
     e.style.display='';e.style.transform=`translate(${((tmpV.x+1)/2*W).toFixed(0)}px,${((1-tmpV.y)/2*H).toFixed(0)}px)`;
     const ic=e.firstChild,cl='wic '+(w.tm||'aggr')+(w.ic===1?' warn':'')+(bar?'':' solo');if(ic.className!==cl)ic.className=cl;
-    const b=e.lastChild;b.style.display=bar?'':'none';
-    if(bar){const t=`Lv${w.lv}${w.st>=2?' ★2':''}${w.type==='ndog'?' 夜':''}`;if(b.firstChild.textContent!==t)b.firstChild.textContent=t;b.lastChild.style.width=(w.hp/w.hpMax*100).toFixed(0)+'%';b.classList.toggle('n',w.type==='ndog');}n++;}
+    const b=e.children[1],lb=e.children[2];b.style.display=bar?'':'none';lb.style.display=bar?'':'none';
+    if(bar){const t=`${lvText(w.lv,ref)}${w.st>=2?' ★2':''}${w.type==='ndog'?' 夜':''}`;if(lb.textContent!==t)lb.textContent=t;const lc='wlv '+lvCls(w.lv-ref);if(lb.className!==lc)lb.className=lc;
+      b.firstChild.style.width=(w.hp/w.hpMax*100).toFixed(0)+'%';b.classList.toggle('n',w.type==='ndog');}n++;}
   for(let k=n;k<HPB.length;k++)HPB[k].style.display='none';
   // ロックオン
   const lr=$('lockRet');
@@ -4819,7 +4900,8 @@ function deerPose(dt,move){
 function bossBarTick(){
   const B=G.boss,el=$('bossBar');if(!B||!B.active)return;
   const ants=B.parts.filter(p=>p.part!=='body').map(p=>p.dead?'<i class="x"></i>':`<i style="--f:${(p.hp/p.hpMax*100).toFixed(0)}%"></i>`).join('');
-  const h=`<b>${DEER.n}</b><span class="ph">${B.phase===2?'角が光っている':'角の部品が弱い'}</span><div class="bb"><i style="width:${(clamp(B.hp/B.hpMax,0,1)*100).toFixed(1)}%"></i></div><div class="ants">角 ${ants}</div>`;
+  const ref=refLv(),lv=`<em class="wlv ${lvCls(DEER.lv-ref)}">${lvText(DEER.lv,ref)}</em>`;
+  const h=`<b>${DEER.n}</b>${lv}<span class="ph">${B.phase===2?'角が光っている':'角の部品が弱い'}</span><div class="bb"><i style="width:${(clamp(B.hp/B.hpMax,0,1)*100).toFixed(1)}%"></i></div><div class="ants">角 ${ants}</div>`;
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;}
 }
 /* 雷（見た目だけ） */
@@ -4944,7 +5026,7 @@ function remoteStep(P,dt){
     if(I.rt){lockPress();G.rtT=0;}
     if(I.rth){G.rtT=(G.rtT||0)+dt;if(G.rtT>.6&&G.lock)G.lock=null;}
     if(I.y){if(!h.ride){const cp=canMergeWith(G.comps[S.sel])?G.comps[S.sel]:G.comps.find(canMergeWith);if(!cp)toast(G.comps.length?'ライドできる仲間がいない':'借りている仲間がいない','r');else if(Math.hypot(cp.x-h.x,cp.z-h.z)<=40){merge(cp);S.sel=G.comps.indexOf(cp);}G.yDown=false;}else{G.yDown=true;G.yT=0;}}
-    if(G.yDown){if(I.yh){G.yT+=dt;if(G.yT>.55){G.yDown=false;unmerge(false);}}else{G.yDown=false;if(h.ride)doSkill(h.ride);}}
+    if(G.yDown){if(I.yh){G.yT+=dt;if(G.yT>.55){G.yDown=false;if(h.ride&&h.ride.fly)toast('空の上ではおりられない。まず地面に下りよう','b');else unmerge(false);}}else{G.yDown=false;if(h.ride)doSkill(h.ride);}}
     heroUpdate(dt);compUpdate(dt);
     G.switchCd=Math.max(0,G.switchCd-dt);G.just=Math.max(0,G.just-dt);G.slow=0;
     findInteract();
@@ -4979,7 +5061,7 @@ function coreRow(c){return [c.name,c.lv,c.sig.glow,coreSpec(c),c.pers];}
 function netPublish(){
   const snap={k:++NET.snapK,p:[],w:[],r:[],e:NET.ev.filter(e=>e[1]>G.t-1.6).map(e=>e.slice(0).filter((v,i)=>i!==1))};
   for(const Q of allPlayers()){const h=Q.hero,seat=Q.P?Q.P.seat:NET.seat;
-    snap.p.push([seat,r1(h.x),r1(h.y),r1(h.z),r1(h.yaw),h.ride?Q.comps.indexOf(h.ride):-1,STC[h.state]|0,Q.comps.map(cp=>[cp.c.id,r1(cp.x),r1(cp.y),r1(cp.z),r1(cp.spin>0?cp.yaw+G.t*18:cp.yaw),Math.round(cp.hp/cp.fs.hpMax*100),cp.down?1:0,r1(cp.spd),Math.round(cp.c.batt),cp.bot.atkT>0?1:0]),
+    snap.p.push([seat,r1(h.x),r1(h.y),r1(h.z),r1(h.yaw),h.ride?Q.comps.indexOf(h.ride):-1,STC[h.state]|0,Q.comps.map(cp=>[cp.c.id,r1(cp.x),r1(cp.y),r1(cp.z),r1(cp.spin>0?cp.yaw+G.t*18:cp.yaw),Math.round(cp.hp/cp.fs.hpMax*100),cp.down?1:0,r1(cp.spd),Math.round(cp.c.batt),cp.bot.atkT>0?1:0,(cp.fly?1:0)|(canFly(cp)?2:0)|(cp.fallGlide?4:0)|(!cp.onG?8:0)|(['','flap','glide','flare'].indexOf(cp.wing||'')<<4),Math.round((cp.pitch||0)*100)]),
       Q.P?(Q.P.lock&&!Q.P.lock.dead?Q.P.lock.id:0):0,Q.P&&Q.P.interact?Q.P.interact.t:'',Q.P?Q.P.sel:0,Q.P?Q.P.order:'']);}
   const L=G.wilds.filter(w=>!w.dead&&!w.boss).map(w=>[w,nearestPlayerD(w.x,w.z)]).filter(q=>q[1]<70).sort((a,b)=>a[1]-b[1]).slice(0,22);
   for(const [w] of L)snap.w.push([w.id,w.type,w.st,r1(w.x),r1(w.y),r1(w.z),r1(w.yaw),Math.round(w.hp/w.hpMax*100),w.lv,(w.am|0)+(w.ic===1?10:0)+(w.grz||w.peck>0?20:0),Math.round((w.pitch||0)*100)/100]);
@@ -5040,9 +5122,9 @@ function guestApply(){
     let X=NET.px[seat];if(!X){const H=buildHero();scene.add(H.root);X=NET.px[seat]={seat,H,x,y,z,yaw,tx:x,ty:y,tz:z,tyaw:yaw,ride:null,comps:{},st:0,isHero:true};}
     X.tx=x;X.ty=y;X.tz=z;X.tyaw=yaw;X.st=st;X.rideI=ride;X.lockId=lock;X.itx=itx;X.sel=sel;X.order=order;
     const cs={};X.list=[];
-    comps.forEach((q,i)=>{const [id,cx,cy,cz,cyaw,hp,down,spd,batt,atk]=q;cs[id]=1;let C=X.comps[id];
-      if(!C||(!C.bot&&NET.cache[id])){if(C&&C.bot)disposeBot(C.bot);const bot=proxyBot(id);if(bot)scene.add(bot.root);C=X.comps[id]=Object.assign(C||{x:cx,y:cy,z:cz,yaw:cyaw},{id,bot});}
-      Object.assign(C,{tx:cx,ty:cy,tz:cz,tyaw:cyaw,hp,down,spd,batt,atk});X.list.push(C);});
+    comps.forEach((q,i)=>{const [id,cx,cy,cz,cyaw,hp,down,spd,batt,atk,fl,pt]=q;cs[id]=1;let C=X.comps[id];
+      if(!C||(!C.bot&&NET.cache[id])){if(C&&C.bot)disposeBot(C.bot);const bot=proxyBot(id);if(bot){bot.root.rotation.order='YXZ';scene.add(bot.root);}C=X.comps[id]=Object.assign(C||{x:cx,y:cy,z:cz,yaw:cyaw},{id,bot});}
+      Object.assign(C,{tx:cx,ty:cy,tz:cz,tyaw:cyaw,hp,down,spd,batt,atk,fl:fl|0,tpitch:(pt|0)/100});X.list.push(C);});
     for(const id in X.comps)if(!cs[id]){if(X.comps[id].bot)disposeBot(X.comps[id].bot);delete X.comps[id];}
     X.ride=ride>=0?X.list[ride]||null:null;
   }
@@ -5101,12 +5183,13 @@ function guestFrame(dt){
   for(const seat in NET.px){const X=NET.px[seat];
     X.x+=(X.tx-X.x)*k;X.y+=(X.ty-X.y)*k;X.z+=(X.tz-X.z)*k;X.yaw+=angDiff(X.yaw,X.tyaw)*k;
     for(const C of X.list||[]){C.x+=(C.tx-C.x)*k;C.y+=(C.ty-C.y)*k;C.z+=(C.tz-C.z)*k;C.yaw+=angDiff(C.yaw,C.tyaw)*k;
-      if(C.bot){C.bot.root.position.set(C.x,C.y,C.z);C.bot.root.rotation.y=C.yaw;C.bot.root.rotation.z=C.down?1.3:0;if(C.atk)C.bot.atkT=Math.max(C.bot.atkT||0,.15);animBot(C.bot,dt,{spd:C.down?0:C.spd,air:false});}}
+      C.pitch=(C.pitch||0)+((C.tpitch||0)-(C.pitch||0))*k;const fl=C.fl|0,wg=['','flap','glide','flare'][(fl>>4)&3];
+      if(C.bot){C.bot.root.position.set(C.x,C.y,C.z);C.bot.root.rotation.y=C.yaw;C.bot.root.rotation.x=C.pitch;C.bot.root.rotation.z=C.down?1.3:0;if(C.atk)C.bot.atkT=Math.max(C.bot.atkT||0,.15);animBot(C.bot,dt,{spd:C.down?0:C.spd,air:!!(fl&8),wing:wg||undefined});}}
     if(X.ride&&X.ride.bot){seatHero(X.H,X.ride.bot);animHero(X.H,dt,{ride:true});}
     else{X.H.root.position.set(X.x,X.y,X.z);X.H.root.rotation.set(0,X.yaw,0);animHero(X.H,dt,{spd:Math.min(5,Math.hypot(X.tx-X.x,X.tz-X.z)*12),stun:X.st===1,work:X.st===2});}
   }
   // カメラの対象＝自分
-  if(me){const h=G.hero;h.x=me.x;h.y=me.y;h.z=me.z;h.yaw=me.yaw;h.ride=me.ride?{x:me.ride.x,y:me.ride.y,z:me.ride.z,yaw:me.ride.yaw}:null;
+  if(me){const h=G.hero;h.x=me.x;h.y=me.y;h.z=me.z;h.yaw=me.yaw;h.ride=me.ride?{x:me.ride.x,y:me.ride.y,z:me.ride.z,yaw:me.ride.yaw,fly:!!(me.ride.fl&1)}:null;
     G.lock=me.lockId?(NET.wpx[me.lockId]||null):null;
     G.interact=me.itx?{t:me.itx}:null;}
   for(const w of G.wilds){w.x+=(w.tx-w.x)*k;w.y+=(w.ty-w.y)*k;w.z+=(w.tz-w.z)*k;w.yaw+=angDiff(w.yaw,w.tyaw)*k;w.pitch+=((w.tpitch||0)-w.pitch)*k;w.bot.root.position.set(w.x,w.y,w.z);w.bot.root.rotation.y=w.yaw;w.bot.root.rotation.x=w.pitch;
@@ -5254,7 +5337,7 @@ function playFrame(dt){
       G.yDown=false;}
     else{G.yDown=true;G.yT=0;}
   }
-  if(G.yDown){if(I.yh){G.yT+=dt;if(G.yT>.55){G.yDown=false;unmerge(false);SFX.back();}}else{G.yDown=false;if(h.ride)doSkill(h.ride);}}
+  if(G.yDown){if(I.yh){G.yT+=dt;if(G.yT>.55){G.yDown=false;if(h.ride&&h.ride.fly){toast('空の上ではおりられない。まず地面に下りよう','b',1.8);SFX.ng();}else{unmerge(false);SFX.back();}}}else{G.yDown=false;if(h.ride)doSkill(h.ride);}}
   heroUpdate(dt);compUpdate(dt);worldStep(dt);
   G.switchCd=Math.max(0,G.switchCd-dt);G.just=Math.max(0,G.just-dt);
   G.baseT=(G.baseT||0)-dt;if(G.baseT<=0){G.baseT=.5;baseTick();}
@@ -5298,7 +5381,7 @@ function frame(now){
     nodeAnimTick(dt);
     if(G.mode!=='title'&&G.mode!=='guest'){updateCamera(dt);hudTick(dt);hpBarsTick();staTick();G.mmT=(G.mmT||0)-dt;if(G.mmT<=0){G.mmT=.1;if(G.mapOv)mapOvTick();else minimapTick();}if(!G.mapOv&&!$('mapOv').classList.contains('hidden'))mapOvTick();}
     // 影
-    shadowN=0;const h=G.hero;if(!h.ride)shadowAt(h.x,h.z,.4);for(const cp of G.comps)shadowAt(cp.x,cp.z,.8);for(const w of G.wilds)if(!w.dead)shadowAt(w.x,w.z,w.fly?.6:.75);for(const n of G.npcs)shadowAt(n.x,n.z,.8);for(const R of G.res)if(R.bot&&R.bot.root.visible)shadowAt(R.x,R.z,.7);if(G.boss&&G.boss.M.root.visible)shadowAt(G.boss.x,G.boss.z,2.6);
+    shadowN=0;const h=G.hero;if(!h.ride)shadowAt(h.x,h.z,.4);for(const cp of G.comps)shadowAt(cp.x,cp.z,.8*clamp(1-(cp.y-hgt(cp.x,cp.z))/50,.45,1));for(const w of G.wilds)if(!w.dead)shadowAt(w.x,w.z,w.fly?.6:.75);for(const n of G.npcs)shadowAt(n.x,n.z,.8);for(const R of G.res)if(R.bot&&R.bot.root.visible)shadowAt(R.x,R.z,.7);if(G.boss&&G.boss.M.root.visible)shadowAt(G.boss.x,G.boss.z,2.6);
     if(NET.g)for(const s in NET.px){const X=NET.px[s];shadowAt(X.x,X.z,.4);for(const C of X.list||[])shadowAt(C.x,C.z,.8);}
     shadowIM.count=shadowN;shadowIM.instanceMatrix.needsUpdate=true;
     G.cullT=(G.cullT||0)-dt;if(G.cullT<=0){G.cullT=.25;cullRegions();}
