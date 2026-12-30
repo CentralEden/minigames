@@ -62,6 +62,25 @@ button{font:inherit;color:inherit}
 .tabs .tb{flex:1 1 0;min-height:34px;padding:0 4px;border:2px solid rgba(255,183,120,.6);border-radius:10px;background:rgba(255,255,255,.6);font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
 .tabs .tb.sel{background:#1d1b2e;border-color:#1d1b2e;color:#fff}
 .tabs .lr{flex:none;display:grid;place-items:center;min-width:30px}
+.tabs.two{flex-direction:column;gap:4px}
+.trow{display:flex;gap:4px;align-items:stretch}
+.trow.mrow .tb{min-height:30px;font-size:14px;border-color:rgba(255,138,61,.55)}
+.trow.mrow .tb.sel{background:#ff8a3d;border-color:#d9661c;color:#fff}
+.tabs .tb .cnt{font-size:11px;font-weight:800;opacity:.7;margin-left:1px}
+.tabs .tb.zero{color:#a39cad}.tabs .tb.zero.sel{color:#fff}
+.pmi.oth{background:rgba(232,227,219,.62);border-style:dashed;border-color:#b5ab9e;opacity:.82}
+.pmi.oth b{color:#5d5868}
+.pmi.oth:focus,.pmi.oth:hover:not(:disabled){opacity:1;background:#f6f2ec}
+.obadge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px 1px 3px;margin-right:4px;border-radius:999px;background:#3a3650;color:#fff;font-weight:800;font-size:11.5px;vertical-align:1px}
+.obadge .coreDot{width:13px;height:13px;vertical-align:0}
+.eqb{display:inline-block;padding:0 8px;border-radius:999px;background:#13a57a;color:#fff;font-size:12px;font-weight:800;vertical-align:3px}
+.pdiv{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:12.5px;font-weight:800;color:#6a6478;white-space:nowrap}
+.pdiv::before,.pdiv::after{content:'';flex:1;height:2px;background:repeating-linear-gradient(90deg,#b5ab9e 0 6px,transparent 6px 10px)}
+.pmi.arm3{background:#fff2bf!important;border:2px solid #e0a800!important;opacity:1!important}
+.pmi.arm3 b{color:#1d1b2e!important}.pmi.arm3 small{color:#3a3650;font-weight:800}
+.pmi.arm3::before{opacity:1!important;color:#e0a800!important}
+.bars.pg .bar i.m{background:#3d9be0}
+.bars.pg .bar em{background:rgba(29,27,46,.16);width:1px}
 .gguide{flex:none;display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;justify-content:flex-end;margin:8px -2px 0;padding:6px 2px 0;border-top:2px solid rgba(255,183,120,.45);font-size:12px;font-weight:800;color:#3a3650;line-height:1.2}
 .gguide:empty,#app.gmouse .gguide{display:none}
 .gguide>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -94,6 +113,7 @@ button{font:inherit;color:inherit}
 .tag.r{background:#e0738f}.tag.d{background:#c98a3a}.tag.b{background:#3d9be0}.tag.k{background:#2ea84a}.tag.w{background:#8d869a}.tag.o{background:#ff8a3d}
 .mats{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;font-weight:800}
 .mats .no{color:#e0344b}
+.pmi small .mats{display:inline-flex;vertical-align:-1px}
 .mi{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .md{display:inline-block;width:11px;height:11px;border-radius:3px;transform:rotate(45deg) scale(.85)}
 .coreDot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-4px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 0 6px var(--g,#fff)}
@@ -377,11 +397,11 @@ function readInput(dt){
 }
 const gMode=()=>IN.dev==='mouse'?'mouse':IN.dev==='pad'?'pad':'kb';
 const GKP={a:['A','pa'],b:['B','pb'],x:['X','px'],y:['Y','py'],lb:['LB','sh'],rb:['RB','sh'],lt:['LT','sh'],rt:['RT','sh'],st:['START','sh'],sel:['SELECT','sh'],od:['✚▲','sh'],r3:['R押しこみ','sh'],dpad:['✚','sh'],lr:['LB RB','sh'],ud:['✚▲▼','sh'],stick:['L','sh']};
-const KBG={a:'Space',b:'Shift',x:'J',y:'K',lb:'Q',rb:'E',lt:'F',rt:'L',st:'Esc',sel:'M',od:'G',r3:'R',dpad:'↑↓←→',lr:'Q E',ud:'↑ ↓',stick:'WASD'};
+const KBG={a:'Space',b:'Shift',x:'J',y:'K',lb:'Q',rb:'E',lt:'F',rt:'L',st:'Esc',sel:'M',od:'G',r3:'R',dpad:'↑↓←→',lr:'Q E',ltrt:'F L',ud:'↑ ↓',stick:'WASD'};
 /* メニューでは A=Enter/Space, B=Esc と見せる */
-const KBM={a:'Enter',b:'Esc',x:'J',y:'K',lb:'Q',rb:'E',lt:'F',rt:'L',st:'Esc',sel:'M',dpad:'↑↓←→',lr:'Q E',ud:'↑ ↓'};
+const KBM={a:'Enter',b:'Esc',x:'J',y:'K',lb:'Q',rb:'E',lt:'F',rt:'L',st:'Esc',sel:'M',dpad:'↑↓←→',lr:'Q E',ltrt:'F L',ud:'↑ ↓'};
 function gk(k,m,menu){
-  if(m==='pad'){const g=GKP[k];if(k==='lr')return '<i class="gk sh">LB</i><i class="gk sh">RB</i>';return `<i class="gk ${g[1]}">${g[0]}</i>`;}
+  if(m==='pad'){const g=GKP[k];if(k==='lr')return '<i class="gk sh">LB</i><i class="gk sh">RB</i>';if(k==='ltrt')return '<i class="gk sh">LT</i><i class="gk sh">RT</i>';return `<i class="gk ${g[1]}">${g[0]}</i>`;}
   const t=(menu?KBM:KBG)[k]||k;return t.split(' ').map(s=>`<i class="gk kb">${s}</i>`).join('');
 }
 /* L=[[ボタン, ことば], ...] */
@@ -3795,7 +3815,7 @@ function drawBigMap(cv){
 /* =====================================================================
    メニュー（ゲームのメニューの見た目。パッドだけで全部さわれる）
    ===================================================================== */
-const M={view:'main',stack:[],tab:0,core:null,slot:0,arm:'',focusKey:'',prevPart:undefined,msg:''};
+const M={view:'main',stack:[],tab:0,core:null,slot:0,arm:'',focusKey:'',prevPart:undefined,msg:'',cmode:0,ctype:[0,0]};
 const VIEW_TITLE={main:'メニュー',comps:'仲間',core:'仲間',asmPick:'組み立て',asm:'組み立て',craft:'組み立て台',book:'図鑑',map:'地図',quest:'依頼',base:'拠点',save:'セーブコード',help:'操作'};
 function openMenu(v){
   if(G.hero&&G.hero.state==='work')return;
@@ -3814,7 +3834,21 @@ function menuBack(){
   if(!M.stack.length){if(G.mode==='title')return;closeMenu();return;}
   const [v,t,f]=M.stack.pop();M.view=v;M.tab=t;M.focusKey=f;M.prevPart=undefined;renderMenu();
 }
-const TABS={book:['パーツ','解析','ライドスキル','出会ったコア','メモ'],craft:['たのむ','分解','予備電池']};
+const TABS={book:['パーツ','解析','ライドスキル','出会ったコア','メモ'],};
+/* 組み立て台：上の段＝たのむ／分解（LT RT）、下の段＝パーツの種類（LB RB。組み立てと同じ並び） */
+const CMODE=['たのむ','分解'];
+const CTYPE=[...SLOTS,['etc','その他']];
+const ctypeN=()=>M.cmode===0?CTYPE.length:SLOTS.length;
+const bpSlot=k=>k.split('_')[1];
+const bpList=s=>Object.keys(S.bp).filter(k=>S.bp[k]&&bpSlot(k)===s).sort((a,b)=>(a[0]==='k')-(b[0]==='k')||(a<b?-1:1));
+const disList=s=>S.parts.filter(p=>!ownerOf(p.id)&&partSlot(p)===s).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:b.st-a.st);
+function craftTabsHtml(){
+  const T=M.cmode===0?CTYPE:SLOTS,ti=M.ctype[M.cmode];
+  const cnt=([s])=>M.cmode===0?(s==='etc'?1:bpList(s).length):disList(s).length;
+  const nDis=S.parts.filter(p=>!ownerOf(p.id)).length;
+  return `<div class="trow mrow"><span class="lr" data-lr="LT"></span>${CMODE.map((t,i)=>`<button class="tb${i===M.cmode?' sel':''}" data-cmode="${i}">${t}${i===1?` <small class="cnt">${nDis}</small>`:''}</button>`).join('')}<span class="lr" data-lr="RT"></span></div>`+
+    `<div class="trow"><span class="lr" data-lr="L"></span>${T.map((x,i)=>{const n=cnt(x);return `<button class="tb${i===ti?' sel':''}${n?'':' zero'}" data-ctype="${i}">${x[1]} <small class="cnt">${n}</small></button>`;}).join('')}<span class="lr" data-lr="R"></span></div>`;
+}
 const hex=c=>'#'+(c>>>0).toString(16).padStart(6,'0');
 const dotH=c=>`<span class="coreDot" style="${lookDot(c.look)}"></span>`;
 const stateTxt=c=>G.borrow[c.id]!=null?'ゲストに貸している':c.state==='party'?(canMove(c)?'連れている':'連れている（体が足りない）'):c.state==='wait'?'待っている（空きがない）':'拠点にいる';
@@ -3823,9 +3857,10 @@ function renderMenu(){
   const v=M.view;$('menuTitle').textContent=VIEW_TITLE[v]||'メニュー';
   let sub='',h='';
   const tabs=TABS[v];
-  $('menuTabs').classList.toggle('hidden',!tabs);
-  if(tabs)$('menuTabs').innerHTML=`<span class="lr" data-lr="L"></span>${tabs.map((t,i)=>`<button class="tb${i===M.tab?' sel':''}" data-tab="${i}">${t}</button>`).join('')}<span class="lr" data-lr="R"></span>`;
-  const side=v==='asm'||(v==='craft'&&M.tab===0);
+  $('menuTabs').classList.toggle('hidden',!tabs&&v!=='craft');$('menuTabs').classList.toggle('two',v==='craft');
+  if(v==='craft'){M.tab=M.cmode;$('menuTabs').innerHTML=craftTabsHtml();}
+  else if(tabs)$('menuTabs').innerHTML=`<span class="lr" data-lr="L"></span>${tabs.map((t,i)=>`<button class="tb${i===M.tab?' sel':''}" data-tab="${i}">${t}</button>`).join('')}<span class="lr" data-lr="R"></span>`;
+  const side=v==='asm'||v==='craft';
   $('scrMenu').classList.toggle('asm',side);
   $('scrAbil').classList.toggle('hidden',!side);
   if(v==='main'){
@@ -3863,23 +3898,32 @@ function renderMenu(){
     $('menuTabs').classList.remove('hidden');
     $('menuTabs').innerHTML=`<span class="lr" data-lr="L"></span>${SLOTS.map(([k,n],i)=>`<button class="tb${i===M.slot?' sel':''}" data-slot="${i}">${n}</button>`).join('')}<span class="lr" data-lr="R"></span>`;
     const L=S.parts.filter(p=>partSlot(p)===s).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:b.st-a.st);
-    const cur=c.body[s];
-    h=`<div class="pmenu">${L.map(p=>{const o=ownerOf(p.id),ab=partAb(p.k,p.st,p.bonus);return `<button class="pmi${cur===p.id?' on':''}" data-f="p${p.id}" data-a="equip:${p.id}" data-pp="${p.id}"><b><span class="tag ${partAni(p)}">${ANI[partAni(p)].short}</span> ${PART[p.k].n}${p.st>=2?' <span class="stars">★2</span>':''}</b><small>${Object.entries(ab).map(([a,n])=>ABN[a]+' '+n).join('・')}${p.bonus?'（ボーナス）':''}　${p.by?'作った子：'+esc(p.by):''}${o&&o!==c?'　'+esc(o.name)+'がつけている':''}${cur===p.id?'　つけている':''}</small></button>`;}).join('')}
-      ${btn('none','equip:none','はずす',s==='head'||s==='body'||s==='legs'?'頭・胴・脚がないと動けない':'この枠を空にする',cur==null?'on':'',cur==null)}</div>`;
+    const cur=c.body[s],mine=L.filter(p=>{const o=ownerOf(p.id);return !o||o===c;}).sort((a,b)=>(b.id===cur)-(a.id===cur)),oth=L.filter(p=>{const o=ownerOf(p.id);return o&&o!==c;});
+    const mz=gMode()==='mouse';
+    const row=p=>{const o=ownerOf(p.id),ab=partAb(p.k,p.st,p.bonus),other=o&&o!==c,armed=other&&M.arm==='take'+p.id;
+      const nm=`<span class="tag ${partAni(p)}">${ANI[partAni(p)].short}</span> ${PART[p.k].n}${p.st>=2?' <span class="stars">★'+p.st+'</span>':''}`;
+      if(armed)return `<button class="pmi oth arm3" data-f="p${p.id}" data-a="equip:${p.id}" data-pp="${p.id}"><b>${dotH(o)} ${esc(o.name)}から はずして つけますか？</b><small>${mz?'もう一度クリック：はずしてつける　ほかをえらぶ：やめる':`${gk('a',gMode(),true)} はずしてつける　${gk('b',gMode(),true)} やめる`}</small></button>`;
+      return `<button class="pmi${cur===p.id?' on':''}${other?' oth':''}" data-f="p${p.id}" data-a="equip:${p.id}" data-pp="${p.id}"><b>${nm}${cur===p.id?' <span class="eqb">つけている</span>':''}</b><small>${other?`<span class="obadge">${dotH(o)}${esc(o.name)}がつけている</span> `:''}${Object.entries(ab).map(([a,n])=>ABN[a]+' '+n).join('・')}${p.bonus?'（ボーナス）':''}${!other&&p.by?'　作った子：'+esc(p.by):''}</small></button>`;};
+    h=`<div class="pmenu">${mine.map(row).join('')}
+      ${btn('none','equip:none','はずす',s==='head'||s==='body'||s==='legs'?'頭・胴・脚がないと動けない':'この枠を空にする',cur==null?'on':'',cur==null)}
+      ${oth.length?`<div class="pdiv"><span>ほかの仲間がつけている（${oth.length}）</span></div>`+oth.map(row).join(''):''}</div>`;
     if(!L.length)h=`<p class="note">この枠のパーツを持っていない。組み立て台で、設計図と素材から作ろう。</p>`+h;
   }else if(v==='craft'){
     sub=`倉庫 ${matTotal()}/${S.cap}`;
-    if(M.tab===0){
+    const ti=Math.min(M.ctype[M.cmode],ctypeN()-1);M.ctype[M.cmode]=ti;const [ts,tn]=(M.cmode===0?CTYPE:SLOTS)[ti];
+    if(M.cmode===0){
       h=craftQueueHtml();
-      const L=Object.keys(S.bp).filter(k=>S.bp[k]).sort((a,b)=>(a[0]==='k')-(b[0]==='k')||(a<b?-1:1));
-      h+=`<div class="pmenu">${L.map(k=>{const [a,s,st]=k.split('_'),pk=a+'_'+s,cost=recipe(pk,+st),ok=hasMats(cost),full=S.cq.length>=4;
-        return `<button class="pmi" data-f="b${k}" data-a="craft:${k}"${full?' disabled':''}><b><span class="tag ${a}">${ANI[a].short}</span> ${PART[pk].n}${+st>=4?' <span class="stars">★4</span>':+st>=2?' <span class="stars">★2</span>':''}${ok?'':' <small class="down">素材が足りない</small>'}</b><small>${matsHtml(cost,true)}　${Math.round((pk==='k_head'?BAL.craftK:+st>=2?BAL.craftT2:BAL.craftT1)/60)}分くらい</small></button>`;}).join('')}</div>`;
-    }else if(M.tab===1){
-      const L=S.parts.filter(p=>!ownerOf(p.id));
-      h=L.length?`<div class="pmenu">${L.map(p=>{const cost=recipe(p.k,p.st),back={};for(const m in cost){const n=Math.floor(cost[m]/2);if(n>0)back[m]=n;}const armed=M.arm==='dis'+p.id;
-        return `<button class="pmi${armed?' arm2':''}" data-f="d${p.id}" data-a="dis:${p.id}"><b>${armed?'もう一度押すと分解する':`<span class="tag ${partAni(p)}">${ANI[partAni(p)].short}</span> ${partName(p)}`}</b><small>もどる素材：${matsHtml(back)}</small></button>`;}).join('')}</div>`:'<p class="note">分解できるパーツがない（だれもつけていないパーツだけ分解できる）。</p>';
+      if(ts==='etc'){
+        h+=`<div class="pmenu">${btn('mkbat','mkbat','予備電池をたのむ'+(hasMats(BATTERY_RECIPE)?'':' <small class="down">素材が足りない</small>'),matsHtml(BATTERY_RECIPE,true)+'　'+Math.round(BAL.craftBat/60)+'分くらい',null,S.cq.length>=4)}</div><p class="note">持っている予備電池：${S.batteries}こ。メニューの「仲間」から使える（電池 +60%）。鉄は炉、オイルは油田、ゴムはゴムの木からとれる。</p>`;
+      }else{
+        const L=bpList(ts);
+        h+=L.length?`<div class="pmenu">${L.map(k=>{const [a,s,st]=k.split('_'),pk=a+'_'+s,cost=recipe(pk,+st),ok=hasMats(cost),full=S.cq.length>=4;
+          return `<button class="pmi" data-f="b${k}" data-a="craft:${k}"${full?' disabled':''}><b><span class="tag ${a}">${ANI[a].short}</span> ${PART[pk].n}${+st>=4?' <span class="stars">★4</span>':+st>=2?' <span class="stars">★2</span>':''}${ok?'':' <small class="down">素材が足りない</small>'}</b><small>${matsHtml(cost,true)}　${Math.round((pk==='k_head'?BAL.craftK:+st>=2?BAL.craftT2:BAL.craftT1)/60)}分くらい</small></button>`;}).join('')}</div>`:`<p class="note">${tn}の設計図をまだ持っていない。野生のロボをたおして解析を進めると手に入る。</p>`;
+      }
     }else{
-      h=craftQueueHtml()+`<div class="pmenu">${btn('mkbat','mkbat','予備電池をたのむ',matsHtml(BATTERY_RECIPE,true)+'　'+Math.round(BAL.craftBat/60)+'分くらい',null,!hasMats(BATTERY_RECIPE)||S.cq.length>=4)}</div><p class="note">持っている予備電池：${S.batteries}こ。メニューの「仲間」から使える（電池 +60%）。鉄は炉、オイルは油田、ゴムはゴムの木からとれる。</p>`;
+      const L=disList(ts);
+      h=L.length?`<div class="pmenu">${L.map(p=>{const cost=recipe(p.k,p.st),back={};for(const m in cost){const n=Math.floor(cost[m]/2);if(n>0)back[m]=n;}const armed=M.arm==='dis'+p.id;
+        return `<button class="pmi${armed?' arm2':''}" data-f="d${p.id}" data-a="dis:${p.id}"><b>${armed?'もう一度押すと分解する':`<span class="tag ${partAni(p)}">${ANI[partAni(p)].short}</span> ${partName(p)}${p.bonus?' <small class="up">+'+ABN[p.bonus]+'</small>':''}`}</b><small>もどる素材：${matsHtml(back)}${p.by?'　作った子：'+esc(p.by):''}</small></button>`;}).join('')}</div>`:`<p class="note">分解できる${tn}のパーツがない（だれもつけていないパーツだけ分解できる）。</p>`;
     }
   }else if(v==='book'){
     if(M.tab===0){
@@ -3928,29 +3972,30 @@ function renderMenu(){
   $('menuBody').innerHTML=h;
   if(v==='map')drawBigMap($('mapCv'));
   if(v==='asm')renderAbil();
-  if(v==='craft'&&M.tab===0){const f=M.focusKey&&M.focusKey[0]==='b'?M.focusKey.slice(1):Object.keys(S.bp).find(k=>S.bp[k]);renderCraftInfo(f);}
   fillLR();
   // カーソルをもどす
   let f=M.focusKey&&$('menuBody').querySelector(`[data-f="${CSS.escape(M.focusKey)}"]`);
   if(!f||f.disabled)f=[...$('menuBody').querySelectorAll('button')].find(b=>!b.disabled&&(v!=='asm'||b.classList.contains('on')))||$('menuBody').querySelector('button:not([disabled])');
   if(f){f.focus({preventScroll:true});scrollIntoMenu(f);onFocus(f);}
   else onFocus(null);
+  if(v==='craft'&&!f)renderCraftInfo(null);
   renderGuide();
 }
-function fillLR(){const m=gMode();for(const el of document.querySelectorAll('[data-lr]')){const h=m==='mouse'?'':gk(el.dataset.lr==='L'?'lb':'rb',m,true);if(el.innerHTML!==h)el.innerHTML=h;}}
+function fillLR(){const m=gMode();for(const el of document.querySelectorAll('[data-lr]')){const h=m==='mouse'?'':gk({L:'lb',R:'rb',LT:'lt',RT:'rt'}[el.dataset.lr],m,true);if(el.innerHTML!==h)el.innerHTML=h;}}
 function scrollIntoMenu(el){const s=$('menuBody');const a=s.getBoundingClientRect(),b=el.getBoundingClientRect(),m=22;if(b.top<a.top+m)s.scrollTop-=a.top+m-b.top;else if(b.bottom>a.bottom-m)s.scrollTop+=b.bottom-(a.bottom-m);}
 /* カーソルが動いたとき：仲間の見た目・組み立ての試し見 */
 function onFocus(el){
   if(!el){if(M.view!=='core'&&M.view!=='asm')showPreview(null);return;}
   M.focusKey=el.dataset.f||'';
-  if(M.arm&&!(el.dataset.a==='release'&&M.arm==='release')&&!(el.dataset.a==='load'&&M.arm==='load')&&!(el.dataset.a||'').startsWith('dis:'+M.arm.slice(3))&&!(el.dataset.a==='cq:'+M.arm.slice(2))){if(M.arm){M.arm='';renderMenu();return;}}
+  if(M.arm&&!(el.dataset.a==='release'&&M.arm==='release')&&!(el.dataset.a==='load'&&M.arm==='load')&&!(el.dataset.a||'').startsWith('dis:'+M.arm.slice(3))&&!(el.dataset.a==='cq:'+M.arm.slice(2))&&!(M.arm.startsWith('take')&&el.dataset.a==='equip:'+M.arm.slice(4))){if(M.arm){M.arm='';renderMenu();return;}}
   if(el.dataset.pv){const c=coreById(+el.dataset.pv);showPreview(c);}
   else if(M.view==='core')showPreview(M.core);
   else if(M.view==='asm'){const c=M.core,s=SLOTS[M.slot][0];const body=Object.assign({},c.body);
     const a=el.dataset.a||'';if(a.startsWith('equip:')){const id=a.slice(6);body[s]=id==='none'?null:+id;}
     M.prevBody=body;showPreview(c,body);renderAbil();}
-  else if(M.view==='craft'&&M.tab===0){const a=el.dataset.a||'';showPreview(null);if(a.startsWith('craft:'))renderCraftInfo(a.slice(6));}
+  else if(M.view==='craft'){showPreview(null);renderCraftInfo(el.dataset.a||'');}
   else showPreview(null);
+  if(G.mode==='menu')renderGuide();
 }
 /* 能力の表：仕事は作業レベル（Lv0〜9）と作業値、移動はパーツのレベル */
 function abilBars(c,now,pv){
@@ -3975,27 +4020,32 @@ function renderAbil(){
   if(!(body.head!=null&&body.body!=null&&body.legs!=null))h+=`<p class="down" style="font-size:12.5px;margin:4px 0 0"><b>頭・胴・脚がそろわないと、動けない</b></p>`;
   $('abilBody').innerHTML=h;
 }
-/* 組み立て台：えらんだパーツの能力と、いまの仲間につけたときの変化 */
-function craftCmpCore(){const h=G.hero;if(h.ride)return h.ride.c;const pc=partyCores();return pc[S.sel]||pc[0]||S.cores.find(c=>c.state!=='wait')||null;}
-function renderCraftInfo(key){
-  const el=$('abilBody');if(!key){el.innerHTML='<p class="note">設計図をえらぶと、パーツの能力が見られる。</p>';return;}
-  const [a,sl,st]=key.split('_'),pk=a+'_'+sl,P=PART[pk],vp={k:pk,st:+st,bonus:null},ab=partAb(pk,+st,null);
-  const job=JOB_K.filter(j=>ab[j]).sort((x,y)=>ab[y]-ab[x]),mv=MOVE_K.filter(j=>ab[j]);
-  let h=`<div class="cinfo"><h3><span class="tag ${a}">${ANI[a].short}</span> ${P.n}${+st>=2?' ★'+st:''}</h3><p class="gsub" style="margin:0 0 4px">${P.d}</p>
-    <div><b style="font-size:12px">作業値</b> ${job.map(j=>`<span class="chip">${ABN[j]} ${ab[j]}</span>`).join('')}</div>
-    ${mv.length?`<div><b style="font-size:12px">移動</b> ${mv.map(j=>`<span class="chip mv">${ABN[j]} ${ab[j]}</span>`).join('')}</div>`:''}`;
-  if(sl==='head')h+=`<p style="margin:4px 0 0;font-size:12.5px"><b>攻撃</b> ${HEAD_ATK[a].n}${+st>=4?'（攻撃 ×1.3）':+st>=2?'（攻撃 ×1.15）':''}</p>`;
-  if(sl==='legs')h+=`<p style="margin:4px 0 0;font-size:12.5px"><b>脚</b> 速さ ${(LEG[a].spd*(+st>=2?1.06:1)).toFixed(1)}・ジャンプ ${LEG[a].jump}</p>`;
-  if(sl==='head'||sl==='back'){const L=Object.entries(MSKILL).filter(([k])=>sl==='head'?k.startsWith(a+'|')||(a==='k'&&k==='k|*'):k.endsWith('|'+a)).map(([k,v])=>v.n);if(L.length)h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>ライドスキル</b>（頭と背中の組み合わせ）${[...new Set(L)].slice(0,3).join('・')}</p>`;}
-  if(sl==='tail'&&a==='b')h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>しっぽ</b> 回避が長い・ダッシュ ×1.35</p>`;
-  if(sl==='tail'&&a==='d')h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>しっぽ</b> 電池の減りが少し遅い</p>`;
-  h+='</div>';
-  const c=craftCmpCore();
-  if(c){const body=Object.assign({},c.body);body[sl]=vp;const now=abilStats(c),pv=abilStats(c,body),cur=partById(c.body[sl]);
-    h+=`<h3 style="margin:8px 0 2px;font-size:14px">${dotH(c)} ${esc(c.name)}につけると <small class="gsub">（いま：${cur?partName(cur):'なし'}）</small></h3>`+abilBars(c,now,pv);
-    const fsN=fightStats(c),fs=fightStats(c,body),dh=fs.hpMax-fsN.hpMax,da=Math.round(fs.atk)-Math.round(fsN.atk);
-    if(dh||da)h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>戦い</b> 体力 ${fs.hpMax}${dh?` <span class="${dh>0?'up':'down'}">${dh>0?'+':''}${dh}</span>`:''}　攻撃 ${Math.round(fs.atk)}${da?` <span class="${da>0?'up':'down'}">${da>0?'+':''}${da}</span>`:''}</p>`;}
-  el.innerHTML=h;
+/* 組み立て台：えらんだパーツそのものの能力（ゲージは全パーツ共通の目もり。くらべやすい） */
+const GAUGE_MAX=(()=>{let w=0,m=0;for(const k in PART)for(const st of PART[k].fixed?[4]:[1,2]){const ab=partAb(k,st,null);for(const j of JOB_K)w=Math.max(w,ab[j]||0);for(const j of MOVE_K)m=Math.max(m,ab[j]||0);}return {work:w+3,move:m+1};})();
+function partGauges(ab){
+  let h='<div class="bars pg">';
+  for(const [a,n] of ABIL){const v=ab[a]||0,mv=MOVE_K.includes(a),mx=mv?GAUGE_MAX.move:GAUGE_MAX.work;
+    const ticks=mv?[...Array(mx-1)].map((_,i)=>`<em style="left:${((i+1)/mx*100).toFixed(1)}%"></em>`).join(''):[5,10,15].filter(t=>t<mx).map(t=>`<em style="left:${(t/mx*100).toFixed(1)}%"></em>`).join('');
+    h+=`<b class="${v?'':'no'}">${n}</b><div class="bar${mv?' mvb':''}"><i class="${mv?'m':'t'}" style="width:${Math.min(100,v/mx*100).toFixed(1)}%"></i>${ticks}</div><span class="num${v?'':' no'}">${v||'—'}</span>`;}
+  return h+'</div>';
+}
+function renderCraftInfo(a){
+  const el=$('abilBody');a=a||'';
+  let pk,st,bonus=null,by='';
+  if(a.startsWith('craft:')){const [x,sl,s2]=a.slice(6).split('_');pk=x+'_'+sl;st=+s2;}
+  else if(a.startsWith('dis:')){const p=partById(+a.slice(4));if(p){pk=p.k;st=p.st;bonus=p.bonus;by=p.by;}}
+  else if(a==='mkbat'){el.innerHTML=`<div class="cinfo"><h3>予備電池</h3><p class="gsub" style="margin:0 0 4px">仲間の電池を +60% 回復する。メニューの「仲間」から使う。</p><p style="margin:4px 0 0;font-size:12.5px"><b>持っている</b> ${S.batteries}こ</p></div>`;return;}
+  if(!pk){el.innerHTML=`<p class="note">${M.cmode===0?'設計図':'パーツ'}をえらぶと、パーツの能力が見られる。</p>`;return;}
+  const sl=pk.slice(2),x=pk[0],P=PART[pk],ab=partAb(pk,st,bonus);
+  let h=`<div class="cinfo"><h3><span class="tag ${x}">${ANI[x].short}</span> ${P.n}${st>=2?' <span class="stars">★'+st+'</span>':''}</h3><p class="gsub" style="margin:0 0 4px">${P.d}${bonus?'　<span class="up">ボーナス：'+ABN[bonus]+'</span>':''}</p>`;
+  h+=`<p class="gsub gl" style="margin:0 0 3px">共通の目もり：作業値 0〜${GAUGE_MAX.work}・移動 0〜${GAUGE_MAX.move}</p>`+partGauges(ab);
+  if(sl==='head')h+=`<p style="margin:5px 0 0;font-size:12.5px"><b>攻撃</b> ${HEAD_ATK[x].n}${st>=4?'（攻撃 ×1.3）':st>=2?'（攻撃 ×1.15）':''}</p>`;
+  if(sl==='legs')h+=`<p style="margin:5px 0 0;font-size:12.5px"><b>脚</b> 速さ ${(LEG[x].spd*(st>=2?1.06:1)).toFixed(1)}・ジャンプ ${LEG[x].jump}</p>`;
+  if(sl==='head'||sl==='back'){const L=Object.entries(MSKILL).filter(([k])=>sl==='head'?k.startsWith(x+'|')||(x==='k'&&k==='k|*'):k.endsWith('|'+x)).map(([k,v])=>v.n);if(L.length)h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>ライドスキル</b>（頭と背中の組み合わせ）${[...new Set(L)].slice(0,3).join('・')}</p>`;}
+  if(sl==='tail'&&x==='b')h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>しっぽ</b> 回避が長い・ダッシュ ×1.35</p>`;
+  if(sl==='tail'&&x==='d')h+=`<p style="margin:2px 0 0;font-size:12.5px"><b>しっぽ</b> 電池の減りが少し遅い</p>`;
+  if(by)h+=`<p class="gsub" style="margin:2px 0 0">作った子：${esc(by)}</p>`;
+  el.innerHTML=h+'</div>';
 }
 function menuAct(a,el){
   const [k,arg]=a.split(':');
@@ -4007,7 +4057,7 @@ function menuAct(a,el){
     case 'core':M.core=coreById(+arg);setView('core');break;
     case 'asm':M.core=coreById(+arg);M.slot=0;M.prevBody=null;setView('asm');break;
     case 'equip':{const c=M.core,s=SLOTS[M.slot][0];
-      if(arg==='none'){c.body[s]=null;}else{const id=+arg,o=ownerOf(id);if(o&&o!==c){for(const [q] of SLOTS)if(o.body[q]===id)o.body[q]=null;toast(`${o.name}から はずして、つけた`,'b');}c.body[s]=id;}
+      if(arg==='none'){c.body[s]=null;}else{const id=+arg,o=ownerOf(id);if(o&&o!==c){if(M.arm!=='take'+id){M.arm='take'+id;SFX.ng();renderMenu();break;}M.arm='';for(const [q] of SLOTS)if(o.body[q]===id)o.body[q]=null;toast(`${o.name}から はずして、つけた`,'b');}c.body[s]=id;}
       SFX.click();M.prevBody=null;if(G.hero.ride&&!canMove(G.hero.ride.c))unmerge(false);syncParty();renderMenu();persist();break;}
     case 'stay':{const c=M.core;c.state='base';syncParty();toast(`${c.name}は、拠点にのこる`,'b');renderMenu();break;}
     case 'party':{const c=M.core;c.state='party';syncParty();toast(`${c.name}を連れていく`,'g');renderMenu();break;}
@@ -4040,15 +4090,18 @@ function navMove(dir){
   if(best){best.focus({preventScroll:true});scrollIntoMenu(best);onFocus(best);SFX.click();}
 }
 function tabShift(d){
-  if(M.view==='asm'){M.slot=(M.slot+d+5)%5;M.prevBody=null;M.focusKey='';renderMenu();SFX.click();return true;}
+  if(M.view==='asm'){M.slot=(M.slot+d+5)%5;M.prevBody=null;M.focusKey='';M.arm='';renderMenu();SFX.click();return true;}
+  if(M.view==='craft'){const n=ctypeN();M.ctype[M.cmode]=(M.ctype[M.cmode]+d+n)%n;M.arm='';M.focusKey='';renderMenu();SFX.click();return true;}
   const T=TABS[M.view];if(!T)return false;M.tab=(M.tab+d+T.length)%T.length;M.arm='';M.focusKey='';renderMenu();SFX.click();return true;
 }
+function modeShift(d){if(M.view!=='craft')return false;M.cmode=(M.cmode+d+2)%2;M.arm='';M.focusKey='';renderMenu();SFX.click();return true;}
 function menuFrame(){
   if(S&&S.cq&&(M.view==='craft'||M.view==='base')){for(const j of S.cq){const e=$('menuBody').querySelector(`[data-f="q${j.id}"] .qbar i`);if(e)e.style.width=Math.min(100,j.prog/j.need*100).toFixed(0)+'%';}if(M.cqn!==S.cq.length){const had=M.cqn!=null;M.cqn=S.cq.length;if(had&&!M.arm)renderMenu();}}
   if(I.nav==='up'||I.nav==='down')navMove(I.nav);
-  else if(I.nav==='left'||I.nav==='right'){if(M.view==='asm'||TABS[M.view]){/* 左右はタブも動かせる */const L=[...$('menuBody').querySelectorAll('button:not([disabled])')];const cur=document.activeElement;
+  else if(I.nav==='left'||I.nav==='right'){if(M.view==='asm'||M.view==='craft'||TABS[M.view]){/* 左右はタブも動かせる */const L=[...$('menuBody').querySelectorAll('button:not([disabled])')];const cur=document.activeElement;
     const r=cur&&L.includes(cur)?cur.getBoundingClientRect():null;const side=r&&L.some(b=>{if(b===cur)return false;const q=b.getBoundingClientRect();return Math.abs(q.top-r.top)<8;});if(side)navMove(I.nav);else tabShift(I.nav==='left'?-1:1);}else navMove(I.nav);}
   if(I.lb)tabShift(-1);if(I.rb)tabShift(1);
+  if(I.lt)modeShift(-1);if(I.rt)modeShift(1);
   if(I.ok){const el=document.activeElement;if(el&&el.dataset&&el.dataset.a&&$('scrMenu').contains(el)&&!el.disabled){menuAct(el.dataset.a,el);}}
   else if(I.stPad){closeMenu();SFX.back();}else if(I.cancel)menuBack();
 }
@@ -4058,15 +4111,31 @@ const MGUIDE={
   asmPick:[['ud','えらぶ'],['a','組み立てる'],['b','もどる']],
   core:[['ud','えらぶ'],['a','決定'],['b','もどる']],
   asm:[['lr','枠'],['ud','えらぶ'],['a','つける'],['b','もどる']],
-  craft:[['lr','切りかえ'],['ud','えらぶ'],['a','決定'],['b','とじる']],
+  craft:[['ltrt','たのむ／分解'],['lr','種類'],['ud','えらぶ'],['a','決定'],['b','とじる']],
   book:[['lr','切りかえ'],['ud','見る'],['b','もどる']],
   map:[['b','もどる']],quest:[['b','もどる']],help:[['b','もどる']],base:[['ud','えらぶ'],['a','作る'],['b','もどる']],
   save:[['ud','えらぶ'],['a','決定'],['b','もどる']]
 };
+/* いまできる操作だけを出す（組み立て台・組み立て） */
+function liveGuide(){
+  const el=document.activeElement&&$('menuBody').contains(document.activeElement)?document.activeElement:null,a=el&&!el.disabled?el.dataset.a||'':'';
+  const nb=$('menuBody').querySelectorAll('button:not([disabled])').length,L=[];
+  if(M.view==='craft'){L.push(['ltrt',M.cmode===0?'分解へ':'たのむへ'],['lr','種類']);if(nb>1)L.push(['ud','えらぶ']);
+    if(a.startsWith('craft:')){const [x,sl,st]=a.slice(6).split('_');if(hasMats(recipe(x+'_'+sl,+st))&&S.cq.length<4)L.push(['a','たのむ']);}
+    else if(a==='mkbat'){if(hasMats(BATTERY_RECIPE)&&S.cq.length<4)L.push(['a','たのむ']);}
+    else if(a.startsWith('dis:'))L.push(['a',M.arm==='dis'+a.slice(4)?'分解する':'分解']);
+    else if(a.startsWith('cq:'))L.push(['a',M.arm==='cq'+a.slice(3)?'やめる':'たのんだ仕事をやめる']);
+    L.push(['b',M.arm?'やめる':'とじる']);return L;}
+  const c=M.core,s=c?SLOTS[M.slot][0]:null;L.push(['lr','枠']);if(nb>1)L.push(['ud','えらぶ']);
+  if(a.startsWith('equip:')&&c){const id=a.slice(6);
+    if(id==='none'){if(c.body[s]!=null)L.push(['a','はずす']);}
+    else if(c.body[s]!==+id){const o=ownerOf(+id);L.push(['a',o&&o!==c?(M.arm==='take'+id?'はずしてつける':o.name+'のをつける…'):'つける']);}}
+  L.push(['b',M.arm?'やめる':'もどる']);return L;
+}
 function renderGuide(){
   const m=gMode();app.classList.toggle('gmouse',m==='mouse');
   for(const el of document.querySelectorAll('.gguide')){const g=el.dataset.g;let L=[];
-    if(g==='menu'){L=MGUIDE[M.view]||[];if(M.view==='book'&&(M.tab===1||M.tab===4))L=[['lr','切りかえ'],['b','もどる']];if(M.view==='craft'&&M.tab===2)L=[['lr','切りかえ'],['a','決定'],['b','とじる']];}
+    if(g==='menu'){L=MGUIDE[M.view]||[];if(M.view==='book'&&(M.tab===1||M.tab===4))L=[['lr','切りかえ'],['b','もどる']];if(M.view==='craft'||M.view==='asm')L=liveGuide();}
     if(g==='title')L=[['ud','えらぶ'],['a','決定']];
     const h=m==='mouse'?'':guideHtml(L,m,true);if(el.innerHTML!==h)el.innerHTML=h;}
   fillLR();
@@ -4078,7 +4147,9 @@ document.addEventListener('click',e=>{
   if(G.mode==='end'&&b&&b.dataset.a==='endgo'){$('scrEnd').classList.add('hidden');G.mode='play';setHud(true);return;}
   if(!b)return;
   if(b.dataset.tab!=null){M.tab=+b.dataset.tab;M.arm='';M.focusKey='';renderMenu();return;}
-  if(b.dataset.slot!=null){M.slot=+b.dataset.slot;M.prevBody=null;M.focusKey='';renderMenu();return;}
+  if(b.dataset.slot!=null){M.slot=+b.dataset.slot;M.prevBody=null;M.focusKey='';M.arm='';renderMenu();return;}
+  if(b.dataset.cmode!=null){M.cmode=+b.dataset.cmode;M.arm='';M.focusKey='';renderMenu();return;}
+  if(b.dataset.ctype!=null){M.ctype[M.cmode]=+b.dataset.ctype;M.arm='';M.focusKey='';renderMenu();return;}
   if(b.dataset.a){if($('scrTitle').contains(b))titleAct(b.dataset.a);else{b.focus({preventScroll:true});onFocus(b);menuAct(b.dataset.a,b);}}
 });
 document.addEventListener('focusin',e=>{const b=e.target;if(b&&b.dataset&&b.dataset.f&&$('menuBody').contains(b)&&M.focusKey!==b.dataset.f)onFocus(b);});
