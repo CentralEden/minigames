@@ -304,6 +304,8 @@ function distMap(S){ // 出口からの歩数（地形だけ。敵は見ない�
 const QB=new Int32Array(256),SB=new Uint8Array(256);
 function stuck(S){
   if(S.px===S.ex&&S.py===S.ey)return false;
+  // どの向きにも進めない（まわりが穴・壁・敵）ときも行き止まり。待つしかなく、敵にぶつかられ続けてしまうため
+  if(!(canAct(S,0)||canAct(S,1)||canAct(S,2)||canAct(S,3)))return true;
   const W=S.w,H=S.h,N=W*H,t=S.t,seen=SB;
   for(let i=0;i<N;i++)seen[i]=(t[i]===HOLE||t[i]===WALL)?1:0;
   for(const e of S.en)if(e.st)seen[e.y*W+e.x]=1;
