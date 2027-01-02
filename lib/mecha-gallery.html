@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>メカロボ見本帳（ロボの形と色の仕組み）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd0ff;font-family:"Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
+#c{width:100%;height:100%;display:block}
+#ui{position:fixed;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px)}
+#ui button{border:0;border-radius:999px;padding:6px 12px;background:#fffdf7;color:#2a2638;font:inherit;font-size:13px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.18);cursor:pointer}
+#ui button.on{background:#2a2638;color:#fff}
+#ttl{position:fixed;left:14px;bottom:12px;color:#1d2a3a;font-weight:800;font-size:15px;background:rgba(255,253,247,.88);padding:6px 12px;border-radius:12px}
+#stat{position:fixed;right:12px;bottom:12px;font:12px/1.4 ui-monospace,Consolas,monospace;color:#1d2a3a;background:rgba(255,253,247,.85);padding:6px 10px;border-radius:10px;white-space:pre}
+.lab{position:fixed;transform:translate(-50%,0);color:#1d2a3a;background:rgba(255,253,247,.9);border-radius:10px;padding:3px 9px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.lab small{display:block;font-weight:600;font-size:11px;color:#5a5670}
+body.night .lab,body.night #ttl,body.night #stat{background:rgba(20,24,48,.85);color:#e8ecff}
+body.night .lab small{color:#a9b0d8}
+body.shot #ui{display:none}
+body.g .lab{font-size:11px;padding:2px 6px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui"></div><div id="ttl"></div><div id="stat"></div><div id="labs"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="mecha.js"></script>
+<script>
+const Q=new URLSearchParams(location.search);
+const VIEW=Q.get('v')||'lineup',NIGHT=Q.get('night')==='1',POSE=Q.get('pose')||'idle',STILL=Q.get('still')==='1';
+if(Q.get('shot')==='1')document.body.classList.add('shot');
+if(NIGHT)document.body.classList.add('night');if(Q.get('v')==='grid')document.body.classList.add('g');
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(40,1,.05,300);
+// ---- the game's lighting (m_main.js / f_places.js updateSky) ----
+const hemi=new THREE.HemisphereLight(0xffffff,0x6a8a4a,.9),sun=new THREE.DirectionalLight(0xfff4e0,.8);scene.add(hemi,sun);
+function setSky(night){
+  const sky=night?0x18224a:0x8fd0ff,fog=night?0x1d2850:0xcdeaff,kh=night?.32:.95,ks=night?0:1;
+  scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(fog,40,140);
+  hemi.intensity=kh*.6+.2;sun.intensity=ks*.55;
+  hemi.color.setHSL(.6,.25,night?.55:.85);hemi.groundColor.setHSL(.3,.3,night?.2:.45);
+  sun.position.set(38,96,40);
+  document.body.style.background='#'+scene.background.getHexString();
+}
+setSky(NIGHT);
+MECHA.init(THREE,renderer,{style:Q.get('style')||'toon'});
+MECHA.setLight(NIGHT?0:1);if(Q.get('envI'))MECHA.MAT.std.envMapIntensity=+Q.get('envI');if(Q.get('hemi'))hemi.intensity=+Q.get('hemi');
+// ---- ground + stage ----
+const toon=c=>new THREE.MeshToonMaterial({color:c});
+const ground=new THREE.Mesh(new THREE.CircleGeometry(120,48),new THREE.MeshLambertMaterial({color:0x8ccf62}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+{const g=new THREE.ConeGeometry(.08,.3,3);const m=new THREE.MeshLambertMaterial({color:0x5faa3c});const im=new THREE.InstancedMesh(g,m,900);const o=new THREE.Object3D();let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<900;i++){const r=6+rnd()*40,a=rnd()*Math.PI*2;o.position.set(Math.cos(a)*r,.12,Math.sin(a)*r);o.rotation.set(0,rnd()*3,(rnd()-.5)*.4);o.scale.setScalar(.6+rnd()*.9);o.updateMatrix();im.setMatrixAt(i,o.matrix);}scene.add(im);}
+const stage=new THREE.Group();scene.add(stage);
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.8,.12,48),toon(0xcfc6b4));disc.position.y=.0;stage.add(disc);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(4.62,.05,6,64),toon(0x6f6a7e));ring.rotation.x=Math.PI/2;ring.position.y=.06;stage.add(ring);
+const shMat=new THREE.MeshBasicMaterial({color:0x1d1b2e,transparent:true,opacity:.22,depthWrite:false});const shGeo=new THREE.CircleGeometry(1,24);shGeo.rotateX(-Math.PI/2);
+// ---- placeholder hero (same build as the game's buildHero, toon) ----
+function buildHero(){
+  const root=new THREE.Group(),pose=new THREE.Group();root.add(pose);const H={root,pose,legs:[],arms:[]};
+  const M=c=>toon(c),sph=new THREE.SphereGeometry(1,14,10),box=new THREE.BoxGeometry(1,1,1),cy=new THREE.CylinderGeometry(1,1,1,10),tor=new THREE.TorusGeometry(1,.12,6,16);
+  const mesh=(g,m,x,y,z,sx,sy,sz,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy==null?sx:sy,sz==null?sx:sz);p.add(o);return o;};
+  const skin=M(0xffd8b8),shirt=M(0x3fb5a8),pants=M(0x3d5a9a),hair=M(0x6a3f22),shoe=M(0xd04a3a),belt=M(0x7a4a2a),metal=M(0xbfc6d4);
+  for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.1,.42,0);pose.add(p);mesh(cy,pants,0,-.2,0,.065,.4,.065,p);mesh(box,shoe,0,-.4,.04,.12,.08,.2,p);H.legs.push(p);}
+  mesh(cy,shirt,0,.6,0,.19,.38,.16,pose);mesh(tor,belt,0,.46,0,.19,.19,.5,pose).rotation.x=Math.PI/2;
+  for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.21,.74,0);pose.add(p);mesh(cy,shirt,0,-.08,0,.055,.16,.055,p);mesh(cy,skin,0,-.22,0,.045,.14,.045,p);mesh(sph,skin,0,-.31,0,.05,.05,.05,p);H.arms.push(p);}
+  const head=new THREE.Group();head.position.y=.98;pose.add(head);mesh(sph,skin,0,0,0,.2,.19,.19,head);mesh(sph,hair,0,.06,-.02,.21,.17,.2,head);
+  for(const s of[-1,1]){mesh(sph,M(0x26232e),s*.07,-.01,.175,.025,.035,.02,head);}
+  mesh(tor,M(0x5a4a3a),0,.08,0,.205,.205,.35,head).rotation.x=Math.PI/2+.25;
+  for(const s of[-1,1]){const g=mesh(tor,metal,s*.07,.11,.17,.055,.055,.45,head);g.rotation.x=-.35;}
+  return H;
+}
+function ride(H){for(const L of H.legs){L.rotation.x=-.35;}H.legs[0].rotation.z=-.95;H.legs[1].rotation.z=.95;for(const A of H.arms)A.rotation.x=-1.0;H.arms[0].rotation.z=-.15;H.arms[1].rotation.z=.15;}
+// ---- scene setups ----
+const full=(a,st)=>({head:{a,st},body:{a,st},legs:{a,st},back:{a,st},tail:{a,st}});
+const NAME={r:'ウサギ型',d:'イヌ型',b:'トリ型'};
+const MIXA={head:{a:'r',st:1},body:{a:'d',st:1},legs:{a:'d',st:1},back:{a:'b',st:1},tail:{a:'r',st:1}};
+const MIXB={head:{a:'d',st:1},body:{a:'b',st:1},legs:{a:'d',st:1},back:{a:'d',st:1},tail:{a:'b',st:1}};
+const MIXC={head:{a:'b',st:1},body:{a:'r',st:1},legs:{a:'b',st:1},back:{a:'r',st:1},tail:{a:'d',st:1}};
+const stars=(m,st,pal)=>{const o={pal};for(const k of['head','body','legs','back','tail'])o[k]={a:m[k].a,st};return o;};
+const palLab=id=>{const p=MECHA.PALETTES.find(q=>q.id===id);return p?'コア「'+p.jp+'」':id;};
+const SETS={
+  lineup:{cam:[4.2,2.6,7.4],tgt:[0,.95,0],items:[[full('r',1),-2.6,0,'ウサギ型','全部ウサギ ★1'],[full('d',1),0,0,'イヌ型','全部イヌ ★1'],[full('b',1),2.6,0,'トリ型','全部トリ ★1']],title:'3種類の動物（フルセット）'},
+  side:{cam:[8.6,1.6,0],tgt:[0,.9,0],items:[[full('r',1),0,-2.6,'ウサギ型',''],[full('d',1),0,0,'イヌ型',''],[full('b',1),0,2.6,'トリ型','']],title:'横から（シルエット）'},
+  mix:{cam:[4.6,2.7,7.6],tgt:[0,.95,0],items:[
+     [Object.assign({},MIXA,{pal:Q.get('pa')||'hero'}),-2.9,-.3,'組み合わせ A',palLab(Q.get('pa')||'hero')+'　頭ウサギ・胴イヌ・脚イヌ・背中トリ・しっぽウサギ'],
+     [Object.assign({},MIXB,{pal:Q.get('pb')||'ocean'}),0,.5,'組み合わせ B',palLab(Q.get('pb')||'ocean')+'　頭イヌ・胴トリ・脚イヌ・背中イヌ・しっぽトリ'],
+     [Object.assign({},MIXC,{pal:Q.get('pc')||'sakura'}),2.9,-.2,'組み合わせ C',palLab(Q.get('pc')||'sakura')+'　頭トリ・胴ウサギ・脚トリ・背中ウサギ・しっぽイヌ']],title:'ちがう動物のパーツを組み合わせる（色はコアの色 1 つ）'},
+  sets:{cam:[4.2,2.6,7.4],tgt:[0,.95,0],items:[[Object.assign(full('r',1),{pal:Q.get('pa')||'snow'}),-2.6,0,'ウサギ型',palLab(Q.get('pa')||'snow')],[Object.assign(full('d',1),{pal:Q.get('pb')||'sunset'}),0,0,'イヌ型',palLab(Q.get('pb')||'sunset')],[Object.assign(full('b',1),{pal:Q.get('pc')||'ice'}),2.6,0,'トリ型',palLab(Q.get('pc')||'ice')]],title:'フルセット × コアの色'},
+  swap:{cam:[3.2,2.2,6.6],tgt:[0,.95,0],items:[[Object.assign({},MIXA,{pal:Q.get('pa')||'mint'}),-1.45,0,'同じコア',palLab(Q.get('pa')||'mint')+'　頭ウサギ・胴イヌ・脚イヌ・背中トリ'],[Object.assign({},MIXC,{pal:Q.get('pa')||'mint'}),1.45,0,'体を入れかえ',palLab(Q.get('pa')||'mint')+'　頭トリ・胴ウサギ・脚トリ・背中ウサギ']],title:'同じコアなら、体を入れかえても色は同じ'},
+  closem:{cam:[2.6,1.8,3.4],tgt:[0,1.05,0],items:[[stars(MIXA,2,Q.get('pa')||'ocean'),0,0,'','']],title:'アップ：組み合わせ A（★2）× コア'},
+  grid:{cam:[0,9.6,12.4],tgt:[0,.2,.5],labY:2.25,grid:1,title:'16 色のコア（同じ組み合わせ）'},
+  trim:{cam:[3.6,2.3,6.8],tgt:[0,1.0,0],items:[[stars(MIXB,1,Q.get('pa')||'navy'),-2.2,0,'★1',palLab(Q.get('pa')||'navy')],[stars(MIXB,2,Q.get('pa')||'navy'),0,0,'★2','金の縁'],[stars(MIXB,3,Q.get('pa')||'navy'),2.2,0,'★3','光る縁']],title:'コアの色の上に ★ の縁どり'},
+  ride:{cam:[3.6,2.3,5.6],tgt:[.0,1.3,0],items:[[full('d',1),-1.2,0,'イヌ型に乗る','',true],[{head:{a:'r',st:1},body:{a:'r',st:1},legs:{a:'r',st:1},back:{a:'b',st:1},tail:{a:'r',st:1}},1.3,-.4,'ウサギ型＋トリの翼','',true]],title:'主人公が背中の座席に乗る（大きさの確認）'},
+  stars:{cam:[3.6,2.3,6.2],tgt:[0,1.0,0],items:[[full('d',1),-1.35,0,'★1','イヌ型 フルセット'],[full('d',2),1.35,0,'★2','板と金の縁どりが増える']],title:'★1 と ★2'},
+  heads:{cam:[1.0,1.7,4.6],tgt:[0,.95,0],items:[[{head:{a:'d',st:1},body:{a:'d',st:1}},-1.45,0,'イヌの頭 ★1',''],[{head:{a:'d',st:2},body:{a:'d',st:2}},0,0,'★2','金の縁'],[{head:{a:'d',st:3},body:{a:'d',st:3}},1.45,0,'★3 の縁（例）','光る縁']],title:'パーツの★とレア度の縁どり'},
+  close:{cam:[2.4,1.8,3.4],tgt:[0,1.1,0],items:[[full('d',2),0,0,'','']],title:'アップ：イヌ型 ★2'},
+  closer:{cam:[-2.3,1.7,3.2],tgt:[0,1.05,0],items:[[full('r',1),0,0,'','']],title:'アップ：ウサギ型'},
+  closeb:{cam:[2.6,1.9,3.0],tgt:[0,1.15,0],items:[[full('b',1),0,0,'','']],title:'アップ：トリ型'},
+  presets:{cam:[5,3.0,9.2],tgt:[0,.9,0],items:[[full('d',1),-3.3,0,'仲間','own'],[Object.assign(full('d',1),{pal:'wild'}),-1.1,0,'野生','wild'],[Object.assign(full('d',2),{pal:'night'}),1.1,0,'夜のイヌ','night'],[Object.assign(full('r',1),{pal:'npc'}),3.3,0,'村のロボ','npc']],title:'色の種類（仲間・野生・夜・村）'},
+  game:{cam:[-4.6,3.4,-6.4],tgt:[.4,1.0,2.2],nostage:1,items:[[Object.assign(full('d',1),{pal:'sunset'}),0,0,'','',true,0],[Object.assign(full('d',1),{pal:'wild'}),4.2,2.6,'野生のイヌ','',false,-2.2],[Object.assign(full('r',1),{pal:'wild'}),-2.2,6.0,'野生のウサギ','',false,Math.PI-.6]],title:'ゲームのカメラで（合体中＋野生）'},
+  crowd:{cam:[11,7.5,15],tgt:[0,.5,0],crowd:25,title:'25体（描画の負荷チェック）'},
+  pals:{lgrid:'pals',title:'コアの色（組み合わせ A）'},
+  looks:{lgrid:'looks',title:'見た目（色 × ぬり方）'},
+  pats:{lgrid:'pats',title:'ぬり方 6 種類（同じ色の組で、× は他と近いので使わない）'},
+  base:{lgrid:'base',title:'拠点の 12 体（pickLook：全員ちがう見た目）'},
+  near:{lgrid:'near',title:'いちばん近い見た目のペア（距離チェックの確認）'},
+  ltrim:{lgrid:'ltrim',title:'見た目の上に ★ の縁どり'}
+};
+const S=SETS[VIEW]||SETS.lineup;
+const bots=[],labels=[];
+function place(spec,x,z,name,sub,rideIt,yaw){
+  const b=MECHA.build(spec);b.root.position.set(x,.06,z);b.root.rotation.y=yaw!=null?yaw:(S.yaw||0);stage.add(b.root);
+  const sh=new THREE.Mesh(shGeo,shMat);sh.position.set(x,.07,z);sh.scale.setScalar(1.0);stage.add(sh);
+  if(rideIt){const H=buildHero();ride(H);H.root.scale.setScalar(1/b.sc);H.root.position.set(0,-.36/b.sc,-.01);b.seat.add(H.root);b.hero=H;}
+  bots.push(b);
+  if(name){const d=document.createElement('div');d.className='lab';d.innerHTML=name+(sub?'<small>'+sub+'</small>':'');document.getElementById('labs').appendChild(d);labels.push([d,b]);}
+  return b;
+}
+
+function lgrid(kind){
+  const MIX=[MIXA,MIXB,MIXC],pg=+(Q.get('page')||0),gm={A:MIXA,B:MIXB,C:MIXC}[Q.get('gm')||'A'];
+  const patJp=id=>MECHA.PATTERNS.find(p=>p.id===id).jp,palJp=id=>MECHA.PALETTES.find(p=>p.id===id).jp;
+  let cells=[],cols=6;
+  if(kind==='pals'){cols=7;const per=28,P=MECHA.PALETTES.slice(pg*per,pg*per+per);const rej=new Set(MECHA.REJECTED.map(r=>r.key));
+    cells=P.map(p=>[Object.assign({},gm,{look:{palId:p.id,pattern:'std'}}),p.jp,(rej.has(p.id+'/std')?'×':'')+p.id]);
+    S.title='コアの色 '+MECHA.PALETTES.length+' 組（× = きほんは他と近いので、ほかのぬり方だけ使う　'+(pg+1)+'/'+Math.ceil(MECHA.PALETTES.length/per)+'、組み合わせ A、ぬり方「きほん」）';}
+  if(kind==='looks'){const per=45,L=MECHA.LOOKS.slice(pg*per,pg*per+per);cols=9;
+    cells=L.map((l,i)=>[Object.assign({},MIX[i%3],{look:l}),palJp(l.palId),patJp(l.pattern)]);
+    S.title='見た目 '+MECHA.LOOKS.length+' 種 = 色 '+MECHA.PALETTES.length+' 組 × ぬり方 '+MECHA.PATTERNS.length+' 種から、近いものを除いた数（'+(pg+1)+'/'+Math.ceil(MECHA.LOOKS.length/per)+'）';}
+  if(kind==='pats'){cols=6;const ids=(Q.get('pals')||'hero,bee,ocean').split(',');
+    for(const id of ids)for(const pt of MECHA.PATTERNS)cells.push([Object.assign({},gm,{look:{palId:id,pattern:pt.id}}),palJp(id),pt.jp+(MECHA.LOOKS.some(l=>l.palId===id&&l.pattern===pt.id)?'':' ×')]);}
+  if(kind==='base'){cols=4;const used=[],kinds=['r','d','b'];let sd=+(Q.get('seed')||1);
+    for(let n=0;n<12;n++){const lk=MECHA.pickLook(used,'core#'+(sd*100+n));used.push(lk);
+      const a=kinds[n%3],m=kinds[(n*2+1)%3],l=kinds[(n+(n/3|0))%3];
+      cells.push([{head:{a:m,st:1},body:{a,st:1},legs:{a:l,st:1},back:{a:kinds[(n+1)%3],st:1},tail:{a:m,st:1},look:lk},palJp(lk.palId),patJp(lk.pattern)]);}
+    window.__base=used;}
+  if(kind==='near'){cols=6;const L=MECHA.LOOKS,pr=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)pr.push([MECHA.lookDist(L[i],L[j]),L[i],L[j]]);
+    pr.sort((a,b)=>a[0]-b[0]);const off=+(Q.get('page')||0)*12;
+    pr.slice(off,off+12).forEach(([d,a,b],k)=>{for(const l of[a,b])cells.push([Object.assign({},gm,{look:l}),palJp(l.palId)+'・'+patJp(l.pattern),d.toFixed(3)]);});}
+  if(kind==='ltrim'){cols=4;const ls=[['hero','std'],['bee','mask'],['ocean','vest'],['violet','inv']];
+    for(const [id,pt] of ls)for(const st of[1,2,3,4])cells.push([stars(MIXB,st,null),palJp(id)+'・'+patJp(pt),'★'+st,{palId:id,pattern:pt}]);
+    cells=cells.map(c=>{c[0].look=c[3];delete c[0].pal;return c;});}
+  const rows=Math.ceil(cells.length/cols),dx=2.7,dz=3.1;
+  cells.forEach((c,n)=>{const i=n%cols,j=(n/cols)|0;place(c[0],(i-(cols-1)/2)*dx,(j-(rows-1)/2)*dz,c[1],c[2],false,.75);});
+  const w=Math.max(cols*dx,rows*dz*1.5);disc.visible=false;ring.visible=false;
+  camera.fov=30;S.cam=[0,w*.98,w*.82+1];S.tgt=[0,.5,.5];S.labY=-.1;document.body.classList.add('g');
+}
+if(S.lgrid)lgrid(S.lgrid);
+else if(S.grid){const G=Q.get('gm')||'A',base={A:MIXA,B:MIXB,C:MIXC}[G];MECHA.PALETTES.forEach((p,n)=>{const i=n%4,j=(n/4)|0;
+  place(Object.assign({},base,{pal:p.id}),(i-1.5)*2.7,(j-1.5)*2.9,p.jp,'',false,1.05);});disc.scale.set(1.75,1,1.75);ring.scale.set(1.75,1.75,1);}
+else if(S.crowd){const kinds=['r','d','b'];let n=0;for(let i=0;i<5;i++)for(let j=0;j<5;j++){const a=kinds[(i+j)%3],m=kinds[(i*2+j)%3];
+  const sp={head:{a:m,st:1+(n%2)},body:{a,st:1},legs:{a:kinds[(j)%3],st:1},back:{a:kinds[(i)%3],st:1},tail:{a:m,st:1},core:'core#'+n};
+  place(sp,(i-2)*2.2,(j-2)*2.2,'','');n++;}disc.scale.set(1.6,1,1.6);ring.scale.set(1.6,1.6,1);}
+else for(const it of S.items)place(...it);
+if(S.nostage){disc.visible=false;ring.visible=false;}
+camera.position.set(...S.cam);const tgt=new THREE.Vector3(...S.tgt);camera.lookAt(tgt);
+document.getElementById('ttl').textContent=S.title+'　（'+({std:'メタル（PBR）',toon:'トゥーン＋縁取り',"std+ol":'メタル＋縁取り'}[MECHA.style])+'）';
+// ---- UI ----
+const ui=document.getElementById('ui');
+const link=(k,v,txt)=>{const b=document.createElement('button');b.textContent=txt;const cur=(Q.get(k)||({v:'lineup',style:'toon',pose:'idle',night:'0'}[k]));if(cur===v)b.className='on';b.onclick=()=>{Q.set(k,v);location.search=Q.toString();};ui.appendChild(b);};
+[['lineup','3種類'],['sets','コアの色'],['side','横'],['mix','組み合わせ'],['swap','入れかえ'],['pals','コアの色'],['looks','見た目'],['pats','ぬり方'],['base','拠点12体'],['ltrim','★＋見た目'],['near','近いペア'],['trim','★の縁＋色'],['ride','乗る'],['stars','★1/★2'],['heads','★の縁'],['close','アップ'],['presets','色'],['crowd','25体']].forEach(([v,t])=>link('v',v,t));link('v','game','ゲーム視点');
+link('pose','idle','立つ');link('pose','walk','歩く');link('pose','run','走る');link('pose','air','ジャンプ');link('night','0','昼');link('night','1','夜');link('style','toon','トゥーン');link('style','std','メタル');link('style','std+ol','メタル＋縁');
+// ---- stats ----
+let calls=0;
+function stats(){const per=bots.map(b=>({tris:b.tris,draws:b.draws}));const mx=per.reduce((m,p)=>Math.max(m,p.tris),0),av=per.reduce((s,p)=>s+p.tris,0)/per.length;
+  window.__stats={parts:bots.map(b=>b.partTris),robots:bots.length,trisMax:mx,trisAvg:Math.round(av),drawsPerRobot:per[0].draws,frameCalls:calls,frameTris:renderer.info.render.triangles,per,style:MECHA.style};
+  document.getElementById('stat').textContent=`ロボ ${bots.length}体  1体あたり: 描画 ${per[0].draws}回 / 三角形 平均${Math.round(av)} 最大${mx}\n画面全体: 描画 ${calls}回 / 三角形 ${renderer.info.render.triangles}`;}
+// ---- loop ----
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+const spd={idle:0,walk:2.6,run:7,air:3}[POSE]||0,AIR=POSE==='air';
+const FT=[];let t=0,last=performance.now(),drag=null,yaw=0;
+addEventListener('pointerdown',e=>drag=e.clientX);addEventListener('pointerup',()=>drag=null);addEventListener('pointermove',e=>{if(drag!=null){yaw+=(e.clientX-drag)*.01;drag=e.clientX;}});
+// fixed warm-up so screenshots are repeatable
+bots.forEach((b,i)=>{b.ph=1.2+i*.9;});
+for(let i=0;i<90;i++){t+=1/60;bots.forEach(b=>MECHA.animate(b,1/60,{spd,t,air:AIR}));}
+const v=new THREE.Vector3();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!STILL){t+=dt;bots.forEach(b=>MECHA.animate(b,dt,{spd,t,air:AIR}));if(drag==null&&Q.get('spin')==='1')yaw+=dt*.3;}
+  stage.rotation.y=yaw;
+  renderer.info.autoReset=true;renderer.render(scene,camera);calls=renderer.info.render.calls;
+  for(const [d,b] of labels){b.root.getWorldPosition(v);v.y=S.labY||-.05;v.project(camera);d.style.left=((v.x+1)/2*innerWidth)+'px';d.style.top=((1-v.y)/2*innerHeight+4)+'px';}
+  FT.push(dt);if(FT.length>120)FT.shift();window.__ms=FT.reduce((a,b)=>a+b,0)/FT.length*1000;
+  stats();window.__ready=true;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>
