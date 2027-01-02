@@ -126,8 +126,12 @@ const CATS=[
   {id:'party',name:'パーティー',time:'1回 8〜15分',detail:'ミニゲームを続けて遊び、その結果で競うモード。大会で合計点を競ったり、順位で島を取り合ったりする。'},
   {id:'mid',name:'30分前後',time:'1回 20〜40分',detail:'コースやステージをいくつも続けて遊ぶ、ひと区切りのあるゲーム。'},
   {id:'long',name:'数時間',time:'1回 1〜3時間',detail:'物語や冒険をじっくり進める長めのゲーム。途中で中断して続きから遊ぶ。'},
-  {id:'grow',name:'育成・くり返し',time:'1回 10〜30分 × 何度も',detail:'1回では終わらず、遊ぶたびにキャラクターや装備を強化していくゲーム。'}
+  {id:'grow',name:'育成・くり返し',time:'1回 10〜30分 × 何度も',detail:'1回では終わらず、遊ぶたびにキャラクターや装備を強化していくゲーム。'},
+  {id:'phone',name:'スマホ向け',time:'1回 5〜30分 × 何日も',detail:'スマホの画面をさわって遊ぶ、ひとりでじっくり楽しむゲーム。セーブして何日もかけて遊べる。'}
 ];
+/* スマホで開いたときは「スマホ向け」の棚をいちばん上に */
+const PHONE=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&(matchMedia('(pointer: coarse)').matches||Math.min(innerWidth,innerHeight)<=820);
+if(PHONE)CATS.unshift(CATS.splice(CATS.findIndex(c=>c.id==='phone'),1)[0]);
 
 /* ---------- ゲーム一覧（ここに足していく） ---------- */
 const GAMES=[
@@ -154,7 +158,8 @@ const GAMES=[
   {id:'sky-adventure',cat:'long',title:'空の大陸アドベンチャー',desc:'浮島を仲間と旅し、レベルを上げ、装備を作って強くなる冒険。',tags:['1〜4人','冒険・合成','セーブあり'],art:'adv'},
   {id:'isle-delve',cat:'long',title:'ランタン迷宮探検隊',desc:'迷宮を選んで潜り、宝と素材を集めてボスを倒すターン制RPG。行動順を読み、弱点を突いてブレイク。鍛冶で装備を育てる。',tags:['1〜4人','RPG','協力','鍛冶'],art:'adv'},
   {id:'robo-lab',cat:'grow',title:'ガラクタ迷宮',desc:'ダンジョンの迷路でパーツを集めて装備し、工房で強化・合成してボスに挑む。4つのダンジョンと「むずかしい」、途中セーブあり。ペット・記念パーツ・かざりも集められる。',tags:['1〜4人','ダンジョン','育成','セーブあり'],art:'lab'},
-  {id:'rogue-tower',cat:'grow',title:'ローグライク・タワー',desc:'形の変わる塔を協力して登り、基地を育てるローグライク。',tags:['1〜4人','ローグライク','育成'],art:'rogue'}
+  {id:'rogue-tower',cat:'grow',title:'ローグライク・タワー',desc:'形の変わる塔を協力して登り、基地を育てるローグライク。',tags:['1〜4人','ローグライク','育成'],art:'rogue'},
+  {id:'footprint-maze',cat:'phone',noClose:true,title:'足あと迷宮',desc:'スワイプで1マス。通ったマスは崩れて穴になる。敵の次の一手は矢印で見えるので、崩れた道で閉じこめながら出口へ。詰め迷宮・今日の迷宮・オンライン対戦も。',tags:['スマホ向け','1人','オンライン2〜4人','考える','セーブあり'],art:'maze'}
 ];
 
 /* ---------- カードの絵 ---------- */
@@ -174,6 +179,7 @@ const ART={
   cup:`<rect width="320" height="180" fill="#ffd56b"/><rect x="40" y="118" width="70" height="40" fill="#c0c7d6"/><rect x="125" y="98" width="70" height="60" fill="#ffe066" stroke="#c98f00" stroke-width="3"/><rect x="210" y="128" width="70" height="30" fill="#e3a46b"/><text x="160" y="140" font-size="30" font-weight="800" text-anchor="middle" fill="#1d1b2e">1</text>${bot(160,74,22,'#ff4d5e',0)}${bot(75,96,18,'#3d7bff',1)}${bot(245,108,16,'#2ed39a',-1)}${[[60,30,'#ff4d8d'],[110,20,'#3d7bff'],[200,26,'#2ed39a'],[260,40,'#ff4d5e'],[150,30,'#fff']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="9" height="5" fill="${c}" transform="rotate(30 ${x} ${y})"/>`).join('')}`,
   map:`<rect width="320" height="180" fill="#9adfff"/>${Array.from({length:20},(_,k)=>{const i=k%5,j=k/5|0,o=[0,0,-1,-1,1,0,-1,-1,-1,1,2,-1,3,-1,-1,2,2,-1,3,3][k],c=o<0?'#f3ffe8':['#ff4d5e','#3d7bff','#ffc531','#2ed39a'][o];return `<ellipse cx="${60+i*50}" cy="${36+j*36}" rx="21" ry="12" fill="${c}" stroke="#5aa36a" stroke-width="3"/>`}).join('')}<path d="M152 98 l6 12 l8-10 l8 10 l6-12 v18 h-28z" fill="#ffc928"/>`,
   forest:`<rect width="320" height="180" fill="#a8e0b0"/><path d="M0 120 Q90 96 170 116 T320 108 V180 H0z" fill="#7cc46a"/>${[[40,70],[78,58],[270,64],[292,80]].map(([x,y])=>`<path d="M${x} ${y} l14 34 h-28z" fill="#3f8f4a"/><rect x="${x-3}" y="${y+34}" width="6" height="10" fill="#8a5a3a"/>`).join('')}<rect x="128" y="92" width="54" height="30" rx="10" fill="#8f9aac"/><rect x="170" y="74" width="26" height="24" rx="7" fill="#5a6378"/><rect x="180" y="82" width="12" height="5" fill="#9fe8ff"/><path d="M176 74 l-4-14 M188 74 l4-14" stroke="#5a6378" stroke-width="5" stroke-linecap="round"/><rect x="136" y="120" width="8" height="16" fill="#3a3550"/><rect x="166" y="120" width="8" height="16" fill="#3a3550"/><circle cx="150" cy="104" r="7" fill="#7dff6a"/><circle cx="118" cy="128" r="9" fill="#ffd8b8"/><rect x="111" y="136" width="14" height="16" rx="4" fill="#3fb5a8"/>`,
+  maze:`<rect width="320" height="180" fill="#2f2750"/>${Array.from({length:30},(_,k)=>{const i=k%6,j=k/6|0,x=52+i*36,y=26+j*28;if((i===2&&j===4)||(i===1&&j===4)||(i===5&&j===2))return '';return `<rect x="${x}" y="${y+18}" width="33" height="8" rx="2" fill="#8a6f55"/><rect x="${x}" y="${y}" width="33" height="21" rx="3" fill="${i===4&&j===0?'#3a3350':'#e8d9b8'}"/>`;}).join('')}<ellipse cx="212.5" cy="36" rx="12" ry="7" fill="#6ff3ff" stroke="#ffd766" stroke-width="4"/><rect x="97" y="82" width="33" height="21" rx="3" fill="none" stroke="#ff8c3a" stroke-width="4"/><path d="M113.5 64 v14" stroke="#1d1b2e" stroke-width="9" stroke-linecap="round"/><path d="M113.5 64 v14" stroke="#ff8c3a" stroke-width="5" stroke-linecap="round"/><path d="M105 76 l8.5 9 l8.5 -9z" fill="#ff8c3a" stroke="#1d1b2e" stroke-width="2"/>${bot(113.5,50,13,'#ff8c3a',0)}${bot(113.5,104,14,'#ff4d5e',0)}<path d="M74 140 q6 6 0 12 M110 140 q6 6 0 12" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/><rect x="250" y="120" width="40" height="52" rx="8" fill="#1d1b2e"/><rect x="254" y="126" width="32" height="40" rx="4" fill="#7fcfff"/><circle cx="262" cy="152" r="5" fill="#fff"/><path d="M262 152 h16 m-5 -5 l5 5 l-5 5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 140 q8 -6 16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>`,
   rogue:`<rect width="320" height="180" fill="#3c3a5a"/><rect x="110" y="30" width="100" height="150" fill="#5b5880"/><rect x="146" y="120" width="28" height="60" rx="14" fill="#ffd36b"/>${bot(110,150,14,'#ff4d5e',1)}${bot(212,150,14,'#2ed39a',-1)}`
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
